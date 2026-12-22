@@ -1,6 +1,7 @@
 import { esc, tall, figur, form, formSvg, strikk, kobleTil, spenn, kastTid } from '/delt.js';
 import { lyd, sang, tenk, vekk, bryter } from '/lyd.js';
 import LEK from '/leker-tv.js';
+import { hent, titler, apne } from '/egne.js';
 const $ = s => document.querySelector(s), app = $('#app'), topp = $('#topp'), fot = $('#fot');
 $('#kant').style.background = strikk('#141b45', '#ffffff', '#ffc928');
 let S = null, nett, nokkel = '', slutt = 0, sisteTikk = 0, lengde = 'full', antallFor = 0, svartFor = 0, tapp = {};
@@ -29,6 +30,7 @@ const bryt4k = () => { firek(!firek()); try { sessionStorage.removeItem('jk-3d')
 $('#b4k').textContent = firek() ? '4K låst' : '4K auto';
 const bryt3d = () => { if (verden) { husk3d(true); verden.stopp(); treAv(); } else { husk3d(false); try { sessionStorage.removeItem('jk-3d'); } catch {} trePaa(); } };
 
+const sendLaater = () => nett?.send({ t: 'laater', l: titler() });
 async function start() {
   let rom = minne.les();
   if (!rom) {
@@ -41,7 +43,7 @@ async function start() {
   nett = kobleTil(`/api/rom/${rom.kode}/ws?rolle=tv&nokkel=${rom.nokkel}`, {
     nett: ok => $('#nett').hidden = ok,
     slutt: () => { minne.sett(null); location.reload(); },
-    melding: m => { if (m.lys) { verden?.lys(m.lys); return lysTv(m.lys); } if (m.lek) { lekSist = m.lek; lekMott = performance.now(); verden?.lek(m.lek); return lekRamme(m.lek); } if (m.tapp) { tapp = m.tapp; verden?.tapp(tapp); return kjor(); } S = m; slutt = Date.now() + m.igjen; tegn(); },
+    melding: m => { if (!S) sendLaater(); if (m.lys) { verden?.lys(m.lys); return lysTv(m.lys); } if (m.lek) { lekSist = m.lek; lekMott = performance.now(); verden?.lek(m.lek); return lekRamme(m.lek); } if (m.tapp) { tapp = m.tapp; verden?.tapp(tapp); return kjor(); } S = m; slutt = Date.now() + m.igjen; tegn(); },
   });
 }
 const fs = pids => pids.map(p => S.spillere.find(x => x.pid === p)).filter(Boolean);
@@ -253,9 +255,9 @@ let sisteNeste = 0;
 const neste = () => { if (Date.now() - sisteNeste < 700 || !S) return; sisteNeste = Date.now(); if (S.fase !== 'lobby' && S.fase !== 'slutt') nett.send({ t: 'neste' }); };
 const pause = () => nett.send({ t: 'pause' }), full = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => {});
 const stum = () => $('#bLyd').textContent = bryter() ? 'Lyd på' : 'Lyd av';
-$('#bNeste').onclick = neste; $('#bPause').onclick = pause; $('#bLyd').onclick = stum; $('#bFull').onclick = full; $('#bTre').onclick = bryt3d; $('#b4k').onclick = bryt4k;
+$('#bEgne').onclick = apne; $('#bNeste').onclick = neste; $('#bPause').onclick = pause; $('#bLyd').onclick = stum; $('#bFull').onclick = full; $('#bTre').onclick = bryt3d; $('#b4k').onclick = bryt4k;
 addEventListener('keydown', e => {
-  vekk(); if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+  vekk(); if (document.querySelector('dialog[open]')) return; if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === ' ' && S?.fase !== 'lobby' && S?.fase !== 'slutt') { e.preventDefault(); neste(); }
   if (e.key === 'p') pause(); if (e.key === 'l') stum(); if (e.key === 'f') full(); if (e.key === '3') bryt3d(); if (e.key === '4') bryt4k();
 });
@@ -264,4 +266,5 @@ let ro; addEventListener('pointermove', () => { document.body.classList.add('ror
 navigator.wakeLock?.request('screen').catch(() => {});
 document.addEventListener('visibilitychange', () => document.hidden || navigator.wakeLock?.request('screen').catch(() => {}));
 if (valg3d.get('3d') === '0' || husk3d()) $('#bTre').textContent = '3D av'; else trePaa();
+hent(() => S && sendLaater());
 start();

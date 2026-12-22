@@ -1,0 +1,2 @@
+import { svarknapper, kvissResultat } from '../felles/mobil.js';
+export default { start: svarknapper(), resultat: (S, hj) => { const r = kvissResultat(S, hj), rett = S.fasit.stemmer[S.fasit.rett].includes(hj.meg); return rett ? { tittel: S.fasit.stemmer[S.fasit.rett][0] === hj.meg && S.spillere.every(p => p.pluss <= hj.jeg.pluss) ? 'Absolutt gehør!' : undefined, under: hj.esc(S.spor.lek.valg[S.fasit.rett]) } : r; } };

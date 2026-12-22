@@ -13,9 +13,10 @@ const ANTALL = { quiz: 4, sant: 4, flertall: 2, finale: 1, lys: 1, slede: 1, hus
 export function lagProgram(valg, finnes, spillere, brukt, stokk) {
   const kan = id => Object.hasOwn(finnes, id) && (finnes[id].minSpillere || 1) <= spillere, post = id => [id, finnes[id].antall || ANTALL[id] || 1];
   if (Array.isArray(valg)) { const l = [...new Set(valg)].filter(kan).map(post); if (l.length) return kan('kupp') && l.length > 1 ? l.flatMap((x, i) => i % 3 === 2 || i === l.length - 1 - (l.at(-1)[0] === 'finale') ? [x, KUPP] : [x]) : l; valg = 'full'; }
-  const ut = [], naa = new Set();
+  const ut = [], naa = new Set(); let egne = kan('egne'); // har verten lagt inn egne låter, tar de alltid den første kunnskapsplassen
   for (const p of PROGRAM[valg] || PROGRAM.full) {
     if (typeof p[1] === 'number') { if (kan(p[0])) ut.push(p); continue; }
+    if (egne && p === VET) { egne = false; ut.push(post('egne')); continue; }
     const mulige = stokk(p.filter(id => kan(id) && !naa.has(id))), id = mulige.find(id => !brukt.includes(id)) || mulige[0]; if (!id) continue;
     naa.add(id); ut.push(post(id));
   }

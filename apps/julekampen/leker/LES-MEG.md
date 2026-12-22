@@ -120,6 +120,10 @@ Leker med fire svaralternativer deler regler, svarknapper og svarbokser, så du 
 - Sett figurene med `k.rekker(k.liste(), { z: 4.2 })` og bildet over dem, mellom spørsmålet og svarene. Det er bildet folk skal se på: stort, lyst og tydelig på fire meters avstand.
 - `flytter: true` i server.js betyr at leken flytter poeng mellom spillere: ingen bonuser, ingen grense på 1500. Send `flytt: [[fra, til, sum], …]` i fasiten. `skjult: true` holder leken utenfor menyen.
 
+## Vertens egne låter (`leker/egne/`)
+
+TV-siden har knappen «Egne låter» (`public/egne.js`). Filene ligger i IndexedDB på TV-maskinen og sendes aldri. Rommet får bare `[[id, tittel]]` (`k.laater`). `laater: true` i server.js holder leken utenfor til det finnes minst fire. Lyden går gjennom `lyd.buss()`, og `globalThis.jkNivaa()` gir 16 nivåer til bildet. Prøves med `node test/egne.mjs <adresse> <mappe med lydfiler> [bilder] [2d|3d]`.
+
 ## Fotografier
 
 Ekte bilder kan ligge i `leker/<id>/bilder/<navn>.webp` og hentes på `/bilde-<id>-<navn>.webp` (vanlig `<img>`, `Image` eller `new k.T.TextureLoader()`). Bare fri lisens: offentlig eie, CC0, CC BY eller CC BY-SA (ikke NC eller ND), fra f.eks. Wikimedia Commons eller Openverse. Åpne filsiden og kontroller lisensen. Hvert bilde må stå i `bilder/kreditering.json`: `[{ "fil": "navn.webp", "tittel", "opphav", "lisens", "url": "https://filsiden" }]`, ellers stopper byggingen. Høyst 1600 px bredt og 180 kB per bilde. Ingen gjenkjennelige privatpersoner, logoer eller vernede kunstverk. Se på hvert bilde før det brukes: det skal vise akkurat det svaret sier, og ikke ha tekst som røper det. Filnavnet er synlig i nettet, så bruk nummer, ikke svaret.

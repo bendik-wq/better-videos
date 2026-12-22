@@ -21,7 +21,7 @@ async function plass(f) {
 // Ett rom uten nettverk, med en klokke vi styrer selv.
 function lagRom(def, n, { q = 0, antall = def.antall || 1, poeng = i => [5200, 7900, 3100, 6400, 900, 7000, 4300][i % 7] + i * 10 } = {}) {
   let naa = 1e6; const borte = new Set(), rom = { tv: [], mobil: {}, storst: { tv: 0, mobil: 0 }, frem: ms => { naa += ms; }, borte, ferdig: false, oppdatert: 0 };
-  const S = rom.S = { fase: 'spor', q, svar: {}, frist: 0, varighet: 0, spillere: Object.fromEntries(Array.from({ length: n }, (_, i) => ['p' + i, { navn: NAVN[i % 12] + (i > 11 ? ' ' + (1 + i / 12 | 0) : ''), fig: (i + 1) % 12, poeng: poeng(i), pluss: 0 }])) };
+  const S = rom.S = { ...def.prove, fase: 'spor', q, svar: {}, frist: 0, varighet: 0, spillere: Object.fromEntries(Array.from({ length: n }, (_, i) => ['p' + i, { navn: NAVN[i % 12] + (i > 11 ? ' ' + (1 + i / 12 | 0) : ''), fig: (i + 1) % 12, poeng: poeng(i), pluss: 0 }])) };
   rom.lytter = {}; // { tv, mobil, oppdater }
   rom.motor = new Motor(def, { S: () => S, klokke: () => naa, tilkoblet: () => new Set(Object.keys(S.spillere).filter(p => !borte.has(p))), oppdater: () => { rom.oppdatert++; rom.lytter.oppdater?.(); }, ferdig: () => { rom.ferdig = true; },
     lagre: () => { const t = JSON.stringify(S.lek); if (t.length > 1e5) throw Error(`S.lek er ${t.length} tegn`); S.lek = JSON.parse(t); }, // tåler tilstanden å bli lagret og hentet igjen?
@@ -40,7 +40,7 @@ function lagRoboter(rom, prove, flink = i => [.95, .7, .5, .3, .85, .6, .15][i %
 const SKROT = [null, 1, -1, 1e99, 'x', '', 'x'.repeat(3000), [], {}, [null], { x: 'NaN', y: null }, { x: 1e99, y: -1e99 }, { t: '__proto__' }, true, [1e9, -5], { v: [[[[]]]] }, 'constructor', '__proto__', 2.5];
 
 async function logikk() {
-  const def = await last('server'), prove = await last('test'), feil = [], ok = (b, t) => { if (!b && !feil.includes(t)) feil.push(t); }, hz = def.hz || 10, rapport = [];
+  const prove = await last('test'), def = { ...await last('server'), prove: prove.rom }, feil = [], ok = (b, t) => { if (!b && !feil.includes(t)) feil.push(t); }, hz = def.hz || 10, rapport = [];
   for (const f of ['id', 'navn', 'regel', 'tid', 'start', 'inn', 'tikk', 'tv', 'mobil', 'fasit']) ok(def[f] != null, `server.js mangler ${f}`); ok(def.id === id, 'id må være mappenavnet'); if (feil.length) throw Error(feil.join('\n'));
   for (const n of [2, 3, 7, 24, 40]) { if (n < (def.minSpillere || 1)) continue;
     const sumF = {}; let tider = [];
@@ -66,7 +66,7 @@ async function logikk() {
 }
 
 async function bilder() {
-  const n = +(resten[0] || 7), tre = resten[1] !== '2d', tatt = [], def = await last('server'), prove = await last('test'), ut = resten[2] || `/tmp/lek-benk/bilder/${id}`; mkdirSync(ut, { recursive: true });
+  const n = +(resten[0] || 7), tre = resten[1] !== '2d', tatt = [], prove = await last('test'), def = { ...await last('server'), prove: prove.rom }, ut = resten[2] || `/tmp/lek-benk/bilder/${id}`; mkdirSync(ut, { recursive: true });
   const { bygg } = await import('../bygg.mjs'), filer = await bygg([id]);
   const { chromium } = createRequire('/tmp/pw/package.json')('playwright-core'), feil = [];
   await plass(async () => {

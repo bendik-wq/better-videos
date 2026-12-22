@@ -127,10 +127,15 @@ export class Rom extends DurableObject {
     const S = this.S;
     if (m.t === 'start' && (S.fase === 'lobby' || S.fase === 'slutt')) {
       if (!Object.keys(S.spillere).length) return;
-      S.plan = lagProgram(Array.isArray(m.leker) ? m.leker.slice(0, 40).map(String) : String(m.lengde), RUNDER, Object.keys(S.spillere).length, S.brukt.leker ||= [], stokk).map(([type, antall]) => ({ type, sp: this.trekk(type, antall) }));
+      S.plan = lagProgram(Array.isArray(m.leker) ? m.leker.slice(0, 40).map(String) : String(m.lengde), this.finnes(), Object.keys(S.spillere).length, S.brukt.leker ||= [], stokk).map(([type, antall]) => ({ type, sp: this.trekk(type, antall) }));
       for (const p of Object.values(S.spillere)) { p.poeng = p.pluss = p.rekke = 0; p.stat = { stj: 0, tapt: 0, rett: 0, rask: 0 }; }
       S.r = 0; S.q = 0; S.sidenGull = S.sidenRan = 0; S.gull = S.ran = false; S.ekstra = {}; S.pause = false;
       return this.tilFase('intro');
+    }
+    if (m.t === 'laater' && Array.isArray(m.l)) { // vertens egne låter. Bare id og tittel, aldri lyd
+      const l = m.l.slice(0, 40).filter(x => Array.isArray(x) && typeof x[0] === 'string' && typeof x[1] === 'string' && x[1].trim()).map(([id, t]) => [id.slice(0, 20), t.trim().slice(0, 50)]);
+      if (JSON.stringify(l) === JSON.stringify(S.laater || [])) return;
+      S.laater = l; delete S.brukt['egne:']; await this.lagre(); return this.sendAlle();
     }
     if (m.t === 'neste' && !['lobby', 'slutt'].includes(S.fase)) { S.pause = false; return this.neste(); }
     if (m.t === 'pause' && S.frist) {
@@ -144,6 +149,8 @@ export class Rom extends DurableObject {
       await this.lagre(); this.sendAlle();
     }
   }
+
+  finnes() { return Object.fromEntries(Object.entries(RUNDER).filter(([, r]) => !r.laater || (this.S.laater || []).length >= 4)); }
 
   trekk(type, antall) {
     if (['husk', 'lykke', 'snoball'].includes(type) || LEK[type]) return Array.from({ length: antall }, (_, i) => i); // disse trappes opp i fast rekkefølge
@@ -432,7 +439,7 @@ export class Rom extends DurableObject {
     return ut;
   }
   medMeg(f, a) {
-    if (a.tv && f.fase === 'lobby') return { ...f, leker: Object.entries(RUNDER).filter(([, r]) => !r.skjult).map(([id, r]) => ({ id, navn: r.navn, regel: r.regel, min: r.minSpillere || 1 })) };
+    if (a.tv && f.fase === 'lobby') return { ...f, leker: Object.entries(this.finnes()).filter(([, r]) => !r.skjult).map(([id, r]) => ({ id, navn: r.navn, regel: r.regel, min: r.minSpillere || 1 })) };
     if (a.tv) return this.type === 'husk' && this.S.fase === 'spor' ? { ...f, monster: this.S.monster } : f; // bare TV-en får se mønsteret
     const S = this.S, p = a.pid && S.spillere[a.pid];
     if (!p) return { ...f, meg: null };
