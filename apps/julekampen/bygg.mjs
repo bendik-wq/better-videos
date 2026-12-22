@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { build } from 'esbuild';
 import opentype from 'opentype.js';
 
-const LAGRE = 6;
+const LAGRE = 7;
 export const alleLeker = () => readdirSync('leker', { withFileTypes: true }).filter(d => d.isDirectory() && existsSync(`leker/${d.name}/server.js`)).map(d => d.name).sort();
 const skriv = (sti, tekst) => { if (!existsSync(sti) || readFileSync(sti, 'utf8') !== tekst) writeFileSync(sti, tekst); };
 
@@ -50,7 +50,7 @@ export async function bygg(leker = alleLeker()) {
     const d = `leker/${l}/bilder`; if (!existsSync(d)) continue; const liste = JSON.parse(readFileSync(`${d}/kreditering.json`, 'utf8'));
     for (const f of readdirSync(d).filter(f => f.endsWith('.webp')).sort()) { const k = liste.find(k => k.fil === f); if (!k?.tittel || !k.opphav || !k.lisens || !/^https:\/\//.test(k.url)) throw Error(`${d}/${f} mangler kreditering`); binaer(`/bilde-${l}-${f}`, `${d}/${f}`); kred.push(k); }
   }
-  ta('/kreditering', `<!doctype html><html lang="nb"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Bilder i Julekampen</title><style>body{font:16px/1.6 system-ui;max-width:46rem;margin:2rem auto;padding:0 1rem}</style><h1>Bilder i Julekampen</h1><p>Bildene er beskåret og nedskalert.</p><ul>${kred.map(k => `<li><a href="${html(k.url)}">${html(k.tittel)}</a>, ${html(k.opphav)}. ${html(k.lisens)}</li>`).join('')}</ul></html>`);
+  ta('/kreditering', `<!doctype html><html lang="nb"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Bilder i Julekampen</title><style>body{font:16px/1.6 system-ui;max-width:46rem;margin:2rem auto;padding:0 1rem}</style><h1>Bilder i Julekampen</h1><p>Bildene er beskåret og nedskalert.</p><ul>${kred.map(k => `<li><a href="${html(k.url)}">${html(k.tittel)}</a>, ${html(k.opphav)}. ${html(k.lisens)}</li>`).join('')}</ul><h2>Kart</h2><p>Bylys og koordinater: <a href="https://www.geonames.org/">GeoNames</a>, CC BY 4.0. Land og elver: Natural Earth. Relieff: Terrain Tiles (USGS, NOAA m.fl.).</p></html>`);
   return filer;
 }
 

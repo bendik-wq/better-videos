@@ -60,8 +60,14 @@ const GEST = {
     if (await mob.$('.fire button')) { const i = await mob.evaluate(() => { const f = document.querySelector('.fasong').style.getPropertyValue('--f'); return [...document.querySelectorAll('.fire button')].findIndex(b => b.style.getPropertyValue('--f') === f); }), q = await boks('.fire button', i); if (q) { await ned(q.x, q.y); await vent(850); await opp(); } return vent(200); }
     await vent(120);
   },
+  kviss: async () => { if (n === 1 && await mob.$('.hjelp:not([disabled])')) { n++; await trykk('.hjelp'); return vent(500); } const v = await mob.$$('.lek [data-s]:not([disabled]):not(.vekk)'); if (v.length) { const q = await v[n++ % v.length].boundingBox(); await ned(q.x + q.width / 2, q.y + q.height / 2); await vent(40); await opp(); } await vent(700); },
+  tema: async () => { if (await mob.$('.lek [data-v]')) { await trykk('.lek [data-v]', n++ % 2); return vent(700); } await GEST.kviss(); },
+  kart: async () => { const q = await boks('.flate'); if (!q) return GEST.kviss(); if (await mob.$('.las[disabled]') && minne.satt) return vent(400); minne.satt = 1; await ned(q.x, q.y); await vent(40); await opp(); await vent(700); await dra([q.x + 60, q.y - 60], [q.x + 20, q.y - 20], 5); await opp(); await vent(400); await mob.screenshot({ path: `${ut}/m-kart-naal.png` }); await trykk('.las'); await vent(600); },
+  kupp: async () => { if (await mob.$('.lek button:not([disabled])')) await trykk('.lek button:not([disabled])', n++ % 3); await vent(600); },
+  premier: async () => { const q = await boks('.lek button') || await boks('.lek'); if (q) { await ned(q.x, q.y); await vent(40); await opp(); } await vent(500); },
   taarn: async () => { await ned(195, 420); await vent(40); await opp(); await vent(900); },
 };
+for (const l of ['delen', 'bilde', 'laat']) GEST[l] = GEST.kviss;
 assert.ok(GEST[lek], 'mangler fingerbevegelse for ' + lek);
 let bilde = 0, sist = 0, fasit = 0; const slutt = Date.now() + (+process.env.TID || 60e3);
 while (Date.now() < slutt) {

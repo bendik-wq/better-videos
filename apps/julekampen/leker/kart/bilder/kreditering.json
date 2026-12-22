@@ -1,0 +1,268 @@
+[
+ {
+  "fil": "90.webp",
+  "tittel": "Høydekart over verden",
+  "opphav": "Terrain Tiles (USGS GMTED2010 og SRTM, NOAA ETOPO1), bearbeidet",
+  "lisens": "Offentlig eie",
+  "url": "https://registry.opendata.aws/terrain-tiles/"
+ },
+ {
+  "fil": "91.webp",
+  "tittel": "Høydekart over Europa",
+  "opphav": "Terrain Tiles (USGS GMTED2010 og SRTM, NOAA ETOPO1), bearbeidet",
+  "lisens": "Offentlig eie",
+  "url": "https://registry.opendata.aws/terrain-tiles/"
+ },
+ {
+  "fil": "92.webp",
+  "tittel": "Høydekart over Norden",
+  "opphav": "Terrain Tiles (USGS GMTED2010 og SRTM, NOAA ETOPO1), bearbeidet",
+  "lisens": "Offentlig eie",
+  "url": "https://registry.opendata.aws/terrain-tiles/"
+ },
+ {
+  "fil": "1.webp",
+  "tittel": "Trolltunga",
+  "opphav": "kallerna",
+  "lisens": "CC BY-SA 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Trolltunga_2017.jpg"
+ },
+ {
+  "fil": "2.webp",
+  "tittel": "Preikestolen",
+  "opphav": "Clementp.fr",
+  "lisens": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Lyse_Fjord_et_Preikestolen.jpg"
+ },
+ {
+  "fil": "3.webp",
+  "tittel": "Geirangerfjorden",
+  "opphav": "Andreas Trepte",
+  "lisens": "CC BY-SA 2.5",
+  "url": "https://commons.wikimedia.org/wiki/File:Geirangerfjord_.jpg"
+ },
+ {
+  "fil": "4.webp",
+  "tittel": "Reine i Lofoten",
+  "opphav": "Ximonic (Simo Räsänen)",
+  "lisens": "CC BY-SA 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Reine_at_Reinefjorden,_2010_September.jpg"
+ },
+ {
+  "fil": "5.webp",
+  "tittel": "Bergen",
+  "opphav": "TomasEE",
+  "lisens": "CC BY 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Bergen_panorama_at_night_-_panoramio_(1).jpg"
+ },
+ {
+  "fil": "6.webp",
+  "tittel": "Trondheim",
+  "opphav": "Trondheim Havn from Trondheim, Norway",
+  "lisens": "CC BY-SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Trondheim_overview_01.jpg"
+ },
+ {
+  "fil": "7.webp",
+  "tittel": "Tromsø",
+  "opphav": "The Municipality of Tromsø from Tromsø, Norway",
+  "lisens": "CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Troms%C3%B8_sentrum_(5835702754).jpg"
+ },
+ {
+  "fil": "8.webp",
+  "tittel": "Ålesund",
+  "opphav": "Ysgrimor",
+  "lisens": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:View_on_%C3%85lesund.jpg"
+ },
+ {
+  "fil": "9.webp",
+  "tittel": "Svolvær",
+  "opphav": "Vincent van Zeijst",
+  "lisens": "CC BY 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Svolvaer,_Lofoten,_Norway.JPG"
+ },
+ {
+  "fil": "10.webp",
+  "tittel": "Athen",
+  "opphav": "Andrew Parlette",
+  "lisens": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Athens_Acropolis_at_Daybreak.jpg"
+ },
+ {
+  "fil": "11.webp",
+  "tittel": "Akropolis",
+  "opphav": "Giles Laurent",
+  "lisens": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:1029_Acropolis_of_Athens_in_Greece_at_night_Photo_by_Giles_Laurent.jpg"
+ },
+ {
+  "fil": "12.webp",
+  "tittel": "Budapest",
+  "opphav": "Visions of Domino",
+  "lisens": "CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:View_from_Gell%C3%A9rt_Hill_to_the_Danube,_Hungary_-_Budapest_(28493220635).jpg"
+ },
+ {
+  "fil": "13.webp",
+  "tittel": "Colosseum i Roma",
+  "opphav": "FeaturedPics",
+  "lisens": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Colosseo_2020.jpg"
+ },
+ {
+  "fil": "14.webp",
+  "tittel": "Dubrovnik",
+  "opphav": "Zysko serhii",
+  "lisens": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:The_walls_of_the_fortress_and_View_of_the_old_city._panorama.jpg"
+ },
+ {
+  "fil": "15.webp",
+  "tittel": "Edinburgh",
+  "opphav": "Andrew Colin",
+  "lisens": "CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Skyline_of_Edinburgh.jpg"
+ },
+ {
+  "fil": "16.webp",
+  "tittel": "Istanbul",
+  "opphav": "Hunanuk",
+  "lisens": "CC0",
+  "url": "https://commons.wikimedia.org/wiki/File:Historical_peninsula_and_modern_skyline_of_Istanbul.jpg"
+ },
+ {
+  "fil": "17.webp",
+  "tittel": "Det skjeve tårnet i Pisa",
+  "opphav": "Arne Müseler",
+  "lisens": "CC BY-SA 3.0 de",
+  "url": "https://commons.wikimedia.org/wiki/File:Italy_-_Pisa_-_Leaning_Tower.jpg"
+ },
+ {
+  "fil": "18.webp",
+  "tittel": "London",
+  "opphav": "Ilya Grigorik",
+  "lisens": "CC BY-SA 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:London_Skyline_(125508655).jpeg"
+ },
+ {
+  "fil": "19.webp",
+  "tittel": "Paris",
+  "opphav": "Yann Caradec from Paris, France",
+  "lisens": "CC BY-SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:La_Tour_Eiffel_vue_de_la_Tour_Saint-Jacques,_Paris_ao%C3%BBt_2014_(2).jpg"
+ },
+ {
+  "fil": "20.webp",
+  "tittel": "Praha",
+  "opphav": "Moyan Brenn from Italy",
+  "lisens": "CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Prague_(6365119737).jpg"
+ },
+ {
+  "fil": "21.webp",
+  "tittel": "Stonehenge",
+  "opphav": "garethwiscombe",
+  "lisens": "CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Stonehenge2007_07_30.jpg"
+ },
+ {
+  "fil": "22.webp",
+  "tittel": "Venezia",
+  "opphav": "kallerna",
+  "lisens": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Venezia_aerial_view.jpg"
+ },
+ {
+  "fil": "23.webp",
+  "tittel": "Påskeøya",
+  "opphav": "kallerna",
+  "lisens": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Easter_Island_5.jpg"
+ },
+ {
+  "fil": "24.webp",
+  "tittel": "Pyramidene i Giza",
+  "opphav": "KennyOMG",
+  "lisens": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Pyramids_of_the_Giza_Necropolis.jpg"
+ },
+ {
+  "fil": "25.webp",
+  "tittel": "Grand Canyon",
+  "opphav": "Lennart Sikkema",
+  "lisens": "CC BY 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Canyon_River_Tree_(165872763).jpeg"
+ },
+ {
+  "fil": "26.webp",
+  "tittel": "Machu Picchu",
+  "opphav": "Draceane",
+  "lisens": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Machu_Picchu,_2023_(012).jpg"
+ },
+ {
+  "fil": "27.webp",
+  "tittel": "Mount Everest",
+  "opphav": "Rdevany",
+  "lisens": "CC BY-SA 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Mt._Everest_from_Gokyo_Ri_November_5,_2012.jpg"
+ },
+ {
+  "fil": "28.webp",
+  "tittel": "Fuji",
+  "opphav": "Suicasmo",
+  "lisens": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:View_of_Mount_Fuji_from_%C5%8Cwakudani_20211202.jpg"
+ },
+ {
+  "fil": "29.webp",
+  "tittel": "Kilimanjaro",
+  "opphav": "Sergey Pesterev",
+  "lisens": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Kilimanjaro_from_Amboseli.jpg"
+ },
+ {
+  "fil": "30.webp",
+  "tittel": "New York",
+  "opphav": "Dllu",
+  "lisens": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:View_of_Empire_State_Building_from_Rockefeller_Center_New_York_City_dllu_(cropped).jpg"
+ },
+ {
+  "fil": "31.webp",
+  "tittel": "Niagarafallene",
+  "opphav": "Saffron Blaze",
+  "lisens": "CC BY-SA 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:3Falls_Niagara.jpg"
+ },
+ {
+  "fil": "32.webp",
+  "tittel": "San Francisco",
+  "opphav": "Frank Schulenburg",
+  "lisens": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Golden_Gate_Bridge_as_seen_from_Battery_East.jpg"
+ },
+ {
+  "fil": "33.webp",
+  "tittel": "Taj Mahal",
+  "opphav": "Yann; edited by Jim Carter",
+  "lisens": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Taj_Mahal_(Edited).jpeg"
+ },
+ {
+  "fil": "34.webp",
+  "tittel": "Cape Town og Taffelfjellet",
+  "opphav": "Danie van der Merwe from Cape Town, South Africa",
+  "lisens": "CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Table_Mountain_DanieVDM.jpg"
+ },
+ {
+  "fil": "35.webp",
+  "tittel": "Victoriafallene",
+  "opphav": "Diego Delso",
+  "lisens": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Cataratas_Victoria,_Zambia-Zimbabue,_2018-07-27,_DD_04.jpg"
+ }
+]
