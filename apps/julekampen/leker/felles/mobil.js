@@ -8,4 +8,4 @@ export const svarknapper = ({ tekst = S => S.spor.lek.tekst || '', over } = {}) 
   const sv = rot.querySelector('.svar'); let ur; const apne = () => { const om = vent - hj.tid(); if (om > 0) { sv.classList.add('lukket'); ord.textContent = 'Se på TV-en. Svarene kommer snart.'; ur = setTimeout(apne, om + 20); } else { sv.classList.remove('lukket'); if (valgt === null) ord.textContent = ''; } }; apne();
   return { ramme(m) { if (Number.isInteger(m.s) && valgt !== m.s) { valgt = m.s; vis(); } }, slutt() { clearTimeout(ur); } };
 };
-export const kvissResultat = (S, hj) => { const f = S.fasit, i = f.stemmer.findIndex(l => l.includes(hj.meg)), r = hj.esc(S.spor.lek.valg[f.rett]); return i === f.rett ? {} : { tittel: i < 0 ? 'Du rakk det ikke' : undefined, under: `Riktig svar: ${r}` }; };
+export const kvissResultat = (S, hj) => { const f = S.fasit, i = f.stemmer.findIndex(l => l.includes(hj.meg)), r = hj.esc(S.spor.lek.valg[f.rett]); return i === f.rett ? (hj.jeg.pluss > 0 && hj.jeg.pluss < 500 ? { tittel: 'Riktig!' } : {}) : { tittel: i < 0 ? 'Du rakk det ikke' : undefined, under: `Riktig svar: ${r}` }; };

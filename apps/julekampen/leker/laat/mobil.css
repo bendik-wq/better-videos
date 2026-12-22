@@ -1,0 +1,9 @@
+.lek-laat .rad{display:grid;grid-template-columns:1fr auto;gap:.6rem;align-items:center;margin-bottom:.2rem}
+.lek-laat .pott{position:relative;overflow:hidden;border-radius:99px;background:#0b1030;height:3.2rem;display:grid;place-items:center}
+.lek-laat .pott i{position:absolute;inset:0;background:var(--gul);transform-origin:left;transition:transform .3s}
+.lek-laat .pott b{position:relative;font:400 1.7rem var(--tittel);color:#fff;text-shadow:0 0 .3rem #14102c,0 0 .3rem #14102c,0 .1rem 0 #14102c}
+.lek-laat .pott.laast i{background:#3fe08c}
+.lek-laat .hjelp{min-height:3.2rem;border:0;border-radius:1rem;padding:.3rem .9rem;background:#fff;color:#1c1430;font-family:inherit;line-height:1.1;display:grid;gap:.1rem;touch-action:manipulation}
+.lek-laat .hjelp b{font:400 1.25rem var(--tittel)}.lek-laat .hjelp small{font-weight:700;font-size:.72rem}
+.lek-laat .hjelp:disabled{opacity:.55}.lek-laat .hjelp.brukt{background:#ffd9a0;opacity:1}
+.lek-laat .kv .svar .vekk{opacity:.16!important;filter:grayscale(1);text-decoration:line-through}

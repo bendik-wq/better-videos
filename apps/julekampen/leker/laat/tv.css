@@ -1,0 +1,14 @@
+.lek-laat h2.fakta{font-size:1.7rem}
+.lek-laat .pott{position:relative;overflow:hidden;display:flex;align-items:baseline;justify-content:center;gap:.5rem;width:17rem;border-radius:1.2rem;padding:.35rem 1rem;background:#1c1430;color:#fff;box-shadow:0 .4rem 1.2rem #0006}
+.lek-laat .pott i{position:absolute;inset:0;background:linear-gradient(#ffd95a,#ffab2e);transform-origin:left;transition:transform .35s linear}
+.lek-laat .pott b{position:relative;font:400 2.3rem var(--tittel);font-variant-numeric:tabular-nums;text-shadow:0 0 .35rem #1c1430,0 0 .35rem #1c1430,0 .12rem 0 #1c1430}
+.lek-laat .pott small{position:relative;font-weight:800;font-size:1.1rem;text-shadow:0 0 .3rem #1c1430,0 0 .3rem #1c1430}
+.lek-laat .pott.lav i{background:linear-gradient(#ff8a5a,#e8354f)}
+.lek-laat .gehor{display:flex;align-items:center;gap:.5rem;margin:0;font-size:1.3rem;padding:.3rem 1.1rem!important}
+.lek-laat .gehor .fig{width:2rem}
+.lek-laat .lektopp{gap:.45rem}
+.lek-laat .lektopp:has(.pott){display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.6rem 1rem}
+.lek-laat .stum{border-radius:99px;flex-basis:auto;margin:0;font-size:1.3rem;padding:.4rem 1.1rem!important;background:#e8354f!important;color:#fff!important}
+.lek-laat .stum[hidden]{display:none}
+.lek-laat .gehor{position:fixed;top:1rem;left:50%;transform:translateX(-50%);z-index:5}
+.lek-laat .gehor{white-space:nowrap}
