@@ -9,13 +9,15 @@ import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
 import fontData from '../.gen/font.json';
 import { Skikkelse, del, deler, hent, smelt, mat, stjerneGeo } from './figurer.js';
 import { spenn, kastTid } from '/delt.js';
-import { lagVerden, ut, LOYPE, BAL, MAL } from './verden.js';
+import { lagVerden, ut, LOYPE, BAL, MAL, hoyde } from './verden.js';
+import LEK from 'leker:scene';
+import lekModeller from 'leker:modeller';
 
 const font = new Font(fontData), V3 = (x, y, z) => new T.Vector3(x, y, z), klem = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const sprett = x => x >= 1 ? 1 : 1 + 2.7 * (x - 1) ** 3 + 1.7 * (x - 1) ** 2;
 const FARGER = ['#e8455a', '#2f6fd6', '#1d8a5b', '#8a4bc4'], nb = n => Math.round(n).toLocaleString('nb-NO');
 
-export const forbered = () => Promise.all(['landsby', ...Array.from({ length: 13 }, (_, i) => 'fig' + i)].map(n => hent(`/${n}.glb`)));
+export const forbered = () => Promise.all(['landsby', ...Array.from({ length: 13 }, (_, i) => 'fig' + i)].map(n => hent(`/${n}.glb`)).concat(lekModeller.map(hent)));
 export function lagScene(vert, { former, fjern, giOpp, kvalitet }) {
   const rolig = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const r = new T.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
@@ -148,6 +150,24 @@ export function lagScene(vert, { former, fjern, giOpp, kvalitet }) {
   // Halve bildebredden ved en gitt dybde, så ting kan plasseres etter svarkortene på skjermen.
   const halvB = z => { const d = bilde.p.distanceTo(bilde.l), a = Math.abs(bilde.p.z - z); return a * Math.tan(bilde.fov * Math.PI / 360) * cam.aspect * (d > 0 ? 1 : 1); };
 
+  // --- Lekene i leker/<id>/scene.js får dette verktøyskrinet ---
+  let lek = null;
+  const K = { T, V3, klem, sprett, mat, del, smelt, deler, ut, hoyde, LOYPE, MAL, BAL, rolig, FARGER, nb, stjerneGeo, skaler: V.skala, vannTid: V.tid,
+    kamera: (p, l, fov, treg) => sett3(p, l, fov, treg), get bilde() { return bilde; }, get aspekt() { return cam.aspect; }, halvB: z => halvB(z), klippTil: () => { kp.copy(bilde.p); kl.copy(bilde.l); },
+    get tid() { return tid; }, get faseTid() { return faseTid; }, get kvalitet() { return niva; }, get S() { return S; }, spenn: () => spenn(S), avslort: () => avslort,
+    spillere, liste: () => liste(), rekker: (a, o) => rekker(a, o), modus: (m, f) => modus(m, f), sprut, konfetti: (p, n = 130) => sprut(p, n, { opp: 11, fart: 6, liv: 3, tyngde: 8, str: .24 }),
+    rist: x => { ryst = Math.max(ryst, x); }, slag: x => { slag = Math.max(slag, x); }, fest: x => { fest = x; }, tittel: (t, o) => tittel(t, o), skrift: t => skrift(t), stegSkrift, skilt: (l, g) => { const s = skilt(l, g); s.layers.set(1); return s; },
+    mot: (a, b, dt, fart = 8) => a + (b - a) * (1 - Math.exp(-dt * fart)) };
+  function ryddLek() {
+    if (!lek) return; lek.o.rydd?.(); scene.remove(lek.gruppe); const delt = new Set(Object.values(deler));
+    lek.gruppe.traverse(x => { if (x.geometry && !delt.has(x.geometry) && !x.isSprite) x.geometry.dispose(); for (const m of [x.material].flat()) if (m && m !== mat) { m.map?.dispose(); m.dispose(); } }); lek = null;
+    for (const a of spillere.values()) { a.skjul = false; a.skala = 1; a.linjer = null; a.visSkilt = true; a.loft = 0; a.sk.rot.visible = true; a.sk.rot.rotation.x = a.sk.rot.rotation.z = 0; a.sk.pos.y = Math.max(0, a.sk.pos.y); a.sk.mal.y = 0; }
+  }
+  function settLek(skifte) {
+    const nr = [S.type, S.runde, S.q].join('|'); if (!lek) { const gruppe = new T.Group(); scene.add(gruppe); lek = { nr, gruppe }; K.gruppe = gruppe; lek.o = LEK[S.type](K, S); }
+    if (S.fase === 'spor') lek.o.spor?.(S, skifte); else { lek.o.fasit?.(S, skifte); }
+    if (kp.distanceTo(bilde.p) > 45) { kp.copy(bilde.p).add(V3(0, 5, 9)); kl.copy(bilde.l); }
+  }
   const liste = () => [...spillere.values()], sortert = () => liste().sort((a, b) => b.p.poeng - a.p.poeng);
   function rekker(ar, { z = 3.4, dx = 1.75, dz = -1.35, y = 0, bredde = 15, vend = 0, x = 0, maksPer = 99 } = {}) {
     const n = ar.length, per = Math.min(maksPer, Math.max(1, Math.min(n, Math.ceil(n / Math.ceil(n / 11)))));
@@ -166,12 +186,14 @@ export function lagScene(vert, { former, fjern, giOpp, kvalitet }) {
     if (!skifte && !tvunget) return smating();
     const var_ = nokkel; nokkel = key; faseTid = skifte ? 0 : faseTid;
     if (!skifte && fase === 'fasit') return; // bare endret vindusstørrelse
+    const erLek = !!LEK[type] && ['spor', 'fasit'].includes(fase); if (lek && (!erLek || lek.nr !== [type, S.runde, S.q].join('|'))) ryddLek();
     tom(); const L = liste(), vent = fase === 'fasit' ? spenn(S) : 0; fest = 0; avslort = !vent;
     L.forEach(a => { a.sk.fart = 7; a.loft = 0; a.etter = null; });
     const medGaver = (S.spor?.valg && ['quiz', 'sant', 'flertall', 'finale'].includes(type)) || (type === 'husk' && ['spor', 'fasit'].includes(fase));
     gaver.forEach(g => { if (!medGaver || fase === 'spor') { g.apen = -1; g.feil = false; } g.vis = false; });
     kjempe.vil = type === 'finale' && fase !== 'slutt'; verdt.vil = false; if (kjempe.vil) kjempe.rot.visible = true;
 
+    if (erLek) { settLek(skifte); L.forEach(a => a.ny = false); return smating(); }
     if (fase === 'lobby') {
       sett3([0, 5.6, 21], [0, 4.1, 0], 38, 1.6); modus('dans');
       const s = skrift('Julekampen', .3); s.userData.fast = [-.36, .7, .56]; cam.add(s); skrifter.push(s);
@@ -266,13 +288,13 @@ export function lagScene(vert, { former, fjern, giOpp, kvalitet }) {
   function smating() { // det som kan endre seg midt i en scene
     const L = liste();
     if (S.fase === 'lobby') { L.forEach(a => a.sk.modus = 'dans'); rekker(L, { z: 5, dz: -1.7, dx: 1.75, bredde: 9.6, x: -2.1, maksPer: 7 }); }
-    const ber = ['spor', 'stem', 'innsats'].includes(S.fase) && !['slede', 'lys'].includes(S.type), s = S.fase === 'stilling' || S.fase === 'slutt';
+    const ber = ['spor', 'stem', 'innsats'].includes(S.fase) && !['slede', 'lys'].includes(S.type) && !lek, s = S.fase === 'stilling' || S.fase === 'slutt';
     const gjett = S.type === 'naermest' && S.fasit ? Object.fromEntries(S.fasit.rekke) : null;
     const vinner = Math.max(...L.map(a => a.p.poeng));
     for (const a of L) {
       if (ber && !(S.type === 'lykke' && !S.spor.inne.includes(a.p.pid))) a.sk.modus = a.p.svart ? 'svart' : 'ro';
       a.ring.visible = ber && a.p.svart;
-      settSkilt(a, s && (L.length <= 12 || pall.some(p => p.a === a)) ? [a.p.navn, nb(a.p.poeng)] : S.fase === 'fasit' && avslort && gjett ? [a.p.navn, a.p.pid in gjett ? (S.spor.enhet ? nb(gjett[a.p.pid]) : String(gjett[a.p.pid])) : '–'] : S.fase === 'fasit' && avslort && a.p.pluss ? [a.p.navn, (a.p.pluss > 0 ? '+' : '') + nb(a.p.pluss)] : [a.p.navn], s ? a.p.poeng === vinner : (avslort && !!gjett && a.p.pluss >= 1000));
+      settSkilt(a, lek && a.linjer ? a.linjer : s && (L.length <= 12 || pall.some(p => p.a === a)) ? [a.p.navn, nb(a.p.poeng)] : S.fase === 'fasit' && avslort && gjett ? [a.p.navn, a.p.pid in gjett ? (S.spor.enhet ? nb(gjett[a.p.pid]) : String(gjett[a.p.pid])) : '–'] : S.fase === 'fasit' && avslort && a.p.pluss ? [a.p.navn, (a.p.pluss > 0 ? '+' : '') + nb(a.p.pluss)] : [a.p.navn], s ? a.p.poeng === vinner : (avslort && !!gjett && a.p.pluss >= 1000));
     }
   }
   const glassGeo = new T.SphereGeometry(1, 32, 22), hetteGeo = smelt([del(new T.CylinderGeometry(.2, .24, .24, 14), '#ffc928', [0, 1.06, 0]), del(new T.TorusGeometry(.12, .035, 6, 14), '#ffc928', [0, 1.27, 0]), del(new T.CylinderGeometry(.012, .012, 9, 4), '#fff2c0', [0, 5.8, 0])]);
@@ -284,6 +306,7 @@ export function lagScene(vert, { former, fjern, giOpp, kvalitet }) {
   const til = V3(0, 0, 0); let skudd = 0, royk = 0;
   function steg(dt) {
     tid += dt; faseTid += dt; if (!S) return; V.steg(tid, dt); V.natt.value += (fest - V.natt.value) * Math.min(1, dt * 1.5);
+    if (lek) lek.o.steg?.(dt, tid, S);
     const iLoype = S.type === 'slede' && ['spor', 'fasit'].includes(S.fase);
     if (iLoype) {
       const u = klem(faseTid / (S.varighet / 1000)), topp = Math.max(1, ...Object.values(tapp)), leder = S.fase === 'spor' ? -3 + Math.min(1, u * 1.02) * (MAL - 6) : MAL + 1; let forst = -99;
@@ -295,11 +318,11 @@ export function lagScene(vert, { former, fjern, giOpp, kvalitet }) {
         if (S.fase === 'spor' && an > .05 && Math.random() < dt * 14) sprut(V3(a.lx - .9, .15, a.lz), 2, { farger: ['#ffffff', '#dfeaff'], fart: 1.6, opp: 1.8, liv: .6, tyngde: 6, str: .22, glod: 1 });
       }
       if (S.fase === 'spor') { bilde.p.x = forst + 9; bilde.l.x = forst - 4; }
-    } else for (const a of spillere.values()) { const s = a.sk.rot.scale.x; if (s !== 1) a.sk.rot.scale.setScalar(Math.min(1, s + dt * 3)); }
+    } else for (const a of spillere.values()) { const s = a.sk.rot.scale.x; const m = a.skala ?? 1; if (s !== m) a.sk.rot.scale.setScalar(s < m ? Math.min(m, s + dt * 3) : Math.max(m, s - dt * 3)); }
 
     for (const p of pall) { const u = sprett(klem((faseTid - p.start) / .8)), h = Math.max(.01, p.h0 + (p.h - p.h0) * u); p.m.scale.y = h; p.t.position.y = h + .06; if (Math.hypot(p.a.sk.pos.x - p.m.position.x, p.a.sk.pos.z - p.m.position.z) < .9) p.a.sk.mal.y = p.a.sk.pos.y = h + .16; }
     if (!avslort && faseTid >= spenn(S)) {
-      avslort = true; slag = 1; ryst = Math.max(ryst, .35); smating(); if (!neste.apne) for (const a of spillere.values()) if (a.etter) a.sk.modus = a.etter;
+      avslort = true; lek?.o.avslor?.(S); slag = 1; ryst = Math.max(ryst, .35); smating(); if (!neste.apne) for (const a of spillere.values()) if (a.etter) a.sk.modus = a.etter;
       for (const [id, l] of Object.entries(S.ekstra || {})) if (spillere.has(id) && l.some(e => e.t === 'gave')) { const m = new T.Group(), g = Math.floor(Math.random() * 4), b = new T.Mesh(deler['gave' + g], mat), k = new T.Mesh(deler['lokk' + g], mat); k.position.y = 2.5; m.add(b, k); m.scale.setScalar(.34); m.visible = false; midler.add(m); slipp.push({ m, a: spillere.get(id), t0: faseTid + 1 }); }
     }
     slipp = slipp.filter(q => { // overraskelsesgaven faller ned på spilleren og sprekker
@@ -319,14 +342,14 @@ export function lagScene(vert, { former, fjern, giOpp, kvalitet }) {
       for (const a of spillere.values()) if (a.kastes && a.kastes < tid) { a.kastes = 0; if (a.sk.modus === 'skrem') a.sk.modus = 'ro'; }
     }
     if (kull.rot.visible) { const u = sprett(klem((faseTid - spenn(S)) / .6)); { const v = klem((faseTid - spenn(S)) / .7); kull.mal.set(-.3, (1 - v) * 2 + Math.sin(v * Math.PI) * 2.4, -3 + 2.9 * v); } kull.pos.copy(kull.mal); kull.modus = 'skrem'; kull.steg(tid, dt); kull.rot.position.y += Math.sin(tid * 20) * .05; }
-    for (const a of spillere.values()) if ((a.p.rekke || 0) >= 3 && ['spor', 'fasit', 'stilling'].includes(S.fase) && !['slede', 'lys'].includes(S.type) && Math.random() < dt * Math.min(30, 9 + a.p.rekke * 3)) sprut(V3(a.sk.pos.x, a.sk.pos.y + .15, a.sk.pos.z - .15), 2, { farger: ['#ff6a1e', '#ffb02e', '#ffe27a'], fart: .5, opp: 2, liv: .8, tyngde: -2, str: .3, glod: 1.9, spre: 1 }); // på rad: det brenner under føttene
+    for (const a of spillere.values()) if ((a.p.rekke || 0) >= 3 && ['spor', 'fasit', 'stilling'].includes(S.fase) && !['slede', 'lys'].includes(S.type) && !lek && Math.random() < dt * Math.min(30, 9 + a.p.rekke * 3)) sprut(V3(a.sk.pos.x, a.sk.pos.y + .15, a.sk.pos.z - .15), 2, { farger: ['#ff6a1e', '#ffb02e', '#ffe27a'], fart: .5, opp: 2, liv: .8, tyngde: -2, str: .3, glod: 1.9, spre: 1 }); // på rad: det brenner under føttene
     if (S.gull && ['spor', 'fasit'].includes(S.fase) && Math.random() < dt * 26) sprut(V3((Math.random() - .5) * 24, 11, -3 + Math.random() * 5), 1, { farger: ['#ffc928', '#fff2c0'], fart: .5, opp: 0, liv: 4.5, tyngde: 1.1, str: .24, glod: 2.2 });
-    if (S.fase === 'stilling' || S.fase === 'slutt') {} else for (const a of spillere.values()) if (!iLoype) a.sk.mal.y = 0;
+    if (S.fase === 'stilling' || S.fase === 'slutt' || lek) {} else for (const a of spillere.values()) if (!iLoype) a.sk.mal.y = 0;
 
     for (const a of spillere.values()) {
       const { sk } = a; sk.steg(tid, dt); a.ring.position.set(sk.pos.x, sk.pos.y + .06, sk.pos.z);
       const naer = kp.distanceTo(sk.pos), st = klem(naer / 17, .75, 1.35) * (spillere.size > 12 && !pall.length ? .8 : 1);
-      if (a.skilt) { const c = a.skilt.material.map.image; a.skilt.position.set(sk.pos.x, sk.pos.y + (2.45 + (c.height > 100 ? .42 : 0)) * sk.rot.scale.x + sk.fall + (sk.hoyde || 0) + (a.loft || 0), sk.pos.z); a.skilt.scale.set(c.width / 84 * .5 * st, c.height / 84 * .5 * st, 1); a.skilt.material.opacity = a.p.på ? 1 : .4; }
+      if (a.skilt) { const c = a.skilt.material.map.image; a.skilt.position.set(sk.pos.x, sk.pos.y + (2.45 + (c.height > 100 ? .42 : 0)) * sk.rot.scale.x + sk.fall + (sk.hoyde || 0) + (a.loft || 0), sk.pos.z); a.skilt.scale.set(c.width / 84 * .5 * st, c.height / 84 * .5 * st, 1); a.skilt.material.opacity = a.p.på ? 1 : .4; if (lek) { sk.rot.visible = !a.skjul; a.skilt.visible = !a.skjul && a.visSkilt !== false; } else a.skilt.visible = true; }
     }
     verdt.mal.x = verdt.vil ? verdt.mal.x : -34; verdt.steg(tid, dt); verdt.rot.visible = verdt.vil || verdt.pos.x > -28;
     if (kjempe.rot.visible) { const m = kjempe.vil ? -15 : -75; kjempe.rot.position.set(33, kjempe.rot.position.y || -75, -78); kjempe.y = (kjempe.y ?? -75) + (m - (kjempe.y ?? -75)) * Math.min(1, dt * .9); kjempe.vend = -.42; kjempe.modus = S.fase === 'fasit' ? 'jubel' : 'ro'; kjempe.mal.set(33, kjempe.y, -78); kjempe.pos.copy(kjempe.mal); kjempe.steg(tid * .45, dt * .45); if (!kjempe.vil && kjempe.y < -70) kjempe.rot.visible = false; }
@@ -353,6 +376,7 @@ export function lagScene(vert, { former, fjern, giOpp, kvalitet }) {
     skrifter.forEach(g => { stegSkrift(g); const f = g.userData.fast; if (f) { const z = 9, h = Math.tan(cam.fov * Math.PI / 360) * z, b = h * cam.aspect, k = Math.min(b * 2 * f[2] / g.userData.w, h * .34); g.scale.setScalar(k); g.position.set((-.86 + f[2]) * b, f[1] * h - k * .2, -z); g.rotation.set(.06, .1 + Math.sin(tid * .5) * .05, 0); } if (g.userData.snurr) g.rotation.y = Math.sin(tid * .9) * .6; });
     til.set(kl.x, 0, kl.z); mane.position.set(kl.x - 16, 34, kl.z + 22); mane.target.position.copy(til); front.position.set(kl.x + 9, 9, kl.z + 24); front.target.position.copy(til);
     const vedBal = Math.abs(kl.x - BAL.x) < 20; varm.position.set(vedBal ? BAL.x : kl.x, vedBal ? 2.6 : 9, vedBal ? BAL.z : kl.z + 1); varm.intensity = vedBal ? 70 + Math.sin(tid * 11) * 10 + Math.sin(tid * 17) * 7 : 330; varm.color.set(vedBal ? '#ff8a30' : '#ffbe72'); front.intensity = vedBal ? .2 : iLoype ? 1.3 : 1.05; himmellys.intensity = vedBal ? .42 : .62; mane.intensity = vedBal ? .6 : 1.05; if (S.gull) varm.color.set('#ffc23a'); if (kull.rot.visible || (lysSpill && lysS === 'snudd' && S.fase === 'spor')) { varm.color.set('#ff2a1a'); varm.intensity = 260; front.intensity = .7; }
+    if (lek?.o.lys) { const l = lek.o.lys; for (const [n, o] of Object.entries({ himmel: himmellys, mane, front, varm })) if (l[n] != null) o.intensity = l[n]; if (l.varmFarge) varm.color.set(l.varmFarge); if (l.varmPos) varm.position.set(...l.varmPos); }
     stegP(dt);
   }
   r.info.autoReset = false;
@@ -378,5 +402,5 @@ export function lagScene(vert, { former, fjern, giOpp, kvalitet }) {
   const stråle = new T.Raycaster(), mus = new T.Vector2();
   r.domElement.addEventListener('click', e => { if (S?.fase !== 'lobby') return; mus.set(e.clientX / B * 2 - 1, 1 - e.clientY / H * 2); stråle.setFromCamera(mus, cam); const t = stråle.intersectObjects(liste().map(a => a.sk.rot))[0]; if (t) fjern(t.object.userData.pid); });
   sett3([0, 5.6, 21], [0, 4.1, 0]); storrelse(); addEventListener('resize', storrelse);
-  return { vis: sett, tapp: t => { tapp = t; }, lys: lysNytt, start: () => { sist = performance.now(); raf = requestAnimationFrame(lokke); }, stopp, spol: (sek, tegnNaa = true) => { for (let i = 0; i < sek * 60; i++) steg(1 / 60); if (tegnNaa) tegn(); }, info: () => ({ kall: r.info.render.calls, trekanter: r.info.render.triangles, niva }) };
+  return { vis: sett, tapp: t => { tapp = t; }, lys: lysNytt, lek: m => { if (lek && S.fase === 'spor') lek.o.ramme?.(m, S); }, start: () => { sist = performance.now(); raf = requestAnimationFrame(lokke); }, stopp, spol: (sek, tegnNaa = true) => { for (let i = 0; i < sek * 60; i++) steg(1 / 60); if (tegnNaa) tegn(); }, info: () => ({ kall: r.info.render.calls, trekanter: r.info.render.triangles, niva }) };
 }

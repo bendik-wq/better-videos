@@ -49,6 +49,7 @@ export function tenk(rest) {
   neste();
 }
 export const lyd = {
+  klokke, stoy, glid, // byggeklosser for lekene
   virvel: s => { const n = Math.round(s * 22); for (let i = 0; i < n; i++) stoy({ t: i / 22, l: .07, f: 260 + i * 6, v: .10 + .28 * (i / n) ** 2, q: .8 }); },
   smell: () => { stoy({ l: .9, f: 5200, til: 300, v: .32, type: 'lowpass' }); glid(48, 24, { l: .5, v: .5, type: 'sine' }); },
   stas: i => [0, 4, 7, 12].forEach((d, k) => klokke(76 + Math.min(i, 7) * 2 + d, k * .05, .7, .15)),

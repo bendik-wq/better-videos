@@ -1,6 +1,11 @@
 import { DurableObject } from 'cloudflare:workers';
 import filer from './filer.gen.js';
+import LEKER from './leker.gen.js';
+import { Motor, lekSpor } from './motor.js';
 import { BANK, PLANER, RUNDER, POTT, FARE } from './innhold.js';
+
+const LEK = Object.fromEntries(LEKER.map(l => [l.id, l]));
+for (const l of LEKER) { RUNDER[l.id] = l; BANK[l.id] = Array.from({ length: l.antall || 1 }, () => ['']); }
 
 const BOKSTAVER = 'BDFGHJKLMNPRSTVX';
 const MAKS_SPILLERE = 40;
@@ -53,7 +58,7 @@ export class Rom extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     this.sisteTapp = 0;
-    ctx.blockConcurrencyWhile(async () => { this.S = await ctx.storage.get('S'); });
+    ctx.blockConcurrencyWhile(async () => { this.S = await ctx.storage.get('S'); if (this.S?.fase === 'spor' && LEK[this.type] && this.S.lek) this.startLek(); }); // rommet kan ha blitt flyttet midt i en lek
   }
 
   async opprett(kode) {
@@ -80,7 +85,7 @@ export class Rom extends DurableObject {
   }
 
   async webSocketMessage(ws, rå) {
-    if (!this.S || typeof rå !== 'string' || rå.length > 1000) return;
+    if (!this.S || typeof rå !== 'string' || rå.length > 4000) return;
     let m; try { m = JSON.parse(rå); } catch { return; }
     if (!m || typeof m !== 'object') return;
     const a = ws.deserializeAttachment();
@@ -90,6 +95,7 @@ export class Rom extends DurableObject {
     if (!p) return;
     if (m.t === 'tapp') return this.tapp(a.pid, m);
     if (m.t === 'hold') return this.hold(a.pid, !!m.v);
+    if (m.t === 'lek') return this.motor?.inn(a.pid, m.v);
     if (m.t === 'svar') return this.svar(ws, a.pid, m.v);
   }
   async webSocketClose(ws) { const pid = (ws.deserializeAttachment() || {}).pid; if (pid) this.hold(pid, false); try { ws.close(); } catch {} if (this.S) this.sendAlle(ws); }
@@ -137,7 +143,7 @@ export class Rom extends DurableObject {
   }
 
   trekk(type, antall) {
-    if (['husk', 'lykke', 'snoball'].includes(type)) return Array.from({ length: antall }, (_, i) => i); // disse trappes opp i fast rekkefølge
+    if (['husk', 'lykke', 'snoball'].includes(type) || LEK[type]) return Array.from({ length: antall }, (_, i) => i); // disse trappes opp i fast rekkefølge
     const bank = BANK[type], brukt = this.S.brukt[type] ||= [];
     let ledig = bank.map((_, i) => i).filter(i => !brukt.includes(i));
     if (ledig.length < antall) { brukt.length = 0; ledig = bank.map((_, i) => i); }
@@ -153,11 +159,12 @@ export class Rom extends DurableObject {
     const S = this.S, type = this.type;
     S.fase = fase;
     let sek = PAUSE_ETTER[fase];
-    if (fase === 'spor') sek = type === 'husk' ? this.visTid / 1000 + 3 + this.rad[1] * 1.3 : RUNDER[type].tid;
-    if (fase === 'fasit') sek = { bloff: 16, lykke: 6.5, snoball: 8 }[type] || 10;
+    if (fase === 'spor') sek = type === 'husk' ? this.visTid / 1000 + 3 + this.rad[1] * 1.3 : typeof RUNDER[type].tid === 'function' ? RUNDER[type].tid(this.motor.k) : RUNDER[type].tid;
+    if (fase === 'fasit') sek = LEK[type]?.fasitTid || { bloff: 16, lykke: 6.5, snoball: 8 }[type] || 10;
     S.varighet = sek ? sek * 1000 : 0;
     S.frist = sek ? Date.now() + S.varighet : 0;
     if (fase === 'spor' && type === 'lys') this.startLys();
+    if (fase === 'spor' && LEK[type]) this.startLek();
     await this.lagre();
     this.sendAlle();
   }
@@ -191,8 +198,19 @@ export class Rom extends DurableObject {
     if (type === 'quiz' || type === 'finale') { S.valg = stokk(rad.slice(1)); S.riktig = S.valg.indexOf(rad[1]); }
     if (type === 'flertall') S.valg = rad.slice(1);
     if (type === 'sant') { S.valg = ['Sant', 'Tull']; S.riktig = rad[1] ? 0 : 1; }
+    S.lek = S.lekMed = null; this.motor?.stopp(); this.motor = null;
+    if (LEK[type]) { this.motor = this.nyMotor(); this.motor.forbered(); }
     return this.tilFase('spor');
   }
+  nyMotor() {
+    const alle = f => { for (const ws of this.ctx.getWebSockets()) f(ws, ws.deserializeAttachment() || {}); };
+    return new Motor(LEK[this.type], {
+      S: () => this.S, tilkoblet: () => this.tilkoblet(), oppdater: () => this.sendAlle(), ferdig: () => this.neste(), lagre: () => this.ctx.storage.put('S', this.S),
+      tilTv: o => { const t = JSON.stringify(o); alle((ws, a) => a.tv && this.trygt(ws, t)); },
+      tilMobil: (pid, o) => { const t = JSON.stringify(o); alle((ws, a) => a.pid === pid && this.trygt(ws, t)); },
+    }, this.S.q, this.S.plan[this.S.r].sp.length);
+  }
+  startLek() { this.motor ||= this.nyMotor(); this.motor.start(); }
 
   tilStemming() {
     const S = this.S, [, sannhet, , hus] = this.rad, valg = [{ tekst: sannhet, sann: true, av: [] }];
@@ -207,7 +225,7 @@ export class Rom extends DurableObject {
 
   async svar(ws, pid, v) {
     const S = this.S, type = this.type;
-    if (S.pause || !['spor', 'stem', 'innsats'].includes(S.fase) || type === 'slede' || type === 'lys') return;
+    if (S.pause || !['spor', 'stem', 'innsats'].includes(S.fase) || type === 'slede' || type === 'lys' || (LEK[type] && S.fase === 'spor')) return;
     if (S.svar[pid] && S.fase !== 'innsats') return;
     const brukt = S.fase === 'spor' ? Date.now() - (S.frist - S.varighet) : 0;
     const heltall = n => Number.isInteger(v) && v >= 0 && v < n;
@@ -291,7 +309,7 @@ export class Rom extends DurableObject {
   // Belønninger oppå poengene: gull, rekker, raskest, medvind og overraskelsesgaver.
   belonn(gi, svar) {
     const S = this.S, type = this.type, sp = S.spillere, ekstra = S.ekstra = {}, legg = (p, t, v, n) => { (ekstra[p] ||= []).push({ t, v, n }); gi[p] += v; };
-    if (!['quiz', 'sant', 'emoji', 'flertall', 'naermest', 'husk'].includes(type)) return;
+    if (!['quiz', 'sant', 'emoji', 'flertall', 'naermest', 'husk'].includes(type) && !LEK[type]) return;
     const vinnere = Object.keys(gi).filter(p => gi[p] >= 500 && sp[p]), kunnskap = ['quiz', 'sant', 'emoji'].includes(type), rang = Object.keys(sp).sort((a, b) => sp[a].poeng - sp[b].poeng);
     if (S.gull) for (const p of Object.keys(gi)) if (gi[p] > 0) legg(p, 'gull', gi[p]);
     if (kunnskap) for (const p of Object.keys(sp)) {
@@ -314,7 +332,8 @@ export class Rom extends DurableObject {
     let fasit = {};
     const plassFor = p => 1 + alle.filter(q => S.spillere[q].poeng > S.spillere[p].poeng).length;
     for (const p of alle) S.spillere[p].forPlass = plassFor(p);
-    if (type === 'lys') {
+    if (LEK[type]) { this.motor ||= this.nyMotor(); const f = this.motor.fasit(); this.motor = null; Object.assign(gi, f.gi); fasit = f.fasit; }
+    else if (type === 'lys') {
       const rekke = svar.filter(([, s]) => s.ferdig).sort((a, b) => a[1].ferdig - b[1].ferdig);
       for (const [p, s] of svar) gi[p] = s.ferdig ? 0 : Math.round(s.v * 40) * 10;
       rekke.forEach(([p], i) => gi[p] = [1000, 850, 750, 650][i] ?? 550);
@@ -392,6 +411,7 @@ export class Rom extends DurableObject {
       if (['spor', 'stem', 'fasit'].includes(S.fase)) {
         const r = this.rad;
         ut.spor = { tekst: r[0], valg: S.valg };
+        if (LEK[type]) ut.spor = lekSpor(LEK[type], S);
         if (type === 'emoji') { ut.spor.kategori = r[1]; ut.spor.maske = r[2].replace(/[\p{L}\d]/gu, '_'); }
         if (type === 'naermest') ut.spor.enhet = r[2];
         if (S.gull) ut.gull = true;

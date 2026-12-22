@@ -78,4 +78,4 @@ export const formSvg = i => `<svg xmlns="http://www.w3.org/2000/svg" width="240"
 
 // Hvor lenge TV, 3D-scene og mobil holder på svaret før det avsløres. Alle tre regner likt, så gledeshoppet kommer samtidig.
 export const kastTid = (i, n) => .6 + i * Math.min(.5, 3.2 / Math.max(1, n));
-export const spenn = S => S.fase !== 'fasit' ? 0 : S.type === 'snoball' ? kastTid(S.fasit.kast.length - 1, S.fasit.kast.length) + .9 : { quiz: 1.4, sant: 1.2, flertall: 1.4, finale: 2.8, bloff: 1.8, naermest: 1, lykke: 2.1, husk: 1.1 }[S.type] || 0;
+export const spenn = S => S.fase !== 'fasit' ? 0 : S.type === 'snoball' ? kastTid(S.fasit.kast.length - 1, S.fasit.kast.length) + .9 : (S.spor?.spenn ?? { quiz: 1.4, sant: 1.2, flertall: 1.4, finale: 2.8, bloff: 1.8, naermest: 1, lykke: 2.1, husk: 1.1 }[S.type]) || 0;

@@ -3,7 +3,7 @@
   "main": "src/worker.js",
   "compatibility_date": "2026-09-01",
   "workers_dev": true,
-  "build": { "command": "node bygg.mjs", "watch_dir": ["public", "scene"] },
+  "build": { "command": "node bygg.mjs", "watch_dir": ["public", "scene", "leker"] },
   "durable_objects": { "bindings": [{ "name": "ROM", "class_name": "Rom" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Rom"] }]
 }

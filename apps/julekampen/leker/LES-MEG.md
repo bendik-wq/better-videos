@@ -1,0 +1,119 @@
+# Lekene i Julekampen
+
+Hver lek er en mappe `leker/<id>/` som kobles til av seg selv når den har en `server.js`. **Rør bare din egen mappe.** Se `leker/isflak/` for et ferdig eksempel som bruker nesten alt.
+
+Julekampen: TV-en er scenen (3D, med 2D som reserve), mobilen er kontrollen, og serveren (Cloudflare Durable Object) bestemmer alt. 2 til 40 spillere, vanligvis 5 til 12. Besteforeldre og barn skal skjønne leken på fem sekunder.
+
+## Filer
+
+| Fil | Innhold |
+|---|---|
+| `server.js` | Reglene. Ren JavaScript uten import av nettleser- eller Node-ting. |
+| `mobil.js`, `mobil.css` | Kontrollen på mobilen. |
+| `tv.js`, `tv.css` | Tekst, lyd og 2D-utgaven på TV-en. |
+| `scene.js` | 3D-utgaven. |
+| `test.js` | Robotene som spiller leken på prøvebenken. |
+| `modell.py`, `modell.glb` | Valgfritt: egne modeller bygget i Blender. |
+
+Alle CSS-velgere må begynne med `.lek-<id>`. Ingen nye pakker, ingen nettadresser, ingen `localStorage`.
+
+## server.js
+
+```js
+export default {
+  id, navn, regel,            // navn: under 22 tegn (kun bokstavene i norsk alfabet, tall, mellomrom og ! ? . , -). regel: én eller to korte setninger, under 120 tegn
+  tid: 45,                    // sekunder, eller k => sekunder
+  fasitTid: 9,                // sekunder resultatet står
+  spenn: 0,                   // sekunder trommevirvel før svaret avsløres (0 når alle allerede har sett hvem som vant)
+  antall: 1,                  // antall omganger. k.q er 0, 1, 2 … Øk vanskeligheten etter k.q
+  minSpillere: 2, hz: 10,     // tikk i sekundet, 5 til 15
+  mobilHver: 2,               // send til mobilene hvert n-te tikk
+  start(k) → L,               // tilstanden. MÅ tåle JSON.stringify/parse når som helst (ingen Map, Set, undefined, Infinity, funksjoner, delte referanser)
+  apent(L) → {},              // det alle får vite ved start og ved ny tilkobling: S.spor.lek på TV og mobil. ALDRI hemmeligheter
+  inn(k, L, pid, v, t),       // det mobilen sendte med hj.send(v). STOL ALDRI PÅ v: den kan være hva som helst (null, NaN, enorme tall, feil type)
+  tikk(k, L, t, dt) → bool,   // t = ms siden start, dt = ms siden sist. Returner true når leken er over. Fristen avslutter også
+  tv(k, L, t) → {},           // sendes til TV-en hvert tikk som m, med m.t og m.h (hendelser) lagt til. Under 9000 tegn med 40 spillere, helst under 3000. Rund av tallene
+  mobil(k, L, pid, t) → {} | null, // sendes til én mobil. Her kan spillerens egne hemmeligheter være med. Under 2500 tegn
+  fasit(k, L) → { gi: { pid: poeng }, ...synlig }, // gi er poengene. Resten blir S.fasit på TV og mobil
+};
+```
+
+`k`: `pids` (de som er med og ikke er fjernet, kan krympe underveis), `spiller(pid)` → `{navn, fig, poeng}`, `paa(pid)` tilkoblet?, `tilfeldig(n)` heltall 0..n-1, `rnd()` 0..1, `stokk(liste)`, `q`, `antall`, `hendelse({t:'type', …})` sendes én gang til TV-en i `m.h`, `til(pid, {…})` engangsmelding til én mobil (kommer som `m.h`), `svart(pid)` merker at spilleren er ferdig, `alleSvart()` alle tilkoblede er ferdige, `ikkeSvart()` nullstiller, `apentEndret()` sender `apent(L)` på nytt til alle.
+
+Regler for poeng: den beste i en omgang får omtrent 1000, en middels spiller 300 til 600, den svakeste litt for innsatsen. Aldri over 1500 eller under -1000 per omgang. Mange omganger → færre poeng i hver. Klart sterkere spillere skal klart oftere vinne, men de svake skal ha det gøy og få noe.
+
+Regler ellers: serveren avgjør alt. Mobilen skal ikke kunne jukse ved å sende oftere (motoren slipper gjennom 40 meldinger i sekundet) eller ved å påstå resultater. Den som blir slått ut, må ha noe morsomt å gjøre. Den som mister forbindelsen eller aldri rører mobilen, må aldri stoppe leken. Alle `pid` kan forsvinne når som helst. Spillernavn er skrevet av brukere: alltid `hj.esc()` i HTML.
+
+## mobil.js
+
+```js
+export default {
+  start(rot, S, hj) { rot.innerHTML = …; return { ramme(m) {…}, slutt() {…} }; }, // rot fyller skjermen under tidslinja
+  resultat(S, hj) → { tittel, under },   // tekst på resultatskjermen, begge kan utelates
+};
+```
+
+`start` kalles på nytt hvis mobilen kobler til igjen, så hent tilstanden fra første `ramme`. `hj`: `esc tall figur(fig) form(0-3) jeg meg(=pid) S spiller(pid) tid()` (ms siden start) `send(v)` (nå, viktige ting) `jevnt(v)` (bevegelser: bare nyeste, 12 i sekundet) `spak(el, (x,y)=>…)` (ferdig styrespak) `vibrer(mønster) regn(antall)` (konfetti) `rolig`.
+Mobilen er 390×780 og ned til 340×560. Trykkflater minst 48 px, `touch-action:none` på flater man drar på, `pointerdown` i stedet for `click` når tempo teller. Folk ser på TV-en: gi svar med vibrasjon og store farger. Fargene er `--rod --natt --natt2 --gul --blekk --v0…--v3`, og overskriftene bruker `var(--tittel)`.
+
+## tv.js
+
+```js
+export default {
+  musikk: 'fort',             // 'fort' (standard), 'rolig', 'tenk' eller false
+  spor(S, hj) → { topp, ned }, // HTML over og under selve leken. topp starter med <h2>. Bruk class="pille" på andre tekster
+  klar(el, S, hj),            // valgfri, kalles når HTML-en er på plass
+  ramme(m, S, hj),            // hvert tikk: oppdater teksten og spill lyd fra m.h. Brukes både i 2D og 3D
+  tegn2d(c, W, H, m, S, hj, dt, siden), // tegner 2D-utgaven på en flate, 60 ganger i sekundet. m er siste melding (null i fasiten hvis siden ble lastet på nytt)
+  forhand(S, hj),             // valgfri, vises under trommevirvelen (når spenn > 0)
+  fasit(S, hj) → { topp, ned },
+};
+```
+
+`hj`: `esc tall figur form ikon(fig)` (bilde til drawImage) `fs(pids)` → spillere, `spiller(pid) q(velger) minne` (eget objekt som tømmes hver omgang) `om(sekunder, fn)` `stas(html, klasse)` (kort melding til venstre, klasser: gave rekke brutt treff) `lapper(spillere, tekst)` `beste()` `tre` (er 3D på?) `lyd` (se `public/lyd.js`: ferdige lyder og byggeklossene `lyd.klokke(tone,t,lengde,styrke,type)`, `lyd.stoy({t,l,f,til,q,v,type})`, `lyd.glid(fra,til,{t,l,v,type})`). Lag egne lyder som passer leken, men maks noen få i sekundet.
+2D-utgaven er reserven for svake TV-er. Den må være fullt spillbar og pen, men trenger ikke være overdådig.
+
+## scene.js
+
+```js
+export default (k, S) => {   // kalles når omgangen starter, eller i fasiten hvis TV-en ble lastet på nytt
+  // bygg rekvisitter og legg dem i k.gruppe (ryddes og frigjøres av seg selv)
+  return { spor(S, skifte), ramme(m, S), steg(dt, tid, S), fasit(S, skifte), avslor(S), rydd(), lys: {…} };
+};
+```
+
+Alt i `return` er valgfritt. `ramme` kommer 5 til 15 ganger i sekundet, `steg` kjøres hvert bilde: flytt ting mykt i `steg` med `k.mot(fra, til, dt, fart)`. `avslor` kalles når trommevirvelen er ferdig (`spenn`), så ikke røp svaret i `fasit` før det. `lys` kan overstyre `{ himmel:.62, mane:1.05, front:1.05, varm:330, varmFarge, varmPos }` og kan endres underveis.
+
+`k`: `T` (three 0.180) `V3 mat del smelt deler ut stjerneGeo gruppe spillere` (Map pid → a) `liste() rekker(liste,{z,dx,dz,x,bredde,vend,maksPer}) modus(navn|fn) kamera([x,y,z],[mot],fov,treghet) klippTil()` (hopp rett dit) `halvB(z)` (halve bildebredden ved dybde z) `aspekt sprut(punkt,antall,{farger,fart,opp,liv,tyngde,str,glod,spre,brems}) konfetti(punkt,antall) rist(0-1.6) slag(0-1) fest(1) tittel(tekst,{x,y,z,maksB,maksH}) skrift(tekst)` + `stegSkrift(g)` (3D-bokstaver) `skilt([linjer], gull)` (navneskilt-sprite) `hoyde(x,z) LOYPE MAL BAL tid faseTid kvalitet` (0 best, 2 svakest: dropp pynt på 2) `rolig` (mindre risting og blinking) `klem sprett mot`.
+
+Spilleren `a`: `a.p` (navn, fig, poeng, pluss, pid), `a.sk` figuren med `pos`, `mal` (går dit selv), `vend` (retning når den står), `fart`, `modus` (`ro jubel trist dans svart dra dukk skrem prat`), `hoppOpp(fart)`, `rot` (gruppen), `fall`, `trykk`. En figur er ca. 2 høy og 1,2 bred. `a.skala`, `a.skjul`, `a.visSkilt`, `a.linjer = ['navn','tekst']` styrer størrelse, synlighet og skilt. Vil du at figuren skal flyttes uten å gå, sett både `pos` og `mal`. Alt på `a` nullstilles etterpå.
+
+Steder (y er opp, kameraet ser vanligvis mot -z): torget er en rund isflate med radius 13,4 i origo med det store juletreet på z=-27. Løypa går langs x fra -27 til 177 på z=LOYPE (90), 15 bred. Bålplassen er ved BAL (-70, 20). Snøterrenget slutter ved z=160: utenfor det er det tomt, så der kan du bygge din egen verden med eget gulv (isflak-leken ligger ved 60,236). Bruk et sted som ikke skjuler leken bak trær og hytter.
+
+`mat` er ett felles materiale med hjørnefarger: bygg geometri med `del(geometri, '#farge', [pos], skala, [rot], glod)` og slå sammen med `smelt([...])`. `glod` over 1 lyser (glødeeffekten slår inn over 1). Mange like ting → `InstancedMesh`. Lag alt én gang ved start, ikke per bilde. Egne shadere må ha `k.ut(fragmentShader)`. Hele leken bør ligge under 120 tegnekall og 300 000 trekanter utover verden. Sett `castShadow`/`receiveShadow`.
+
+## Modeller fra Blender
+
+Ting som er store på skjermen skal lages i Blender. `modell.py` har `def bygg(L): … return [objekter]` der `L` er `modeller/lag.py` (les den og se hvordan `landsby()` bruker `L.objekt L.mal L.endre L.slaa L.ao L.b`). Blender har z opp. Hvert objekt heter `<id>_noe`, får hjørnefarger med `L.mal` og bakt skygge med `L.ao`, og dukker opp som `k.deler.<id>_noe` (geometri) til bruk med `mat`. Mykt og leketøysaktig: avrundede kanter (BEVEL, SUBSURF), under 15 000 trekanter per objekt, hele fila under 250 kB. Bygg med `node leker/benk.mjs modell <id>`.
+
+## test.js
+
+```js
+export default {
+  bot({ pid, i, m, h, info, minne, t, flink, tilfeldig, pids, tv }) → [v, …], // det mobilen ville sendt i dette tikket. flink er 0-1
+  stunder: [3000, 12000],     // når det skal tas bilder (ms). Kan utelates
+  sjekk({ rom, S, gi, n, nr, ok, flink }), // egne krav: ok(betingelse, 'hva som er galt'). nr 0-1 vanlig spill, 2 ingen gjør noe, 3-4 juks og frakobling, 5 alle har 0 poeng
+};
+```
+
+## Prøvebenken (fra `apps/julekampen`)
+
+- `node leker/benk.mjs logikk <id>`: noen sekunder. Hastigheter, juks, frakobling, størrelser, poengfordeling.
+- `node leker/benk.mjs bilder <id> 7 3d` og `… 7 2d` og `… 24 3d`: ett halvt minutt. Legg til et fjerde argument for egen bildemappe. `KVALITET=0` slår på glød og speiling, `Q=2` tar tredje omgang, `MEG=3` velger hvilken spiller mobilen er. Se på `ark-tv.png` og `ark-mobil.png`.
+- `node leker/benk.mjs modell <id>`: bygger modellene.
+
+To tunge jobber kjører om gangen på maskinen, så kommandoen kan vente litt på tur. Aldri start egne nettlesere, servere eller Blender utenom benken.
+
+## Språk og smak
+
+Alt spillerne ser er på godt, muntert og riktig norsk bokmål. Ingen engelske ord, ingen utropstegn etter hver setning, ingen andres figurer, merkenavn, låter eller replikker (bare melodier som er fri, som «Jingle Bells»). Kode og kommentarer på norsk som i resten av prosjektet. Skriv tett, men lesbart.

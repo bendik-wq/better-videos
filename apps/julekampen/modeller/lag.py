@@ -275,7 +275,8 @@ def lyskart():
     # Lett støyfjerning, og så gammakoding med rom for sterkt lys (1.0 i bildet = 3.0 i styrke)
     p = np.pad(px, ((1, 1), (1, 1), (0, 0)), 'edge'); px = sum(p[1 + a:1337 + a, 1 + c:2049 + c] * (4 if a == c == 0 else 2 if a * c == 0 else 1) for a in (-1, 0, 1) for c in (-1, 0, 1)) / 16
     print('lys', px.mean((0, 1)), np.percentile(px, [50, 95, 99.5]), flush=True); np.save('.gen/lyskart.npy', np.clip(px / 3, 0, 1) ** (1 / 2.2))
-{'figurer': figurer, 'landsby': landsby, 'lyskart': lyskart}[sys.argv[1]]()
-if sys.argv[1] == 'lyskart':
-    import os; from PIL import Image; os.makedirs('modeller/ut', exist_ok=True)
-    Image.fromarray((np.load('.gen/lyskart.npy') * 255 + .5).astype(np.uint8)).save('modeller/ut/lyskart.webp', quality=86)
+if __name__ == '__main__':
+    {'figurer': figurer, 'landsby': landsby, 'lyskart': lyskart}[sys.argv[1]]()
+    if sys.argv[1] == 'lyskart':
+        import os; from PIL import Image; os.makedirs('modeller/ut', exist_ok=True)
+        Image.fromarray((np.load('.gen/lyskart.npy') * 255 + .5).astype(np.uint8)).save('modeller/ut/lyskart.webp', quality=86)

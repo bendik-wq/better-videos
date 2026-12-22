@@ -100,3 +100,9 @@ body.stopp::before{content:"";position:fixed;inset:0;z-index:2;pointer-events:no
 @media(prefers-reduced-motion:reduce){.spent .boks,.spent .form{animation:none}.stas{animation:none}}
 .over{display:grid;gap:.8rem;justify-items:center;text-align:center}body.tre .over>h2{justify-self:center;background:#10143cdd;border-radius:1.2rem;padding:.7rem 1.6rem;font-size:2.6rem}
 body.tre .ned .lapper.i2d{display:none}
+
+/* Lekene: tekst øverst og nederst, og selve leken i midten */
+.lek{height:100%;grid-template-rows:auto minmax(0,1fr) auto;gap:.8rem!important;align-content:stretch!important}.lektopp,.lekned{display:grid;gap:.7rem;justify-items:center;text-align:center;min-height:0}.lektopp:empty,.lekned:empty{display:none}
+.lek h2{font-family:Figtree,system-ui,sans-serif;font-weight:800;line-height:1.15;font-size:2.6rem}body.tre .lek h2,body.tre .lek .pille{background:#10143cdd;border-radius:1.2rem;padding:.6rem 1.5rem}.lek .pille{font-size:1.6rem;font-weight:800}
+.lek2d{grid-row:2;width:100%;height:100%;border-radius:1.4rem;background:var(--natt)}.lekned{grid-row:3}body.tre .lek2d{display:none}body.tre .lek .lapper{display:flex}
+#app:has(>.lek){align-content:stretch;grid-template-rows:minmax(0,1fr)}.lek2d{min-height:0;contain:size}

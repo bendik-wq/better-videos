@@ -1,4 +1,4 @@
 node_modules/
 .wrangler/
-src/filer.gen.js
+src/*.gen.js
 .gen/

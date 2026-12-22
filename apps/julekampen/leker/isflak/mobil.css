@@ -1,0 +1,2 @@
+.lek-isflak h2{text-align:center;min-height:2.2em;display:grid;place-items:center}.lek-isflak.fare .spak{box-shadow:inset 0 0 0 7px var(--gul)}
+.lek-isflak .hakke{flex:1;min-height:260px;border-radius:32px;background:var(--v1);font-family:var(--tittel);font-size:36px;box-shadow:0 8px 0 #0005}.lek-isflak .hakke:disabled{background:var(--natt2);opacity:.7}
