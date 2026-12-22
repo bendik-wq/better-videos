@@ -1,0 +1,9 @@
+.lek-tau .tavler{display:flex;justify-content:space-between;align-items:end;width:100%;gap:1rem}
+.lek-tau .lagtavle{position:relative;display:flex;align-items:center;gap:.9rem;border-radius:1.2rem;padding:.45rem 1.3rem;box-shadow:0 .4rem 1.2rem #0006;color:#fff}
+.lek-tau .l0{background:#c91a34}.lek-tau .l1{background:#11763f}
+.lek-tau .lagtavle b{font:400 2.1rem var(--tittel)}
+.lek-tau .sj{display:flex;gap:.35rem}.lek-tau .sj i{width:2rem;height:2rem;background:#0004;clip-path:polygon(50% 0,63% 33%,98% 36%,71% 59%,80% 94%,50% 75%,20% 94%,29% 59%,2% 36%,37% 33%)}.lek-tau .sj i.pa{background:var(--gul);animation:sprett .5s}
+.lek-tau em{display:none}body:not(.tre) .lek-tau em{display:block;opacity:0;font:400 1.6rem var(--tittel);color:var(--gul)}
+.lek-tau .hiv{animation:tauhiv .5s}.lek-tau .hiv em{animation:tauem .9s}
+.lek-tau .rop{min-width:3.2em}.lek-tau .rop.hopp{animation:tauhiv .35s;color:var(--gul);font:400 3rem var(--tittel)}
+@keyframes tauhiv{35%{transform:scale(1.18)}}@keyframes tauem{15%,70%{opacity:1}}

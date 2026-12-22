@@ -1,0 +1,11 @@
+.lek-bjeller .lektopp h2{transition:opacity .6s}.lek-bjeller .lektopp h2.vekk{opacity:0}
+.lek-bjeller{position:relative}
+.lek-bjeller .topprekke{position:absolute;left:0;top:0;display:grid;gap:.35rem;justify-items:start;text-align:left}
+.lek-bjeller .topprekke div{display:flex;align-items:center;gap:.6rem;background:#10143cdd;border-radius:1rem;padding:.2rem .9rem .2rem .3rem;font-size:1.1rem;font-weight:800}
+.lek-bjeller .topprekke .fig{width:2rem;flex:none}.lek-bjeller .topprekke b{font:400 1.5rem/1 var(--tittel);color:var(--gul)}
+.lek-bjeller .topprekke .x3{background:linear-gradient(90deg,#c4260c,#f07a12)}.lek-bjeller .topprekke .x3 b{color:#fff}
+.lek-bjeller .kor{position:absolute;right:0;top:0;width:12.6rem;background:#10143cdd;border-radius:1rem;padding:.6rem 1rem .8rem;font-size:1.25rem;font-weight:800;text-align:left}
+.lek-bjeller .kor u{display:block;text-decoration:none;height:1.3rem;border-radius:9rem;background:#ffffff22;overflow:hidden;margin-top:.4rem}
+.lek-bjeller .kor i{display:block;height:100%;width:100%;transform-origin:left;transform:scaleX(0);border-radius:9rem;background:linear-gradient(90deg,#2f9e74,#ffc928);transition:transform .25s}
+.lek-bjeller .kor.fest{background:var(--gul);color:var(--blekk)}.lek-bjeller .kor.fest i{background:#e8455a}
+.lek-bjeller .topprekke.flat{grid-auto-flow:column}

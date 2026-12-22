@@ -36,8 +36,8 @@ export default {
     const q = a > grense ? 0 : a < 45 ? 1 : 1 - .7 * (a - 45) / (grense - 45); p.r = q ? p.r + 1 : 0; p.best = Math.max(p.best, p.r);
     k.til(pid, { q: runde(q), e: Math.round(e), r: p.r, ...(teller ? {} : { inn: 1 }) }); if (!teller) return;
     const [w, n] = lagTall(k, L, g, t), okt = 1 + .035 * (j - INN); p.sum = runde(p.sum + q); L.tak.push([pid, runde(q)]); L.v += ret * KRAFT * okt * (q || -.12) / w;
-    if (!q) return; const h = L.hb[j] ||= [0, 0]; if (h[g] < 0) return; // laget har alt fått bonusen på dette slaget
-    if (++h[g] >= Math.max(1, Math.ceil(n * .6)) && (n > 1 || q > .85)) { h[g] = -1; L.v += ret * KRAFT * okt * .25; k.hendelse({ t: 'hiv', g }); }
+    if (q < .62) return; const h = L.hb[j] ||= [0, 0, 0, 0], nok = Math.max(Math.min(n, 2), Math.ceil(n / 2)), antall = ++h[g]; // bare gode treff teller i «Hiv ohoi»
+    if (h[g + 2]) L.v += ret * KRAFT * okt * .25 / n; else if (antall >= nok && (n > 1 || q > .92)) { h[g + 2] = 1; L.v += ret * KRAFT * okt * .25 * Math.min(1, antall / Math.max(1, n)); k.hendelse({ t: 'hiv', g }); } // bonusen følger andelen, så tre mot fire er rettferdig
   },
   tikk(k, L, t, dt) {
     const s = dt / 1000, inne = [0, 1].map(g => k.pids.filter(p => L.lag[p] === g).length); if (L.tak.length) { k.hendelse({ t: 'tak', l: L.tak.slice(0, 80) }); L.tak = []; }

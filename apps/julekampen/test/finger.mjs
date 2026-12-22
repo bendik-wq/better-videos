@@ -12,13 +12,13 @@ for (const [n, p] of [['tv', tv], ['mobil', mob]]) { p.on('pageerror', e => feil
 mob.on('websocket', w => w.on('framesent', f => { try { const m = JSON.parse(f.payload); if (m.t === 'lek') sendt.push(m.v); } catch {} }));
 await tv.goto(base + '/tv' + (hva === '3d' ? '?3d=1' : '?3d=0')); await tv.waitForSelector('.rk'); const kode = (await tv.textContent('.rk')).trim();
 await mob.goto(`${base}/?k=${kode}`); await mob.fill('#navn', 'Ingrid'); await mob.tap('#bli .knapp'); await mob.waitForSelector('.midt');
-for (let i = 0; i < 4; i++) {
+for (let i = 0; i < (+process.env.BOTS || 4); i++) {
   const s = new WebSocket(`${base.replace('http', 'ws')}/api/rom/${kode}/ws?hem=robot${i}`), r = {};
   s.onmessage = e => { const m = JSON.parse(e.data); if (m.lekmeg) { if (m.lekmeg.h) r.h = m.lekmeg.h; else r.m = m.lekmeg; return; } if (m.feil || m.bom || m.lysmeg) return; if (!m.meg) return s.send(JSON.stringify({ t: 'bli', navn: ['Bestemor', 'Lars', 'Fatima', 'Emil'][i], fig: i + 1 }));
     const k = [m.fase, m.runde, m.q].join(); if (k === r.k) return; r.k = k; clearInterval(r.iv); if (m.fase !== 'spor' || m.type !== lek) return; const t0 = Date.now() - (m.varighet - m.igjen), minne = {}; r.m = r.h = null;
     r.iv = setInterval(() => { const h = r.h; r.h = null; for (const v of bot({ pid: m.meg.pid, i, m: r.m || undefined, h, info: m.spor.lek, minne, t: Date.now() - t0, flink: [.9, .7, .5, .3][i], tilfeldig: n => Math.floor(Math.random() * n), pids: m.spor.med, tv: undefined }) || []) s.send(JSON.stringify({ t: 'lek', v })); }, 80); };
 }
-await tv.waitForFunction(() => document.querySelectorAll('#gjeng button').length === 5); await tv.click('[data-l=egen]'); await tv.click(`[data-e=${lek}]`); await tv.click('#go');
+await tv.waitForFunction(() => document.querySelectorAll('#gjeng button').length > (+document.body.dataset.x || 0)); await tv.waitForTimeout(1200); await tv.click('[data-l=egen]'); await tv.click(`[data-e=${lek}]`); await tv.click('#go');
 // Fingeren: ekte berøringspunkter gjennom nettleserens egen inndata, så både treffsjekk og fangst av pekeren prøves.
 const cdp = await mc.newCDPSession(mob), vent = ms => new Promise(r => setTimeout(r, ms)), P = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 1, radiusX: 9, radiusY: 9 }] });
 const ned = (x, y) => P('touchStart', x, y), til = (x, y) => P('touchMove', x, y), opp = () => P('touchEnd');
@@ -32,6 +32,16 @@ const GEST = {
   regn: styre, hinder: async () => { const s = n % 2 ? '.hopp' : '.dukk'; if (n++ % 3 === 2) { const q = await boks('.vindu'); if (q) { await dra([q.x, q.y + 30], [q.x, q.y - 40], 3, 15); await opp(); } } else if (s) await trykk(s); await vent(350); },
   auksjon: async () => { const q = await boks('.by'); if (!q) return; await ned(q.x, q.y); await vent(9500); await opp(); await vent(900); await trykk('.ropene button', n++ % 3); await vent(1500); },
   kanon: async () => { const q = await boks('.felt'); if (!q) return; await dra([q.x, q.y0 + q.h * .45], [q.x + (n++ % 3 - 1) * 18, q.y0 + q.h * .45 + 110]); await opp(); await vent(2500); },
+  tau: async () => { const q = await boks('.flate'); if (!q) return; await ned(q.x, q.y); await vent(40); await opp(); await vent(560); },
+  tegn: async () => {
+    if (await mob.$('.valg button')) { await trykk('.valg button', 1); return vent(400); }
+    if (process.env.TEGNER && !sendt.some(v => v.d) && await mob.$('form input, .midt .figur')) { await tv.keyboard.press(' '); return vent(1300); } // bla til mobilen selv er tegner
+    if (await mob.$('form input')) { await trykk('form input'); await mob.keyboard.type(['snømann', 'reinsdyr', 'Et juletre', 'pepperkake'][n++ % 4], { delay: 12 }); if (n % 2) await mob.keyboard.press('Enter'); else await trykk('form button'); return vent(700); }
+    if (await mob.$('.jubel')) { await trykk('.jubel'); return vent(900); }
+    const q = await boks('.flate canvas') || await boks('.flate'); if (!q) return vent(150);
+    if (n === 3) await trykk('.angre'); if (n === 5) await trykk('[data-f]', 2); if (n === 6) await trykk('[data-b]', 1);
+    const a = n++ * .9, R = Math.min(q.w, q.h) * .35; await ned(q.x + R, q.y); for (let i = 1; i <= 14; i++) { await til(q.x + Math.cos(i / 14 * 6.3 + a) * R * (1 - i / 30), q.y + Math.sin(i / 14 * 6.3 + a) * R * (1 - i / 30)); await vent(16); } await opp(); await vent(350);
+  },
   tikk: async () => {
     if (await mob.$('.vift button:not(.vekk)')) { await trykk('.vift button:not(.vekk)'); return vent(150); }
     if (await mob.$('.til button')) { await trykk('.til button'); return vent(300); }
@@ -48,7 +58,7 @@ let bilde = 0, sist = 0, fasit = 0; const slutt = Date.now() + (+process.env.TID
 while (Date.now() < slutt) {
   const f = await tv.evaluate(() => document.body.dataset.fase || ''); const iLek = !!(await mob.$('#app .lek, #app.lek, .lek'));
   if (iLek) { await GEST[lek](); if (Date.now() - sist > 6000 && bilde < 7) { sist = Date.now(); await mob.screenshot({ path: `${ut}/m-${lek}-${bilde}.png` }); await tv.screenshot({ path: `${ut}/t-${lek}-${bilde++}.png` }); } }
-  else { await vent(250); if (sendt.length && !fasit) { fasit = 1; await vent(1500); await mob.screenshot({ path: `${ut}/m-${lek}-fasit.png` }); await tv.screenshot({ path: `${ut}/t-${lek}-fasit.png` }); if (!process.env.HELE) break; } }
+  else { await vent(250); if (sendt.length && !fasit && (!process.env.TEGNER || sendt.some(v => v.d))) { fasit = 1; await vent(1500); await mob.screenshot({ path: `${ut}/m-${lek}-fasit.png` }); await tv.screenshot({ path: `${ut}/t-${lek}-fasit.png` }); if (!process.env.HELE) break; } else if (process.env.TEGNER) { await tv.keyboard.press(' '); await vent(1100); } if ((process.env.HELE || process.env.TEGNER) && fasit) { await tv.keyboard.press(' '); await vent(500); } }
 }
 const bredde = await mob.evaluate(() => [document.documentElement.scrollWidth, innerWidth, document.documentElement.scrollHeight, innerHeight]);
 console.log(lek, 'sendt', sendt.length, 'ulike', new Set(sendt.map(v => JSON.stringify(v))).size, 'eksempler', JSON.stringify([...new Map(sendt.map(v => [Object.keys(v || {}).filter(k => k !== 'nr').join(), v])).values()].slice(0, 9)), 'side', bredde.join('/'), 'poeng', (await mob.textContent('#app')).match(/[+−-]\s?\d[\d ]*/)?.[0] || '-', feil.length ? 'FEIL ' + [...new Set(feil)].slice(0, 4).join(' | ') : 'ingen feil');
