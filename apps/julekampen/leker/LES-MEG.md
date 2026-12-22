@@ -106,6 +106,20 @@ export default {
 };
 ```
 
+## Kviss med fire svar (`leker/felles/`)
+
+Leker med fire svaralternativer deler regler, svarknapper og svarbokser, så du bare lager innholdet og bildet. Se `leker/bilde/`.
+
+- `felles/kviss.js`: `kviss({ id, navn, regel, antall, bank, tid, vent, velg?(k, bank) → indeks, spor(rad, L) → det alle får se (må ha tekst), ekstra?(k), tvEkstra?(k, L, t), fasitEkstra?(rad, L) })`. En rad er `{ valg: [riktig, feil, feil, feil], fordi: 'én kort setning', … }`. 500 poeng for riktig og opptil 500 for fart. `vent` er ms før svarene vises. Tilstanden L har `i` (rad), `valg`, `rett`, `svar`. Skal poengene regnes annerledes, bytt ut `fasit` i objektet du får tilbake.
+- `felles/mobil.js`: `svarknapper({ tekst, over })` og `kvissResultat`. `felles/tv.js`: `kvissTv({ tekst, tegn2d, … })`: spørsmålet øverst, fire bokser nederst (ca. 100 px av 720 i 3D). `fasit` på TV har `S.fasit.rett`, `stemmer` (pid-er per svar) og `fordi`, som vises under spørsmålet.
+- `felles/kviss.js` har også `bot` til `test.js`.
+- `kunnskap: true` gir rekker, raskest-bonus, gullspørsmål og ransspørsmål av seg selv.
+- `k.trekk(antall, navn?)` gir et tall som ikke er brukt i rommet før. `k.stat(pid)` gir `{ stj, tapt, rett, rask }` så langt i showet.
+- Sett ALDRI svaret inn i `apent`, og ikke som ord i det TV-en får før fasiten. Indekser og modellnavn er greit.
+- Spørsmål skal være sanne, entydige og sjekket mot en god kilde. Skriv kilden i `kilder.md` i mappa. Feilsvarene skal være troverdige, men helt sikkert gale.
+- Sett figurene med `k.rekker(k.liste(), { z: 4.2 })` og bildet over dem, mellom spørsmålet og svarene. Det er bildet folk skal se på: stort, lyst og tydelig på fire meters avstand.
+- `flytter: true` i server.js betyr at leken flytter poeng mellom spillere: ingen bonuser, ingen grense på 1500. Send `flytt: [[fra, til, sum], …]` i fasiten. `skjult: true` holder leken utenfor menyen.
+
 ## Prøvebenken (fra `apps/julekampen`)
 
 - `node leker/benk.mjs logikk <id>`: noen sekunder. Hastigheter, juks, frakobling, størrelser, poengfordeling.

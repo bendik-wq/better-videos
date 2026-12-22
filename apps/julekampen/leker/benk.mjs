@@ -35,7 +35,7 @@ function lagRom(def, n, { q = 0, antall = def.antall || 1, poeng = i => [5200, 7
 }
 // Robotene kommer fra leker/<id>/test.js: bot({ pid, m, h, info, minne, t, flink, tilfeldig, pids, tv }) gir en liste med det mobilen ville sendt.
 function lagRoboter(rom, prove, flink = i => [.95, .7, .5, .3, .85, .6, .15][i % 7]) {
-  const minne = {}; return { flink, steg: t => { for (const [i, pid] of Object.keys(rom.S.spillere).entries()) { if (rom.borte.has(pid)) continue; const h = rom.hendMobil?.[pid]; if (h) delete rom.hendMobil[pid]; const ut = prove.bot({ pid, i, m: rom.mobil[pid], h, info: lekSpor(rom.motor.def, rom.S).lek, minne: minne[pid] ||= {}, t, flink: flink(i), tilfeldig: rom.motor.k.tilfeldig, pids: Object.keys(rom.S.spillere), tv: rom.sisteTv }) || []; for (const v of ut) rom.motor.inn(pid, JSON.parse(JSON.stringify(v === undefined ? null : v))); } } };
+  const minne = {}; return { flink, steg: t => { for (const [i, pid] of Object.keys(rom.S.spillere).entries()) { if (rom.borte.has(pid)) continue; const h = rom.hendMobil?.[pid]; if (h) delete rom.hendMobil[pid]; const ut = prove.bot({ pid, i, m: rom.mobil[pid], h, info: lekSpor(rom.motor.def, rom.S).lek, minne: minne[pid] ||= {}, t, flink: flink(i), tilfeldig: rom.motor.k.tilfeldig, pids: Object.keys(rom.S.spillere), tv: rom.sisteTv, L: rom.S.lek }) || []; for (const v of ut) rom.motor.inn(pid, JSON.parse(JSON.stringify(v === undefined ? null : v))); } } };
 }
 const SKROT = [null, 1, -1, 1e99, 'x', '', 'x'.repeat(3000), [], {}, [null], { x: 'NaN', y: null }, { x: 1e99, y: -1e99 }, { t: '__proto__' }, true, [1e9, -5], { v: [[[[]]]] }, 'constructor', '__proto__', 2.5];
 
@@ -54,7 +54,7 @@ async function logikk() {
           rom.motor.tikk();
         }
         const gi = rom.avslutt(); tider.push(t / 1000); ok(rom.ferdig || t >= S.varighet, 'ble aldri ferdig');
-        for (const [p, g] of Object.entries(gi)) { ok(Number.isFinite(g), 'ugyldige poeng'); ok(g <= 1500 && g >= -1000, `for mange poeng: ${g}`); if (!kaos && nr !== 2) (sumF[rob.flink(+p.slice(1))] ||= []).push(g); }
+        for (const [p, g] of Object.entries(gi)) { ok(Number.isFinite(g), 'ugyldige poeng'); ok(def.flytter ? Math.abs(g) < 1e5 : g <= 1500 && g >= -1000, `for mange poeng: ${g}`); if (!kaos && nr !== 2) (sumF[rob.flink(+p.slice(1))] ||= []).push(g); }
         const f = JSON.stringify(S.fasit); ok(f.length < 12000, `fasit er ${f.length} tegn`); ok(rom.storst.tv < 9000, `TV-meldingen er ${rom.storst.tv} tegn med ${n} spillere`); ok(rom.storst.mobil < 2500, `mobilmeldingen er ${rom.storst.mobil} tegn`);
         prove.sjekk?.({ rom, S, gi, n, nr, ok, flink: rob.flink });
         if (nr === 0) rapport.push(`${n} spillere: ${(t / 1000).toFixed(1)} s, TV ${rom.storst.tv} tegn, mobil ${rom.storst.mobil}, ${rom.oppdatert} full oppdatering`);

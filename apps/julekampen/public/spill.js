@@ -48,6 +48,9 @@ function feil(t) {
 }
 const midt = h => `<div class="midt">${h}</div>`;
 const knapper = (valg, av = -1) => `<div class="svar">${valg.map((v, i) => `<button data-v="${i}" style="--f:var(--v${i % 4})" ${i === av ? 'disabled' : ''}>${form(i)}<span>${esc(v)}${i === av ? ' (din bløff)' : ''}</span></button>`).join('')}</div>`;
+// Stripa over spørsmålet: gull, ran eller en rekke som står på spill.
+const KUNN = t => ['quiz', 'sant'].includes(t) || !!LEK[t]?.kunnskap;
+const ord = jeg => S.gull ? '<p class="gullord">Gullspørsmål: dobbelt opp!</p>' : S.ran ? '<p class="ranord">Ran! Svar feil, og du betaler dem som svarer riktig.</p>' : jeg.rekke >= 2 && KUNN(S.type) ? `<p class="rekkeord">${jeg.rekke} på rad. Hold den i gang!</p>` : '';
 const tid = '<div id="tid"><i></i></div>';
 function skriv(plass, tallfelt) {
   return `<form id="sf"><label for="skriv">${plass}<input id="skriv" ${tallfelt ? 'inputmode="numeric" pattern="[0-9 ]*"' : 'maxlength="60"'} autocomplete="off" required></label><p class="feil" role="alert"></p><button class="knapp">Send svar</button></form>`;
@@ -80,12 +83,11 @@ function tegnSkjerm() {
   else if (fase === 'spor' && type === 'lys') snik();
   else if (fase === 'spor' && type === 'lykke' && !spor.inne.includes(meg.pid)) app.innerHTML = tid + midt(`<div class="stor">${figur(jeg.fig)}</div><h2>Du er ute av leken</h2><p>Len deg tilbake og se hvem som tør.</p>`);
   else if (fase === 'spor') {
-    if (svart) return venter(type === 'emoji' ? 'Riktig!' : type === 'lykke' ? (meg.svar === 0 ? 'Du tar sjansen!' : 'Du stikker av!') : type === 'snoball' ? (meg.svar === 'dukk' ? 'Du dukker!' : 'Snøballen er klar!') : 'Svaret er sendt');
+    if (svart) return venter(type === 'lykke' ? (meg.svar === 0 ? 'Du tar sjansen!' : 'Du stikker av!') : type === 'snoball' ? (meg.svar === 'dukk' ? 'Du dukker!' : 'Snøballen er klar!') : 'Svaret er sendt');
     if (type === 'husk') return husk();
     if (type === 'snoball') return snoball();
-    if (spor.valg) { app.innerHTML = tid + (S.gull ? '<p class="gullord">Gullspørsmål: dobbelt opp!</p>' : jeg.rekke >= 2 && ['quiz', 'sant'].includes(type) ? `<p class="rekkeord">${jeg.rekke} på rad. Hold den i gang!</p>` : '') + (type === 'lykke' ? `<div class="poeng" style="text-align:center">${tall(spor.pott)}</div>` : '') + `<p class="sporsmal">${esc(spor.tekst)}</p>` + knapper(spor.valg); return svarknapper(); }
-    if (type === 'emoji') app.innerHTML = tid + `<div class="emo">${spor.tekst}</div><p class="maske">${esc(spor.maske)}</p>` + skriv(esc(spor.kategori));
-    else if (type === 'naermest') app.innerHTML = tid + `<p class="sporsmal">${esc(spor.tekst)}</p>` + skriv('Ditt tall' + (spor.enhet ? ` (${spor.enhet})` : ''), true);
+    if (spor.valg) { app.innerHTML = tid + ord(jeg) + (type === 'lykke' ? `<div class="poeng" style="text-align:center">${tall(spor.pott)}</div>` : '') + `<p class="sporsmal">${esc(spor.tekst)}</p>` + knapper(spor.valg); return svarknapper(); }
+    if (type === 'naermest') app.innerHTML = tid + `<p class="sporsmal">${esc(spor.tekst)}</p>` + skriv('Ditt tall' + (spor.enhet ? ` (${spor.enhet})` : ''), true);
     else app.innerHTML = tid + `<p class="sporsmal">${esc(spor.tekst)}</p>` + skriv('Bløffen din skal passe i den tomme plassen');
     $('#sf').onsubmit = e => {
       e.preventDefault(); const i = $('#skriv'); let v = i.value.trim();
@@ -115,10 +117,11 @@ function resultat() {
   if (type === 'snoball') { const t = meg.truffet || []; if (t.length) under = `Truffet av ${t.map(esc).join(', ')}`; else if (meg.svar === 'dukk') { tittel = p > 0 ? 'For en refleks!' : 'Du dukket for ingenting'; } }
   if (type === 'husk') under = `Du husket ${fasit.sett[meg.pid] || 0} av ${fasit.monster.length}.`;
   if (type === 'lys' && fasit.rekke.includes(meg.pid)) tittel = `Nummer ${fasit.rekke.indexOf(meg.pid) + 1} i mål!`;
-  if (!p && forRekke >= 3 && ['quiz', 'sant', 'emoji'].includes(type)) under = `Rekka på ${forRekke} røk. Start en ny!`;
+  const lose = -ekstra.filter(e => e.t === 'ran' && e.v < 0).reduce((a, e) => a + e.v, 0); if (lose) under = `${under ? under + '. ' : ''}Ranerne tok ${tall(lose)} av deg.`;
+  if (!p && forRekke >= 3 && KUNN(type)) under = `Rekka på ${forRekke} røk. Start en ny!`;
   forRekke = jeg.rekke || 0;
   const opp = (meg.forPlass || meg.plass) - meg.plass, bak = meg.foran && meg.foran.diff <= 400 ? `Bare ${tall(meg.foran.diff + 10)} poeng til, så er du forbi ${esc(meg.foran.navn)}!` : '';
-  const navn = { gull: 'Gull: dobbelt opp', rekke: null, raskest: 'Raskest!', medvind: 'Medvind bakfra', gave: 'Overraskelsesgave!' };
+  const navn = { gull: 'Gull: dobbelt opp', rekke: null, raskest: 'Raskest!', medvind: 'Medvind bakfra', ran: 'Ransutbytte', gave: 'Overraskelsesgave!' };
   app.innerHTML = midt(`<div class="stor">${figur(jeg.fig)}</div><h2>${tittel}</h2><div class="poeng" id="tell">${p < 0 ? tall(p) : '+0'}</div>${under ? `<p>${under}</p>` : ''}<div class="bonuser"></div><p class="plass">${opp > 0 ? `<b>Opp ${opp} ${opp > 1 ? 'plasser' : 'plass'}!</b> Du er nummer ${meg.plass}.` : `Du er nummer ${meg.plass}.`} ${bak}</p>`);
   figur3d(jeg.fig, p > 0 || (type === 'lykke' && !fasit.kull) ? 'jubel' : p < 0 || type !== 'lykke' || fasit.igjen.includes(meg.pid) ? 'trist' : 'ro');
   const min = nokkel, el = $('#tell'), her = f => () => nokkel === min && f();
@@ -139,7 +142,7 @@ const lekHj = jeg => ({ esc, tall, figur, form, jeg, meg: S.meg.pid, get S() { r
 function lek(venter) {
   const { type, spor, meg } = S, jeg = S.spillere.find(p => p.pid === meg.pid);
   if (!spor.med.includes(meg.pid)) return venter('Du er med fra neste runde');
-  app.innerHTML = tid + `<div class="lek lek-${type}"></div>`; document.body.classList.add('leker');
+  app.innerHTML = tid + ord(jeg) + `<div class="lek lek-${type}"></div>`; document.body.classList.add('leker');
   const rot = app.lastElementChild, min = nokkel, hj = lekHj(jeg); let neste, sist = 0, vent = 0;
   // Jevn strøm av bevegelser: bare den nyeste sendes, høyst 12 ganger i sekundet.
   hj.jevnt = v => { neste = v; if (vent) return; const send = () => { vent = 0; if (nokkel !== min) return; sist = Date.now(); nett?.send({ t: 'lek', v: neste }); }, om = 83 - (Date.now() - sist); om <= 0 ? send() : vent = setTimeout(send, om); };

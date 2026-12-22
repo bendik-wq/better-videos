@@ -146,7 +146,7 @@ export function lagScene(vert, { former, fjern, giOpp, kvalitet, firek }) {
   });
   const midler = new T.Group(); scene.add(midler); // tømmes ved hvert sceneskifte
   const pall = [], soyleGeo = new T.CylinderGeometry(.82, .92, 1, 28).translate(0, .5, 0), soyleTopp = new T.CylinderGeometry(.95, .95, .2, 28);
-  let skrifter = [], kuler = [], S = null, nokkel = '', tid = 0, faseTid = 0, tapp = {}, bilde, fest = 0, neste = {}, sledeSlutt = null, kast_ = [], slipp = [], avslort = true, forP = {};
+  let skrifter = [], S = null, nokkel = '', tid = 0, faseTid = 0, tapp = {}, bilde, fest = 0, neste = {}, sledeSlutt = null, kast_ = [], slipp = [], avslort = true, forP = {};
 
   // --- Kamera ---
   const kp = V3(0, 9, 34), kl = V3(0, 3, 0); let kfov = 38;
@@ -179,7 +179,7 @@ export function lagScene(vert, { former, fjern, giOpp, kvalitet, firek }) {
   }
   const modus = (m, f) => liste().forEach(a => a.sk.modus = typeof m === 'function' ? m(a) : m);
   function tom() {
-    kast(midler); midler.clear(); skrifter.forEach(s => s.removeFromParent()); skrifter = []; kuler = []; pall.length = 0; neste = {}; sledeSlutt = null; kast_ = []; slipp = []; vakt.rot.visible = kull.rot.visible = false; lysS = 'fri';
+    kast(midler); midler.clear(); skrifter.forEach(s => s.removeFromParent()); skrifter = []; pall.length = 0; neste = {}; sledeSlutt = null; kast_ = []; slipp = []; vakt.rot.visible = kull.rot.visible = false; lysS = 'fri';
     for (const a of spillere.values()) a.slede.visible = false;
   }
   function tittel(tekst, { z, y, maksB, maksH = 2.4, start = .15, x = 0 }) { const s = skrift(tekst, start), k = Math.min(maksB / s.userData.w, maksH); s.scale.setScalar(k); s.position.set(x, y, z); scene.add(s); skrifter.push(s); return s; }
@@ -252,15 +252,6 @@ export function lagScene(vert, { former, fjern, giOpp, kvalitet, firek }) {
         L.filter(a => !med.has(a.p.pid)).forEach((a, i) => { a.sk.mal.set((i % 2 ? 1 : -1) * (halvB(1) * .98 + i * .3), 0, 1); a.sk.modus = 'ro'; a.etter = 'trist'; });
         neste.apne = vent; neste.rett = rett;
       }
-    } else if (type === 'emoji' && (fase === 'spor' || fase === 'fasit')) {
-      sett3([0, 4.8, 19.5], [0, 3.6, 0], 38); if (fase === 'spor') modus('ro'); else { modus(a => a.p.pluss > 0 ? 'jubel' : 'trist'); neste.konfetti = vent; }
-      rekker(L, { z: 2 }); const tegn = [...new Intl.Segmenter('nb', { granularity: 'grapheme' }).segment(S.spor.tekst)].map(x => x.segment), d = Math.min(3.5, halvB(-1) * 1.7 / tegn.length);
-      tegn.forEach((e, i) => {
-        const g = new T.Group(), c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d'); x.scale(2, 2); x.font = '190px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(e, 128, 140);
-        const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; const s = new T.Sprite(new T.SpriteMaterial({ map: t, fog: false, toneMapped: false })), R = d * .47; s.scale.setScalar(R * 1.5);
-        const glass = new T.Mesh(glassGeo, glassMat); glass.scale.setScalar(R); glass.renderOrder = 3; const hette = new T.Mesh(hetteGeo, mat); hette.scale.setScalar(R); g.add(s, glass, hette); s.renderOrder = 2;
-        g.position.set((i - (tegn.length - 1) / 2) * d, 5, -1); midler.add(g); kuler.push({ g, i, t0: tid + i * .12 });
-      });
     } else if (type === 'naermest' && (fase === 'spor' || fase === 'fasit')) {
       sett3([0, 5, 20], [0, 3.7, 0], 38);
       if (fase === 'spor') { modus('ro'); rekker(L, { z: 3.4 }); const s = tittel('?', { z: -2.5, y: 2.6, maksB: 5, maksH: 4.2 }); s.userData.snurr = true; }
@@ -301,8 +292,6 @@ export function lagScene(vert, { former, fjern, giOpp, kvalitet, firek }) {
       settSkilt(a, lek && a.linjer ? a.linjer : s && (L.length <= 12 || pall.some(p => p.a === a)) ? [a.p.navn, nb(a.p.poeng)] : S.fase === 'fasit' && avslort && gjett ? [a.p.navn, a.p.pid in gjett ? (S.spor.enhet ? nb(gjett[a.p.pid]) : String(gjett[a.p.pid])) : '–'] : S.fase === 'fasit' && avslort && a.p.pluss ? [a.p.navn, (a.p.pluss > 0 ? '+' : '') + nb(a.p.pluss)] : [a.p.navn], s ? a.p.poeng === vinner : (avslort && !!gjett && a.p.pluss >= 1000));
     }
   }
-  const glassGeo = new T.SphereGeometry(1, 32, 22), hetteGeo = smelt([del(new T.CylinderGeometry(.2, .24, .24, 14), '#ffc928', [0, 1.06, 0]), del(new T.TorusGeometry(.12, .035, 6, 14), '#ffc928', [0, 1.27, 0]), del(new T.CylinderGeometry(.012, .012, 9, 4), '#fff2c0', [0, 5.8, 0])]);
-  const glassMat = new T.ShaderMaterial({ transparent: true, depthWrite: false, vertexShader: 'varying vec3 n,v;void main(){vec4 m=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);v=normalize(-m.xyz);gl_Position=projectionMatrix*m;}', fragmentShader: ut('varying vec3 n,v;void main(){float f=pow(clamp(1.-dot(n,v),0.,1.),2.4);vec3 h=normalize(v+normalize(vec3(-.5,.8,.6)));float s=pow(max(dot(n,h),0.),90.);gl_FragColor=vec4(mix(vec3(.55,.75,1.),vec3(1.),f)*(f*1.2)+s*1.6,clamp(f*.85+s+.10,0.,1.));}') });
   const ballGeo = new T.IcosahedronGeometry(.3, 2);
   const snoMat = new T.MeshStandardMaterial({ color: '#ffffff', roughness: .9 });
 
@@ -371,7 +360,6 @@ export function lagScene(vert, { former, fjern, giOpp, kvalitet, firek }) {
     if (neste.konfetti && faseTid > neste.konfetti) { neste.konfetti = 0; for (const s of [-1, 1]) sprut(V3(bilde.l.x + s * 7, .6, bilde.l.z + 2), 130, { opp: 12, fart: 6, liv: 3.4, tyngde: 8, str: .24 }); }
     if (neste.fyr && (skudd -= dt) < 0) { skudd = .55 + Math.random() * .5; const f = [['#ff4458', '#ffd0d5'], ['#ffc928', '#fff2c0'], ['#4aa3ff', '#d5e8ff'], ['#3fe08c', '#d8ffe9'], ['#ff7ad9', '#ffe0f6']][Math.floor(Math.random() * 5)]; sprut(V3((Math.random() - .5) * 46, 15 + Math.random() * 9, -34), 110, { farger: f, fart: 13, opp: 1, liv: 1.9, tyngde: 3.5, str: .55, glod: 2.4, spre: 0, brems: .965 }); }
     if ((royk -= dt) < 0) { royk = .22; const p = V.piper[Math.floor(Math.random() * V.piper.length)]; if (p.distanceTo(kp) < 90) sprut(p, 1, { farger: ['#aeb8dd'], fart: .3, opp: 1.1, liv: 4.5, tyngde: -.15, str: 1.7, glod: .5, spre: .2 }); if (kp.distanceTo(BAL) < 40) sprut(V3(BAL.x, 1.6, BAL.z), 5, { farger: ['#ffb02e', '#ff6a1e'], fart: 1.1, opp: 3.2, liv: 1.8, tyngde: -.6, str: .1, glod: 2.6, spre: .9 }); }
-    kuler.forEach(k => { const u = sprett(klem((tid - k.t0) / .9)), f = S.fase === 'fasit' ? 2.4 : 1; k.g.position.y = 5 + (1 - u) * 9 + Math.sin(tid * 1.2 + k.i) * .1; k.g.rotation.z = Math.sin(tid * 1.4 * f + k.i * .8) * .06 * f; });
 
     // Kamera og lys
     const s = 1 - Math.exp(-dt * (bilde?.treg || 2)), dr = rolig ? 0 : 1; if (bilde) { kp.lerp(bilde.p, s); kl.lerp(bilde.l, s); kfov += (bilde.fov - kfov) * s; }

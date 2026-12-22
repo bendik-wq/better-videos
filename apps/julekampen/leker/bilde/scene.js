@@ -1,0 +1,1 @@
+export default k => { k.kamera([0, 6, 20.5], [0, 2.7, 0], 38, 2.6); const g = new k.T.Mesh(new k.T.TorusKnotGeometry(2, .6), k.mat); k.gruppe.add(g); g.position.y = 5; return { spor() { k.rekker(k.liste(), { z: 4.6 }); }, steg(dt, tid) { g.rotation.y = tid; }, fasit() { k.rekker(k.liste(), { z: 4.6 }); } }; };

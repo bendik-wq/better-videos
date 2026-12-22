@@ -36,7 +36,8 @@ form{display:grid;gap:16px}.knapp{font-size:21px;width:100%;min-height:58px}
 #tell.hopp{animation:hopp .35s}@keyframes hopp{40%{transform:scale(1.35)}}.skjelv{animation:skjelv .08s infinite alternate}@keyframes skjelv{from{transform:translate(-2px,1px)}to{transform:translate(2px,-1px)}}
 .bonuser{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.bonus{background:#fff;color:var(--blekk);border-radius:99px;padding:7px 15px;font-weight:800;animation:sprett .45s}
 .bonus.gull,.bonus.gave,.gullord{background:var(--gul);color:var(--blekk)}.bonus.rekke,.rekkeord{background:linear-gradient(90deg,#c4260c,#f07a12);color:#fff}
-.gullord,.rekkeord{text-align:center;font-weight:800;border-radius:12px;padding:8px 12px;font-size:18px;animation:sprett .5s}
+.ranord,.bonus.ran{background:#17131f;color:#ffc928}
+.gullord,.rekkeord,.ranord{text-align:center;font-weight:800;border-radius:12px;padding:8px 12px;font-size:18px;animation:sprett .5s}
 .plass b{color:var(--gul);font-size:1.15em}body.gull{box-shadow:inset 0 0 0 6px var(--gul),inset 0 0 70px #ffc92888}
 .konf{position:fixed;left:50%;top:42%;width:10px;height:15px;border-radius:2px;pointer-events:none;z-index:9;animation:konf 1.2s cubic-bezier(.1,.7,.4,1) both}@keyframes konf{to{transform:translate(var(--x),calc(var(--y) + 170px)) rotate(var(--r));opacity:0}}
 .snik{flex:1;min-height:280px;border-radius:32px;background:var(--natt2);font-family:var(--tittel);font-size:38px;line-height:1.1;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;box-shadow:0 8px 0 #0005}.snik small{display:block;font:800 18px Figtree,sans-serif}
@@ -50,3 +51,6 @@ form{display:grid;gap:16px}.knapp{font-size:21px;width:100%;min-height:58px}
 #app>.lek{flex:1;display:flex;flex-direction:column;gap:14px;min-height:0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}body.leker{overscroll-behavior:none}
 .spak{flex:1;min-height:300px;border-radius:32px;background:var(--natt2);position:relative;touch-action:none;overflow:hidden;box-shadow:inset 0 0 0 4px #ffffff22}.spak .ring{position:absolute;left:50%;top:50%;width:156px;height:156px;margin:-78px;border-radius:50%;background:#ffffff18;box-shadow:inset 0 0 0 4px #ffffff44;display:grid;place-items:center}.spak .knott{width:76px;height:76px;border-radius:50%;background:var(--gul);box-shadow:0 6px 0 #b97f00}.spak.na .ring{background:#ffffff2e}
 @media(max-height:620px){#app:has(>.lek){padding:12px 14px 10px;gap:8px}#app>.midt{gap:8px}#app:has(>.midt){padding-block:12px}}
+
+/* fire svar i lekene */
+.kv{flex:1;display:flex;flex-direction:column;gap:12px;min-height:0}.kv .valgt{outline:5px solid var(--gul);outline-offset:2px}.kv .svar{transition:opacity .3s}.kv .svar.lukket{opacity:.18;pointer-events:none}.kvord{min-height:1.4em;text-align:center;font-weight:800;margin:0}@media(max-height:620px){.kv{gap:8px}.kv .svar{grid-auto-rows:minmax(56px,1fr);gap:8px}}

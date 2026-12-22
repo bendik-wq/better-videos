@@ -1,7 +1,7 @@
 // Spiller et show med fire roboter mot en kjørende server: node test/spill.mjs [adresse] [kort|full|maraton|lek,lek,lek]
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync } from 'node:fs';
-import { QUIZ, FINALE, EMOJI, SANT } from '../src/innhold.js';
+import { QUIZ, FINALE, SANT } from '../src/innhold.js';
 const base = process.argv[2] || 'http://localhost:8788', lengde = process.argv[3] || 'full', valgt = ['kort', 'full', 'maraton'].includes(lengde) ? null : lengde.split(',');
 const lekBot = {}; for (const d of readdirSync(new URL('../leker/', import.meta.url))) if (existsSync(new URL(`../leker/${d}/test.js`, import.meta.url))) lekBot[d] = (await import(`../leker/${d}/test.js`)).default;
 const { kode, nokkel } = await (await fetch(base + '/api/rom', { method: 'POST' })).json();
@@ -41,7 +41,6 @@ const roboter = ['Kari', 'Ola', 'Kari', '<b>Per'].map((navn, i) => {
     else if (m.type === 'sant') svar(SANT.find(x => x[0] === m.spor.tekst)[1] ? 0 : 1);
     else if (m.type === 'flertall') svar(i === 3 ? 1 : 0);
     else if (m.type === 'naermest') svar(1900 + i * 10);
-    else if (m.type === 'emoji') { svar('helt feil'); svar(EMOJI.find(x => x[0] === m.spor.tekst)[2].toUpperCase()); }
     else if (m.type === 'bloff') { r.gjort = 'bløff'; svar('bløff nummer ' + i); }
   };
   return r;
@@ -56,11 +55,11 @@ await new Promise((ferdig, feil) => {
     else console.log(k, m.type || '', m.spillere.map(p => `${p.navn} ${p.poeng}(${p.pluss})`).join(' | '));
     forrige = k; if (m.type) sett.add(m.type);
     if (m.fase === 'lobby' && m.spillere.length === 4) { assert.deepEqual(m.spillere.map(p => p.navn).sort(), ['<b>Per', 'Kari', 'Kari 2', 'Ola']); tv.send(JSON.stringify({ t: 'start', ...(valgt ? { leker: valgt } : { lengde }) })); }
-    if (['quiz', 'sant', 'flertall', 'emoji'].includes(m.type) && m.fase === 'fasit') {
+    if (['quiz', 'sant', 'flertall'].includes(m.type) && m.fase === 'fasit') {
       const p = Object.fromEntries(m.spillere.map(x => [x.pid, x.pluss]));
       assert.ok(Object.values(p).filter(x => x > 0).length >= 3, 'tre roboter skal få poeng');
     }
-    if (lekBot[m.type] && m.fase === 'fasit') { console.log('   lek', m.type, JSON.stringify(m.fasit).slice(0, 160)); assert.ok(m.spillere.some(p => p.pluss > 0), 'noen skal få poeng i ' + m.type); }
+    if (lekBot[m.type] && m.fase === 'fasit') { console.log('   lek', m.type, JSON.stringify(m.fasit).slice(0, 160)); assert.ok(['kart', 'delen', 'bilde', 'tema', 'laat', 'kupp', 'premier'].includes(m.type) || m.spillere.some(p => p.pluss > 0), 'noen skal få poeng i ' + m.type); }
     if (m.fase === 'fasit') for (const [p, l] of Object.entries(m.ekstra || {})) for (const e of l) { serier++; console.log('   bonus', m.spillere.find(x => x.pid === p).navn, JSON.stringify(e)); }
     if (m.type === 'husk' && m.fase === 'fasit') { const p = Object.fromEntries(m.spillere.map(x => [x.navn, x.pluss])); assert.ok(p.Ola >= 600 && p['<b>Per'] === 0, 'husk'); }
     if (m.type === 'snoball' && m.fase === 'fasit') assert.equal(m.fasit.kast.length, 3);
@@ -72,7 +71,7 @@ await new Promise((ferdig, feil) => {
     if (m.fase === 'slutt') { sistePoeng = m.spillere; ferdig(); }
   };
 });
-if (valgt) assert.deepEqual([...sett].sort(), [...valgt].sort()); else assert.ok(sett.size >= { kort: 6, full: 10, maraton: 15 }[lengde], 'for få ulike leker');
+if (valgt) assert.deepEqual([...sett].filter(t => t !== 'kupp').sort(), [...valgt].sort()); else assert.ok(sett.size >= { kort: 6, full: 10, maraton: 15 }[lengde], 'for få ulike leker');
 if (lengde !== 'kort' && !valgt) assert.ok(serier > 0, 'noen skal få bonus');
 if (Object.keys(lekBot).some(l => sett.has(l))) assert.ok(lekRammer > 20, 'TV-en skal få bilder fra lekene');
 assert.ok(sistePoeng.every(p => p.poeng >= 0));

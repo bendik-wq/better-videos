@@ -55,6 +55,7 @@ export const lyd = {
   stas: i => [0, 4, 7, 12].forEach((d, k) => klokke(76 + Math.min(i, 7) * 2 + d, k * .05, .7, .15)),
   gull: () => { for (let i = 0; i < 14; i++) klokke(72 + [0, 4, 7, 11, 12, 16, 19][i % 7] + (i > 6 ? 12 : 0), i * .045, .9, .11); stoy({ l: 1, f: 3000, til: 9000, v: .12 }); },
   kull: () => { glid(60, 30, { l: 1.1, v: .32, type: 'sawtooth' }); glid(54, 26, { t: .06, l: 1.2, v: .28, type: 'sawtooth' }); stoy({ l: 1.3, f: 2400, til: 90, v: .5, type: 'lowpass' }); },
+  alarm: () => { for (let i = 0; i < 4; i++) { glid(76, 83, { t: i * .3, l: .16, v: .16, type: 'square' }); glid(83, 76, { t: i * .3 + .15, l: .16, v: .16, type: 'square' }); } },
   stopp: () => { glid(82, 70, { l: .35, v: .3, type: 'square' }); stoy({ l: .3, f: 4000, til: 400, v: .3 }); },
   lur: () => glid(70, 76, { l: .16, v: .12 }),
   tatt: () => { glid(64, 40, { l: .45, v: .26, type: 'sawtooth' }); stoy({ l: .25, f: 900, v: .3 }); },

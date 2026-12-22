@@ -82,30 +82,6 @@ export const NAERMEST = [
   ['Hvor mange sekunder varer julaften, fra midnatt til midnatt?', 86400, 'sekunder'],
 ];
 
-// [emojier, kategori, svar som vises, andre svar som godtas]
-export const EMOJI = [
-  ['🏠👦🪤😱', 'Film', 'Hjemme alene', ['home alone']],
-  ['🔴👃🦌', 'Sang', 'Rudolf er rød på nesen', ['rudolf', 'rudolf med rød nese', 'rudolph', 'rudolf er rød på nesa']],
-  ['🌰🌰🌰👸👠', 'Film', 'Tre nøtter til Askepott', ['askepott']],
-  ['👧🚶➡️🌟', 'Film', 'Reisen til julestjernen', ['julestjernen']],
-  ['👵🍽️🤵🍷🐯', 'TV', 'Grevinnen og hovmesteren', ['90-årsdagen', 'dinner for one']],
-  ['🤫🌃', 'Sang', 'Stille natt', ['glade jul', 'silent night']],
-  ['🔔🔔🛷', 'Sang', 'Jingle Bells', ['bjelleklang']],
-  ['👞🔨🏘️', 'TV', 'Jul i Skomakergata', ['skomakergata']],
-  ['🐭🐭🎶🪤', 'Sang', 'Musevisa', ['musevise', 'når nettene blir lange']],
-  ['🛖🎅🥣🐀', 'Sang', 'På låven sitter nissen', ['på låven']],
-  ['👭👑❄️⛄', 'Film', 'Frost', ['frozen']],
-  ['⬅️🎄💔', 'Sang', 'Last Christmas', []],
-  ['🟢😠🎁🐕', 'Film', 'Grinchen', ['grinch', 'the grinch']],
-  ['🏢💥👮🎄', 'Film', 'Die Hard', []],
-  ['🚂❄️🎩☕', 'Film', 'Polarekspressen', ['polar express', 'the polar express']],
-  ['💙⛰️🎅', 'TV', 'Jul i Blåfjell', ['blåfjell']],
-  ['⚪🎄🎤', 'Sang', 'White Christmas', []],
-  ['🌰💂🩰', 'Ballett', 'Nøtteknekkeren', ['the nutcracker', 'nutcracker']],
-  ['👴💰👻👻👻', 'Bok og film', 'Et juleeventyr', ['a christmas carol', 'christmas carol', 'scrooge', 'en julefortelling']],
-  ['🚶🔄🌳👕🧼', 'Sang', 'Så går vi rundt om en enebærbusk', ['enebærbusk', 'så går vi rundt']],
-];
-
 export const FLERTALL = [
   ['Hva hører hjemme på julaften?', 'Ribbe', 'Pinnekjøtt', 'Torsk eller lutefisk', 'Noe helt annet'],
   ['Når er det lov å pynte til jul?', 'I november', '1. desember', 'Midt i desember', 'Lillejulaften'],
@@ -153,7 +129,6 @@ export const RUNDER = {
   quiz: { navn: 'Julequizen', regel: 'Fire svar, ett er riktig. Jo raskere du svarer, jo flere poeng.', tid: 20 },
   sant: { navn: 'Sant eller tull', regel: 'Stemmer det, eller er det rent nissepreik?', tid: 13 },
   naermest: { navn: 'Nærmest vinner', regel: 'Gjett tallet. Treffer du blink, får du 500 ekstra.', tid: 30 },
-  emoji: { navn: 'Emojinøtta', regel: 'Hvilken film, sang eller TV-serie er dette? Gjett så mange ganger du vil.', tid: 45 },
   flertall: { navn: 'Flertallet', regel: 'Ikke svar det du mener. Svar det du tror de fleste svarer.', tid: 18 },
   slede: { navn: 'Dra sleden', regel: 'Trykk venstre, høyre, venstre, høyre. Så fort du klarer!', tid: 15 },
   bloff: { navn: 'Julebløffen', regel: 'Finn på et falskt svar som lurer de andre. Finn så det ekte.', tid: 70 },
@@ -164,6 +139,6 @@ export const RUNDER = {
   finale: { navn: 'Alt på nissen', regel: 'Sats poengene dine før du ser det siste spørsmålet.', tid: 30 },
 };
 
-export const BANK = { quiz: QUIZ, sant: SANT, naermest: NAERMEST, emoji: EMOJI, flertall: FLERTALL, bloff: BLOFF, finale: FINALE, slede: [['']], lys: [['']], snoball: Array(6).fill(['Hvem får en snøball i trynet?']), husk: [4, 5, 6, 7].map(n => ['Husk rekkefølgen!', n]), lykke: Array(5).fill(['Tør du ta en gave til?']) };
+export const BANK = { quiz: QUIZ, sant: SANT, naermest: NAERMEST, flertall: FLERTALL, bloff: BLOFF, finale: FINALE, slede: [['']], lys: [['']], snoball: Array(6).fill(['Hvem får en snøball i trynet?']), husk: [4, 5, 6, 7].map(n => ['Husk rekkefølgen!', n]), lykke: Array(5).fill(['Tør du ta en gave til?']) };
 export const POTT = [100, 200, 300, 450, 700]; // det hver gave legger i potten
 export const FARE = [0, .18, .3, .42, .5]; // sjansen for at Kullnissen dukker opp

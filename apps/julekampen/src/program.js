@@ -1,19 +1,21 @@
 // Setter sammen programmet for kvelden. Faste poster (quiz, finale) holdes sammen av leker som trekkes tilfeldig, så ingen to show er like.
-const FART = ['isflak', 'hinder', 'regn', 'tikk', 'lys', 'slede'], TREFF = ['taarn', 'kanon', 'bjeller', 'tau'], HODE = ['husk', 'finn', 'tegn', 'bloff', 'emoji', 'naermest'], SOSIAL = ['rampe', 'auksjon', 'snoball', 'lykke'];
+// Julekuppet (stjeling) kommer jevnlig og alltid rett før slutten, så ledelsen aldri er trygg. Premiene deles ut før siste spørsmål.
+const FART = ['isflak', 'hinder', 'regn', 'tikk', 'lys', 'slede'], TREFF = ['taarn', 'kanon', 'bjeller', 'tau'], HODE = ['husk', 'finn', 'tegn', 'bloff', 'naermest'], SOSIAL = ['rampe', 'auksjon', 'snoball', 'lykke'];
+const VET = ['kart', 'delen', 'bilde', 'tema', 'laat'], KUPP = ['kupp', 1], SLUTT = [KUPP, ['premier', 1], ['finale', 1]];
 export const PROGRAM = {
-  kort: [['quiz', 3], FART, ['flertall', 2], TREFF, ['sant', 3], SOSIAL, ['finale', 1]],
-  full: [['quiz', 4], FART, ['flertall', 2], TREFF, HODE, ['sant', 4], SOSIAL, FART, HODE, TREFF, SOSIAL, ['quiz', 4], ['finale', 1]],
-  maraton: [['quiz', 4], FART, HODE, SOSIAL, TREFF, ['flertall', 2], FART, HODE, TREFF, SOSIAL, ['sant', 4], FART, HODE, TREFF, FART, HODE, SOSIAL, ['quiz', 4], FART, TREFF, HODE, SOSIAL, FART, HODE, ['finale', 1]],
+  kort: [VET, FART, KUPP, ['flertall', 2], TREFF, VET, ...SLUTT],
+  full: [['quiz', 3], VET, FART, KUPP, VET, TREFF, HODE, KUPP, ['flertall', 2], VET, SOSIAL, KUPP, FART, ['sant', 3], VET, TREFF, ...SLUTT],
+  maraton: [['quiz', 3], VET, FART, KUPP, HODE, SOSIAL, VET, KUPP, TREFF, ['flertall', 2], FART, KUPP, VET, HODE, TREFF, KUPP, SOSIAL, ['sant', 4], FART, KUPP, VET, HODE, TREFF, KUPP, FART, VET, SOSIAL, KUPP, HODE, ['quiz', 3], TREFF, FART, ...SLUTT],
 };
-const ANTALL = { quiz: 4, sant: 4, flertall: 2, finale: 1, lys: 1, slede: 1, husk: 3, snoball: 3, emoji: 3, bloff: 2, naermest: 2, lykke: 5 };
+const ANTALL = { quiz: 4, sant: 4, flertall: 2, finale: 1, lys: 1, slede: 1, husk: 3, snoball: 3, bloff: 2, naermest: 2, lykke: 5 };
 
 // valg: 'kort', 'full', 'maraton' eller en liste med id-er. finnes: { id: { antall?, minSpillere? } }. brukt: leker fra tidligere show i samme rom.
 export function lagProgram(valg, finnes, spillere, brukt, stokk) {
   const kan = id => Object.hasOwn(finnes, id) && (finnes[id].minSpillere || 1) <= spillere, post = id => [id, finnes[id].antall || ANTALL[id] || 1];
-  if (Array.isArray(valg)) { const l = [...new Set(valg)].filter(kan).map(post); if (l.length) return l; valg = 'full'; }
+  if (Array.isArray(valg)) { const l = [...new Set(valg)].filter(kan).map(post); if (l.length) return kan('kupp') && l.length > 1 ? l.flatMap((x, i) => i % 3 === 2 || i === l.length - 1 - (l.at(-1)[0] === 'finale') ? [x, KUPP] : [x]) : l; valg = 'full'; }
   const ut = [], naa = new Set();
   for (const p of PROGRAM[valg] || PROGRAM.full) {
-    if (typeof p[1] === 'number') { ut.push(p); continue; }
+    if (typeof p[1] === 'number') { if (kan(p[0])) ut.push(p); continue; }
     const mulige = stokk(p.filter(id => kan(id) && !naa.has(id))), id = mulige.find(id => !brukt.includes(id)) || mulige[0]; if (!id) continue;
     naa.add(id); ut.push(post(id));
   }

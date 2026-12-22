@@ -15,9 +15,14 @@ export class Motor {
       paa: p => vert.tilkoblet().has(p),
       hendelse: h => { if (this.hend.length < 60) this.hend.push(h); },
       til: (p, h) => vert.tilMobil(p, { lekmeg: { h } }),
-      svart: p => { if (!S().svar[p]) { S().svar[p] = { v: 1 }; this.nytt = true; } },
+      svart: p => { if (!S().svar[p]) { S().svar[p] = { v: 1, brukt: Math.round(this.naa()) }; this.nytt = true; } },
       ikkeSvart: () => { if (Object.keys(S().svar).length) { S().svar = {}; this.nytt = true; } },
       alleSvart: () => { const s = S(), her = this.k.pids.filter(p => this.k.paa(p)); return her.length > 0 && her.every(p => s.svar[p]); },
+      stat: p => ({ stj: 0, tapt: 0, rett: 0, rask: 0, ...S().spillere[p]?.stat }), // stjålet, tapt i ran, riktige svar og ganger raskest så langt i showet
+      trekk: (antall, navn = '') => { // et tall fra 0 til antall-1 som ikke er brukt i dette rommet før. Når alt er brukt, begynner den på nytt
+        const brukt = (S().brukt ||= {})[def.id + ':' + navn] ||= []; let l = Array.from({ length: antall }, (_, i) => i).filter(i => !brukt.includes(i)); if (!l.length) { brukt.length = 0; l = Array.from({ length: antall }, (_, i) => i); }
+        const v = l[tilfeldig(l.length)]; brukt.push(v); return v;
+      },
       apentEndret: () => { this.nytt = true; },
     };
   }
