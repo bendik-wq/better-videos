@@ -15,7 +15,7 @@ function forside(feil = '') {
   <label for="navn">Navnet ditt<input id="navn" maxlength="14" autocomplete="off" value="${esc(lager.les('jk-navn') || '')}" required></label>
   <div><b>Velg figur</b><div class="valgfig">${FIGURER.map((f, i) => `<button type="button" data-f="${i}" aria-label="${f[0]}" aria-pressed="${i === fig}">${figur(i)}</button>`).join('')}</div></div>
   <p class="feil" role="alert">${esc(feil)}</p><button class="knapp">Bli med</button></form>
-  <div class="vert"><h3>Skal du være vert?</h3><p>Åpne showet på TV-en eller en PC som alle ser.</p><a class="knapp stille" href="/tv">Start showet på storskjerm</a></div>`;
+  <div class="vert"><h3>Skal du være vert?</h3><p>Åpne showet på TV-en eller en PC som alle ser.</p><a class="knapp stille" href="/tv">Start showet på storskjerm</a><p><a href="/kreditering" style="color:inherit">Hvem har tatt bildene?</a></p></div>`;
   app.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { fig = +b.dataset.f; lager.sett('jk-fig', fig); app.querySelectorAll('[data-f]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
   $('#bli').onsubmit = e => {
     e.preventDefault();

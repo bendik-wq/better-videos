@@ -37,7 +37,7 @@ const roboter = ['Kari', 'Ola', 'Kari', '<b>Per'].map((navn, i) => {
     if (m.type === 'lykke') return svar(i === 3 ? 0 : m.q > i ? 1 : 0);
     const rad = [...QUIZ, ...FINALE].find(x => x[0] === m.spor.tekst);
     if (m.type === 'slede') { for (let n = 1; n < 6; n++) setTimeout(() => s.send(JSON.stringify({ t: 'tapp', n: n * (i + 1) })), n * 300); }
-    else if (rad) svar(i === 3 ? (m.spor.valg.indexOf(rad[1]) + 1) % 4 : m.spor.valg.indexOf(rad[1]));
+    else if (rad) svar(i === 3 && m.q > 1 ? (m.spor.valg.indexOf(rad[1]) + 1) % 4 : m.spor.valg.indexOf(rad[1]));
     else if (m.type === 'sant') svar(SANT.find(x => x[0] === m.spor.tekst)[1] ? 0 : 1);
     else if (m.type === 'flertall') svar(i === 3 ? 1 : 0);
     else if (m.type === 'naermest') svar(1900 + i * 10);
@@ -60,6 +60,7 @@ await new Promise((ferdig, feil) => {
       assert.ok(Object.values(p).filter(x => x > 0).length >= 3, 'tre roboter skal få poeng');
     }
     if (lekBot[m.type] && m.fase === 'fasit') { console.log('   lek', m.type, JSON.stringify(m.fasit).slice(0, 160)); assert.ok(['kart', 'delen', 'bilde', 'tema', 'laat', 'kupp', 'premier'].includes(m.type) || m.spillere.some(p => p.pluss > 0), 'noen skal få poeng i ' + m.type); }
+    if (m.ran && m.fase === 'fasit') console.log('   RAN');
     if (m.fase === 'fasit') for (const [p, l] of Object.entries(m.ekstra || {})) for (const e of l) { serier++; console.log('   bonus', m.spillere.find(x => x.pid === p).navn, JSON.stringify(e)); }
     if (m.type === 'husk' && m.fase === 'fasit') { const p = Object.fromEntries(m.spillere.map(x => [x.navn, x.pluss])); assert.ok(p.Ola >= 600 && p['<b>Per'] === 0, 'husk'); }
     if (m.type === 'snoball' && m.fase === 'fasit') assert.equal(m.fasit.kast.length, 3);
