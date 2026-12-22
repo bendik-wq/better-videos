@@ -1,9 +1,11 @@
 // Spillerens egen figur i 3D på mobilen. Én liten tegneflate som flyttes med mellom skjermene.
 import * as T from 'three';
-import { Skikkelse } from './figurer.js';
+import { Skikkelse, hent } from './figurer.js';
+const hentet = {};
 let r, scene, cam, sk, nr = -1, forrige = 0;
 const klokke = new T.Clock();
-export function vis(el, fig, modus) {
+export async function vis(el, fig, modus) {
+  await (hentet[fig] ||= hent(`/fig${fig}.glb`)); if (!el.isConnected) return;
   if (!r) {
     r = new T.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'low-power' });
     r.setPixelRatio(Math.min(2, devicePixelRatio)); r.setSize(190, 210); r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.25;

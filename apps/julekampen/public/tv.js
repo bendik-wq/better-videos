@@ -1,5 +1,5 @@
-import { esc, tall, figur, form, formSvg, strikk, kobleTil } from '/delt.js';
-import { lyd, sang, vekk, bryter } from '/lyd.js';
+import { esc, tall, figur, form, formSvg, strikk, kobleTil, spenn, kastTid } from '/delt.js';
+import { lyd, sang, tenk, vekk, bryter } from '/lyd.js';
 const $ = s => document.querySelector(s), app = $('#app'), topp = $('#topp'), fot = $('#fot');
 $('#kant').style.background = strikk('#141b45', '#ffffff', '#ffc928');
 let S = null, nett, nokkel = '', slutt = 0, sisteTikk = 0, lengde = 'full', antallFor = 0, svartFor = 0, tapp = {};
@@ -12,7 +12,8 @@ function treAv() { verden = null; document.body.classList.remove('tre'); $('#bTr
 async function trePaa() {
   $('#laster').hidden = false;
   try {
-    const { lagScene } = await import('/scene.js');
+    const { lagScene, forbered } = await import('/scene.js');
+    await forbered();
     await Promise.race([Promise.all([document.fonts.load("400 60px 'Titan One'"), document.fonts.load('800 48px Figtree')]), new Promise(r => setTimeout(r, 2500))]).catch(() => {});
     verden = lagScene($('#tre'), { former: [0, 1, 2, 3].map(formSvg), fjern: pid => nett.send({ t: 'fjern', pid }), giOpp: treAv, kvalitet: valg3d.has('kvalitet') ? +valg3d.get('kvalitet') : undefined });
     document.body.classList.add('tre'); $('#bTre').textContent = '3D på'; window.verden = verden;
@@ -35,7 +36,7 @@ async function start() {
   nett = kobleTil(`/api/rom/${rom.kode}/ws?rolle=tv&nokkel=${rom.nokkel}`, {
     nett: ok => $('#nett').hidden = ok,
     slutt: () => { minne.sett(null); location.reload(); },
-    melding: m => { if (m.tapp) { tapp = m.tapp; verden?.tapp(tapp); return kjor(); } S = m; slutt = Date.now() + m.igjen; tegn(); },
+    melding: m => { if (m.lys) { verden?.lys(m.lys); return lysTv(m.lys); } if (m.tapp) { tapp = m.tapp; verden?.tapp(tapp); return kjor(); } S = m; slutt = Date.now() + m.igjen; tegn(); },
   });
 }
 const fs = pids => pids.map(p => S.spillere.find(x => x.pid === p)).filter(Boolean);
@@ -51,7 +52,7 @@ const scene = `<svg id="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidY
 function lobby() {
   const adr = `${location.origin}/?k=${S.kode}`;
   const qr = qrcode(0, 'M'); qr.addData(adr); qr.make();
-  app.innerHTML = `${scene}<div class="lob"><div class="v"><h1>Julekampen</h1><p>Quiz, bløff og sledekappløp. Ta opp mobilen og bli med!</p>
+  app.innerHTML = `${scene}<div class="lob"><div class="v"><h1>Julekampen</h1><p>Quiz, bløff, snøballkrig og sledekappløp. Ta opp mobilen og bli med!</p>
   <div class="start"><div class="bryter" role="group" aria-label="Lengde"><button data-l="kort">Kort, ca. 10 min</button><button data-l="full">Hele showet, ca. 25 min</button></div><button class="knapp" id="go">Start showet</button></div><div id="gjeng"></div></div>
   <aside>${qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true })}<span>Skann koden, eller gå til <b>${esc(location.host)}</b> og skriv</span><span class="rk">${S.kode}</span></aside></div>`;
   const vis = () => app.querySelectorAll('[data-l]').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === lengde));
@@ -72,6 +73,46 @@ function gjeng() {
 }
 function boks(tekst, i, { klasse = '', hvem = [], under = '' } = {}) {
   return `<div class="boks ${klasse}" style="--f:var(--v${i % 4})">${form(i)}<span>${esc(tekst)}${under ? `<small>${under}</small>` : ''}</span><div class="hvem">${figs(hvem)}</div></div>`;
+}
+// --- Stas: små premier som spretter fram én og én, med stadig lysere klang ---
+let venter = [], stasNr = 0, forRang = null, rekker = {};
+const om = (s, f) => { const id = setTimeout(f, s * 1000); venter.push(id); return id; }, ryddVent = () => { venter.forEach(clearTimeout); venter = []; };
+function stas(html, klasse = '') { const d = document.createElement('div'); d.className = 'stas ' + klasse; d.innerHTML = html; const s = $('#stas'); s.append(d); while (s.children.length > 4) s.firstChild.remove(); setTimeout(() => d.remove(), 2600); }
+const STAS = { rekke: e => `${e.n} på rad!`, raskest: () => 'Raskest!', medvind: () => 'Medvind bakfra', gave: () => 'Overraskelsesgave!' };
+function delUtStas() {
+  const alle = Object.entries(S.ekstra || {}).flatMap(([pid, l]) => l.filter(e => STAS[e.t] && !(e.t === 'rekke' && e.n < 3)).map(e => ({ ...e, p: fs([pid])[0] }))).filter(e => e.p);
+  const vekt = { rekke: 2, raskest: 1, medvind: 3, gave: 4 }; alle.sort((a, b) => vekt[a.t] - vekt[b.t] || a.v - b.v);
+  alle.slice(-6).forEach((e, i) => om(.45 + i * .42, () => { stas(`${figur(e.p.fig)}<span>${esc(e.p.navn)}<b>${STAS[e.t](e)}</b></span><i>+${tall(e.v)}</i>`, e.t); lyd.stas(i + (e.t === 'rekke' ? e.n - 2 : 0)); }));
+  const brutt = S.spillere.filter(p => !p.rekke && rekker[p.pid] >= 4)[0]; if (brutt) om(.6, () => stas(`${figur(brutt.fig)}<span>${esc(brutt.navn)}<b>Rekka på ${rekker[brutt.pid]} røk!</b></span>`, 'brutt'));
+  for (const p of S.spillere) rekker[p.pid] = p.rekke;
+}
+// Avsløringen: trommevirvel, pustepause, smell. Samme klokke som 3D-scenen og mobilene.
+function avslor() {
+  const s = spenn(S), { type } = S;
+  if (type === 'snoball') S.fasit.kast.forEach(([f, t, traff], i) => { const t0 = kastTid(i, S.fasit.kast.length), [a, b] = [fs([f])[0], fs([t])[0]]; if (!a || !b) return; om(t0, lyd.kast); om(t0 + .5, () => { if (traff) lyd.splatt(); stas(`${figur(a.fig)}<span>${esc(a.navn)}<b>${traff ? 'traff' : 'bommet på'} ${esc(b.navn)}</b></span>`, traff ? 'treff' : 'brutt'); }); });
+  else if (s) lyd.virvel(s);
+  if (type === 'husk') S.fasit.monster.forEach((n, i) => om(.15 + i * .85 / S.fasit.monster.length, () => { lyd.tone(n); lysOpp(n); }));
+  const ferdig = () => { app.innerHTML = fasitHtml(); passInn(); if (type === 'lykke' && S.fasit.kull) lyd.kull(); else { if (s > 1) lyd.smell(); (S.gull || type === 'lykke' ? lyd.gull : lyd.fasit)(); } delUtStas(); };
+  if (!s) return ferdig();
+  app.innerHTML = forhand(); app.firstElementChild?.classList.add('spent'); om(s, ferdig);
+}
+const lysOpp = n => { const b = app.querySelectorAll('.valg .boks')[n]; if (b) { b.classList.remove('blink'); void b.offsetWidth; b.classList.add('blink'); } };
+const formrad = () => `<div class="valg formrad" style="--n:4">${[0, 1, 2, 3].map(i => boks('', i)).join('')}</div>`;
+function forhand() {
+  const { type, spor } = S;
+  if (type === 'lykke') return `<div class="sporsmal"><h2>${S.fasit.igjen.length ? 'Er det gave eller Kullnissen …?' : 'Alle stakk av!'}</h2><p class="fordi">${S.fasit.igjen.length ? `${S.fasit.igjen.length} tok sjansen` : 'Feigt, men lurt.'}</p></div>`;
+  if (type === 'husk') return `<div class="sporsmal"><h2>Slik var det:</h2>${formrad()}</div>`;
+  if (type === 'snoball') return '<div class="sporsmal"><h2>Fyr løs!</h2><p></p></div>';
+  if (type === 'bloff') return `<div class="sporsmal"><h2>${setning(spor.tekst)}</h2><div class="valg mye ${S.fasit.bloffer.length < 7 ? 'en' : ''}">${S.fasit.bloffer.map((b, i) => boks(b.tekst, i, { hvem: S.fasit.stemmer[i] })).join('')}</div></div>`;
+  return `<div class="sporsmal"><h2>${setning(spor.tekst)}</h2>${spor.valg ? `<div class="valg ${spor.valg.length === 2 ? 'to' : ''}" style="--n:${spor.valg.length}">${spor.valg.map((v, i) => boks(v, i, { hvem: S.fasit.stemmer[i] })).join('')}</div>` : '<p></p>'}</div>`;
+}
+let lysS = '';
+function lysTv(m) {
+  if (S?.type !== 'lys' || S.fase !== 'spor') return;
+  for (const l of document.querySelectorAll('.spor1')) l.firstElementChild.style.transform = `translateX(${(m.x[l.dataset.p] || 0) * 80}%)`;
+  if (m.s !== lysS) { const for_ = lysS; lysS = m.s; const h = $('#lysord'), rod = m.s === 'snudd'; document.body.classList.toggle('stopp', rod); if (h) h.textContent = rod ? 'STOPP!' : 'Snik dere fram …'; if (rod) { sang(false); lyd.stopp(); } else if (m.s === 'lur') lyd.lur(); else if (for_ !== 'lur' || m.s === 'fri') sang('fort'); }
+  for (const p of fs(m.tatt)) { lyd.tatt(); stas(`${figur(p.fig)}<span>${esc(p.navn)}<b>Nissen så deg!</b></span>`, 'brutt'); }
+  for (const p of fs(m.mal)) { lyd.mal(); stas(`${figur(p.fig)}<span>${esc(p.navn)}<b>er i mål!</b></span>`, 'gave'); }
 }
 const setning = t => esc(t).replace('____', '<u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>');
 function kjor() {
@@ -111,21 +152,32 @@ function oppdater() {
   fot.innerHTML = S.spillere.map(p => `<div class="sp ${ber && p.svart ? 'svart' : ''} ${p.på ? '' : 'av'}" ${ber ? '' : 'style="opacity:1"'}>${figur(p.fig)}<span>${esc(p.navn)}</span></div>`).join('');
   if (fase === 'lobby') { if (skifte) { lobby(); sang(true); } return gjeng(); }
   if (!skifte) return;
-  sang(fase === 'slutt'); sisteTikk = 0;
+  ryddVent(); $('#stas').replaceChildren(); lysS = ''; document.body.classList.remove('stopp'); document.body.classList.toggle('gull', !!S.gull && ['spor', 'fasit'].includes(fase));
+  if (S.runde === 1 && fase === 'intro') { forRang = null; rekker = {}; }
+  sang(fase === 'slutt' || (fase === 'spor' && ['lys', 'slede'].includes(type) && 'fort')); sisteTikk = 0;
+  tenk(ber && !['lys', 'slede', 'husk'].includes(type) && (() => S.pause ? 1 : Math.max(0, Math.min(1, (slutt - Date.now()) / S.varighet))));
   topp.innerHTML = `<span>${fase === 'slutt' ? 'Julekampen' : `${S.navn}${S.antall > 1 && spor ? `, ${S.q} av ${S.antall}` : ''}`}</span><span class="fyll"></span><span class="kode">${esc(location.host)} <b>${S.kode}</b></span>${ber ? '<span id="klokke"></span>' : ''}`;
   if (fase === 'intro') {
     lyd.runde();
     app.innerHTML = `<div class="intro"><div class="vertnisse">${figur(0)}</div><h2>Runde ${S.runde} av ${S.runder}</h2><h1>${S.navn}</h1><p>${S.regel}</p></div>`;
   } else if (fase === 'innsats') app.innerHTML = '<div class="intro"><h2>Siste spørsmål</h2><h1>Hvor mye tør du?</h1><p>Velg innsats på mobilen. Riktig svar gir deg den. Feil svar tar den.</p></div>';
   else if (fase === 'spor' && type === 'slede') { tapp = {}; app.innerHTML = `<div class="sporsmal"><h2>Dra sleden! Venstre, høyre, venstre, høyre!</h2>${bane(S.spillere)}</div>`; }
+  else if (fase === 'spor' && type === 'lys') app.innerHTML = `<div class="sporsmal"><h2 id="lysord">Klare …</h2>${bane(S.spillere)}<p class="fordi">Hold inne på mobilen for å snike. Slipp før nissen snur seg!</p></div>`;
+  else if (fase === 'spor' && type === 'snoball') app.innerHTML = `<div class="sporsmal"><h2>${esc(spor.tekst)}</h2><p class="fordi">Treff: +300. Dukk når noen sikter på deg: +250. Stå og bli truffet: −150.</p></div>`;
+  else if (fase === 'spor' && type === 'husk') {
+    app.innerHTML = `<div class="sporsmal"><h2 id="huskord">Følg nøye med …</h2>${formrad()}</div>`;
+    const gatt = (S.varighet - S.igjen) / 1000; (S.monster || []).forEach((n, i) => { const t = .9 + i * .65 - gatt; if (t > -.1) om(Math.max(0, t), () => { lyd.tone(n); lysOpp(n); }); });
+    om(Math.max(0, spor.visTid / 1000 - gatt), () => { const h = $('#huskord'); if (h) h.textContent = 'Nå er det din tur! Trykk det samme på mobilen.'; });
+  } else if (fase === 'spor' && type === 'lykke') app.innerHTML = `<div class="sporsmal"><div class="over"><h2>${esc(spor.tekst)}</h2><div class="svaret">Potten: ${tall(spor.pott)}</div></div><div class="ned"><p class="fordi">${spor.pott ? `Stikk av med ${tall(spor.pott)}, eller ta en gave til og få ${tall(spor.pott + spor.neste)}.` : `Den første gaven er trygg og verdt ${tall(spor.neste)}.`} ${spor.inne.length} er fortsatt med.</p></div></div>`;
   else if (fase === 'spor') {
+    if (S.gull) { om(0, lyd.gull); stas('<span>Gullspørsmål!<b>Alt er verdt dobbelt</b></span><i>×2</i>', 'gave'); }
     if (type === 'emoji') app.innerHTML = `<div class="sporsmal"><h2>${esc(spor.kategori)}</h2><div class="emo">${spor.tekst}</div><div class="maske">${esc(spor.maske)}</div></div>`;
     else app.innerHTML = `<div class="sporsmal"><h2>${setning(spor.tekst)}</h2>${spor.valg ? `<div class="valg ${spor.valg.length === 2 ? 'to' : ''}" style="--n:${spor.valg.length}">${spor.valg.map((v, i) => boks(v, i)).join('')}</div>` : `<p class="fordi">${type === 'bloff' ? 'Skriv en bløff på mobilen som de andre kan tro på.' : 'Skriv tallet ditt på mobilen.'}</p>`}</div>`;
   } else if (fase === 'stem') app.innerHTML = `<div class="sporsmal"><h2>${setning(spor.tekst)}</h2><div class="valg mye ${spor.valg.length < 7 ? 'en' : ''}">${spor.valg.map((v, i) => boks(v, i)).join('')}</div></div>`;
-  else if (fase === 'fasit') { lyd.fasit(); app.innerHTML = fasitHtml(); }
+  else if (fase === 'fasit') avslor();
   else if (fase === 'stilling') {
-    const s = [...S.spillere].sort((a, b) => b.poeng - a.poeng).slice(0, 14), to = s.length > 7;
-    app.innerHTML = `<div class="sporsmal" style="gap:1.2rem"><h2>Slik står det</h2><div class="tavle ${to ? 'to' : ''}" style="--rader:${Math.ceil(s.length / 2)}">${s.map((p, i) => `<div class="rad" style="animation-delay:${(s.length - i) * .08}s"><span class="n">${1 + s.findIndex(x => x.poeng === p.poeng)}</span>${figur(p.fig)}<span>${esc(p.navn)}</span><b>${tall(p.poeng)}</b></div>`).join('')}</div></div>`;
+    const alle = [...S.spillere].sort((a, b) => b.poeng - a.poeng), s = alle.slice(0, 14), to = s.length > 7, linje = drama(alle); lyd.runde(); if (linje) om(1.5, () => lyd.stas(3));
+    app.innerHTML = `<div class="sporsmal" style="gap:1.2rem"><h2>Slik står det</h2><div class="tavle ${to ? 'to' : ''}" style="--rader:${Math.ceil(s.length / 2)}">${s.map((p, i) => `<div class="rad" style="animation-delay:${(s.length - i) * .08}s"><span class="n">${1 + s.findIndex(x => x.poeng === p.poeng)}</span>${figur(p.fig)}<span>${esc(p.navn)}</span><b>${tall(p.poeng)}</b></div>`).join('')}</div>${linje ? `<p class="fordi drama">${linje}</p>` : '<p></p>'}</div>`;
   } else if (fase === 'slutt') {
     lyd.seier();
     const s = [...S.spillere].sort((a, b) => b.poeng - a.poeng), plass = p => 1 + s.findIndex(x => x.poeng === p.poeng);
@@ -134,8 +186,23 @@ function oppdater() {
     $('#igjen').onclick = () => nett.send({ t: 'start', lengde });
   }
 }
+// Én setning som gjør stillingen spennende: et byks, en ny leder eller en hårfin avstand.
+function drama(s) {
+  const for_ = forRang; forRang = Object.fromEntries(s.map((p, i) => [p.pid, i])); if (s.length < 2) return '';
+  const byks = for_ && s.map((p, i) => [p, (for_[p.pid] ?? i) - i]).sort((a, b) => b[1] - a[1])[0], d = s[0].poeng - s[1].poeng;
+  if (for_ && for_[s[0].pid] > 0) return `Ny leder! ${esc(s[0].navn)} tar over toppen.`;
+  if (d < 250) return d ? `Bare ${tall(d)} poeng skiller ${esc(s[0].navn)} og ${esc(s[1].navn)} på toppen!` : `${esc(s[0].navn)} og ${esc(s[1].navn)} deler ledelsen!`;
+  if (byks?.[1] > 1) return `${esc(byks[0].navn)} raser opp ${byks[1]} plasser!`;
+  const tett = s.slice(1).map((p, i) => [s[i], p, s[i].poeng - p.poeng]).filter(x => x[2] > 0).sort((a, b) => a[2] - b[2])[0];
+  return tett && tett[2] < 300 ? `${esc(tett[1].navn)} puster ${esc(tett[0].navn)} i nakken: bare ${tall(tett[2])} poeng!` : `${esc(s[0].navn)} leder med ${tall(d)} poeng. Hvem tar igjen?`;
+}
 function fasitHtml() {
   const { type, spor, fasit } = S;
+  const lapper = (l, tekst) => `<div class="lapper">${l.slice(0, 12).map(p => `<div class="lapp">${figur(p.fig)}<span>${esc(p.navn)} <i>${tekst(p)}</i></span></div>`).join('')}</div>`, fort = p => (p.pluss > 0 ? '+' : '') + tall(p.pluss), best = () => [...S.spillere].filter(p => p.pluss).sort((a, b) => b.pluss - a.pluss);
+  if (type === 'lys') return `<div class="sporsmal"><h2>${fasit.rekke.length ? `${esc(fs(fasit.rekke)[0]?.navn)} lurte nissen først!` : 'Nissen tok dere alle sammen!'}</h2>${bane(S.spillere.map(p => ({ ...p, n: '', andel: fasit.x[p.pid] || 0 })), true)}${lapper(best(), fort)}<p></p></div>`;
+  if (type === 'snoball') { const n = {}; fasit.kast.forEach(k => k[2] && (n[k[1]] = (n[k[1]] || 0) + 1)); const [v, a] = Object.entries(n).sort((x, y) => y[1] - x[1])[0] || [], p = v && fs([v])[0]; return `<div class="sporsmal"><h2>${p ? (a > 1 ? `${esc(p.navn)} fikk ${a} snøballer i trynet!` : 'Snøen fyker!') : fasit.kast.length ? 'Bom, bom og bom!' : 'Fred på jord. Ingen kastet!'}</h2><div class="ned">${lapper(best(), fort)}</div></div>`; }
+  if (type === 'husk') return `<div class="sporsmal"><div class="over"><h2>${best().filter(p => p.pluss >= 500).length ? 'For en hukommelse!' : 'Den var for vrien!'}</h2><div class="valg formrad monster" style="--n:${fasit.monster.length}">${fasit.monster.map(i => boks('', i)).join('')}</div>${lapper(best(), fort)}</div></div>`;
+  if (type === 'lykke') return `<div class="sporsmal"><div class="over"><h2>${fasit.kull ? 'KULLNISSEN!' : fasit.igjen.length ? 'Gave!' : 'Alle slapp unna'}</h2><div class="svaret">${fasit.kull ? (fasit.tapt ? `−${tall(fasit.tapt)}` : 'Tomhendt!') : fasit.igjen.length ? `Potten er ${tall(fasit.pott)}` : ''}</div></div><div class="ned"><p class="fordi">${fasit.kull ? `${esc(fs(fasit.igjen).map(p => p.navn).join(', '))} mistet hele potten.` : best().length ? `${esc(best().map(p => p.navn).join(', '))} tok med seg ${fort(best()[0])}.` : 'Ingen stakk av. Modig!'}</p></div></div>`;
   let inni = '';
   if (type === 'slede') {
     const maks = Math.max(1, fasit.rekke[0]?.[1] || 1), n = Object.fromEntries(fasit.rekke);

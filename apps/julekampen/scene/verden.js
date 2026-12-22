@@ -1,17 +1,14 @@
-// Vinterlandsbyen: terreng, himmel, trær, hytter, lys og snø. Alt som står stille er slått sammen eller instansiert.
+// Vinterlandsbyen: terreng, himmel, trær, hytter, lys og snø. Modellene og lyset på snøen er laget i Blender (modeller/lag.py).
 import * as T from 'three';
-import { del, smelt, mat, stjerneGeo } from './figurer.js';
+import { Reflector } from 'three/addons/objects/Reflector.js';
+import { del, deler, smelt, mat, stjerneGeo } from './figurer.js';
+import { hoyde, hytter, steder, LOYPE, MAL, BAL as BALP } from './plassering.js';
 
 // Gir egne shadere samme toner og farger enten bildet går via glødeeffekten eller rett på skjermen.
 export const ut = f => f.replace(/}\s*$/, '\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}');
-export const LOYPE = 90, BAL = new T.Vector3(-70, 0, 20), MAL = 150;
+export const BAL = new T.Vector3(BALP[0], 0, BALP[1]);
+export { hoyde, LOYPE, MAL };
 let fro = 7; const rnd = () => (fro = (fro * 16807) % 2147483647) / 2147483647;
-const glatt = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
-export function hoyde(x, z) {
-  const n = Math.sin(x * .07) * Math.cos(z * .06) * 1.6 + Math.sin(x * .17 + z * .11) * .55 + Math.sin(z * .23 - x * .05) * .35 + 1.2;
-  const flat = Math.min(glatt(15, 30, Math.hypot(x, z * .9 + (z > 0 ? -z * .35 : 0))), glatt(9, 24, Math.hypot(x - BAL.x, z - BAL.z)), x > -45 ? glatt(12, 24, Math.abs(z - LOYPE - 3)) : 1);
-  return n * flat + glatt(-45, -90, z) * 7 * (z < -45 ? 1 : 0);
-}
 const std = (o) => new T.MeshStandardMaterial(o);
 
 export function lagVerden(scene) {
@@ -40,7 +37,8 @@ export function lagVerden(scene) {
   const g = new T.PlaneGeometry(460, 300, 230, 150).rotateX(-Math.PI / 2).translate(55, 0, 10), p = g.attributes.position;
   for (let i = 0; i < p.count; i++) p.setY(i, hoyde(p.getX(i), p.getZ(i)));
   g.computeVertexNormals();
-  const bakke = new T.Mesh(g, std({ color: '#cdd9f8', roughness: .88 })); bakke.receiveShadow = true; scene.add(bakke);
+  const kart = new T.TextureLoader().load('/lyskart.webp'); kart.colorSpace = T.SRGBColorSpace; kart.anisotropy = 4;
+  const bakke = new T.Mesh(g, std({ color: '#cdd9f8', roughness: .88, emissive: new T.Color(1, 1, 1), emissiveIntensity: 1.5, emissiveMap: kart })); bakke.receiveShadow = true; scene.add(bakke);
 
   // Fjell med snøtopper
   const fjell = [];
@@ -48,52 +46,45 @@ export function lagVerden(scene) {
     const a = -1.75 + i / 29 * 3.5, R = 175 + rnd() * 50, h = 26 + rnd() * 36, b = 34 + rnd() * 26, k = new T.ConeGeometry(b, h, 7, 6).toNonIndexed(), q = k.attributes.position, v = new T.Vector3();
     for (let j = 0; j < q.count; j++) { v.fromBufferAttribute(q, j); const s = Math.sin(v.x * 1.7 + v.y) * Math.cos(v.z * 1.3 + i) * 3; q.setXYZ(j, v.x + s, v.y, v.z + s * .7); }
     k.computeVertexNormals(); const m = del(k, '#3a4590', [Math.sin(a) * R + 30, h / 2 - 4, -Math.cos(a) * R * .8 + 10]), c = m.attributes.color, y = m.attributes.position;
-    for (let j = 0; j < c.count; j += 3) { const my = (y.getY(j) + y.getY(j + 1) + y.getY(j + 2)) / 3; if (my > h * (.4 + rnd() * .14)) for (let e = 0; e < 3; e++) c.setXYZ(j + e, .85, .9, 1); }
+    for (let j = 0; j < c.count; j += 3) { const my = (y.getY(j) + y.getY(j + 1) + y.getY(j + 2)) / 3; if (my > h * (.4 + rnd() * .14)) for (let e = 0; e < 3; e++) c.setXYZ(j + e, .40, .47, .80); }
     fjell.push(m);
   }
   scene.add(new T.Mesh(smelt(fjell), std({ vertexColors: true, roughness: 1, flatShading: true })));
 
-  // Snødekte graner
-  const kj = (r, h, y, c) => del(new T.ConeGeometry(r, h, 9), c, [0, y, 0]);
-  const granGeo = smelt([del(new T.CylinderGeometry(.22, .28, 1, 7), '#4f3020', [0, .4, 0]), ...[[1.65, 1.9, 1.6], [1.3, 1.7, 2.6], [.95, 1.5, 3.55], [.55, 1.1, 4.4]].flatMap(([r, h, y]) => [kj(r, h, y, '#1b5f49'), kj(r * .72, h * .62, y + h * .235, '#f3f7ff')])]);
-  const steder = [];
-  const provTre = (x, z, s) => { if (Math.hypot(x, z) < 19 || (Math.abs(x) < 15 && z > -8 && z < 60) || Math.abs(z - LOYPE) < 9.5 || (x > -40 && z > LOYPE && z < 132) || Math.hypot(x - BAL.x, z - BAL.z) < 11 || (Math.abs(x - BAL.x) < 11 && z > BAL.z && z < 52) || (z > 46 && z < 72 && x > -35 && rnd() < .5) || hytter.some(h => Math.hypot(x - h[0], z - h[1]) < 6.5) || Math.hypot(x, z + 27) < 9) return; steder.push([x, z, s]); };
-  const hytter = [[-17, -21, .5], [-27, -11, .9], [17, -20, -.5], [28, -10, -1], [-11, -37, .15], [13, -38, -.2], [-38, -30, .7], [38, -29, -.7], [18, 66, 0], [62, 64, .1], [106, 67, -.1], [-88, 2, .8], [-52, 1, -.6]];
-  for (let i = 0; i < 260; i++) provTre(-140 + rnd() * 280, -95 + rnd() * 150, .8 + rnd() * 1.3);
-  for (let i = 0; i < 130; i++) provTre(-30 + rnd() * 250, 60 + rnd() * 19, .7 + rnd() * .9);
-  const graner = new T.InstancedMesh(granGeo, mat, steder.length), O = new T.Object3D();
-  steder.forEach(([x, z, s], i) => { O.position.set(x, hoyde(x, z) - .1, z); O.rotation.y = rnd() * 6; O.scale.set(s, s * (.9 + rnd() * .35), s); O.updateMatrix(); graner.setMatrixAt(i, O.matrix); });
-  graner.castShadow = graner.receiveShadow = true; graner.frustumCulled = false; scene.add(graner);
+  // Snødekte graner, instansiert i to størrelser
+  const O = new T.Object3D(), modell = (n, x, y, z, r = 0) => { const m = new T.Mesh(deler[n], mat); m.position.set(x, y, z); m.rotation.y = r; m.castShadow = m.receiveShadow = true; scene.add(m); return m; };
+  for (const nr of [0, 1]) {
+    // De nærmeste trærne får den fineste modellen.
+    const naer = ([x, z]) => Math.min(Math.hypot(x, z), Math.hypot(x - BAL.x, z - BAL.z), Math.abs(z - LOYPE)) < 24, her = steder.filter(p => naer(p) === !nr), I = new T.InstancedMesh(deler['gran' + nr], mat, her.length);
+    her.forEach(([x, z, k, r], i) => { O.position.set(x, hoyde(x, z) - .1, z); O.rotation.y = r; O.scale.set(k, k * (.9 + rnd() * .35), k); O.updateMatrix(); I.setMatrixAt(i, O.matrix); });
+    I.castShadow = I.receiveShadow = true; I.frustumCulled = false; scene.add(I);
+  }
 
   // Hytter
-  const hus = [], lys = [], piper = [], farger = ['#9c2233', '#a8562a', '#2c5f8a', '#b3822c', '#7c1c2c'];
+  const lys = [], piper = [];
   hytter.forEach(([x, z, r], i) => {
-    const y = hoyde(x, z) - .1, c = farger[i % 5], tak = new T.Shape([new T.Vector2(-2.7, 0), new T.Vector2(0, 2.1), new T.Vector2(2.7, 0), new T.Vector2(2.45, -.25), new T.Vector2(0, 1.65), new T.Vector2(-2.45, -.25)]);
-    const gavl = new T.ExtrudeGeometry(new T.Shape([new T.Vector2(-2, 0), new T.Vector2(0, 1.65), new T.Vector2(2, 0)]), { depth: 3.6, bevelEnabled: false });
-    const d = [del(new T.BoxGeometry(4, 2.4, 3.6), c, [0, 1.2, 0]), del(gavl, c, [0, 2.4, -1.8]), del(new T.ExtrudeGeometry(tak, { depth: 4.5, bevelEnabled: true, bevelSize: .1, bevelThickness: .12, bevelSegments: 2 }), '#f5f8ff', [0, 2.55, -2.25]), del(new T.BoxGeometry(.6, 1.5, .6), '#5a3038', [1.1, 3.9, -.6]), del(new T.BoxGeometry(.72, .18, .72), '#ffffff', [1.1, 4.7, -.6]),
-      del(new T.BoxGeometry(.9, 1.6, .1), '#3a1820', [0, .8, 1.82]), del(new T.TorusGeometry(.24, .08, 6, 14), '#2e9e74', [0, 1.15, 1.9]), ...[-1.25, 1.25].flatMap(u => [del(new T.BoxGeometry(.95, .95, .08), '#ffffff', [u, 1.3, 1.81]), del(new T.BoxGeometry(.75, .75, .1), '#ffc25a', [u, 1.3, 1.83], 1, [0, 0, 0], 2.6), del(new T.BoxGeometry(.07, .8, .14), '#ffffff', [u, 1.3, 1.84]), del(new T.BoxGeometry(.8, .07, .14), '#ffffff', [u, 1.3, 1.84])])];
-    const M = new T.Matrix4().makeRotationY(r).setPosition(x, y, z); d.forEach(e => hus.push(e.applyMatrix4(M)));
-    piper.push(new T.Vector3(1.1, 4.9, -.6).applyMatrix4(M));
-    for (let k = 0; k <= 12; k++) { const u = -2.6 + k * 5.2 / 12; lys.push([new T.Vector3(u, 2.5 + 2 * (1 - Math.abs(u) / 2.6) - .1, 2.38).applyMatrix4(M), k, .3]); }
+    const m = modell('hytte' + i % 3, x, hoyde(x, z) - .1, z, r); m.updateMatrixWorld(); piper.push(new T.Vector3(1.15, 5.2, -.7).applyMatrix4(m.matrixWorld));
+    for (let k = 0; k <= 12; k++) { const u = -2.6 + k * 5.2 / 12; lys.push([new T.Vector3(u, 4.42 - .784 * Math.abs(u), 2.5).applyMatrix4(m.matrixWorld), k, .3]); }
   });
-  const husM = new T.Mesh(smelt(hus), mat); husM.castShadow = husM.receiveShadow = true; scene.add(husM);
 
   // Det store juletreet midt i landsbyen
-  const tre = new T.Group(); tre.position.set(0, hoyde(0, -27) - .2, -27); const lag = [];
-  for (let i = 0; i < 7; i++) lag.push(kj(6.2 - i * .82, 4, 3 + i * 2.05, i % 2 ? '#1c6b4e' : '#175c43'), kj((6.2 - i * .82) * .5, 2, 4.02 + i * 2.05, '#eef4ff'));
-  lag.push(del(new T.CylinderGeometry(.8, 1, 3, 10), '#4f3020', [0, 1, 0]));
-  const treM = new T.Mesh(smelt(lag), mat); treM.castShadow = true;
-  V.stjerne = new T.Mesh(stjerneGeo, new T.MeshBasicMaterial({ color: new T.Color('#ffd257').multiplyScalar(2.6) })); V.stjerne.position.y = 18.3; V.stjerne.scale.setScalar(1.25);
+  const tre = new T.Group(); tre.position.set(0, hoyde(0, -27) - .2, -27);
+  const treM = new T.Mesh(deler.storetre, mat); treM.castShadow = treM.receiveShadow = true;
+  V.stjerne = new T.Mesh(stjerneGeo, new T.MeshBasicMaterial({ color: new T.Color('#ffd257').multiplyScalar(2.6) })); V.stjerne.position.y = 17.5; V.stjerne.scale.setScalar(1.25);
   tre.add(treM, V.stjerne); scene.add(tre);
-  for (let i = 0; i < 260; i++) { const y = i / 260, a = i * .33, r = (6.05 * (1 - y) + .15) * (.93 + .07 * Math.sin(i)); lys.push([new T.Vector3(Math.cos(a) * r, 1.6 + y * 15.7, Math.sin(a) * r).add(tre.position), i, .62]); }
+  for (let i = 0; i < 260; i++) { const y = i / 260, a = i * .33, r = (6.5 * (1 - y) + .15) * (.93 + .07 * Math.sin(i)); lys.push([new T.Vector3(Math.cos(a) * r, 1.6 + y * 15.7, Math.sin(a) * r).add(tre.position), i, .62]); }
 
   // Scenen: rund isflate med trekant, og lyspærer rundt kanten
-  const is = new T.Mesh(new T.CylinderGeometry(13.5, 14, .5, 64), [std({ color: '#7c1022', roughness: .6 }), std({ color: '#9fc4ee', roughness: .18, metalness: .25 }), std()]); is.position.y = -.24; is.receiveShadow = true; scene.add(is);
-  const kant = new T.Mesh(new T.TorusGeometry(13.7, .28, 8, 90).rotateX(Math.PI / 2), std({ color: '#ffffff', roughness: .9 })); kant.position.y = .02; kant.receiveShadow = true; scene.add(kant);
+  const is = new T.Mesh(new T.CylinderGeometry(13.5, 14, .5, 64), [std({ color: '#7c1022', roughness: .6 }), std({ color: '#8fb6e6', roughness: .16, metalness: .25 }), std()]); is.position.y = -.24; is.receiveShadow = true; scene.add(is);
+  modell('pynt', 0, 0, 0);
+  // Isen speiler scenen. Bare på det høyeste kvalitetsnivået.
+  V.speil = new Reflector(new T.CircleGeometry(13.35, 64), { textureWidth: 960, textureHeight: 540, clipBias: .003, multisample: 0, shader: { name: 'is', uniforms: { color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null } },
+    vertexShader: 'uniform mat4 textureMatrix;varying vec4 u;varying vec3 w;void main(){u=textureMatrix*vec4(position,1.);w=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader: ut('uniform sampler2D tDiffuse;varying vec4 u;varying vec3 w;float h(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}void main(){vec2 r=(vec2(sin(w.x*7.+w.y*3.),sin(w.y*9.-w.x*2.))+h(floor(w.xy*30.))-.5)*.0022;vec2 q=u.xy/u.w+r;vec3 c=texture2D(tDiffuse,q).rgb*.5+texture2D(tDiffuse,q+vec2(0.,.006)).rgb*.3+texture2D(tDiffuse,q-vec2(.003,.0)).rgb*.2;float s=max(smoothstep(.985,1.,sin(w.x*1.7+sin(w.y*.9)*2.)),smoothstep(.99,1.,sin(w.y*2.1+sin(w.x*.7)*2.4)));gl_FragColor=vec4(min(c,vec3(1.1))+s*.08,.42);}') } });
+  V.speil.material.transparent = true; V.speil.material.depthWrite = false; V.speil.rotation.x = -Math.PI / 2; V.speil.position.y = .022; scene.add(V.speil);
   for (let i = 0; i < 72; i++) { const a = i / 72 * 6.2832; lys.push([new T.Vector3(Math.cos(a) * 13.9, .32, Math.sin(a) * 13.9), i, .42]); }
   // Lyslenker over scenen
-  for (const [a, b] of [[[-15, 7, -9], [0, 8.8, -12]], [[0, 8.8, -12], [15, 7, -9]], [[-15, 7, -9], [-17, 6.5, 6]], [[15, 7, -9], [17, 6.5, 6]]]) for (let i = 0; i <= 18; i++) { const u = i / 18, v = new T.Vector3(...a).lerp(new T.Vector3(...b), u); v.y -= Math.sin(u * Math.PI) * 1.5; lys.push([v, i, .5]); }
-  const stolper = new T.Mesh(smelt([[-15, -9, 7], [0, -12, 8.8], [15, -9, 7], [-17, 6, 6.5], [17, 6, 6.5]].flatMap(([x, z, h]) => [0, 1, 2, 3, 4, 5, 6, 7].map(i => del(new T.CylinderGeometry(.17, .17, h / 8, 10), i % 2 ? '#ffffff' : '#d8202f', [x, h / 16 + i * h / 8, z])))), mat); stolper.castShadow = true; scene.add(stolper);
+  for (const [a, b] of [[[-15, 7, -9], [0, 16.6, -27]], [[0, 16.6, -27], [15, 7, -9]], [[-15, 7, -9], [-17, 6.5, 6]], [[15, 7, -9], [17, 6.5, 6]]]) for (let i = 0; i <= 18; i++) { const u = i / 18, v = new T.Vector3(...a).lerp(new T.Vector3(...b), u); v.y -= Math.sin(u * Math.PI) * 1.5; lys.push([v, i, .5]); }
 
   // Sledeløypa
   const bane = new T.Mesh(new T.PlaneGeometry(205, 15).rotateX(-Math.PI / 2), std({ color: '#b9d2f5', roughness: .35 })); bane.position.set(75, .04, LOYPE); bane.receiveShadow = true; scene.add(bane);
@@ -105,9 +96,7 @@ export function lagVerden(scene) {
 
   // Bålet
   const bal = new T.Group(); bal.position.copy(BAL);
-  const kubber = []; for (let i = 0; i < 6; i++) { const a = i * 1.047; kubber.push(del(new T.CylinderGeometry(.16, .2, 2, 8), '#5a3418', [Math.cos(a) * .5, .45, Math.sin(a) * .5], 1, [Math.sin(a) * -.95, 0, Math.cos(a) * .95])); }
-  for (let i = 0; i < 12; i++) { const a = i * .5236; kubber.push(del(new T.DodecahedronGeometry(.32), '#7c84a8', [Math.cos(a) * 1.5, .1, Math.sin(a) * 1.5])); }
-  const kM = new T.Mesh(smelt(kubber), mat); kM.castShadow = true; bal.add(kM);
+  const kM = new T.Mesh(deler.bal, mat); kM.castShadow = kM.receiveShadow = true; bal.add(kM);
   V.flammer = ['#ff5a14', '#ff9a1e', '#ffe27a'].map((c, i) => { const f = new T.Mesh(new T.ConeGeometry(.75 - i * .2, 2.5 - i * .6, 9, 5).translate(0, 1.25 - i * .3, 0), new T.MeshBasicMaterial({ color: new T.Color(c).multiplyScalar(1.7 + i * .5), transparent: true, opacity: .82, blending: T.AdditiveBlending, depthWrite: false })); f.position.y = .3; bal.add(f); return f; });
   scene.add(bal);
 

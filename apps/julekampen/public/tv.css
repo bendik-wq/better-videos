@@ -82,3 +82,20 @@ body.tre .valg.mye{grid-template-columns:repeat(auto-fit,minmax(19rem,1fr));gap:
 body.tre .lapper{display:none}body.tre .ned .lapper{display:flex}body.tre .mye .boks span{flex:1 1 60%;hyphens:auto}body.tre .mye .hvem{max-width:38%}body.tre .mye .hvem .fig{width:1.8rem}body.tre .svaret{text-shadow:0 .3rem 0 #6d0a1c,0 .4rem 1.4rem #000a;font-size:4.2rem}
 .ned{display:grid;gap:inherit}
 #laster{position:fixed;inset:0;display:grid;place-items:center;background:#0a0f2c;font:2.4rem var(--tittel);color:var(--gul);z-index:5}
+
+/* Stas, gull og spenning */
+#stas{position:fixed;left:1.6rem;top:33%;display:grid;gap:.6rem;z-index:4;pointer-events:none;justify-items:start}
+.stas{display:flex;align-items:center;gap:.8rem;background:#10143cee;border-radius:1.2rem;padding:.5rem 1.3rem .5rem .6rem;font-size:1.05rem;font-weight:800;line-height:1.1;box-shadow:0 .5rem 1.4rem #0007;animation:stas 2.6s both}
+.stas .fig{width:2.7rem;flex:none}.stas b{display:block;font-family:var(--tittel);font-weight:400;font-size:1.4rem;color:var(--gul)}.stas i{font:400 1.7rem var(--tittel);color:#fff;padding-left:.5rem}
+.stas>span:first-child{padding-left:.7rem}
+.stas.rekke{background:linear-gradient(90deg,#c4260c,#f07a12)}.stas.rekke b{color:#fff}.stas.gave{background:var(--gul);color:var(--blekk)}.stas.gave b,.stas.gave i{color:#8d0f24}.stas.brutt{background:#3b3f63}.stas.brutt b{color:#fff}.stas.treff b{color:#bfe0ff}
+@keyframes stas{0%{transform:translateX(-120%) scale(.6)}10%{transform:translateX(6%) scale(1.12)}16%{transform:none}86%{transform:none;opacity:1}100%{transform:translateY(-1.5rem);opacity:0}}
+.spent .boks,.spent .form{animation:skjelv .09s infinite alternate}@keyframes skjelv{from{transform:translate(-.08rem,.05rem)}to{transform:translate(.08rem,-.05rem)}}
+body.gull::before{content:"";position:fixed;inset:0;z-index:2;pointer-events:none;box-shadow:inset 0 0 6rem #ffc928aa,inset 0 0 0 .5rem var(--gul)}
+body.stopp::before{content:"";position:fixed;inset:0;z-index:2;pointer-events:none;box-shadow:inset 0 0 9rem #ff1a1acc;animation:sprett .2s}
+#lysord{font-family:var(--tittel)!important;font-weight:400!important}body.stopp #lysord{background:var(--rod)!important;font-size:5rem!important;animation:sprett .25s}
+.formrad{max-width:44rem;width:100%;justify-self:center;grid-template-columns:repeat(var(--n),1fr)!important}.formrad .boks{justify-content:center;gap:0;opacity:.75}.formrad .boks span,.formrad .hvem{display:none}.formrad.monster .boks{opacity:1;padding:.4rem;min-height:3.6rem}
+.boks.blink{animation:blink .55s}@keyframes blink{0%,100%{transform:none}30%{transform:scale(1.22);opacity:1;box-shadow:0 0 0 .4rem #fff,0 0 3rem #fff}}
+.drama{animation:sprett .6s .9s backwards;color:var(--gul);font-weight:800;font-size:1.9rem!important}
+@media(prefers-reduced-motion:reduce){.spent .boks,.spent .form{animation:none}.stas{animation:none}}
+.over{display:grid;gap:.8rem;justify-items:center;text-align:center}body.tre .over>h2{justify-self:center;background:#10143cdd;border-radius:1.2rem;padding:.7rem 1.6rem;font-size:2.6rem}

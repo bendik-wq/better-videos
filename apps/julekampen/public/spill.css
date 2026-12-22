@@ -31,3 +31,17 @@ form{display:grid;gap:16px}.knapp{font-size:21px;width:100%;min-height:58px}
 #tid{height:10px;border-radius:9px;background:#0004;overflow:hidden;flex:none}#tid i{display:block;height:100%;background:var(--gul);transform-origin:left}
 #nett{position:fixed;inset:auto 12px calc(76px + env(safe-area-inset-bottom,0px));background:#fff;color:var(--blekk);border-radius:12px;padding:12px;text-align:center}
 .stor.tre{width:190px;height:210px;animation:none}.stor canvas{display:block}
+
+/* Belønninger og nye leker */
+#tell.hopp{animation:hopp .35s}@keyframes hopp{40%{transform:scale(1.35)}}.skjelv{animation:skjelv .08s infinite alternate}@keyframes skjelv{from{transform:translate(-2px,1px)}to{transform:translate(2px,-1px)}}
+.bonuser{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.bonus{background:#fff;color:var(--blekk);border-radius:99px;padding:7px 15px;font-weight:800;animation:sprett .45s}
+.bonus.gull,.bonus.gave,.gullord{background:var(--gul);color:var(--blekk)}.bonus.rekke,.rekkeord{background:linear-gradient(90deg,#c4260c,#f07a12);color:#fff}
+.gullord,.rekkeord{text-align:center;font-weight:800;border-radius:12px;padding:8px 12px;font-size:18px;animation:sprett .5s}
+.plass b{color:var(--gul);font-size:1.15em}body.gull{box-shadow:inset 0 0 0 6px var(--gul),inset 0 0 70px #ffc92888}
+.konf{position:fixed;left:50%;top:42%;width:10px;height:15px;border-radius:2px;pointer-events:none;z-index:9;animation:konf 1.2s cubic-bezier(.1,.7,.4,1) both}@keyframes konf{to{transform:translate(var(--x),calc(var(--y) + 170px)) rotate(var(--r));opacity:0}}
+.snik{flex:1;min-height:280px;border-radius:32px;background:var(--natt2);font-family:var(--tittel);font-size:38px;line-height:1.1;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;box-shadow:0 8px 0 #0005}.snik small{display:block;font:800 18px Figtree,sans-serif}
+.snik.na{background:#1d8a5b;transform:translateY(6px);box-shadow:none}.snik.tatt{background:#fff;color:var(--rod)}
+.snikbane{height:26px;border-radius:99px;background:#0004;overflow:hidden;flex:none}.snikbane i{display:block;height:100%;width:0;background:var(--gul);border-radius:99px;transition:width .35s linear}
+.prikker{display:flex;gap:10px;justify-content:center}.prikker i{width:26px;height:26px;border-radius:50%;background:#0004}.prikker i.pa{animation:sprett .3s;box-shadow:0 0 0 3px #fff}
+.huskrute{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:12px;min-height:320px;max-height:480px;touch-action:none}.huskrute button{background:var(--f);border-radius:26px;font-size:76px;color:#fff;box-shadow:0 6px 0 #0004}.huskrute button:active{filter:brightness(1.5);transform:scale(.95)}
+.mal{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}.mal button{background:var(--natt2);border-radius:18px;padding:10px 6px;font-weight:800;font-size:15px;overflow:hidden;text-overflow:ellipsis}.mal .fig{width:62px;margin:0 auto 4px;display:block}.mal button:active{background:#fff;color:var(--blekk)}

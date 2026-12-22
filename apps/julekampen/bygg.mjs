@@ -14,10 +14,12 @@ for (const t of 'ABCDEFGHIJKLMNOPQRSTUVWXYZÆØÅabcdefghijklmnopqrstuvwxyzæø�
 mkdirSync('.gen', { recursive: true });
 writeFileSync('.gen/font.json', JSON.stringify({ glyphs, resolution: font.unitsPerEm, boundingBox: { yMin: font.descender, yMax: font.ascender }, underlineThickness: 50 }));
 
-const type = { html: 'text/html', css: 'text/css', js: 'text/javascript', svg: 'image/svg+xml' };
+const type = { html: 'text/html', css: 'text/css', js: 'text/javascript', svg: 'image/svg+xml', glb: 'model/gltf-binary', webp: 'image/webp' };
 const filer = {};
 const ta = (sti, tekst, fast) => { filer[sti] = { type: type[sti === '/' || sti === '/tv' ? 'html' : sti.split('.').pop()] + ';charset=utf-8', etag: `"${createHash('sha256').update(tekst).digest('hex').slice(0, 16)}"`, fast, tekst }; };
 for (const f of readdirSync('public').sort()) ta({ 'index.html': '/', 'tv.html': '/tv' }[f] || '/' + f, readFileSync('public/' + f, 'utf8'));
 const ut = await build({ entryPoints: ['scene/scene.js', 'scene/mobil3d.js'], bundle: true, splitting: true, format: 'esm', minify: true, write: false, outdir: '/', chunkNames: 'del-[hash]', target: 'es2020', external: ['/delt.js'], legalComments: 'none' });
+// Modellene fra Blender ligger ferdig pakket i modeller/ut/, så byggingen trenger ikke Blender.
+for (const f of readdirSync('modeller/ut').sort()) { const d = readFileSync('modeller/ut/' + f); filer['/' + f] = { type: type[f.split('.').pop()], etag: `"${createHash('sha256').update(d).digest('hex').slice(0, 16)}"`, b64: d.toString('base64') }; }
 for (const f of ut.outputFiles) { const sti = '/' + f.path.split('/').pop(); ta(sti, f.text, sti.startsWith('/del-')); console.log(sti, Math.round(f.text.length / 1024) + ' kB'); }
 writeFileSync('src/filer.gen.js', 'export default ' + JSON.stringify(filer) + ';\n');
