@@ -40,6 +40,7 @@ const GEST = {
     if (await mob.$('.gisp')) { await trykk('.gisp'); return vent(1000); }
     await vent(250);
   },
+  finn: async () => { const i = (n++ * 7 + 3) % 40; await trykk('.rutenett button', i); await vent(150); n % 2 ? await trykk('.gjett') : await trykk('.rutenett button', i); await vent(3300); },
   tau: async () => { const q = await boks('.flate'); if (!q) return; await ned(q.x, q.y); await vent(40); await opp(); await vent(560); },
   tegn: async () => {
     if (await mob.$('.valg button')) { await trykk('.valg button', 1); return vent(400); }

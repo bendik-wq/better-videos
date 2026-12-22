@@ -320,7 +320,7 @@ export class Rom extends DurableObject {
     }
     const forst = kunnskap && vinnere.length > 1 && vinnere.sort((a, b) => S.svar[a].brukt - S.svar[b].brukt)[0];
     if (forst) legg(forst, 'raskest', 100);
-    if (rang.length > 2 && S.r >= S.plan.length / 2 && gi[rang[0]] > 0 && sp[rang[0]].poeng < sp[rang[1]].poeng) legg(rang[0], 'medvind', Math.round(gi[rang[0]] * .05) * 10);
+    if (rang.length > 2 && S.r >= S.plan.length / 2 && gi[rang[0]] >= 20 && sp[rang[0]].poeng < sp[rang[1]].poeng) legg(rang[0], 'medvind', Math.round(gi[rang[0]] * .05) * 10);
     if (vinnere.length && !tilfeldig(4)) legg(vinnere[tilfeldig(vinnere.length)], 'gave', [150, 200, 250, 300, 500][tilfeldig(5)]);
   }
 

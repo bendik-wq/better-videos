@@ -49,7 +49,7 @@ const roboter = ['Kari', 'Ola', 'Kari', '<b>Per'].map((navn, i) => {
 let lekTv = null, tvLys = 'fri', monster = [], serier = 0, lekRammer = 0;
 const tv = ws('rolle=tv&nokkel=' + nokkel);
 await new Promise((ferdig, feil) => {
-  setTimeout(() => feil(new Error('tidsavbrudd i ' + forrige)), 280e3);
+  setTimeout(() => feil(new Error('tidsavbrudd i ' + forrige)), { kort: 420e3, full: 900e3, maraton: 1500e3 }[lengde] || 420e3);
   tv.onmessage = e => {
     const m = JSON.parse(e.data); if (m.lys) { tvLys = m.lys.s; return; } if (m.lek) { lekTv = m.lek; lekRammer++; return; } if (m.tapp) return; if (m.monster) monster = m.monster;
     const k = [m.fase, m.runde, m.q].join(); if (k === forrige) { if (m.fase !== 'lobby') return; }

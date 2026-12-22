@@ -8,4 +8,4 @@
 .lek-finn .gjett:active{transform:translateY(5px);box-shadow:none}.lek-finn .gjett:disabled{background:var(--natt2);color:#fff;opacity:1;box-shadow:none}.lek-finn .gjett i{position:absolute;left:0;bottom:0;height:8px;width:100%;background:#ff7a6b;transform-origin:left}
 .lek-finn.laast .rutenett{opacity:.45;pointer-events:none}.lek-finn.rist .rutenett{animation:rist .35s}
 .lek-finn.funnet .rutenett button{opacity:.35}.lek-finn.funnet .rutenett button.rett{opacity:1;background:#1d8a5b!important;color:#fff;transform:scale(1.25);z-index:2;box-shadow:0 0 0 4px var(--gul);font-size:20px}.lek-finn.funnet .gjett{background:#1d8a5b}
-@media(max-height:620px){.lek-finn .etterlyst .fig{width:42px}.lek-finn .gjett{min-height:66px;font-size:25px}}
+@media(max-height:620px){.lek-finn .rutenett{grid-template-rows:repeat(5,minmax(43px,1fr));min-height:228px}.lek-finn .etterlyst .fig{width:42px}.lek-finn .gjett{min-height:66px;font-size:25px}}
