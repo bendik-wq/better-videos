@@ -1,0 +1,20 @@
+:root{color-scheme:dark;--rod:#a5122a;--rodM:#7b0a1d;--natt:#141b45;--natt2:#232d6b;--gul:#ffc928;--sno:#fff;--blekk:#1c1430;
+--v0:#e8455a;--v1:#2f6fd6;--v2:#1d8a5b;--v3:#8a4bc4;--tittel:'Titan One','Arial Black',Impact,sans-serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--rod);color:var(--sno);font-family:Figtree,system-ui,sans-serif;font-weight:600;line-height:1.35;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p{margin:0}
+h1,h2,h3,.tt{font-family:var(--tittel);font-weight:400;line-height:1.08;text-wrap:balance}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;touch-action:manipulation}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:4px solid var(--gul);outline-offset:3px}
+.fig{display:block;width:100%;height:auto}
+.form{width:1.1em;height:1.1em;flex:none}
+.knapp{background:var(--gul);color:var(--blekk);font-family:var(--tittel);border-radius:14px;padding:.75em 1.3em;box-shadow:0 5px 0 #b97f00}
+.knapp:active{transform:translateY(4px);box-shadow:0 1px 0 #b97f00}
+.knapp:disabled{filter:grayscale(1);opacity:.6;cursor:default}
+.knapp.stille{background:var(--natt2);color:#fff;box-shadow:0 5px 0 #0b1030}
+@keyframes sprett{0%{transform:scale(.6);opacity:0}65%{transform:scale(1.07)}100%{transform:none;opacity:1}}
+@keyframes rist{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

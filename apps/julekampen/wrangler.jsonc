@@ -1,0 +1,9 @@
+{
+  "name": "julekampen",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-09-01",
+  "workers_dev": true,
+  "build": { "command": "node bygg.mjs", "watch_dir": "public" },
+  "durable_objects": { "bindings": [{ "name": "ROM", "class_name": "Rom" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Rom"] }]
+}
