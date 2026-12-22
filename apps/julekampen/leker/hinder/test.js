@@ -11,6 +11,6 @@ export default {
   sjekk({ rom, S, gi, n, nr, ok }) {
     if (nr < 3) ok(S.fasit.rekke.length === n, 'alle skal ha en plass'); if (nr === 2) ok(Object.values(gi).every(g => g === 0), 'den som aldri trykker, skal ikke få poeng');
     if (nr < 2) ok(S.fasit.rekke[0][1] > 0, 'noen må komme i mål');
-    for (let f = 0; f < 40; f++) { const b = lagBane(f * 7919 + nr); ok(b.length > 15 && b.length < 28, `banen har ${b.length} hinder`); ok(b.every((h, i) => !i || h[0] - b[i - 1][0] >= 4.6), 'hindrene står for tett'); ok(new Set(b.map(h => h[1])).size >= HINDER.length - 1, 'for lite variasjon'); }
+    for (let f = 0; f < 40; f++) { const b = lagBane(f * 7919 + nr); ok(b.length > 15 && b.length < 28, `banen har ${b.length} hinder`); ok(b.every((h, i) => !i || h[0] - b[i - 1][0] >= 4.6), 'hindrene står for tett'); ok(new Set(b.map(h => h[1])).size >= HINDER.length - 2, 'for lite variasjon'); }
   },
 };

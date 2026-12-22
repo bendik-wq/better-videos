@@ -42,12 +42,12 @@ def bygg(L):
     V, F = [(0, -.34, .75), (0, .34, .75)], []
     for i in range(10): a = math.pi / 2 + i * math.pi / 5; r = .4 if i % 2 else .82; V.append((math.cos(a) * r, 0, .75 + math.sin(a) * r))
     for i in range(10): F += [(0, 2 + i, 2 + (i + 1) % 10), (1, 2 + (i + 1) % 10, 2 + i)]
-    o = L.objekt('st', V, F); L.endre(o, ('BEVEL', dict(width=.05, segments=2)), ('SUBSURF', dict(levels=2))); A.append(S([L.mal(o, '#ffc21a', 1.55), *[Q((s * .17, -.3, .83), .055, '#3a2208', seg=8, s=(.8, .5, 1.3)) for s in (-1, 1)], slange([(math.cos(a) * .13, -.31, .7 + math.sin(a) * .1) for a in (3.5, 3.9, 4.3, 4.71, 5.1, 5.5, 5.9)], .022, '#3a2208', 5)], 'regn_stjerne'))
+    o = L.objekt('st', V, F); L.endre(o, ('BEVEL', dict(width=.05, segments=2)), ('SUBSURF', dict(levels=1))); A.append(S([L.mal(o, '#ffc21a', 1.55), *[Q((s * .17, -.3, .83), .055, '#3a2208', seg=8, s=(.8, .5, 1.3)) for s in (-1, 1)], slange([(math.cos(a) * .13, -.31, .7 + math.sin(a) * .1) for a in (3.5, 3.9, 4.3, 4.71, 5.1, 5.5, 5.9)], .022, '#3a2208', 5)], 'regn_stjerne'))
 
     # --- Kullklumpen: kantete, med glør i sprekkene ---
     def kull(co, c):
         g = abs(noise.noise(co * 3.1 + Vector((3, 1, 7)))); return L.lin('#ff5a14') if g < .045 else L.lin('#2b2433' if noise.noise(co * 5) > 0 else '#191420')
-    k1 = myk([Q((x, y, z), r, '#1c1622', seg=12) for x, y, z, r in ((0, 0, .42, .42), (.3, .12, .3, .3), (-.28, -.14, .33, .32), (.05, .28, .32, .3), (.02, -.24, .56, .28))], .055, 1500, '#1c1622', glatt=2)
+    k1 = myk([Q((x, y, z), r, '#1c1622', seg=12) for x, y, z, r in ((0, 0, .42, .42), (.3, .12, .3, .3), (-.28, -.14, .33, .32), (.05, .28, .32, .3), (.02, -.24, .56, .28))], .055, 800, '#1c1622', glatt=2)
     for v in k1.data.vertices: q = v.co * 3.4; v.co += (v.co - Vector((0, 0, .4))).normalized() * (.10 * round(noise.noise(q) * 4) / 2)
     L.mal(k1, '#1c1622', f=kull); k1.data.polygons.foreach_set('use_smooth', [False] * len(k1.data.polygons))
     A.append(S([k1, *[Q((math.cos(a) * .47, math.sin(a) * .42, .28 + .2 * math.sin(a * 2.7)), .07, '#ff6a1c', glod=3, seg=6) for a in (.3, 1.7, 2.9, 4.1, 5.2)]], 'regn_kull'))
@@ -85,7 +85,7 @@ def bygg(L):
     A.append(S(g + meier(-1.0, .85, .95, .07, .055, GULL, .3) + [boks((-.05, 0, .47), (1.75, 1.1, .16), '#7a3b1e', fas=.05)], 'regn_beslag'))
 
     d, g = trau([(1.75, 1.75), (1.72, 1.05), (1.25, .58), (.4, .46), (-.8, .5), (-1.5, .85), (-1.85, 2.1)], [(-1.85, 2.1), (-1.35, 1.62), (-.6, 1.2), (.3, 1.05), (1.1, 1.22), (1.75, 1.75)], 1.7, '#c4162c', '#7d0e1e', GULL, .11, .075)
-    sekk = myk([Q((-.85, 0, 1.45), .78, '#8a5a34', seg=14, s=(1, .95, 1)), Q((-.8, 0, 2.0), .55, '#8a5a34', seg=12), Q((-.7, 0, 2.4), .42, '#8a5a34', seg=12)], .1, 1300, '#a06a3c', f=lambda co, c: c * (1 + .14 * math.sin(math.atan2(co.y, co.x + .8) * 9)))
+    sekk = myk([Q((-.85, 0, 1.45), .78, '#8a5a34', seg=14, s=(1, .95, 1)), Q((-.8, 0, 2.0), .55, '#8a5a34', seg=12), Q((-.7, 0, 2.4), .42, '#8a5a34', seg=12)], .1, 800, '#a06a3c', f=lambda co, c: c * (1 + .14 * math.sin(math.atan2(co.y, co.x + .8) * 9)))
     krans = [slange([(-.75 + math.cos(a) * .47, math.sin(a) * .47, 2.42) for a in [k / 14 * math.tau for k in range(15)]], .07, '#8a5528', 6)]
     topp = [boks((-.95, .2, 2.75), (.5, .5, .5), '#22a457', r=.4, fas=.05, seg=2), K((-.95, .2, 2.75), (.52, .11, .52), GULL, r=.4, fas=0), K((-.95, .2, 2.75), (.11, .52, .52), GULL, r=.4, fas=0), boks((-.5, -.22, 2.7), (.42, .42, .5), '#2f7bea', r=-.5, fas=.05, seg=2), K((-.5, -.22, 2.7), (.43, .1, .51), '#fff', r=-.5, fas=0), boks((-.95, -.35, 2.62), (.36, .36, .42), '#ff6fb5', r=.9, fas=.05, seg=2), Q((-.55, .3, 2.72), .2, '#e8343f', seg=10)]
     lykt = [Q((1.86, s * .6, 1.86), .13, '#ffd27a', glod=3.6, seg=9) for s in (-1, 1)] + [Q((-1.4 + k * .52, s * 1.02, .98 - .16 * math.sin(k / 5 * math.pi) + abs(k - 2.5) * .06), .07, GULL, seg=7, glod=1.5) for k in range(6) for s in (-1, 1)]
@@ -95,7 +95,7 @@ def bygg(L):
     BRUN, LYS, MORK = '#a5693a', '#f1dbb8', '#5a3420'
     def pels(co, c):
         mage = max(0, min(1, (.78 - co.z) * 4)) if co.x < .55 else 0; mule = max(0, min(1, (co.x - 1.16) * 7)); return c * (1 - max(mage, mule) * .9) + __import__('numpy').array(L.lin(LYS)) * max(mage, mule) * .9
-    kropp = myk([Q((-.42, 0, .92), .36, BRUN, seg=14, s=(1.05, .9, .95)), Q((0, 0, .92), .34, BRUN, seg=14, s=(1.2, .88, .92)), Q((.4, 0, .96), .36, BRUN, seg=14, s=(1, .9, 1)), Q((.62, 0, 1.2), .24, BRUN, seg=12), Q((.76, 0, 1.42), .21, BRUN, seg=12), Q((.9, 0, 1.6), .25, BRUN, seg=14, s=(1.1, .95, 1)), Q((1.16, 0, 1.5), .17, BRUN, seg=12, s=(1.35, 1, .9))], .05, 2100, BRUN, f=pels)
+    kropp = myk([Q((-.42, 0, .92), .36, BRUN, seg=14, s=(1.05, .9, .95)), Q((0, 0, .92), .34, BRUN, seg=14, s=(1.2, .88, .92)), Q((.4, 0, .96), .36, BRUN, seg=14, s=(1, .9, 1)), Q((.62, 0, 1.2), .24, BRUN, seg=12), Q((.76, 0, 1.42), .21, BRUN, seg=12), Q((.9, 0, 1.6), .25, BRUN, seg=14, s=(1.1, .95, 1)), Q((1.16, 0, 1.5), .17, BRUN, seg=12, s=(1.35, 1, .9))], .05, 1500, BRUN, f=pels)
     hode = [Q((1.4, 0, 1.55), .075, '#2a1a18', seg=9, s=(1, 1.3, 1)), Q((-.82, 0, 1.06), .13, LYS, seg=9, s=(1, .8, 1.2))] + [Q((1.03, s * .19, 1.67), .055, '#1a1016', seg=8) for s in (-1, 1)] + [Q((.8, s * .3, 1.72), .12, BRUN, seg=8, s=(.5, 1.3, .7)) for s in (-1, 1)]
     for s in (-1, 1):
         G = lambda *P: slange(kurve([(x, s * y, z) for x, y, z in P], 3), lambda u: .045 * (1 - u * .55), '#ecd2a0', 6)
@@ -104,7 +104,7 @@ def bygg(L):
     bjeller = [Q((.33 + .0, math.sin(a) * .42, .97 + math.cos(a) * .42), .055, GULL, glod=1.6, seg=7) for a in (-1.9, -1.2, -.5, .5, 1.2, 1.9)] + [Q((.84, 0, 1.1), .085, GULL, glod=1.6, seg=9)]
     dekken = [boks((-.12, 0, 1.13), (.5, .52, .22), '#1d8a5b', fas=.09)] + [slange([(-.37 + t, s * .27, 1.06) for t in (0, .25, .5)], .03, GULL, 5) for s in (-1, 1)]
     A.append(S([kropp] + hode + sele + krage + bjeller + dekken, 'regn_rein'))
-    def bein(navn, x, bak): return S([d for s in (-1, 1) for d in (myk([Q((0, s * .17, -.02), .15 if bak else .13, BRUN, seg=10, s=(1, .8, 1.3)), R_((0, s * .17, 0), (-.05 if bak else .02, s * .17, -.42), .1, .07, BRUN, 9, ringer=3), R_((-.05 if bak else .02, s * .17, -.38), (0, s * .17, -.72), .068, .058, BRUN, 9, ringer=3)], .035, 260, BRUN, glatt=3), R_((0, s * .17, -.7), (.03, s * .17, -.84), .075, .085, MORK, 9))], navn)
+    def bein(navn, x, bak): return S([d for s in (-1, 1) for d in (myk([Q((0, s * .17, -.02), .15 if bak else .13, BRUN, seg=10, s=(1, .8, 1.3)), R_((0, s * .17, 0), (-.05 if bak else .02, s * .17, -.42), .1, .07, BRUN, 9, ringer=3), R_((-.05 if bak else .02, s * .17, -.38), (0, s * .17, -.72), .068, .058, BRUN, 9, ringer=3)], .035, 170, BRUN, glatt=3), R_((0, s * .17, -.7), (.03, s * .17, -.84), .075, .085, MORK, 9))], navn)
     A += [bein('regn_beinF', .4, 0), bein('regn_beinB', -.45, 1)]
 
     bakke = K((0, 0, -.52), (30, 30, 1), '#ffffff', fas=0)

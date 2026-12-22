@@ -11,7 +11,7 @@ export default {
     if (flink > .4) for (const [, k, X, Z, l] of tv.ti) if (k === 4 && l < 6) { const a = X / 20 - x, c = Z / 20 - z, d = Math.hypot(a, c); if (d < 2.2) { bx -= a * 2.2 / d; bz -= c * 2.2 / d; } }
     return gaa(bx, bz);
   },
-  stunder: [2600, 9000, 14200, 21500, 31000, 38600, 43500],
+  stunder: [2600, 9000, 14200, 21500, 31000, 36900, 38600, 43500],
   sjekk({ S, rom, gi, n, nr, ok }) {
     ok(S.fasit.rekke.length === Object.keys(S.spillere).length, 'alle skal ha en plass'); const h = Object.values(S.fasit.v), sum = h.reduce((a, b) => a + b, 0);
     if (nr < 2) { ok(sum > n * 3, `for lite kom hjem: ${sum} på ${n}`); ok(Math.max(...Object.values(gi)) >= 700, 'den beste får for lite'); } if (nr === 2) ok(Object.values(gi).every(g => g === 0), 'ingen skal få poeng for ingenting');

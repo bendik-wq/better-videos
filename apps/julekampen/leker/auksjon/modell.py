@@ -17,7 +17,7 @@ def bygg(L):
             for k in range(n): F.append((j * n + k, j * n + (k + 1) % n, (j + 1) * n + (k + 1) % n, (j + 1) * n + k))
         F += [tuple(range(n))[::-1], tuple((len(profil) - 1) * n + k for k in range(n))]
         o = L.objekt('d', V, F, GULL, glatt=glatt); it = iter(C); return L.mal(o, GULL, f=lambda co, _: next(it))
-    def boks(p, s, farge, fas=.08, seg=3, glod=1, r=0, akse='Z'):
+    def boks(p, s, farge, fas=.08, seg=2, glod=1, r=0, akse='Z'):
         o = L.kasse((0, 0, 0), s, farge, fas=0); L.endre(o, ('BEVEL', dict(width=fas, segments=seg))); L.mal(o, farge, glod); return flytt(o, Matrix.Translation(p) @ Matrix.Rotation(r, 4, akse))
     def stjerne(p, r, farge, d=.08, glod=1, vend=True):
         """Stjerne som ser mot -y (mot publikum)."""
@@ -47,8 +47,8 @@ def bygg(L):
 
     # --- Klokka bak pakka: solstråler, gullramme og tolv merker. Origo er midt i klokka, forsiden ser mot -y
     R = []; n = 24
-    for k in range(n): ps = [(0, 0, 0)] + [(math.sin((k + j / 2 - .5) / n * T) * 3.75, 0, math.cos((k + j / 2 - .5) / n * T) * 3.75) for j in range(3)]; R.append(L.objekt('s', ps, [(0, 2, 1), (0, 3, 2)], '#2d3c96' if k % 2 else NATT, glatt=False)); R[-1].data.flip_normals()
-    R += [L.ring((0, -.02, 0), 3.95, .3, '#a5122a', n=56, k=10), L.ring((0, -.2, 0), 3.62, .09, GULL, n=56, k=6), L.ring((0, -.2, 0), 4.24, .09, GULL, n=56, k=6)]
+    for k in range(n): ps = [(0, 0, 0)] + [(math.sin((k + j / 2 - .5) / n * T) * 3.75, 0, math.cos((k + j / 2 - .5) / n * T) * 3.75) for j in range(3)]; R.append(L.objekt('s', ps, [(0, 2, 1), (0, 3, 2)], '#2d3c96' if k % 2 else NATT, glatt=False))
+    R += [L.ring((0, -.02, 0), 3.95, .3, '#a5122a', n=52, k=8), L.ring((0, -.2, 0), 3.62, .09, GULL, n=56, k=6), L.ring((0, -.2, 0), 4.24, .09, GULL, n=56, k=6)]
     for s in (-1, 1): R += [L.ror((s * 2.9, .25, -5), (s * 2.9, .25, -2.2), .2, .2, KREM, 10), L.ror((s * 2.9, .25, -5), (s * 2.9, .25, -4.7), .42, .3, GULL, 12)]
     R += [stjerne((0, -.12, 4.55), .8, GULL, .22, 1.25), sno([((math.sin(a) * 4.1, 0, math.cos(a) * 4.18), (.75, .5, .28)) for a in (-.85, -.65, -.45, -.27, .27, .45, .65, .85)], .3, .15, 420)]
     ringen = L.slaa(R, 'auksjon_klokke')
@@ -74,26 +74,21 @@ def bygg(L):
     flat = dreie([(.40, -.05, KREM), (.46, -.03, KREM), (.46, .03, KREM), (.40, .05, KREM), (.40, .05, ROD), (.05, .05, ROD)], 28); under = dreie([(.40, -.055, ROD), (.05, -.055, ROD)], 28)
     spade = L.slaa([flytt(o, Matrix.Translation((0, 0, -.98)) @ Matrix.Rotation(math.pi / 2, 4, 'X')) for o in (flat, under)] + [L.ror((0, 0, .05), (0, 0, -.6), .05, .06, TRE, 8), flytt(stjerne((0, 0, 0), .3, GULL, .11, 1.3), Matrix.Translation((0, 0, -.98)) @ Matrix.Rotation(math.pi, 4, 'Y'))], 'auksjon_spade')
 
-    # --- Tre pakker med hver sin innpakning. Nummer to er den store
-    ut = []
-    for i, (papir, bånd, monster) in enumerate((('#d3243c', GULL, 'prikk'), ('#1c8f62', KREM, 'stripe'), ('#7a3fc0', GULL, 'stjerne'))):
-        lyst = tuple(min(1, c * 1.5 + .07) for c in L.lin(papir)); B, H = 1.35, 2.35; R = [boks((0, 0, H / 2), (B * 2, B * 2, H), papir, .1), boks((0, 0, H - .06), (B * 1.8, B * 1.8, .16), '#fff2c0', .02, 1, 1.8)]
-        for a in (0, 1, 2, 3):
-            ro = Matrix.Rotation(a * T / 4, 4, 'Z'); R.append(flytt(boks((0, -B - .005, H / 2), (.5, .07, H + .01), bånd, .025, 2), ro))
-            for x, z in ((-.95, .45), (-.95, 1.35), (-.52, .9), (-.52, 1.8), (.95, .45), (.95, 1.35), (.52, .9), (.52, 1.8)):
-                if monster == 'prikk': R.append(flytt(L.kule((x, -B, z), .13, lyst, seg=8, s=(1, .15, 1)), ro))
-                elif monster == 'stjerne': R.append(flytt(stjerne((x, -B - .01, z), .2, GULL, .03), ro))
-            if monster == 'stripe':
-                for x in (-1.08, -.78, -.48, .48, .78, 1.08): R.append(flytt(L.kasse((x, -B - .004, H / 2), (.13, .02, H - .22), lyst, fas=0), ro))
-        ut.append(L.slaa(R, f'auksjon_pakke{i}'))
-        R = [boks((0, 0, .26), (B * 2 + .24, B * 2 + .24, .52), papir, .1), boks((0, 0, .27), (.52, B * 2 + .32, .56), bånd, .03, 2), boks((0, 0, .27), (B * 2 + .32, .52, .56), bånd, .03, 2)]
-        for v in (0, T / 4): R += [flytt(o, Matrix.Translation((0, 0, .54)) @ Matrix.Rotation(v + .35, 4, 'Z')) for o in L.sloyfe(0, 0, 0, 1.75 if not v else 1.35, bånd)]
-        ut.append(L.slaa(R, f'auksjon_lokk{i}'))
+    # --- Pakka og lokket. Papiret er hvitt og får farge i scene.js, så én modell holder til alle tre pakkene
+    ut = []; papir, prikk, bånd, B, H = '#a8a8a8', '#ffffff', GULL, 1.35, 2.35
+    R = [boks((0, 0, H / 2), (B * 2, B * 2, H), papir, .1), boks((0, 0, H - .06), (B * 1.8, B * 1.8, .16), '#fff2c0', .02, 1, 1.8)]
+    for a in range(4):
+        ro = Matrix.Rotation(a * T / 4, 4, 'Z'); R.append(flytt(boks((0, -B - .005, H / 2), (.5, .07, H + .01), bånd, .025, 1), ro))
+        for x, z, r in ((-.95, .5, .22), (-.6, 1.15, .15), (-.98, 1.75, .19), (.95, .6, .19), (.6, 1.3, .15), (.96, 1.85, .22)): R.append(flytt(stjerne((x, -B - .01, z), r, prikk, .03), ro))
+    ut.append(L.slaa(R, 'auksjon_pakke'))
+    R = [boks((0, 0, .26), (B * 2 + .24, B * 2 + .24, .52), papir, .1), boks((0, 0, .27), (.52, B * 2 + .32, .56), bånd, .03, 1), boks((0, 0, .27), (B * 2 + .32, .52, .56), bånd, .03, 1)]
+    for v in (0, T / 4): R += [flytt(o, Matrix.Translation((0, 0, .54)) @ Matrix.Rotation(v + .35, 4, 'Z')) for o in L.sloyfe(0, 0, 0, 1.75 if not v else 1.35, bånd)]
+    ut.append(L.slaa(R, 'auksjon_lokk'))
 
     # --- Skatten: en haug med mynter, edelstener og en krone på toppen
-    R = [L.kule((0, 0, .1), 1.2, GULL2, seg=16, s=(1, 1, .72))]
-    for k in range(64):
-        a = k * 2.39996; u = math.sqrt((k + .5) / 64); r = u * 1.2; z = .1 + .86 * math.sqrt(max(0, 1 - (r / 1.25) ** 2)) + .02; o = dreie([(.2, -.03, GULL2), (.23, 0, GULL), (.2, .03, '#ffe27a')], 10); R.append(flytt(o, Matrix.Translation((math.cos(a) * r, math.sin(a) * r, z)) @ Matrix.Rotation(a, 4, 'Z') @ Matrix.Rotation(u * 1.0 + random.uniform(-.35, .35), 4, 'Y')))
+    R = [L.kule((0, 0, .1), 1.06, '#c47a10', seg=14, s=(1, 1, .72))]
+    for k in range(38):
+        a = k * 2.39996; u = math.sqrt((k + .5) / 38); r = u * 1.2; z = .1 + .86 * math.sqrt(max(0, 1 - (r / 1.25) ** 2)) + .02; o = dreie([(.27, -.04, GULL2), (.32, 0, GULL), (.27, .04, '#ffe27a')], 9); R.append(flytt(o, Matrix.Translation((math.cos(a) * r, math.sin(a) * r, z)) @ Matrix.Rotation(a, 4, 'Z') @ Matrix.Rotation(u * 1.1 + random.uniform(-.5, .5), 4, 'Y')))
     for a, r, z, f in ((-1.9, .82, .72, '#ff2f55'), (-1.1, .85, .7, '#3f8dff'), (-.2, .9, .62, '#2fe08a'), (.9, .85, .7, '#ff2f55'), (2.2, .9, .62, '#3f8dff'), (3.2, .85, .7, '#c06bff'), (-1.5, 1.12, .4, '#2fe08a')):
         R.append(flytt(L.ror((0, 0, -.16), (0, 0, .12), .02, .2, f, 6, 1.5), Matrix.Translation((math.cos(a) * r, math.sin(a) * r, z)))); R.append(flytt(L.ror((0, 0, .12), (0, 0, .2), .2, .11, f, 6, 1.9), Matrix.Translation((math.cos(a) * r, math.sin(a) * r, z)))); R[-1].data.polygons.foreach_set('use_smooth', [False] * len(R[-1].data.polygons))
     R += [L.ring((0, 0, .98), .5, .07, GULL, akse='Z', n=24, k=6), L.ring((0, 0, 1.12), .5, .05, '#ffe27a', akse='Z', n=24, k=6)]
@@ -102,8 +97,8 @@ def bygg(L):
 
     # --- Kullet: kantete klumper med glør imellom
     R = [L.kule((0, 0, .12), .95, '#ff4a12', 2.6, seg=12, s=(1, 1, .55))]
-    for k in range(30):
-        a = k * 2.39996; u = math.sqrt((k + .5) / 30); r = u * 1.1; o = L.kule((0, 0, 0), random.uniform(.3, .42), ('#241f2b', '#2f2838', '#19151f')[k % 3], seg=6, s=(1.1, .9, .8))
+    for k in range(17):
+        a = k * 2.39996; u = math.sqrt((k + .5) / 17); r = u * 1.1; o = L.kule((0, 0, 0), random.uniform(.4, .54), ('#241f2b', '#2f2838', '#19151f')[k % 3], seg=6, s=(1.1, .9, .8))
         for v in o.data.vertices: v.co *= random.uniform(.8, 1.15)
         o.data.polygons.foreach_set('use_smooth', [False] * len(o.data.polygons)); R.append(flytt(o, Matrix.Translation((math.cos(a) * r, math.sin(a) * r, .12 + .75 * (1 - u * u))) @ Matrix.Rotation(k, 4, 'Z') @ Matrix.Rotation(k * 1.7, 4, 'X')))
     ut.append(L.slaa(R, 'auksjon_kull'))

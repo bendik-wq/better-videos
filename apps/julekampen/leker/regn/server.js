@@ -10,7 +10,7 @@ const vekt = b => b.reduce((s, k) => s + VEKT[k], 0), verdi = b => b.reduce((s, 
 function lagPlan(k, n, rx, rz, hj) {
   const plan = [];
   for (let i = 0; i < TURER; i++) {
-    const gull = i === TURER - 1, r = i % 2 ? -1 : 1, t0 = turStart(i), antall = Math.round((4 + n * 1.35) * (gull ? 1.7 : i ? 1 : .8)), brukt = [], tid = gull ? 4800 : TURTID, stjerner = gull || i % 2 ? (n > 14 ? 2 : 1) : 0;
+    const gull = i === TURER - 1, r = i % 2 ? -1 : 1, t0 = turStart(i), antall = Math.round((5 + n * 1.5) * (gull ? 1.7 : i ? 1 : .8)), brukt = [], tid = gull ? 4800 : TURTID, stjerner = gull || i % 2 ? (n > 14 ? 2 : 1) : 0;
     for (let j = 0; j < antall; j++) {
       let x, z, prov = 0; do { const a = k.rnd() * Math.PI * 2, q = Math.sqrt(k.rnd()) * .9; x = Math.cos(a) * rx * q; z = Math.sin(a) * rz * q; } while (++prov < 25 && (hj.some(h => Math.hypot(h[0] - x, h[1] - z) < 2.7) || brukt.some(b => Math.hypot(b[0] - x, b[1] - z) < 1.7)));
       brukt.push([x, z]); const l = k.rnd(), type = j < stjerner ? 3 : gull ? (l < .1 ? 4 : l < .4 ? 6 : 5) : i && l < .13 + i * .012 ? 4 : l > .76 ? 2 : 1;
@@ -24,7 +24,7 @@ export default {
   id: 'regn', navn: 'Gaveregn', regel: 'Løp under gavene som faller, og bær dem hjem til sleden din. Bare det du får hjem, teller!',
   tid: TID, fasitTid: 10, spenn: 0, antall: 1, minSpillere: 2, hz: 14, mobilHver: 2,
   start(k) {
-    const pids = k.stokk(k.pids), n = pids.length, m = Math.min(8, Math.max(2, n)), [rx, rz] = n <= 4 ? [7.6, 5.9] : n <= 8 ? [9, 6.9] : n <= 14 ? [10.4, 7.9] : n <= 24 ? [11.6, 8.8] : [12.2, 9.6];
+    const pids = k.stokk(k.pids), n = pids.length, m = Math.min(8, Math.max(2, n)), [rx, rz] = n <= 4 ? [7.6, 5.9] : n <= 8 ? [9, 6.9] : n <= 14 ? [10.4, 7.9] : n <= 24 ? [10.8, 8.4] : [12.2, 9.6];
     const hj = Array.from({ length: m }, (_, i) => { const a = -Math.PI / 2 + (i + (m % 2 ? 0 : .5)) / m * Math.PI * 2; return [runde(Math.cos(a) * (rx + .8)), runde(Math.sin(a) * (rz + .8))]; });
     const sp = Object.fromEntries(pids.map((p, i) => { const h = i % m, rad = Math.floor(i / m), l = Math.hypot(...hj[h]), ut = 2.4 + rad * 1.25, x = hj[h][0] * (1 - ut / l), z = hj[h][1] * (1 - ut / l); return [p, { x: runde(x), z: runde(z), vx: 0, vz: 0, ix: 0, iz: 0, h, b: [], v: 0, s: 0, fri: 0, nei: 0, rort: 0 }]; }));
     return { rx, rz, hj, sp, ting: [], plan: lagPlan(k, n, rx, rz, hj), nr: 0, tur: 0, gull: 0 };
@@ -54,7 +54,7 @@ export default {
     }
     // Plukke opp det som har landet, og levere hjemme
     L.ting = L.ting.filter(q => {
-      if (t < q.l) return true; if (t > q.l + (q.k === 4 ? 6500 : 16e3)) return false; let best = null, bd = NAA;
+      if (t < q.l) return true; if (t > q.l + (q.k === 4 ? 4500 : 16e3)) return false; let best = null, bd = NAA;
       for (const id of inne) { const p = S(id), d = Math.hypot(p.x - q.x, p.z - q.z); if (d < bd && t > p.s && (q.k === 4 ? t > p.fri || t < q.l + 150 : t > p.nei && p.b.length < MAKS)) { bd = d; best = id; } }
       if (!best) return true; const p = S(best);
       if (q.k === 4) { p.s = t + 1200; p.fri = t + 2600; const h = mist(best, Math.min(4, Math.ceil(p.b.length / 2))); p.nei = p.s; k.hendelse({ t: 'kull', p: best, x: G(q.x), z: G(q.z), i: h?.i || [] }); k.til(best, { t: 'kull' }); return false; }
@@ -67,7 +67,7 @@ export default {
   mobil: (k, L, pid, t) => { const p = L.sp[pid]; if (!p) return null; const h = L.hj[p.h], dx = h[0] - p.x, dz = h[1] - p.z; return { b: verdi(p.b), n: p.b.length, v: p.v, s: t < p.s ? 1 : 0, r: Math.round(Math.atan2(dx, -dz) * 180 / Math.PI), d: runde(Math.hypot(dx, dz)), st: L.ting.some(q => q.k === 3 && t < q.l) ? 1 : 0, igjen: Math.max(0, Math.round((TID * 1000 - t) / 1000)) }; },
   fasit(k, L) {
     const inne = k.pids.filter(p => L.sp[p]), best = Math.max(1, ...inne.map(p => L.sp[p].v)), topp = Math.min(1000, 400 + best * 40), gi = {};
-    for (const p of inne) { const s = L.sp[p]; gi[p] = Math.round(((s.rort ? 50 : 0) + (s.v ? (topp - 50) * (s.v / best) ** .9 : 0)) / 10) * 10; }
+    for (const p of inne) { const s = L.sp[p]; gi[p] = Math.round(((s.rort ? 50 : 0) + (s.v ? (topp - 50) * (s.v / best) ** 1.15 : 0)) / 10) * 10; }
     const rekke = [...inne].sort((a, b) => L.sp[b].v - L.sp[a].v);
     return { gi, rekke, v: Object.fromEntries(inne.map(p => [p, L.sp[p].v])), igjen: Object.fromEntries(inne.filter(p => L.sp[p].b.length).map(p => [p, verdi(L.sp[p].b)])), sp: Object.fromEntries(inne.map(p => [p, [G(L.sp[p].x), G(L.sp[p].z)]])) };
   },

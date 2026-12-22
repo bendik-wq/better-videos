@@ -33,7 +33,7 @@ export default {
   inn(k, L, pid, v, t),       // det mobilen sendte med hj.send(v). STOL ALDRI PÅ v: den kan være hva som helst (null, NaN, enorme tall, feil type)
   tikk(k, L, t, dt) → bool,   // t = ms siden start, dt = ms siden sist. Returner true når leken er over. Fristen avslutter også
   tv(k, L, t) → {},           // sendes til TV-en hvert tikk som m, med m.t og m.h (hendelser) lagt til. Under 9000 tegn med 40 spillere, helst under 3000. Rund av tallene
-  mobil(k, L, pid, t) → {} | null, // sendes til én mobil. Her kan spillerens egne hemmeligheter være med. Under 2500 tegn
+  mobil(k, L, pid, t) → {} | null, // sendes til én mobil. Her kan spillerens egne hemmeligheter være med. Under 2500 tegn. Bruk ALDRI feltnavnet h eller t: h er engangsmeldinger, t er tiden
   fasit(k, L) → { gi: { pid: poeng }, ...synlig }, // gi er poengene. Resten blir S.fasit på TV og mobil
 };
 ```

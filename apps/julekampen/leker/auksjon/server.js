@@ -76,4 +76,5 @@ export default {
     return { gi, v: L.v, vinner: v, pris: L.pris, netto: v ? gi[v] : 0, ute, nese, trost, lodd: L.lodd.length, hint: Object.fromEntries(k.pids.filter(p => L.sp[p]).map(p => [p, hintTekst(L.sp[p].hint)])) };
   },
 };
-export { FORDELING, VIS, LUKK, TAK };
+export const ROP = ['Altfor dyrt!', 'Gi deg, da!', 'Kjør på!'];
+export { nb, FORDELING, VIS, LUKK, TAK };

@@ -1,0 +1,3 @@
+.lek-auksjon .auksjon-rad{display:flex;gap:1rem;align-items:center;justify-content:center;flex-wrap:wrap}.lek-auksjon .pille b{color:var(--gul);font-family:var(--tittel);font-weight:400}
+.lek-auksjon h2.slag{font-family:var(--tittel);font-weight:400;color:var(--gul);animation:sprett .3s}.lek-auksjon h2.solgt{padding:.4rem 1.8rem!important;background:var(--gul)!important;color:var(--blekk);border-radius:1.2rem}body.tre .lek-auksjon h2.slag{font-size:4rem}
+.lek-auksjon .pille.navn{font-size:2rem;background:var(--gul)!important;color:var(--blekk);border-radius:1rem;padding:.4rem 1.2rem}

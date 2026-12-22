@@ -1,0 +1,7 @@
+.lek-hinder .kart{position:relative;width:min(74rem,88vw);height:1.1rem;margin:1.5rem 0 .5rem;border-radius:1rem;background:#10143ccc;border:.16rem solid #ffffff55}
+.lek-hinder .kart span{position:absolute;top:50%;width:2.3rem;margin:-1.15rem 0 0 -1.15rem;transition:left .1s linear}.lek-hinder .kart span .fig{border-radius:50%}
+.lek-hinder .kart .leder{width:3.1rem;margin:-1.55rem 0 0 -1.55rem}.lek-hinder .kart .leder .fig{box-shadow:0 0 0 .22rem var(--gul)}
+.lek-hinder .kart i{position:absolute;right:-1rem;top:-.75rem;bottom:-.75rem;width:1rem;border-radius:.2rem;background:repeating-conic-gradient(#fff 0 25%,#1c1430 0 50%) 0 0/1rem 1rem}
+.lek-hinder .nedtelling{position:fixed;inset:18% 0 auto;font-family:var(--tittel);font-size:15rem;line-height:1;color:var(--gul);text-shadow:0 .5rem 0 #7b0a1d,0 0 3rem #000a;pointer-events:none;z-index:4}.lek-hinder .nedtelling.sprett{animation:sprett .35s}
+body:not(.tre) .lek-hinder .nedtelling{inset:33% 0 auto}
+.lek-hinder .blits{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:5}.lek-hinder .blits.na{animation:hinder-blits .5s}@keyframes hinder-blits{0%{opacity:.85}100%{opacity:0}}

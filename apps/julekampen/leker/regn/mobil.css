@@ -1,0 +1,14 @@
+.lek-regn h2{text-align:center;min-height:2.2em;display:grid;place-items:center}
+.lek-regn .spak{box-shadow:inset 0 0 0 7px var(--f);min-height:260px;transition:background .2s}
+.lek-regn .spak .knott{background:var(--f);box-shadow:0 6px 0 #0006,inset 0 0 0 4px #fff}
+.lek-regn .pil{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none;transition:transform .14s linear,opacity .2s}
+.lek-regn .pil>svg{position:absolute;width:60px;height:44px;left:-30px;top:-138px;filter:drop-shadow(0 3px 0 #0006)}
+.lek-regn .pil i{position:absolute;left:0;top:-100px;width:0;height:0;display:none}
+.lek-regn.har .pil>svg{animation:regnpil .5s infinite alternate ease-in-out}@keyframes regnpil{to{transform:translateY(-12px) scale(1.18)}}
+.lek-regn .tall{display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:none}
+.lek-regn .tall>div{display:grid;grid-template-columns:42px 1fr;column-gap:10px;align-items:center;border-radius:22px;padding:8px 14px;background:var(--natt)}
+.lek-regn .tall svg{width:42px;grid-row:1/3;color:#fff}.lek-regn .tall b{font:400 34px/1 var(--tittel)}.lek-regn .tall small{font-size:14px;font-weight:800;opacity:.85}
+.lek-regn .heim{box-shadow:inset 0 0 0 4px var(--f)}.lek-regn .heim svg{color:var(--f)}
+.lek-regn .hopp{animation:regnhopp .35s}@keyframes regnhopp{40%{transform:scale(1.14);background:var(--gul);color:var(--blekk)}}
+.lek-regn .sot{animation:rist .35s 2}.lek-regn.svimmel .spak{background:#17131f}.lek-regn.svimmel .knott{opacity:.35}
+.lek-regn.gullregn .spak{background:#5a4210}.lek-regn.gullregn.svimmel .spak{background:#17131f}

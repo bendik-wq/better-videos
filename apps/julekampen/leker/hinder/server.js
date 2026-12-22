@@ -20,8 +20,8 @@ export default {
     const fra = Math.max(KLAR, t - dt), s = (t - fra) / 1000; if (s <= 0) return;
     const ute = k.pids.filter(p => L.sp[p] && !L.sp[p].mal), leder = Math.max(START, ...k.pids.map(p => L.sp[p]?.x ?? START));
     for (const id of ute) {
-      const p = L.sp[id], bak = klem((leder - p.x - 3) / 16, 0, 1); // strikken: de som henger etter, får litt drahjelp
-      const vil = t < p.ned ? 1.2 : FART * (1 + .02 * Math.min(p.rekke, 8) + .2 * bak + (t < p.driv ? .22 : 0));
+      const p = L.sp[id], bak = klem((leder - p.x - 1.5) / 13, 0, 1); // strikken: de som henger etter, får litt drahjelp
+      const vil = t < p.ned ? 1.2 : FART * (1 + .015 * Math.min(p.rekke, 8) + .34 * bak + (t < p.driv ? .18 : 0));
       p.v += klem(vil - p.v, -40 * s, 11 * s); const x0 = p.x; p.x += p.v * s; const da = x => fra + (x - x0) / (p.x - x0 || 1) * (t - fra);
       const h = L.bane[p.i];
       if (h) {
