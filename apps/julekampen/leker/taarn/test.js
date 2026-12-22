@@ -4,8 +4,8 @@ export default {
   bot({ m, h, minne: q, t, flink, tilfeldig }) {
     if (h && h.n) q.m = h; if (m && (!q.m || m.n >= q.m.n)) q.m = m; const s = q.m; if (!s || t < s.s) return;
     if (q.n !== s.n) {
-      q.n = s.n; const P = periode(s.h), tx = s.topp[s.topp.length - 3] / 100, r = () => tilfeldig(1000) / 1000, kryss = [];
-      for (let u = 60, f = sving(60, s.h, s.n) - tx; u < P * 3; u += 4) { const g = sving(u, s.h, s.n) - tx; if (f * g <= 0) kryss.push(u); f = g; }
+      q.n = s.n; const P = periode(s.et), tx = s.topp[s.topp.length - 3] / 100, r = () => tilfeldig(1000) / 1000, kryss = [];
+      for (let u = 60, f = sving(60, s.et, s.n) - tx; u < P * 3; u += 4) { const g = sving(u, s.et, s.n) - tx; if (f * g <= 0) kryss.push(u); f = g; }
       const feil = (r() + r() + r() - 1.5) * 2 * (14 + (1 - flink) * 105), vent = r() > flink ? 1 + tilfeldig(2) : 0; q.u = Math.max(0, (kryss[vent] || 500) + feil);
     }
     if (t - s.s >= q.u) return [{ n: s.n, u: Math.round(q.u) }, { n: s.n, u: 0 }];

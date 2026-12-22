@@ -41,7 +41,7 @@ export default {
   },
   mobil(k, L, pid) {
     const p = L.sp[pid]; if (!p) return null; const rk = rekkefolge(k, L), h = hoyde(p), forst = L.sp[rk[0]];
-    return { h, n: p.n, s: p.s, c: p.c, topp: flat(p.r.slice(-9)), plass: 1 + rk.indexOf(pid), av: rk.length, opp: hoyde(forst) - h };
+    return { et: h, n: p.n, s: p.s, c: p.c, topp: flat(p.r.slice(-9)), plass: 1 + rk.indexOf(pid), av: rk.length, opp: hoyde(forst) - h };
   },
   fasit(k, L) {
     const rk = rekkefolge(k, L), N = rk.length, maks = rk.length ? hoyde(L.sp[rk[0]]) : 0, gi = {};
