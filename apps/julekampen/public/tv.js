@@ -83,7 +83,7 @@ function delUtStas() {
   const alle = Object.entries(S.ekstra || {}).flatMap(([pid, l]) => l.filter(e => STAS[e.t] && !(e.t === 'rekke' && e.n < 3)).map(e => ({ ...e, p: fs([pid])[0] }))).filter(e => e.p);
   const vekt = { rekke: 2, raskest: 1, medvind: 3, gave: 4 }; alle.sort((a, b) => vekt[a.t] - vekt[b.t] || a.v - b.v);
   alle.slice(-6).forEach((e, i) => om(.45 + i * .42, () => { stas(`${figur(e.p.fig)}<span>${esc(e.p.navn)}<b>${STAS[e.t](e)}</b></span><i>+${tall(e.v)}</i>`, e.t); lyd.stas(i + (e.t === 'rekke' ? e.n - 2 : 0)); }));
-  const brutt = S.spillere.filter(p => !p.rekke && rekker[p.pid] >= 4)[0]; if (brutt) om(.6, () => stas(`${figur(brutt.fig)}<span>${esc(brutt.navn)}<b>Rekka på ${rekker[brutt.pid]} røk!</b></span>`, 'brutt'));
+  const brutt = S.spillere.filter(p => !p.rekke && rekker[p.pid] >= 4)[0]; if (brutt) { const n = rekker[brutt.pid]; om(.6, () => stas(`${figur(brutt.fig)}<span>${esc(brutt.navn)}<b>Rekka på ${n} røk!</b></span>`, 'brutt')); }
   for (const p of S.spillere) rekker[p.pid] = p.rekke;
 }
 // Avsløringen: trommevirvel, pustepause, smell. Samme klokke som 3D-scenen og mobilene.
@@ -207,10 +207,10 @@ function fasitHtml() {
   if (type === 'slede') {
     const maks = Math.max(1, fasit.rekke[0]?.[1] || 1), n = Object.fromEntries(fasit.rekke);
     const sp = S.spillere.map(p => ({ ...p, n: n[p.pid] || 0, andel: (n[p.pid] || 0) / maks })).sort((a, b) => b.n - a.n);
-    return `<div class="sporsmal"><h2>${sp[0]?.n ? `${esc(sp[0].navn)} kom først fram!` : 'Sledene står fortsatt stille …'}</h2>${bane(sp, true)}</div>`;
+    return `<div class="sporsmal"><h2>${sp[0]?.n ? (sp[1]?.n === sp[0].n ? `Dødt løp! ${sp.filter(p => p.n === sp[0].n).length} kom først fram.` : `${esc(sp[0].navn)} kom først fram!`) : 'Sledene står fortsatt stille …'}</h2>${bane(sp, true)}</div>`;
   }
   if (type === 'naermest') return `<div class="sporsmal"><h2>${esc(spor.tekst)}</h2><div class="svaret tall3d">${spor.enhet ? tall(fasit.tall) + ' ' + esc(fasit.enhet) : fasit.tall}</div><div class="lapper">${fasit.rekke.slice(0, 10).map(([pid, v]) => { const p = fs([pid])[0]; return p ? `<div class="lapp">${figur(p.fig)}<span>${esc(p.navn)} <i>${spor.enhet ? tall(v) : v}</i></span></div>` : ''; }).join('')}</div></div>`;
-  if (type === 'emoji') return `<div class="sporsmal"><div class="emo">${spor.tekst}</div><div class="ned"><div class="svaret">${esc(fasit.tekst)}</div><div class="lapper">${S.spillere.filter(p => p.pluss).sort((a, b) => b.pluss - a.pluss).slice(0, 12).map(p => `<div class="lapp">${figur(p.fig)}<span>${esc(p.navn)} <i>+${p.pluss}</i></span></div>`).join('') || '<h2>Ingen klarte den!</h2>'}</div></div></div>`;
+  if (type === 'emoji') return `<div class="sporsmal"><div class="emo">${spor.tekst}</div><div class="ned"><div class="svaret">${esc(fasit.tekst)}</div><div class="lapper i2d">${S.spillere.filter(p => p.pluss).sort((a, b) => b.pluss - a.pluss).slice(0, 12).map(p => `<div class="lapp">${figur(p.fig)}<span>${esc(p.navn)} <i>+${p.pluss}</i></span></div>`).join('') || '<h2>Ingen klarte den!</h2>'}</div></div></div>`;
   if (type === 'bloff') inni = `<div class="valg mye ${fasit.bloffer.length < 7 ? 'en' : ''}">${fasit.bloffer.map((b, i) => boks(b.tekst, i, { klasse: b.sann ? 'rett' : 'feil', hvem: fasit.stemmer[i], under: b.sann ? 'Dette er sant!' : b.av.length ? 'Bløff fra ' + esc(fs(b.av).map(p => p.navn).join(' og ')) : 'Husets bløff' })).join('')}</div>`;
   else inni = `<div class="valg ${spor.valg.length === 2 ? 'to' : ''}" style="--n:${spor.valg.length}">${spor.valg.map((v, i) => { const rett = type === 'flertall' ? fasit.topp.includes(i) : i === fasit.riktig; return boks(v, i, { klasse: rett ? 'rett' : 'feil', hvem: fasit.stemmer[i] }); }).join('')}</div>${fasit.fordi ? `<p class="fordi">${esc(fasit.fordi)}</p>` : ''}`;
   return `<div class="sporsmal"><h2>${setning(spor.tekst)}</h2><div class="ned">${inni}</div></div>`;
