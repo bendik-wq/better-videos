@@ -122,7 +122,7 @@ function resultat() {
   forRekke = jeg.rekke || 0;
   const opp = (meg.forPlass || meg.plass) - meg.plass, bak = meg.foran && meg.foran.diff <= 400 ? `Bare ${tall(meg.foran.diff + 10)} poeng til, så er du forbi ${esc(meg.foran.navn)}!` : '';
   const navn = { gull: 'Gull: dobbelt opp', rekke: null, raskest: 'Raskest!', medvind: 'Medvind bakfra', ran: 'Ransutbytte', gave: 'Overraskelsesgave!' };
-  app.innerHTML = midt(`<div class="stor">${figur(jeg.fig)}</div><h2>${tittel}</h2><div class="poeng" id="tell">${p < 0 ? tall(p) : '+0'}</div>${under ? `<p>${under}</p>` : ''}<div class="bonuser"></div><p class="plass">${opp > 0 ? `<b>Opp ${opp} ${opp > 1 ? 'plasser' : 'plass'}!</b> Du er nummer ${meg.plass}.` : `Du er nummer ${meg.plass}.`} ${bak}</p>`);
+  app.innerHTML = midt(`<div class="stor">${figur(jeg.fig)}</div><h2>${tittel}</h2><div class="poeng" id="tell">${p < 0 ? tall(p) : '+0'}</div>${under ? `<p>${under}</p>` : ''}<div class="bonuser"></div><p class="plass">${opp > 0 ? `<b>Opp ${opp} ${opp > 1 ? 'plasser' : 'plass'}!</b> Du er nummer ${meg.plass}.` : jeg.poeng > 0 ? `Du er nummer ${meg.plass}.` : ''} ${bak}</p>`);
   figur3d(jeg.fig, p > 0 || (type === 'lykke' && !fasit.kull) ? 'jubel' : p < 0 || type !== 'lykke' || fasit.igjen.includes(meg.pid) ? 'trist' : 'ro');
   const min = nokkel, el = $('#tell'), her = f => () => nokkel === min && f();
   if (p <= 0) { el.hidden = !p; return navigator.vibrate?.(p < 0 || (type === 'lykke' && fasit.kull && fasit.igjen.includes(meg.pid)) ? [200, 60, 200] : 90); }

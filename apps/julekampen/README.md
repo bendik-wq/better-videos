@@ -8,6 +8,14 @@ med én Durable Object per rom.
 - Lengder: kort, hele showet og maraton trekker leker tilfeldig (`src/program.js`). «Velg selv» lar verten plukke.
 - De tolv faste rundene ligger i `src/`. De andre lekene er egne mapper i `leker/`, og nye mapper blir med av seg selv.
 
+## Quiz med bilder, kupp og låter
+
+- `leker/kart` (kart og nål), `delen` (hva heter delen), `bilde` (gåtebilder), `tema` (sisteplassen velger) og `laat` (spillet spiller låta) er kunnskapsrundene. Felles kode ligger i `leker/felles/`.
+- `leker/kupp` er stjelerunden og `leker/premier` deler ut premier før finalen. De settes inn av `src/program.js` og står ikke i menyen.
+- «Egne låter» på TV-siden: verten velger egne lydfiler. De lagres bare i nettleseren på TV-maskinen. Fra fire låter blir «Våre egne låter» med i showet.
+- Fotografier legges i `leker/<id>/bilder/` og må stå i `kreditering.json`. De vises på `/kreditering`.
+- `node test/egne.mjs` og `node test/laat.mjs` måler at det faktisk kommer lyd.
+
 ## Lage en ny lek
 
 Les `leker/LES-MEG.md` og kopier `leker/isflak/`. Prøv den uten å starte serveren:
@@ -22,8 +30,8 @@ TV-siden er en 3D-verden i Three.js (`scene/`): `verden.js` er landsbyen, `figur
 `scene.js` regissøren som iscenesetter hver fase. Bildet tegnes i ekte 4K når skjermen har det. Går det tregt, faller oppløsningen først, så effektene, og til slutt byttes det til 2D.
 `/tv?4k=1` låser 3840 × 2160.
 `/tv?3d=0` tvinger 2D, `/tv?kvalitet=0|1|2` låser kvaliteten, og tasten 3 bytter underveis.
-`bygg.mjs` bunter alt, og kjøres automatisk av wrangler. En gratis Worker får bare være 3 MB, så modellene ligger i tre små
-lager-Workere (`julekampen-lager-0` til `-2`) som bare hovedprogrammet når. `legg-ut.mjs` legger ut alt i riktig rekkefølge.
+`bygg.mjs` bunter alt, og kjøres automatisk av wrangler. En gratis Worker får bare være 3 MB, så modellene og fotografiene ligger i sju små
+lager-Workere (`julekampen-lager-0` til `-6`, antallet er `LAGRE` i `bygg.mjs`) som bare hovedprogrammet når. `legg-ut.mjs` legger ut alt i riktig rekkefølge.
 
 Modellene og lyset på snøen lages i Blender. De ferdige filene ligger i `modeller/ut/`, så Blender trengs bare når noe skal endres:
 `pip install bpy pillow` (Python 3.13), så `node modeller/dump.mjs`, `python modeller/lag.py figurer`, `… landsby`, `… lyskart` og `node modeller/pakk.mjs`.

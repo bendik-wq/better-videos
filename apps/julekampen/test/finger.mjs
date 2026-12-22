@@ -10,6 +10,7 @@ const tv = await (await b.newContext({ viewport: hva === '3d' ? { width: 960, he
 const mc = await b.newContext({ viewport: { width: +process.env.B || 390, height: +process.env.H || 700 }, hasTouch: true, isMobile: true }), mob = await mc.newPage();
 for (const [n, p] of [['tv', tv], ['mobil', mob]]) { p.on('pageerror', e => feil.push(n + ': ' + e.message)); p.on('console', m => m.type() === 'error' && !/favicon/.test(m.text()) && feil.push(n + ': ' + m.text())); }
 mob.on('websocket', w => w.on('framesent', f => { try { const m = JSON.parse(f.payload); if (m.t === 'lek') sendt.push(m.v); } catch {} }));
+await tv.addInitScript(() => { const W = WebSocket; window.WebSocket = class extends W { constructor(...a) { super(...a); window.tvws = this; } }; });
 await tv.goto(base + '/tv' + (hva === '3d' ? '?3d=1' : '?3d=0')); await tv.waitForSelector('.rk'); const kode = (await tv.textContent('.rk')).trim();
 await mob.goto(`${base}/?k=${kode}`); await mob.fill('#navn', 'Ingrid'); await mob.tap('#bli .knapp'); await mob.waitForSelector('.midt');
 for (let i = 0; i < (+process.env.BOTS || 4); i++) {
@@ -18,7 +19,8 @@ for (let i = 0; i < (+process.env.BOTS || 4); i++) {
     const k = [m.fase, m.runde, m.q].join(); if (k === r.k) return; r.k = k; clearInterval(r.iv); if (m.fase !== 'spor' || m.type !== lek) return; const t0 = Date.now() - (m.varighet - m.igjen), minne = {}; r.m = r.h = null;
     r.iv = setInterval(() => { const h = r.h; r.h = null; for (const v of bot({ pid: m.meg.pid, i, m: r.m || undefined, h, info: m.spor.lek, minne, t: Date.now() - t0, flink: [.9, .7, .5, .3][i], tilfeldig: n => Math.floor(Math.random() * n), pids: m.spor.med, tv: undefined }) || []) s.send(JSON.stringify({ t: 'lek', v })); }, 80); };
 }
-await tv.waitForFunction(() => document.querySelectorAll('#gjeng button').length > (+document.body.dataset.x || 0)); await tv.waitForTimeout(1200); await tv.click('[data-l=egen]'); await tv.click(`[data-e=${lek}]`); await tv.click('#go');
+await tv.waitForFunction(() => document.querySelectorAll('#gjeng button').length > (+document.body.dataset.x || 0)); await tv.waitForTimeout(1200); if (['kupp', 'premier'].includes(lek)) await tv.evaluate(l => window.tvws.send(JSON.stringify({ t: 'start', leker: l })), [lek]); // skjulte leker står ikke i menyen
+else { await tv.click('[data-l=egen]'); await tv.click(`[data-e=${lek}]`); await tv.click('#go'); }
 // Fingeren: ekte berøringspunkter gjennom nettleserens egen inndata, så både treffsjekk og fangst av pekeren prøves.
 const cdp = await mc.newCDPSession(mob), vent = ms => new Promise(r => setTimeout(r, ms)), P = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 1, radiusX: 9, radiusY: 9 }] });
 const ned = (x, y) => P('touchStart', x, y), til = (x, y) => P('touchMove', x, y), opp = () => P('touchEnd');
