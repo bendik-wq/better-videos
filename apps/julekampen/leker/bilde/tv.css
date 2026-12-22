@@ -1,0 +1,6 @@
+.lek-bilde .lektopp:has(.verdt){grid-auto-flow:column;justify-content:center;align-items:center;gap:1rem}
+.lek-bilde .verdt{font:400 2.2rem var(--tittel);background:var(--gul);color:#1c1430;border-radius:1.2rem;padding:.55rem 1.3rem;min-width:7.4rem;font-variant-numeric:tabular-nums;box-shadow:0 .4rem 1.2rem #0006}
+.lek-bilde .verdt small{font:800 .95rem Figtree,system-ui,sans-serif;display:block;line-height:1}
+.lek-bilde .verdt.lav{background:#fff}
+body.tre .lek-bilde .kvvalg .boks:not(.smal){font-size:1.42rem}
+body:not(.tre) .lek-bilde .kvvalg .hvem .fig{width:1.7rem;margin-left:-.55rem}

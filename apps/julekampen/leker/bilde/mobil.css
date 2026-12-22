@@ -1,0 +1,4 @@
+.lek-bilde .verdt{position:relative;overflow:hidden;border-radius:99px;background:#0b1030;height:2.4rem;width:min(100%,17rem);margin:0 auto .2rem;display:grid;place-items:center}
+.lek-bilde .verdt i{position:absolute;inset:0;background:var(--gul);transform-origin:left;transition:transform .3s}
+.lek-bilde .verdt b{position:relative;font:400 1.4rem var(--tittel);color:#fff;text-shadow:0 0 .3rem #14102c,0 0 .3rem #14102c,0 .1rem 0 #14102c}
+.lek-bilde .verdt.laast i{background:#3fe08c}
