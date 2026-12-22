@@ -164,10 +164,6 @@ export const RUNDER = {
   finale: { navn: 'Alt på nissen', regel: 'Sats poengene dine før du ser det siste spørsmålet.', tid: 30 },
 };
 
-export const PLANER = {
-  kort: [['quiz', 3], ['lys', 1], ['flertall', 2], ['snoball', 2], ['sant', 3], ['lykke', 5], ['finale', 1]],
-  full: [['quiz', 4], ['lys', 1], ['flertall', 2], ['husk', 3], ['sant', 4], ['snoball', 3], ['emoji', 3], ['slede', 1], ['bloff', 2], ['naermest', 2], ['lykke', 5], ['quiz', 4], ['finale', 1]],
-};
 export const BANK = { quiz: QUIZ, sant: SANT, naermest: NAERMEST, emoji: EMOJI, flertall: FLERTALL, bloff: BLOFF, finale: FINALE, slede: [['']], lys: [['']], snoball: Array(6).fill(['Hvem får en snøball i trynet?']), husk: [4, 5, 6, 7].map(n => ['Husk rekkefølgen!', n]), lykke: Array(5).fill(['Tør du ta en gave til?']) };
 export const POTT = [100, 200, 300, 450, 700]; // det hver gave legger i potten
 export const FARE = [0, .18, .3, .42, .5]; // sjansen for at Kullnissen dukker opp

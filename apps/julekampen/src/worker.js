@@ -2,7 +2,8 @@ import { DurableObject } from 'cloudflare:workers';
 import filer from './filer.gen.js';
 import LEKER from './leker.gen.js';
 import { Motor, lekSpor } from './motor.js';
-import { BANK, PLANER, RUNDER, POTT, FARE } from './innhold.js';
+import { lagProgram } from './program.js';
+import { BANK, RUNDER, POTT, FARE } from './innhold.js';
 
 const LEK = Object.fromEntries(LEKER.map(l => [l.id, l]));
 for (const l of LEKER) { RUNDER[l.id] = l; BANK[l.id] = Array.from({ length: l.antall || 1 }, () => ['']); }
@@ -50,7 +51,8 @@ export default {
     if (!fil) return new Response('Finnes ikke', { status: 404 });
     const hoder = { 'content-type': fil.type, etag: fil.etag, 'cache-control': fil.fast ? 'public, max-age=31536000, immutable' : 'no-cache', 'x-content-type-options': 'nosniff' };
     if (req.headers.get('if-none-match')?.includes(fil.etag)) return new Response(null, { status: 304, headers: hoder });
-    return new Response(fil.b64 ? (fil.bytes ||= Uint8Array.from(atob(fil.b64), c => c.charCodeAt(0))) : fil.tekst, { headers: hoder });
+    if (fil.lager != null) { const r = await env['LAGER' + fil.lager].fetch(req); return r.ok ? new Response(r.body, { headers: hoder }) : new Response('Finnes ikke', { status: 404 }); }
+    return new Response(fil.tekst, { headers: hoder });
   },
 };
 
@@ -124,7 +126,7 @@ export class Rom extends DurableObject {
     const S = this.S;
     if (m.t === 'start' && (S.fase === 'lobby' || S.fase === 'slutt')) {
       if (!Object.keys(S.spillere).length) return;
-      S.plan = (PLANER[m.lengde] || PLANER.full).map(([type, antall]) => ({ type, sp: this.trekk(type, antall) }));
+      S.plan = lagProgram(Array.isArray(m.leker) ? m.leker.slice(0, 40).map(String) : String(m.lengde), RUNDER, Object.keys(S.spillere).length, S.brukt.leker ||= [], stokk).map(([type, antall]) => ({ type, sp: this.trekk(type, antall) }));
       for (const p of Object.values(S.spillere)) { p.poeng = p.pluss = p.rekke = 0; }
       S.r = 0; S.q = 0; S.sidenGull = 0; S.gull = false; S.ekstra = {}; S.pause = false;
       return this.tilFase('intro');
@@ -424,6 +426,7 @@ export class Rom extends DurableObject {
     return ut;
   }
   medMeg(f, a) {
+    if (a.tv && f.fase === 'lobby') return { ...f, leker: Object.entries(RUNDER).map(([id, r]) => ({ id, navn: r.navn, regel: r.regel, min: r.minSpillere || 1 })) };
     if (a.tv) return this.type === 'husk' && this.S.fase === 'spor' ? { ...f, monster: this.S.monster } : f; // bare TV-en får se mønsteret
     const S = this.S, p = a.pid && S.spillere[a.pid];
     if (!p) return { ...f, meg: null };

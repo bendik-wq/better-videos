@@ -3,9 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "wrangler dev --port 8788",
+    "dev": "node bygg.mjs && wrangler dev --port 8788 -c wrangler.jsonc -c .gen/lager/0/wrangler.jsonc -c .gen/lager/1/wrangler.jsonc -c .gen/lager/2/wrangler.jsonc",
     "test": "node test/spill.mjs",
-    "deploy": "wrangler deploy"
+    "deploy": "node legg-ut.mjs"
   },
   "devDependencies": {
     "@fontsource/titan-one": "^5.3.1",

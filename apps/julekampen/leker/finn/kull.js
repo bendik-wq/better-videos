@@ -1,0 +1,7 @@
+// Kullnissen som tegning, til 2D-utgaven og til «etterlyst»-bildet på TV og mobil.
+export const kullTegning = `<g fill="none" stroke="#e6d7b2" stroke-linecap="round"><path d="M30 30Q14 22 17 6" stroke-width="8"/><path d="M70 30Q86 22 83 6" stroke-width="8"/></g>
+<path d="M20 52L-4 40 16 66zM80 52L104 40 84 66z" fill="#3a2b3d"/><path d="M14 56l4-10-1-8 8-3 3-8 9 1 7-6 8 4 8-4 6 7 9 0 2 8 7 4-1 9 5 7-5 7 1 9-8 4-3 8-9 1-6 6-8-3-8 3-7-6-9-1-3-8-8-4 1-9z" fill="#46344a"/><path d="M62 24l4 1 9 0 2 8 7 4-1 9 5 7-5 7 1 9-8 4-3 8-9 1-6 6q16-30 4-64z" fill="#33253a"/>
+<path d="M38 24Q46 2 66 6L60 26z" fill="#d8202f"/><circle cx="67" cy="7" r="6" fill="#fff"/><rect x="33" y="21" width="32" height="8" rx="4" fill="#fff" transform="rotate(4 49 25)"/>
+<g fill="#ff3b1e"><path d="M26 44l19 8q-2 9-10 8-8-2-9-16z"/><path d="M74 44l-19 8q2 9 10 8 8-2 9-16z"/></g><g fill="#1c1430"><circle cx="37" cy="54" r="3"/><circle cx="63" cy="54" r="3"/></g><g stroke="#170f1c" stroke-width="5" stroke-linecap="round"><path d="M24 40l20 9M76 40l-20 9"/></g>
+<path d="M30 68q20 20 40 0-4 20-20 20T30 68z" fill="#170f1c"/><path d="M36 72l4 7 4-4zM64 72l-4 7-4-4z" fill="#fff"/><path d="M46 82h8l-1 9q-3 4-6 0z" fill="#c22a3c"/>`;
+export const kull = (bak = '#c98a2b') => `<svg class="fig" viewBox="-8 -8 116 116" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Kullnissen">${bak ? `<circle cx="50" cy="50" r="58" fill="${bak}"/>` : ''}${kullTegning}</svg>`;

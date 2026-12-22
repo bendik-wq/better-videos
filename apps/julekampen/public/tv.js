@@ -14,15 +14,19 @@ async function trePaa() {
   $('#laster').hidden = false;
   try {
     const { lagScene, forbered } = await import('/scene.js');
-    await forbered();
+    await forbered(firek() || (innerHeight * devicePixelRatio > 1500 && !(+sessionStorage.getItem('jk-3d') || +sessionStorage.getItem('jk-opp') > 1)));
     await Promise.race([Promise.all([document.fonts.load("400 60px 'Titan One'"), document.fonts.load('800 48px Figtree')]), new Promise(r => setTimeout(r, 2500))]).catch(() => {});
-    verden = lagScene($('#tre'), { former: [0, 1, 2, 3].map(formSvg), fjern: pid => nett.send({ t: 'fjern', pid }), giOpp: treAv, kvalitet: valg3d.has('kvalitet') ? +valg3d.get('kvalitet') : undefined });
+    verden = lagScene($('#tre'), { former: [0, 1, 2, 3].map(formSvg), fjern: pid => nett.send({ t: 'fjern', pid }), giOpp: treAv, kvalitet: valg3d.has('kvalitet') ? +valg3d.get('kvalitet') : undefined, firek: firek() });
     document.body.classList.add('tre'); $('#bTre').textContent = '3D på'; window.verden = verden;
     if (S) { verden.vis(S); nokkel = ''; tegn(); }
     if (!valg3d.has('frys')) verden.start();
   } catch (e) { console.warn('3D er ikke tilgjengelig:', e); $('#tre').replaceChildren(); treAv(); }
   $('#laster').hidden = true;
 }
+// 4K låst på: alt tegnes i 3840×2160 uansett skjerm, og oppløsningen skrus aldri ned. Uten lås følger den skjermen og hvor fort maskinen er.
+const firek = v => { if (v === undefined && valg3d.get('4k') === '1') return true; try { if (v !== undefined) localStorage.setItem('jk-4k', v ? '1' : ''); return localStorage.getItem('jk-4k') === '1'; } catch { return false; } };
+const bryt4k = () => { firek(!firek()); try { sessionStorage.removeItem('jk-3d'); sessionStorage.removeItem('jk-opp'); } catch {} $('#b4k').textContent = firek() ? '4K låst' : '4K auto'; if (verden) { verden.stopp(); verden = null; document.body.classList.remove('tre'); } husk3d(false); trePaa(); };
+$('#b4k').textContent = firek() ? '4K låst' : '4K auto';
 const bryt3d = () => { if (verden) { husk3d(true); verden.stopp(); treAv(); } else { husk3d(false); try { sessionStorage.removeItem('jk-3d'); } catch {} trePaa(); } };
 
 async function start() {
@@ -53,13 +57,15 @@ const scene = `<svg id="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidY
 function lobby() {
   const adr = `${location.origin}/?k=${S.kode}`;
   const qr = qrcode(0, 'M'); qr.addData(adr); qr.make();
-  app.innerHTML = `${scene}<div class="lob"><div class="v"><h1>Julekampen</h1><p>Quiz, bløff, snøballkrig og sledekappløp. Ta opp mobilen og bli med!</p>
-  <div class="start"><div class="bryter" role="group" aria-label="Lengde"><button data-l="kort">Kort, ca. 10 min</button><button data-l="full">Hele showet, ca. 25 min</button></div><button class="knapp" id="go">Start showet</button></div><div id="gjeng"></div></div>
+  app.innerHTML = `${scene}<div class="lob"><div class="v"><h1>Julekampen</h1><p>Quiz, bløff, isflak, nissekanon og tjue andre leker. Ta opp mobilen og bli med!</p>
+  <div class="start"><div class="bryter" role="group" aria-label="Lengde"><button data-l="kort">Kort<small>10 min</small></button><button data-l="full">Hele showet<small>25 min</small></button><button data-l="maraton">Maraton<small>50 min</small></button><button data-l="egen">Velg selv<small>egen miks</small></button></div><button class="knapp" id="go">Start showet</button></div><div id="egen" hidden></div><div id="gjeng"></div></div>
   <aside>${qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true })}<span>Skann koden, eller gå til <b>${esc(location.host)}</b> og skriv</span><span class="rk">${S.kode}</span></aside></div>`;
-  const vis = () => app.querySelectorAll('[data-l]').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === lengde));
-  app.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { lengde = b.dataset.l; vis(); }); vis();
-  $('#go').onclick = () => { vekk(); nett.send({ t: 'start', lengde }); };
+  const vis = () => app.querySelectorAll('[data-l]').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === lengde)); const egne = () => { $('#egen').hidden = lengde !== 'egen'; app.classList.toggle('egen', lengde === 'egen'); $('#egen').innerHTML = (S.leker || []).map(l => `<button data-e="${l.id}" title="${esc(l.regel)}" aria-pressed="${egneLeker.includes(l.id)}">${esc(l.navn)}</button>`).join(''); $('#egen').querySelectorAll('button').forEach(b => b.onclick = () => { const i = egneLeker.indexOf(b.dataset.e); i < 0 ? egneLeker.push(b.dataset.e) : egneLeker.splice(i, 1); egne(); gjeng(); }); };
+  app.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { lengde = b.dataset.l; vis(); egne(); gjeng(); }); vis(); egne();
+  $('#go').onclick = () => { vekk(); startShow(); };
 }
+let egneLeker = [];
+const startShow = () => nett.send(lengde === 'egen' ? { t: 'start', leker: egneLeker } : { t: 'start', lengde });
 function gjeng() {
   const g = $('#gjeng'), sp = S.spillere;
   g.className = sp.length > 14 ? 'mange' : '';
@@ -70,7 +76,7 @@ function gjeng() {
     if (!b) { b = document.createElement('button'); b.dataset.p = p.pid; b.title = 'Trykk for å fjerne'; b.innerHTML = figur(p.fig) + esc(p.navn); b.onclick = () => nett.send({ t: 'fjern', pid: p.pid }); g.append(b); }
     b.style.opacity = p.på ? 1 : .4;
   }
-  $('#go').disabled = !sp.length; $('#go').textContent = sp.length ? 'Start showet' : 'Venter på spillere';
+  const tomt = lengde === 'egen' && !egneLeker.length; $('#go').disabled = !sp.length || tomt; $('#go').textContent = !sp.length ? 'Venter på spillere' : tomt ? 'Velg minst én lek' : 'Start showet';
 }
 function boks(tekst, i, { klasse = '', hvem = [], under = '' } = {}) {
   return `<div class="boks ${klasse}" style="--f:var(--v${i % 4})">${form(i)}<span>${esc(tekst)}${under ? `<small>${under}</small>` : ''}</span><div class="hvem">${figs(hvem)}</div></div>`;
@@ -202,7 +208,7 @@ function oppdater() {
     const s = [...S.spillere].sort((a, b) => b.poeng - a.poeng), plass = p => 1 + s.findIndex(x => x.poeng === p.poeng);
     const t = (i, b, h) => s[i] ? `<div style="--b:${b}rem;--h:${h}rem">${figur(s[i].fig)}${esc(s[i].navn)}<div class="trinn">${plass(s[i])}<small>${tall(s[i].poeng)}</small></div></div>` : '';
     app.innerHTML = `<div class="sporsmal" style="gap:1.2rem"><h2>${s[0] ? `${esc(s.filter(p => p.poeng === s[0].poeng).map(p => p.navn).join(' og '))} vinner Julekampen!` : 'God jul!'}</h2><div class="pall">${t(1, 7, 8)}${t(0, 9.5, 11)}${t(2, 6, 6)}</div><p class="resten">${s.slice(3, 12).map(p => `${plass(p)}. ${esc(p.navn)} (${tall(p.poeng)})`).join(' &nbsp; ')}</p><div class="start" style="justify-content:center"><button class="knapp" id="igjen">Spill igjen med nye spørsmål</button></div></div>${matchMedia('(prefers-reduced-motion:reduce)').matches ? '' : Array.from({ length: 40 }, (_, i) => `<i class="sno" style="left:${i * 2.5}vw;animation-duration:${4 + i * 7 % 5}s;animation-delay:-${i * 13 % 9}s"></i>`).join('')}`;
-    $('#igjen').onclick = () => nett.send({ t: 'start', lengde });
+    $('#igjen').onclick = startShow;
   }
 }
 // Én setning som gjør stillingen spennende: et byks, en ny leder eller en hårfin avstand.
@@ -247,11 +253,11 @@ let sisteNeste = 0;
 const neste = () => { if (Date.now() - sisteNeste < 700 || !S) return; sisteNeste = Date.now(); if (S.fase !== 'lobby' && S.fase !== 'slutt') nett.send({ t: 'neste' }); };
 const pause = () => nett.send({ t: 'pause' }), full = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => {});
 const stum = () => $('#bLyd').textContent = bryter() ? 'Lyd på' : 'Lyd av';
-$('#bNeste').onclick = neste; $('#bPause').onclick = pause; $('#bLyd').onclick = stum; $('#bFull').onclick = full; $('#bTre').onclick = bryt3d;
+$('#bNeste').onclick = neste; $('#bPause').onclick = pause; $('#bLyd').onclick = stum; $('#bFull').onclick = full; $('#bTre').onclick = bryt3d; $('#b4k').onclick = bryt4k;
 addEventListener('keydown', e => {
   vekk(); if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === ' ' && S?.fase !== 'lobby' && S?.fase !== 'slutt') { e.preventDefault(); neste(); }
-  if (e.key === 'p') pause(); if (e.key === 'l') stum(); if (e.key === 'f') full(); if (e.key === '3') bryt3d();
+  if (e.key === 'p') pause(); if (e.key === 'l') stum(); if (e.key === 'f') full(); if (e.key === '3') bryt3d(); if (e.key === '4') bryt4k();
 });
 addEventListener('pointerdown', vekk);
 let ro; addEventListener('pointermove', () => { document.body.classList.add('ror'); clearTimeout(ro); ro = setTimeout(() => document.body.classList.remove('ror'), 2500); });

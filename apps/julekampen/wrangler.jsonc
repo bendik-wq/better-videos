@@ -4,6 +4,11 @@
   "compatibility_date": "2026-09-01",
   "workers_dev": true,
   "build": { "command": "node bygg.mjs", "watch_dir": ["public", "scene", "leker"] },
+  "services": [
+    { "binding": "LAGER0", "service": "julekampen-lager-0" },
+    { "binding": "LAGER1", "service": "julekampen-lager-1" },
+    { "binding": "LAGER2", "service": "julekampen-lager-2" }
+  ],
   "durable_objects": { "bindings": [{ "name": "ROM", "class_name": "Rom" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Rom"] }]
 }

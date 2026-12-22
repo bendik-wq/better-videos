@@ -106,3 +106,5 @@ body.tre .ned .lapper.i2d{display:none}
 .lek h2{font-family:Figtree,system-ui,sans-serif;font-weight:800;line-height:1.15;font-size:2.6rem}body.tre .lek h2,body.tre .lek .pille{background:#10143cdd;border-radius:1.2rem;padding:.6rem 1.5rem}.lek .pille{font-size:1.6rem;font-weight:800}
 .lek2d{grid-row:2;width:100%;height:100%;border-radius:1.4rem;background:var(--natt)}.lekned{grid-row:3}body.tre .lek2d{display:none}body.tre .lek .lapper{display:flex}
 #app:has(>.lek){align-content:stretch;grid-template-rows:minmax(0,1fr)}.lek2d{min-height:0;contain:size}
+#egen{display:flex;flex-wrap:wrap;gap:.5rem;max-width:56rem}#egen button{background:#0b1030cc;border-radius:99px;padding:.45rem 1rem;font-weight:800;font-size:1.05rem}#egen button[aria-pressed=true]{background:var(--gul);color:var(--blekk)}
+.bryter button{white-space:nowrap;line-height:1.15;padding:.55rem 1.1rem}.bryter small{display:block;font-size:.85rem;font-weight:600;opacity:.8}#app.egen .lob .v>p,#app.egen #gjeng{display:none}#egen{background:#0b1030b8;border-radius:1.4rem;padding:1rem}#egen button{background:#232d6b}

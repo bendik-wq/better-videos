@@ -17,8 +17,8 @@ const font = new Font(fontData), V3 = (x, y, z) => new T.Vector3(x, y, z), klem 
 const sprett = x => x >= 1 ? 1 : 1 + 2.7 * (x - 1) ** 3 + 1.7 * (x - 1) ** 2;
 const FARGER = ['#e8455a', '#2f6fd6', '#1d8a5b', '#8a4bc4'], nb = n => Math.round(n).toLocaleString('nb-NO');
 
-export const forbered = () => Promise.all(['landsby', ...Array.from({ length: 13 }, (_, i) => 'fig' + i)].map(n => hent(`/${n}.glb`)).concat(lekModeller.map(hent)));
-export function lagScene(vert, { former, fjern, giOpp, kvalitet }) {
+export const forbered = skarp => Promise.all(['landsby', ...Array.from({ length: 13 }, (_, i) => (skarp ? 'xfig' : 'fig') + i)].map(n => hent(`/${n}.glb`)).concat(lekModeller.map(hent)));
+export function lagScene(vert, { former, fjern, giOpp, kvalitet, firek }) {
   const rolig = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const r = new T.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
   r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.15; r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap;
@@ -33,18 +33,22 @@ export function lagScene(vert, { former, fjern, giOpp, kvalitet }) {
   scene.add(himmellys, mane, mane.target, varm, front, front.target);
 
   // --- Kvalitet: svake TV-er skrus ned trinn for trinn, og faller til slutt tilbake til 2D ---
-  let niva = 0, comp, bloom, last = kvalitet != null, B = 1, H = 1;
-  try { niva = kvalitet ?? +(sessionStorage.getItem('jk-3d') || 0); } catch {}
+  // På det beste nivået tegnes alt i skjermens egen oppløsning, helt opp til ekte 4K. Rekker ikke skjermkortet det, går oppløsningen ned før effektene ryker.
+  const PIKSLER = [3840 * 2160, 3200 * 1800, 2560 * 1440, 1920 * 1080];
+  let niva = 0, opp = 0, comp, bloom, last = kvalitet != null || !!firek, B = 1, H = 1, PR = 1;
+  try { niva = kvalitet ?? (firek ? 0 : +(sessionStorage.getItem('jk-3d') || 0)); opp = firek ? 0 : +(sessionStorage.getItem('jk-opp') || 0); } catch {}
   function storrelse() {
     B = vert.clientWidth || innerWidth; H = vert.clientHeight || innerHeight;
-    const pr = Math.min(devicePixelRatio, [1.5, 1, .7][niva], Math.sqrt([2560 * 1440, 1920 * 1080, 1280 * 720][niva] / (B * H)));
+    const tak = Math.sqrt([PIKSLER[opp], 1920 * 1080, 1280 * 720][niva] / (B * H)), pr = PR = firek && niva === 0 ? tak : Math.min([devicePixelRatio, 1, .7][niva], tak), hoy = H * pr;
+    const sk = niva === 0 && hoy > 1500 ? 4096 : 2048; if (mane.shadow.mapSize.x !== sk) { mane.shadow.mapSize.set(sk, sk); mane.shadow.map?.dispose(); mane.shadow.map = null; }
+    if (niva === 0) V.speil.getRenderTarget().setSize(Math.round(B * pr / 2), Math.round(hoy / 2)); V.kart.anisotropy = niva === 0 ? r.capabilities.getMaxAnisotropy() : 4;
     r.setPixelRatio(pr); r.setSize(B, H); cam.aspect = B / H; cam.updateProjectionMatrix();
     r.shadowMap.enabled = mane.castShadow = niva < 2; V.sno.geometry.setDrawRange(0, [2600, 1500, 600][niva]);
     comp?.dispose(); comp = null;
     if (niva === 0) {
       comp = new EffectComposer(r, new T.WebGLRenderTarget(B * pr, H * pr, { type: T.HalfFloatType, samples: 4 })); comp.setPixelRatio(pr); comp.setSize(B, H);
       bloom = new UnrealBloomPass(new T.Vector2(B / 2, H / 2), .38, .5, 1); { const m = bloom.materialHighPassFilter, f = m.fragmentShader.replace(/(vec4 texel = texture2D\( tDiffuse, vUv \);)/, '$1 if (any(isnan(texel)) || any(isinf(texel))) texel = vec4(0.);'); if (f === m.fragmentShader) console.warn('fant ikke glødefilteret'); m.fragmentShader = f; m.needsUpdate = true; } // én ødelagt piksel skal ikke bli en hvit firkant
-      comp.addPass(new RenderPass(scene, cam)); comp.addPass(bloom); comp.addPass(new OutputPass());
+      comp.addPass(new RenderPass(scene, cam)); comp.addPass(bloom); comp.addPass(new OutputPass()); const g = Math.min(1, 1440 / hoy); bloom.setSize(B * pr * g, hoy * g); // gløden er myk og trenger ikke full oppløsning, og ser da lik ut på alle skjermer
     }
     V.speil.visible = niva === 0; V.skala.value = H * pr; if (S) sett(S, true);
   }
@@ -53,7 +57,7 @@ export function lagScene(vert, { former, fjern, giOpp, kvalitet }) {
   const PN = 1400, P = Array.from({ length: PN }, () => ({ liv: 0 })), pp = new Float32Array(PN * 3).fill(-999), pc = new Float32Array(PN * 4), ps = new Float32Array(PN); let pi = 0;
   const pg = new T.BufferGeometry(); pg.setAttribute('position', new T.BufferAttribute(pp, 3)); pg.setAttribute('farge', new T.BufferAttribute(pc, 4)); pg.setAttribute('s', new T.BufferAttribute(ps, 1));
   const partikler = new T.Points(pg, new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { skala: V.skala },
-    vertexShader: 'attribute vec4 farge;attribute float s;uniform float skala;varying vec4 c;void main(){c=farge;vec4 m=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*m;gl_PointSize=clamp(s*skala/-m.z*1.5,1.,120.);}',
+    vertexShader: 'attribute vec4 farge;attribute float s;uniform float skala;varying vec4 c;void main(){c=farge;vec4 m=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*m;gl_PointSize=clamp(s*skala/-m.z*1.5,1.,skala*.11);}',
     fragmentShader: ut('varying vec4 c;void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(c.rgb,c.a*smoothstep(1.,.25,d));}') }));
   partikler.frustumCulled = false; scene.add(partikler);
   const kf = new T.Color();
@@ -77,7 +81,7 @@ export function lagScene(vert, { former, fjern, giOpp, kvalitet }) {
   const bokstavLager = {};
   function bokstav(t) {
     if (bokstavLager[t]) return bokstavLager[t];
-    const g = new TextGeometry(t, { font, size: 1, depth: .28, curveSegments: 5, bevelEnabled: true, bevelThickness: .06, bevelSize: .035, bevelSegments: 3 }), n = g.attributes.normal, c = new Float32Array(n.count * 3), gul = new T.Color('#ffbe14'), rod = new T.Color('#b0142c'), sno = new T.Color('#ffffff');
+    const g = new TextGeometry(t, { font, size: 1, depth: .28, curveSegments: 9, bevelEnabled: true, bevelThickness: .06, bevelSize: .035, bevelSegments: 4 }), n = g.attributes.normal, c = new Float32Array(n.count * 3), gul = new T.Color('#ffbe14'), rod = new T.Color('#b0142c'), sno = new T.Color('#ffffff');
     for (let i = 0; i < n.count; i++) (n.getY(i) > .55 ? sno : n.getZ(i) > .45 ? gul : rod).toArray(c, i * 3);
     g.setAttribute('color', new T.BufferAttribute(c, 3)); g.computeBoundingBox(); g.userData.b = fontData.glyphs[t].ha / fontData.resolution; return bokstavLager[t] = g;
   }
@@ -91,11 +95,11 @@ export function lagScene(vert, { former, fjern, giOpp, kvalitet }) {
 
   // --- Navneskilt ---
   function skilt(linjer, gull) {
-    const c = document.createElement('canvas'), x = c.getContext('2d'); c.height = linjer.length > 1 ? 150 : 84; const f = i => i ? "400 60px 'Titan One',sans-serif" : "800 48px Figtree,sans-serif";
-    const w = Math.max(...linjer.map((l, i) => { x.font = f(i); return x.measureText(l).width; })) + 52; c.width = Math.ceil(w);
-    x.fillStyle = gull ? '#ffc928' : '#10143c'; x.beginPath(); x.roundRect(2, 2, w - 4, c.height - 4, 34); x.fill(); x.textAlign = 'center'; x.textBaseline = 'middle';
+    const c = document.createElement('canvas'), x = c.getContext('2d'); const hs = linjer.length > 1 ? 150 : 84; c.height = hs * 2; const f = i => i ? "400 60px 'Titan One',sans-serif" : "800 48px Figtree,sans-serif";
+    const w = Math.max(...linjer.map((l, i) => { x.font = f(i); return x.measureText(l).width; })) + 52; c.width = Math.ceil(w) * 2; x.scale(2, 2);
+    x.fillStyle = gull ? '#ffc928' : '#10143c'; x.beginPath(); x.roundRect(2, 2, w - 4, hs - 4, 34); x.fill(); x.textAlign = 'center'; x.textBaseline = 'middle';
     linjer.forEach((l, i) => { x.font = f(i); x.fillStyle = gull ? '#1c1430' : i ? '#ffc928' : '#fff'; x.fillText(l, w / 2, i ? 106 : linjer.length > 1 ? 42 : 44); });
-    const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; const s = new T.Sprite(new T.SpriteMaterial({ map: t, depthWrite: false, fog: false, toneMapped: false })); s.scale.set(c.width / 84 * .42, c.height / 84 * .42, 1); s.renderOrder = 5; return s;
+    const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; const s = new T.Sprite(new T.SpriteMaterial({ map: t, depthWrite: false, fog: false, toneMapped: false })); s.userData.w = c.width / 2; s.userData.h = hs; t.anisotropy = 4; s.scale.set(c.width / 168 * .42, hs / 84 * .42, 1); s.renderOrder = 5; return s;
   }
   const kast = o => o.traverse(x => { if (x.isSprite) { x.material.map?.dispose(); x.material.dispose(); } });
 
@@ -135,7 +139,7 @@ export function lagScene(vert, { former, fjern, giOpp, kvalitet }) {
     const g = new T.Group(), b = new T.Mesh(deler['gave' + i], mat), l = new T.Mesh(deler['lokk' + i], mat);
     b.castShadow = b.receiveShadow = l.castShadow = true; l.position.y = 2.5;
     const merke = new T.Mesh(new T.PlaneGeometry(1.35, 1.35), new T.MeshBasicMaterial({ transparent: true, color: '#fff', opacity: 0 })); merke.position.set(.42, 1.22, 1.34);
-    const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 256; c.getContext('2d').drawImage(im, 8, 8, 240, 240); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; merke.material.map = t; merke.material.opacity = 1; merke.material.needsUpdate = true; }; im.src = 'data:image/svg+xml,' + encodeURIComponent(former[i]);
+    const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 512; c.getContext('2d').drawImage(im, 16, 16, 480, 480); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; merke.material.map = t; merke.material.opacity = 1; merke.material.needsUpdate = true; }; im.src = 'data:image/svg+xml,' + encodeURIComponent(former[i]);
     const strale = new T.Mesh(new T.CylinderGeometry(3.4, 1.1, 11, 28, 1, true).translate(0, 5.5, 0), new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, uniforms: { a: { value: 0 }, t: V.tid }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: ut('varying vec2 u;uniform float a,t;void main(){float s=.6+.4*sin(u.x*50.+t*2.);gl_FragColor=vec4(vec3(1.,.8,.35)*pow(clamp(1.-u.y,0.,1.),1.6)*a*s,1.);}') })); strale.position.y = 2.2;
     const st = new T.Mesh(stjerneGeo, new T.MeshBasicMaterial({ color: new T.Color('#ffd257').multiplyScalar(1.7) })); st.position.y = 2; st.visible = false;
     g.add(b, l, merke, strale, st); g.visible = false; scene.add(g); return { g, l, st, strale, apen: -1, feil: false, inn: 0, hopp: 0 };
@@ -252,7 +256,7 @@ export function lagScene(vert, { former, fjern, giOpp, kvalitet }) {
       sett3([0, 4.8, 19.5], [0, 3.6, 0], 38); if (fase === 'spor') modus('ro'); else { modus(a => a.p.pluss > 0 ? 'jubel' : 'trist'); neste.konfetti = vent; }
       rekker(L, { z: 2 }); const tegn = [...new Intl.Segmenter('nb', { granularity: 'grapheme' }).segment(S.spor.tekst)].map(x => x.segment), d = Math.min(3.5, halvB(-1) * 1.7 / tegn.length);
       tegn.forEach((e, i) => {
-        const g = new T.Group(), c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); x.font = '190px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(e, 128, 140);
+        const g = new T.Group(), c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d'); x.scale(2, 2); x.font = '190px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(e, 128, 140);
         const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; const s = new T.Sprite(new T.SpriteMaterial({ map: t, fog: false, toneMapped: false })), R = d * .47; s.scale.setScalar(R * 1.5);
         const glass = new T.Mesh(glassGeo, glassMat); glass.scale.setScalar(R); glass.renderOrder = 3; const hette = new T.Mesh(hetteGeo, mat); hette.scale.setScalar(R); g.add(s, glass, hette); s.renderOrder = 2;
         g.position.set((i - (tegn.length - 1) / 2) * d, 5, -1); midler.add(g); kuler.push({ g, i, t0: tid + i * .12 });
@@ -349,7 +353,7 @@ export function lagScene(vert, { former, fjern, giOpp, kvalitet }) {
     for (const a of spillere.values()) {
       const { sk } = a; sk.steg(tid, dt); a.ring.position.set(sk.pos.x, sk.pos.y + .06, sk.pos.z);
       const naer = kp.distanceTo(sk.pos), st = klem(naer / 17, .75, 1.35) * (spillere.size > 12 && !pall.length ? .8 : 1);
-      if (a.skilt) { const c = a.skilt.material.map.image; a.skilt.position.set(sk.pos.x, sk.pos.y + (2.45 + (c.height > 100 ? .42 : 0)) * sk.rot.scale.x + sk.fall + (sk.hoyde || 0) + (a.loft || 0), sk.pos.z); a.skilt.scale.set(c.width / 84 * .5 * st, c.height / 84 * .5 * st, 1); a.skilt.material.opacity = a.p.på ? 1 : .4; if (lek) { sk.rot.visible = !a.skjul; a.skilt.visible = !a.skjul && a.visSkilt !== false; } else a.skilt.visible = true; }
+      if (a.skilt) { const c = a.skilt.userData; a.skilt.position.set(sk.pos.x, sk.pos.y + (2.45 + (c.h > 100 ? .42 : 0)) * sk.rot.scale.x + sk.fall + (sk.hoyde || 0) + (a.loft || 0), sk.pos.z); a.skilt.scale.set(c.w / 84 * .5 * st, c.h / 84 * .5 * st, 1); a.skilt.material.opacity = a.p.på ? 1 : .4; if (lek) { sk.rot.visible = !a.skjul; a.skilt.visible = !a.skjul && a.visSkilt !== false; } else a.skilt.visible = true; }
     }
     verdt.mal.x = verdt.vil ? verdt.mal.x : -34; verdt.steg(tid, dt); verdt.rot.visible = verdt.vil || verdt.pos.x > -28;
     if (kjempe.rot.visible) { const m = kjempe.vil ? -15 : -75; kjempe.rot.position.set(33, kjempe.rot.position.y || -75, -78); kjempe.y = (kjempe.y ?? -75) + (m - (kjempe.y ?? -75)) * Math.min(1, dt * .9); kjempe.vend = -.42; kjempe.modus = S.fase === 'fasit' ? 'jubel' : 'ro'; kjempe.mal.set(33, kjempe.y, -78); kjempe.pos.copy(kjempe.mal); kjempe.steg(tid * .45, dt * .45); if (!kjempe.vil && kjempe.y < -70) kjempe.rot.visible = false; }
@@ -383,6 +387,7 @@ export function lagScene(vert, { former, fjern, giOpp, kvalitet }) {
   const tegn = () => { r.info.reset(); comp ? comp.render() : r.render(scene, cam); };
 
   // Måler over tid, ikke antall bilder: en svært treg TV må også rekke å bli skrudd ned.
+  let forrige = null; const husk = () => { try { sessionStorage.setItem('jk-3d', niva); sessionStorage.setItem('jk-opp', opp); } catch {} };
   let raf = 0, sist = 0, malt = 0, sum = 0, varme = 0, stoppet = false;
   document.addEventListener('visibilitychange', () => { malt = sum = varme = 0; sist = performance.now(); });
   function lokke(n) {
@@ -393,14 +398,18 @@ export function lagScene(vert, { former, fjern, giOpp, kvalitet }) {
     malt++; sum += d;
     if (malt < 90 && (sum < 3 || malt < 3)) return;
     const snitt = sum / malt; malt = sum = 0;
-    if (snitt <= [.030, .036, .055][niva]) return;
+    // Hjalp det ikke å skru ned, og bildene kommer jevnt, er det skjermen som går på 30 Hz. Da får den skarpheten tilbake.
+    if (forrige && snitt > forrige.snitt * .93 && snitt < .0345) { ({ niva, opp } = forrige); last = true; forrige = null; husk(); return storrelse(); }
+    const skarp = niva === 0 && opp < 3 && B * H * PR * PR > PIKSLER[opp + 1] * 1.05;
+    if (snitt <= (skarp ? .023 : [.030, .036, .055][niva])) { forrige = null; return; }
     if (niva === 2) return stopp(true);
-    niva = snitt > .09 ? 2 : niva + 1; varme = 1; try { sessionStorage.setItem('jk-3d', niva); } catch {} storrelse();
+    forrige = { niva, opp, snitt }; if (skarp && snitt < .09) { do opp++; while (opp < 3 && snitt > .045 && B * H * PR * PR > PIKSLER[opp + 1] * 1.05); } else niva = snitt > .09 ? 2 : niva + 1;
+    varme = 1; husk(); storrelse();
   }
   function stopp(svak) { if (stoppet) return; stoppet = true; cancelAnimationFrame(raf); removeEventListener('resize', storrelse); r.dispose(); r.domElement.remove(); if (svak) giOpp(); }
   r.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); stopp(true); });
   const stråle = new T.Raycaster(), mus = new T.Vector2();
   r.domElement.addEventListener('click', e => { if (S?.fase !== 'lobby') return; mus.set(e.clientX / B * 2 - 1, 1 - e.clientY / H * 2); stråle.setFromCamera(mus, cam); const t = stråle.intersectObjects(liste().map(a => a.sk.rot))[0]; if (t) fjern(t.object.userData.pid); });
   sett3([0, 5.6, 21], [0, 4.1, 0]); storrelse(); addEventListener('resize', storrelse);
-  return { vis: sett, tapp: t => { tapp = t; }, lys: lysNytt, lek: m => { if (lek && S.fase === 'spor') lek.o.ramme?.(m, S); }, start: () => { sist = performance.now(); raf = requestAnimationFrame(lokke); }, stopp, spol: (sek, tegnNaa = true) => { for (let i = 0; i < sek * 60; i++) steg(1 / 60); if (tegnNaa) tegn(); }, info: () => ({ kall: r.info.render.calls, trekanter: r.info.render.triangles, niva }) };
+  return { vis: sett, tapp: t => { tapp = t; }, lys: lysNytt, lek: m => { if (lek && S.fase === 'spor') lek.o.ramme?.(m, S); }, start: () => { sist = performance.now(); raf = requestAnimationFrame(lokke); }, stopp, spol: (sek, tegnNaa = true) => { for (let i = 0; i < sek * 60; i++) steg(1 / 60); if (tegnNaa) tegn(); }, info: () => ({ kall: r.info.render.calls, trekanter: r.info.render.triangles, niva, bilde: [r.domElement.width, r.domElement.height] }) };
 }

@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { build } from 'esbuild';
 import opentype from 'opentype.js';
 
+const LAGRE = 3;
 export const alleLeker = () => readdirSync('leker', { withFileTypes: true }).filter(d => d.isDirectory() && existsSync(`leker/${d.name}/server.js`)).map(d => d.name).sort();
 const skriv = (sti, tekst) => { if (!existsSync(sti) || readFileSync(sti, 'utf8') !== tekst) writeFileSync(sti, tekst); };
 
@@ -47,8 +48,18 @@ export async function bygg(leker = alleLeker()) {
 }
 
 if (process.argv[1]?.endsWith('bygg.mjs')) {
-  const leker = alleLeker(), filer = await bygg(leker);
-  writeFileSync('src/filer.gen.js', 'export default ' + JSON.stringify(filer) + ';\n');
+  const leker = process.env.LEKER ? process.env.LEKER.split(',') : alleLeker(), filer = await bygg(leker);
+  // En Worker får bare ta 3 MB pakket, så modellene ligger i egne lager-Workere som hovedprogrammet henter fra. De lages her og legges ut av legg-ut.mjs.
+  const lager = Array.from({ length: LAGRE }, () => ({})), fylt = lager.map(() => 0), kart = { ...filer };
+  for (const [sti, f] of Object.entries(filer).filter(([, f]) => f.b64).sort((a, b) => b[1].b64.length - a[1].b64.length)) { const i = fylt.indexOf(Math.min(...fylt)); lager[i][sti] = f; fylt[i] += f.b64.length * .75; kart[sti] = { type: f.type, etag: f.etag, lager: i }; }
+  lager.forEach((l, i) => {
+    const d = `.gen/lager/${i}`; mkdirSync(d, { recursive: true }); skriv(`${d}/filer.gen.js`, 'export default ' + JSON.stringify(l) + ';\n');
+    skriv(`${d}/worker.js`, "import filer from './filer.gen.js';\nexport default { fetch(req) { const f = filer[new URL(req.url).pathname]; return f ? new Response(f.bytes ||= Uint8Array.from(atob(f.b64), c => c.charCodeAt(0))) : new Response('Finnes ikke', { status: 404 }); } };\n");
+    skriv(`${d}/wrangler.jsonc`, JSON.stringify({ name: `julekampen-lager-${i}`, main: 'worker.js', compatibility_date: '2026-09-01', workers_dev: false }, null, 2) + '\n');
+  });
+  console.log('lager:', fylt.map(n => Math.round(n / 1024) + ' kB').join(' '));
+  if (Math.max(...fylt) > 2.7e6) throw Error('Modellene får ikke plass. Øk LAGRE og legg til flere bindinger i wrangler.jsonc.');
+  writeFileSync('src/filer.gen.js', 'export default ' + JSON.stringify(kart) + ';\n');
   writeFileSync('src/leker.gen.js', leker.map((l, i) => `import l${i} from '../leker/${l}/server.js';\n`).join('') + `export default [${leker.map((_, i) => 'l' + i)}];\n`);
   for (const [s, f] of Object.entries(filer)) if (f.tekst && s.endsWith('.js')) console.log(s, Math.round(f.tekst.length / 1024) + ' kB');
   console.log('leker:', leker.join(' ') || 'ingen');

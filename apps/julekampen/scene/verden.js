@@ -37,7 +37,7 @@ export function lagVerden(scene) {
   const g = new T.PlaneGeometry(460, 300, 230, 150).rotateX(-Math.PI / 2).translate(55, 0, 10), p = g.attributes.position;
   for (let i = 0; i < p.count; i++) p.setY(i, hoyde(p.getX(i), p.getZ(i)));
   g.computeVertexNormals();
-  const kart = new T.TextureLoader().load('/lyskart.webp'); kart.colorSpace = T.SRGBColorSpace; kart.anisotropy = 4;
+  const kart = new T.TextureLoader().load('/lyskart.webp'); kart.colorSpace = T.SRGBColorSpace; kart.anisotropy = 4; V.kart = kart;
   const bakke = new T.Mesh(g, std({ color: '#cdd9f8', roughness: .88, emissive: new T.Color(1, 1, 1), emissiveIntensity: 1.5, emissiveMap: kart })); bakke.receiveShadow = true; scene.add(bakke);
 
   // Fjell med snøtopper
@@ -75,10 +75,10 @@ export function lagVerden(scene) {
   for (let i = 0; i < 260; i++) { const y = i / 260, a = i * .33, r = (6.5 * (1 - y) + .15) * (.93 + .07 * Math.sin(i)); lys.push([new T.Vector3(Math.cos(a) * r, 1.6 + y * 15.7, Math.sin(a) * r).add(tre.position), i, .62]); }
 
   // Scenen: rund isflate med trekant, og lyspærer rundt kanten
-  const is = new T.Mesh(new T.CylinderGeometry(13.5, 14, .5, 64), [std({ color: '#7c1022', roughness: .6 }), std({ color: '#8fb6e6', roughness: .16, metalness: .25 }), std()]); is.position.y = -.24; is.receiveShadow = true; scene.add(is);
+  const is = new T.Mesh(new T.CylinderGeometry(13.5, 14, .5, 160), [std({ color: '#7c1022', roughness: .6 }), std({ color: '#8fb6e6', roughness: .16, metalness: .25 }), std()]); is.position.y = -.24; is.receiveShadow = true; scene.add(is);
   modell('pynt', 0, 0, 0);
   // Isen speiler scenen. Bare på det høyeste kvalitetsnivået.
-  V.speil = new Reflector(new T.CircleGeometry(13.35, 64), { textureWidth: 960, textureHeight: 540, clipBias: .003, multisample: 0, shader: { name: 'is', uniforms: { color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null } },
+  V.speil = new Reflector(new T.CircleGeometry(13.35, 160), { textureWidth: 960, textureHeight: 540, clipBias: .003, multisample: 0, shader: { name: 'is', uniforms: { color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null } },
     vertexShader: 'uniform mat4 textureMatrix;varying vec4 u;varying vec3 w;void main(){u=textureMatrix*vec4(position,1.);w=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader: ut('uniform sampler2D tDiffuse;varying vec4 u;varying vec3 w;float h(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}void main(){vec2 r=(vec2(sin(w.x*7.+w.y*3.),sin(w.y*9.-w.x*2.))+h(floor(w.xy*30.))-.5)*.0022;vec2 q=u.xy/u.w+r;vec3 c=texture2D(tDiffuse,q).rgb*.5+texture2D(tDiffuse,q+vec2(0.,.006)).rgb*.3+texture2D(tDiffuse,q-vec2(.003,.0)).rgb*.2;float s=max(smoothstep(.985,1.,sin(w.x*1.7+sin(w.y*.9)*2.)),smoothstep(.99,1.,sin(w.y*2.1+sin(w.x*.7)*2.4)));gl_FragColor=vec4(min(c,vec3(1.1))+s*.08,.42);}') } });
   V.speil.material.transparent = true; V.speil.material.depthWrite = false; V.speil.rotation.x = -Math.PI / 2; V.speil.position.y = .022; scene.add(V.speil);
@@ -106,7 +106,7 @@ export function lagVerden(scene) {
   const lg = new T.BufferGeometry(); lg.setAttribute('position', new T.BufferAttribute(lp, 3)); lg.setAttribute('color', new T.BufferAttribute(lc, 3)); lg.setAttribute('s', new T.BufferAttribute(ls, 2));
   V.skala = { value: 600 };
   const prikk = new T.Points(lg, new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { t: V.tid, skala: V.skala, fest: V.natt },
-    vertexShader: 'attribute vec3 color;attribute vec2 s;uniform float t,skala,fest;varying vec3 c;void main(){float b=.55+.45*sin(t*(2.2+fest*5.)+s.y*1.9);c=color*(b*1.7+.35);vec4 m=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*m;gl_PointSize=clamp(s.x*skala/-m.z*1.5,2.,90.);}',
+    vertexShader: 'attribute vec3 color;attribute vec2 s;uniform float t,skala,fest;varying vec3 c;void main(){float b=.55+.45*sin(t*(2.2+fest*5.)+s.y*1.9);c=color*(b*1.7+.35);vec4 m=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*m;gl_PointSize=clamp(s.x*skala/-m.z*1.5,max(2.,skala*.0018),skala*.083);}',
     fragmentShader: ut('varying vec3 c;void main(){float d=length(gl_PointCoord-.5)*2.;float a=smoothstep(1.,0.,d);gl_FragColor=vec4(c*(a*a*.7)+vec3(1.)*smoothstep(.34,.12,d)*c.r*.4+c*smoothstep(.42,.2,d),1.);}') }));
   prikk.frustumCulled = false; scene.add(prikk);
 
@@ -114,7 +114,7 @@ export function lagVerden(scene) {
   const N = 2600, sp = new Float32Array(N * 3); for (let i = 0; i < N * 3; i++) sp[i] = rnd();
   const sg = new T.BufferGeometry(); sg.setAttribute('position', new T.BufferAttribute(sp, 3)); V.kam = { value: new T.Vector3() };
   V.sno = new T.Points(sg, new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { t: V.tid, k: V.kam, skala: V.skala },
-    vertexShader: 'uniform float t,skala;uniform vec3 k;varying float a;void main(){vec3 B=vec3(46.,24.,46.);vec3 p=position*B;p.y-=t*(1.1+position.x*1.3);p.x+=sin(t*.6+position.z*30.)*.9+t*.5;p=mod(p-k+B*.5,B)-B*.5+k;vec4 m=viewMatrix*vec4(p,1.);gl_Position=projectionMatrix*m;gl_PointSize=clamp((.05+position.z*.07)*skala/-m.z*1.6,1.,9.);a=smoothstep(3.,8.,-m.z)*.8;}',
+    vertexShader: 'uniform float t,skala;uniform vec3 k;varying float a;void main(){vec3 B=vec3(46.,24.,46.);vec3 p=position*B;p.y-=t*(1.1+position.x*1.3);p.x+=sin(t*.6+position.z*30.)*.9+t*.5;p=mod(p-k+B*.5,B)-B*.5+k;vec4 m=viewMatrix*vec4(p,1.);gl_Position=projectionMatrix*m;gl_PointSize=clamp((.05+position.z*.07)*skala/-m.z*1.6,1.,skala*.0083);a=smoothstep(3.,8.,-m.z)*.8;}',
     fragmentShader: ut('varying float a;void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(1.,1.,1.,smoothstep(1.,.3,d)*a);}') }));
   V.sno.frustumCulled = false; scene.add(V.sno);
   V.piper = piper;
