@@ -17,5 +17,4 @@
 @media(max-height:640px){.lek-kupp .ktid{font-size:19px}.lek-kupp .kv1{gap:6px}.lek-kupp .kort3 button{min-height:112px;padding:8px 3px 5px}.lek-kupp .kort3 svg{width:42px;height:42px}.lek-kupp .kort3 b{font-size:14px}.lek-kupp .kort3 small{font-size:11.5px}.lek-kupp .kinfo{font-size:14px;min-height:2.3em}.lek-kupp .ofre button{min-height:76px;padding:4px 2px}.lek-kupp .ofre .fig{width:34px}.lek-kupp .hoppkn{min-height:72px}.lek-kupp .kpo b{font-size:44px}.lek-kupp li:nth-child(n+4){display:none}.lek-kupp .kv2{gap:9px}.lek-kupp li{padding:8px 12px;font-size:15.5px}}
 .lek-kupp .kv1,.lek-kupp .kv2{max-height:calc(100dvh - 204px)}
 @media(max-height:620px){.lek-kupp .kv1,.lek-kupp .kv2{max-height:calc(100dvh - 174px)}}
-.lek-kupp .kort3 .langt b{font-size:14px}@media(max-width:360px){.lek-kupp .kort3 .langt b{font-size:12.5px}}
-.kort3 .langt b{font-size:min(3.55vw,14px);letter-spacing:-.02em}
+.lek-kupp .kort3 .langt b{font-size:min(3.2vw,14px)}@media(max-width:360px){.lek-kupp .kort3 .langt b{font-size:11px}}
