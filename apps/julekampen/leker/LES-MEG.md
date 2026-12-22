@@ -70,7 +70,7 @@ export default {
 };
 ```
 
-`hj`: `esc tall figur form ikon(fig)` (bilde til drawImage) `fs(pids)` → spillere, `spiller(pid) q(velger) minne` (eget objekt som tømmes hver omgang) `om(sekunder, fn)` `stas(html, klasse)` (kort melding til venstre, klasser: gave rekke brutt treff) `lapper(spillere, tekst)` `beste()` `tre` (er 3D på?) `lyd` (se `public/lyd.js`: ferdige lyder og byggeklossene `lyd.klokke(tone,t,lengde,styrke,type)`, `lyd.stoy({t,l,f,til,q,v,type})`, `lyd.glid(fra,til,{t,l,v,type})`). Lag egne lyder som passer leken, men maks noen få i sekundet.
+`hj`: `esc tall figur form ikon(fig)` (bilde til drawImage) `fs(pids)` → spillere, `spiller(pid) q(velger) minne` (eget objekt som tømmes hver omgang) `om(sekunder, fn)` `stas(html, klasse)` (kort melding til venstre, klasser: gave rekke brutt treff) `lapper(spillere, tekst)` `beste()` `tre` (er 3D på?) `lyd` (se `public/lyd.js`: ferdige lyder og byggeklossene `lyd.klokke(tone,t,lengde,styrke,type)`, `lyd.stoy({t,l,f,til,q,v,type})`, `lyd.glid(fra,til,{t,l,v,type})`, og `lyd.buss()` → `{ c, ut }` eller null for egne instrumenter). Lag egne lyder som passer leken, men maks noen få i sekundet.
 2D-utgaven er reserven for svake TV-er. Den må være fullt spillbar og pen, men trenger ikke være overdådig.
 
 ## scene.js
