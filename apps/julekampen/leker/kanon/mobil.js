@@ -1,0 +1,57 @@
+// Sprettert på mobilen. Feltet tegnes i skrå parallellprojeksjon, så avstander i snøen er lette å bedømme.
+import { start as utgang, sted, tidTil, AMAX, PIPE_H } from './fysikk.js';
+const PIL = '<svg viewBox="0 0 60 30"><path d="M3 11h32V2l22 13-22 13v-9H3z" fill="#ffc928"/></svg>', RING = ['#e8364c', '#ffc42e', '#3f7be0'];
+const klem = (x, a, b) => Math.min(b, Math.max(a, x)), m1 = x => { const n = Math.round(Math.abs(x)); return `${n} meter`; };
+export function dom(s) { // forklarer det forrige skuddet med ord
+  if (s.sov) return 'Du rakk ikke å sikte'; const inne = Math.hypot(s.dx, s.dz) < .5; if (inne) return 'Midt i blinken'; const d = [], lz = -s.dz; if (Math.abs(lz) >= 1) d.push(`${m1(lz)} for ${lz > 0 ? 'langt' : 'kort'}`); if (Math.abs(s.dx) >= 1) d.push(`${m1(s.dx)} for langt til ${s.dx > 0 ? 'høyre' : 'venstre'}`);
+  return d.length === 2 ? `${d[0]} og ${d[1].replace('for langt til', 'til')}` : d[0] || 'Bare noen centimeter unna';
+}
+export default {
+  start(rot, S, hj) {
+    rot.innerHTML = `<h2>Gjør deg klar …</h2><div class="felt"><canvas></canvas><div class="vind"></div><div class="forrige" hidden>Forrige skudd<canvas width="148" height="148"></canvas></div><div class="nisse">${hj.figur(hj.jeg.fig)}</div></div>`;
+    const h = rot.querySelector('h2'), felt = rot.querySelector('.felt'), cv = felt.querySelector('canvas'), nisse = rot.querySelector('.nisse'), vind = rot.querySelector('.vind'), forr = rot.querySelector('.forrige'), c = cv.getContext('2d');
+    let m = null, mott = 0, drag = null, sikt = null, raf = 0, W = 0, H = 0, landet = 0, fyrt = 0, nr = -1, domEl = null, laast = false, trinn = 0, zoom = 0, egen = false, sistn = 0;
+    const R = () => klem(H * .3, 90, 180), B = () => [W / 2, H * .6], K = () => H * .42 / 72 / .5 * (1 + zoom * 1.25), X = x => W / 2 + (x - m.m.x * zoom) * K(), Y = (z, y = 0) => (B()[1] * (1 - zoom) + H * .42 * zoom) + (z - m.m.z * zoom) * K() * .5 - y * K() * .8;
+    const tekst = t => { if (h.textContent !== t) h.textContent = t; };
+    const fra = (dx, dy) => { const l = Math.hypot(dx, dy), p = Math.min(1, l / R()); return { a: klem(Math.atan2(-dx, Math.max(dy, .001)) * .6, -AMAX, AMAX), p }; }, til = s => { const v = s.a / .6, l = s.p * R(); return [-Math.sin(v) * l, Math.cos(v) * l]; };
+    const kan = () => m && m.f !== 'fly';
+    felt.onpointerdown = e => { if (!kan() || drag) return; e.preventDefault(); try { felt.setPointerCapture(e.pointerId); } catch {} drag = { id: e.pointerId, x: e.clientX, y: e.clientY }; laast = false; egen = true; trinn = 0; hj.vibrer(12); };
+    felt.onpointermove = e => { if (!drag || e.pointerId !== drag.id || !kan()) return; const dy = e.clientY - drag.y, dx = e.clientX - drag.x; if (Math.hypot(dx, dy) < 6) return; sikt = fra(dx, dy); const t = Math.floor(sikt.p * 12); if (t !== trinn) { trinn = t; hj.vibrer(6); } if (sikt.p >= .08) hj.jevnt({ a: sikt.a, p: sikt.p }); };
+    const slipp = e => { if (!drag || e.pointerId !== drag.id) return; drag = null; if (!sikt || !kan()) return; if (sikt.p < .08) { sikt = null; return; } laast = true; hj.jevnt({ a: sikt.a, p: sikt.p, s: 1 }); hj.vibrer([25, 30, 40]); };
+    felt.onpointerup = felt.onpointercancel = felt.onlostpointercapture = slipp;
+
+    const ellipse = (x, z, r, f) => { c.beginPath(); c.ellipse(X(x), Y(z), r * K(), r * K() * .5, 0, 0, 7); c.fillStyle = f; c.fill(); };
+    function pipeBilde() { const r = m.m.r[0] * K(), x = X(m.m.x), y0 = Y(m.m.z), y1 = Y(m.m.z, PIPE_H * 1.3); c.fillStyle = '#b8402f'; c.beginPath(); c.ellipse(x, y0, r, r * .5, 0, 0, Math.PI); c.lineTo(x - r, y1); c.lineTo(x + r, y1); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.ellipse(x, y1, r * 1.18, r * .6, 0, 0, 7); c.fill(); c.fillStyle = '#7a2412'; c.beginPath(); c.ellipse(x, y1, r * .8, r * .38, 0, 0, 7); c.fill(); }
+    function tegn(n) {
+      raf = requestAnimationFrame(tegn); const w = felt.clientWidth, hh = felt.clientHeight, pr = Math.min(2, devicePixelRatio || 1); if (!w || !m) return; if (cv.width !== Math.round(w * pr) || cv.height !== Math.round(hh * pr)) { cv.width = Math.round(w * pr); cv.height = Math.round(hh * pr); } W = w; H = hh; c.setTransform(pr, 0, 0, pr, 0, 0);
+      const dt = Math.min(.05, (n - sistn) / 1000); sistn = n; zoom += ((m.f === 'fly' && m.sk && m.sk[3] > 2.2 && m.ft / 1000 > m.sk[3] - .9 ? 1 : 0) - zoom) * Math.min(1, dt * 5); const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#b9caf2'); g.addColorStop(.5, '#dfe9ff'); g.addColorStop(1, '#a9bdec'); c.fillStyle = g; c.fillRect(0, 0, W, H); const k = K();
+      for (let i = 0; i < 12; i++) { const s = i % 2 ? 1 : -1, z = -96 + i * 8.2, x = X(0) + s * (W * .47 + (i * 7 % 5) * 2), y = Y(z) + 14; c.fillStyle = '#2b7c5b'; for (const [a, b] of [[0, 1], [.32, .75], [.6, .5]]) { c.beginPath(); c.moveTo(x, y - 34 * (a + .55)); c.lineTo(x - 15 * b, y - 34 * a); c.lineTo(x + 15 * b, y - 34 * a); c.fill(); } }
+      c.strokeStyle = '#ffffff'; c.lineWidth = 3; c.globalAlpha = .75; for (let i = 0; i < 12; i++) { const y = (i * 61) % (H * .6), x = ((i * 83 + n / 1000 * m.v * 14) % (W + 60) + W + 60) % (W + 60) - 30; c.beginPath(); c.moveTo(x, y); c.lineTo(x - m.v * 2.6, y); c.stroke(); } c.globalAlpha = 1;
+      for (const i of [2, 1, 0]) { ellipse(m.m.x, m.m.z, m.m.r[i + 1] + .3, '#fff'); ellipse(m.m.x, m.m.z, m.m.r[i + 1] - .1, RING[i]); } pipeBilde();
+      const [bx, by] = B(), fly = m.f === 'fly', u = fly ? m.ft / 1000 + Math.min(.4, (n - mott) / 1000) : 0; let nx = bx, ny = by, rotv = 0, st = 1;
+      if (!fly && m.sist && !m.sist.sov) { const s = m.sist, x = X(s.x), y = Y(s.z); c.strokeStyle = '#1c1430'; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath(); c.moveTo(x - 8, y - 6); c.lineTo(x + 8, y + 6); c.moveTo(x + 8, y - 6); c.lineTo(x - 8, y + 6); c.stroke(); c.font = '800 12px Figtree,sans-serif'; c.fillStyle = '#1c1430'; c.textAlign = 'center'; c.fillText('Sist', x, y + 21);
+        if (s.p > .05) { const [gx, gy] = til(s); c.setLineDash([5, 5]); c.lineWidth = 3; c.strokeStyle = '#5a3fa0'; c.beginPath(); c.arc(bx + gx, by + gy, 26, 0, 7); c.stroke(); c.setLineDash([]); c.fillStyle = '#5a3fa0'; c.fillText('Forrige drag', bx + gx, by + gy + 42); } }
+      if (sikt && !fly) { const [dx, dy] = til(sikt); nx = bx + dx; ny = by + dy; rotv = -sikt.a * 1.5; if (sikt.p >= .08) { const v = utgang(sikt.a, sikt.p), T = tidTil(v, 0) * .27; for (let i = 1; i <= 11; i++) { const o = sted(v, 0, T * i / 11), px = X(o[0]), py = Y(o[2], o[1] - 6.5 * (1 - i / 11)); c.globalAlpha = 1 - i / 14; c.fillStyle = '#c9152c'; c.beginPath(); c.arc(px, py, 6.5 - i * .32, 0, 7); c.fill(); } c.globalAlpha = 1; } }
+      const slak = fly ? Math.sin(Math.min(1, u * 2) * 20) * 14 * Math.max(0, 1 - u * 2) : 0, fx = fly ? bx : nx, fy = fly ? by + 8 + slak : ny + 16, S1 = 44; // spretterten
+      if (zoom < .25) { c.lineCap = 'round'; const strikk = s => { c.strokeStyle = '#7b0a1d'; c.lineWidth = 9; c.beginPath(); c.moveTo(bx + s * S1, by - 12); c.lineTo(fx + (fly ? 0 : s * 22), fy); c.stroke(); };
+      for (const s of [-1, 1]) { c.strokeStyle = '#fff'; c.lineWidth = 15; c.beginPath(); c.moveTo(bx + s * S1, by - 16); c.lineTo(bx + s * S1, by + 34); c.stroke(); c.strokeStyle = '#d8202f'; c.setLineDash([9, 14]); c.lineCap = 'butt'; c.beginPath(); c.moveTo(bx + s * S1, by - 16); c.lineTo(bx + s * S1, by + 38); c.stroke(); c.setLineDash([]); c.lineCap = 'round'; } strikk(-1); strikk(1); if (fly) { c.beginPath(); c.moveTo(bx - S1, by - 12); c.quadraticCurveTo(bx, by + slak, bx + S1, by - 12); c.stroke(); } }
+      if (sikt && !fly) { const L = H * .3, x = 20, y = H * .64; c.fillStyle = '#1c143055'; c.beginPath(); c.roundRect(x - 7, y, 14, L, 7); c.fill(); c.fillStyle = sikt.p > .97 ? '#c9152c' : '#5a3fa0'; c.beginPath(); c.roundRect(x - 7, y + L * (1 - sikt.p), 14, L * sikt.p, 7); c.fill(); }
+      if (!sikt && !fly) { const a = (n / 1100) % 1, y = by + 26 + a * R() * .8; c.globalAlpha = Math.sin(a * Math.PI); c.fillStyle = '#10143c'; c.beginPath(); c.moveTo(bx, y + 34); c.lineTo(bx - 20, y + 10); c.lineTo(bx - 7, y + 10); c.lineTo(bx - 7, y - 16); c.lineTo(bx + 7, y - 16); c.lineTo(bx + 7, y + 10); c.lineTo(bx + 20, y + 10); c.fill(); c.globalAlpha = 1; }
+      if (fly && m.sk) { const s = m.sk, t = Math.min(u, s[3]), o = sted(s, m.v, t), pi = s[7] === 0 && s[6] > 0; st = .62 + .25 * Math.max(0, 1 - t / 1.2) + zoom * .4; if (u < s[3]) { nx = X(o[0]); ny = Y(o[2], o[1]) - 6; rotv = t * 7; ellipse(o[0], o[2], 1.2, '#1c143044'); for (let i = 1; i < 9; i++) { const q = sted(s, m.v, Math.max(0, t - i * .07)); c.globalAlpha = .8 - i * .08; c.fillStyle = '#fff'; c.beginPath(); c.arc(X(q[0]), Y(q[2], q[1]), 9 - i * .8, 0, 7); c.fill(); } c.globalAlpha = 1; } else { const e = u - s[3]; nx = X(s[4]); ny = Y(s[5]) - 10; rotv = pi ? 0 : Math.PI + Math.sin(n / 60) * .15; if (pi) ny -= 14 + Math.abs(Math.sin(e * 5)) * 26; else ellipse(s[4], s[5], 2, '#fff'); } }
+      nisse.style.transform = `translate(${nx}px,${ny}px) rotate(${rotv}rad) scale(${st})`;
+    }
+    raf = requestAnimationFrame(tegn);
+    function tegnForrige(s) { const x = forr.querySelector('canvas').getContext('2d'), k = 62 / s.r[3]; x.clearRect(0, 0, 148, 148); [3, 2, 1].forEach(i => { x.fillStyle = RING[i - 1]; x.beginPath(); x.arc(74, 74, s.r[i] * k, 0, 7); x.fill(); }); x.fillStyle = '#7a2412'; x.beginPath(); x.arc(74, 74, s.r[0] * k, 0, 7); x.fill(); const l = Math.hypot(s.dx, s.dz), f = Math.min(1, 66 / k / (l || 1)); x.fillStyle = '#fff'; x.strokeStyle = '#1c1430'; x.lineWidth = 5; x.beginPath(); x.arc(74 + s.dx * f * k, 74 + s.dz * f * k, 11, 0, 7); x.fill(); x.stroke(); }
+    return {
+      ramme(n) {
+        if (n.h) return; m = n; mott = performance.now();
+        if (n.nr !== nr) { nr = n.nr; sikt = drag = null; laast = egen = false; landet = fyrt = 0; domEl?.remove(); domEl = null; vind.innerHTML = `${PIL}<span>${Math.abs(n.v) < 5 ? 'Svak' : Math.abs(n.v) < 8 ? 'Frisk' : 'Kraftig'} vind</span>`; vind.classList.toggle('v', n.v < 0); forr.hidden = !n.sist || !!n.sist.sov; if (!forr.hidden) tegnForrige(n.sist); if (n.nr) hj.vibrer([40, 60, 40]); }
+        if (n.f !== 'fly') { if (!egen && !drag && n.s) { sikt = { a: n.s[0], p: n.s[1] }; laast = !!n.s[2]; } const s = Math.ceil(n.om / 1000); tekst(laast ? `Klar! Fyr om ${s}` : drag ? `Slipp når du er fornøyd (${s})` : n.nr === 2 ? `Siste salve teller dobbelt! (${s})` : n.nr ? `Nytt mål og ny vind (${s})` : `Dra bakover og sikt mot pipa (${s})`); return; }
+        if (!fyrt) { fyrt = 1; drag = null; hj.vibrer([120, 40, 220]); tekst('Fyr!'); forr.hidden = true; } else if (!n.land && n.ft > 1200) tekst('Du flyr!');
+        if (n.land && !landet && n.sk) { landet = 1; const po = n.sk[6], pi = n.sk[7] === 0 && po > 0; hj.vibrer(pi ? [80, 40, 80, 40, 300] : po ? [60, 40, 120] : 200); if (pi) hj.regn(60); tekst(`Du har ${n.sum} treffpoeng`); domEl = document.createElement('div'); domEl.className = 'dom'; domEl.innerHTML = `${pi ? `Rett i pipa! +${po}` : po ? `+${po}` : n.sist?.sov ? 'Plopp!' : 'Bom!'}${pi || !n.sist ? '' : `<small>${dom(n.sist)}</small>`}`; felt.append(domEl); }
+      },
+      slutt() { cancelAnimationFrame(raf); },
+    };
+  },
+  resultat(S, hj) { const i = S.fasit.rekke.findIndex(r => r[0] === hj.meg), r = S.fasit.rekke[i]; if (!r) return {}; return i === 0 && r[1] ? { tittel: 'Du er kanonmester!', under: `${r[1]} treffpoeng på tre skudd.` } : { under: r[1] ? `${r[1]} treffpoeng og plass nummer ${i + 1} av ${S.fasit.rekke.length}.` : 'Snøen var i hvert fall myk.' }; },
+};

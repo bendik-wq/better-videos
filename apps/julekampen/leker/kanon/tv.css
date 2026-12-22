@@ -1,0 +1,5 @@
+.lek-kanon .rad1{display:flex;flex-wrap:wrap;gap:.8rem;justify-content:center;align-items:center}
+.lek-kanon .vind{display:flex;align-items:center;gap:.8rem}.lek-kanon .vind svg{width:4.2rem;height:2.1rem;flex:none;transition:transform .5s}.lek-kanon .vind.v svg{transform:scaleX(-1)}
+.lek-kanon .topp3 b{color:var(--gul);font-family:var(--tittel);font-weight:400;margin-left:.3rem}.lek-kanon .topp3 span+span{margin-left:1.3rem}
+.lek-kanon h2.snart{font-family:var(--tittel);font-weight:400;font-size:4.6rem;color:var(--gul);animation:sprett .3s}
+.lek-kanon h2.fyr{font-family:var(--tittel);font-weight:400;font-size:5rem;background:var(--rod)!important;animation:sprett .3s}
