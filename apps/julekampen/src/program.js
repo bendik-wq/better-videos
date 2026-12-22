@@ -5,7 +5,7 @@ const VET = ['kart', 'delen', 'bilde', 'tema', 'laat'], KUPP = ['kupp', 1], SLUT
 export const PROGRAM = {
   kort: [VET, FART, KUPP, ['flertall', 2], TREFF, VET, ...SLUTT],
   full: [['quiz', 3], VET, FART, KUPP, VET, TREFF, HODE, KUPP, ['flertall', 2], VET, SOSIAL, KUPP, FART, ['sant', 3], VET, TREFF, ...SLUTT],
-  maraton: [['quiz', 3], VET, FART, KUPP, HODE, SOSIAL, VET, KUPP, TREFF, ['flertall', 2], FART, KUPP, VET, HODE, TREFF, KUPP, SOSIAL, ['sant', 4], FART, KUPP, VET, HODE, TREFF, KUPP, FART, VET, SOSIAL, KUPP, HODE, ['quiz', 3], TREFF, FART, ...SLUTT],
+  maraton: [['quiz', 3], VET, FART, KUPP, HODE, SOSIAL, VET, TREFF, ['flertall', 2], FART, KUPP, VET, HODE, TREFF, SOSIAL, ['sant', 4], FART, KUPP, VET, HODE, TREFF, FART, VET, SOSIAL, KUPP, HODE, ['quiz', 3], TREFF, FART, ...SLUTT],
 };
 const ANTALL = { quiz: 4, sant: 4, flertall: 2, finale: 1, lys: 1, slede: 1, husk: 3, snoball: 3, bloff: 2, naermest: 2, lykke: 5 };
 

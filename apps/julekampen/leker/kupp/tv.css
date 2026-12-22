@@ -1,0 +1,5 @@
+.lek-kupp h2{transition:background .2s}.lek-kupp h2.nytt{animation:sprett .35s}
+.lek-kupp h2.rod{background:#a5122af0!important}.lek-kupp h2.bla{background:#1d6fb8f0!important}.lek-kupp h2.lilla{background:#7a35b8f0!important}.lek-kupp h2.gronn{background:#17804df0!important}.lek-kupp h2.gull{background:var(--gul)!important;color:var(--blekk)}
+.lek-kupp h2.rod,.lek-kupp h2.bla,.lek-kupp h2.lilla,.lek-kupp h2.gronn,.lek-kupp h2.gull{border-radius:1.2rem;padding:.3rem 1.5rem}
+.lek-kupp .pille{position:relative;overflow:hidden}.lek-kupp .pille .bar{position:absolute;left:0;bottom:0;height:.4rem;width:100%;background:var(--gul);transform-origin:left;transition:transform .12s linear}
+.lek-kupp>h2,.lek-kupp h2{font-size:2.35rem!important}
