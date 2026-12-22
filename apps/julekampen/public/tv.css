@@ -108,3 +108,4 @@ body.tre .ned .lapper.i2d{display:none}
 #app:has(>.lek){align-content:stretch;grid-template-rows:minmax(0,1fr)}.lek2d{min-height:0;contain:size}
 #egen{display:flex;flex-wrap:wrap;gap:.5rem;max-width:56rem}#egen button{background:#0b1030cc;border-radius:99px;padding:.45rem 1rem;font-weight:800;font-size:1.05rem}#egen button[aria-pressed=true]{background:var(--gul);color:var(--blekk)}
 .bryter button{white-space:nowrap;line-height:1.15;padding:.55rem 1.1rem}.bryter small{display:block;font-size:.85rem;font-weight:600;opacity:.8}#app.egen .lob .v>p,#app.egen #gjeng{display:none}#egen{background:#0b1030b8;border-radius:1.4rem;padding:1rem}#egen button{background:#232d6b}
+#egen:not([hidden]){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.4rem;max-width:46.5rem;padding:.7rem;position:relative;z-index:2}#egen button{font-size:.9rem;line-height:1.1;padding:.3rem .35rem;min-height:1.95rem;text-align:center}
