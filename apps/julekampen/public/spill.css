@@ -30,3 +30,4 @@ form{display:grid;gap:16px}.knapp{font-size:21px;width:100%;min-height:58px}
 #fot .fig{width:42px;flex:none}#fot span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#fot b{font-family:var(--tittel);font-weight:400;color:var(--gul)}
 #tid{height:10px;border-radius:9px;background:#0004;overflow:hidden;flex:none}#tid i{display:block;height:100%;background:var(--gul);transform-origin:left}
 #nett{position:fixed;inset:auto 12px calc(76px + env(safe-area-inset-bottom,0px));background:#fff;color:var(--blekk);border-radius:12px;padding:12px;text-align:center}
+.stor.tre{width:190px;height:210px;animation:none}.stor canvas{display:block}

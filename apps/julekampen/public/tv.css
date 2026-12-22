@@ -62,3 +62,23 @@ body.lobby #styr{right:auto;left:3rem;bottom:.7rem}body.lobby #bNeste,body.lobby
 body.pause #app{opacity:.25}body.pause::after{content:"Pause";position:fixed;inset:0;display:grid;place-items:center;font:7rem var(--tittel);color:var(--gul);pointer-events:none}
 .sno{position:fixed;top:-2rem;width:.7rem;height:.7rem;border-radius:50%;background:#fff;animation:fall linear infinite;pointer-events:none}@keyframes fall{to{transform:translate(4rem,110vh)}}
 #nett{position:fixed;top:1rem;left:50%;transform:translateX(-50%);background:#fff;color:var(--blekk);padding:.7rem 1.4rem;border-radius:.8rem;font-size:1.1rem;z-index:9}
+/* 3D: verden fyller skjermen, teksten ligger oppå */
+#tre{position:fixed;inset:0;z-index:-1}#tre canvas{display:block;width:100%!important;height:100%!important}
+body.tre{background:#0a0f2c;grid-template-rows:auto minmax(0,1fr)}
+body.tre #kant,body.tre #fot,body.tre #scene,body.tre #gjeng,body.tre .vertnisse,body.tre .bane,body.tre .tavle,body.tre .pall,body.tre .resten,body.tre .emo,body.tre .tall3d,body.tre .sno{display:none}
+body.tre #tre{z-index:0}body.tre #topp,body.tre #app,body.tre #styr{position:relative;z-index:1}body.tre #styr{position:fixed}
+body.tre #topp{text-shadow:0 .1rem .5rem #000a}#topp .kode,#klokke{text-shadow:none}body.tre #app{pointer-events:none;align-content:stretch;padding-bottom:1.6rem}body.tre #app button{pointer-events:auto}
+body.tre .lob h1,body.tre .intro h1{visibility:hidden}body.tre .lob .v>p{text-shadow:0 .1rem .6rem #000c}
+body.tre.lobby{grid-template-rows:0 minmax(0,1fr)}body.tre.lobby #app{padding:0}
+body.tre .intro,body.tre .sporsmal{height:100%;align-content:space-between}
+body.tre .sporsmal>h2,body.tre .intro h2,body.tre .intro p,body.tre .fordi,body.tre .maske{justify-self:center;background:#10143cdd;border-radius:1.2rem;padding:.7rem 1.6rem}
+body.tre .sporsmal>h2{font-size:2.6rem;max-width:32em}body.tre .intro p{font-size:1.8rem;max-width:none;text-align:center}body.tre .maske{padding-inline:2.2rem 1.8rem}
+body.tre .sporsmal{gap:.9rem}
+body.tre .ned{display:grid;gap:.8rem;justify-items:center;align-self:end}body.tre .ned>.valg{width:100%}
+body.tre .valg{grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:1rem;max-width:none}body.tre .valg.to{padding-inline:9%;gap:8%}
+body.tre .valg .boks{min-height:4.6rem;font-size:1.6rem;padding:.7rem 1.1rem;box-shadow:0 .5rem 1.4rem #0006}
+body.tre .valg:not(.mye) .hvem{display:none}body.tre .valg .boks.feil{opacity:1;filter:saturate(.35) brightness(.55)}
+body.tre .valg.mye{grid-template-columns:repeat(auto-fit,minmax(19rem,1fr));gap:.6rem}body.tre .valg.mye .boks{min-height:3.6rem;font-size:1.35rem;padding:.4rem 1rem}
+body.tre .lapper{display:none}body.tre .ned .lapper{display:flex}body.tre .mye .boks span{flex:1 1 60%;hyphens:auto}body.tre .mye .hvem{max-width:38%}body.tre .mye .hvem .fig{width:1.8rem}body.tre .svaret{text-shadow:0 .3rem 0 #6d0a1c,0 .4rem 1.4rem #000a;font-size:4.2rem}
+.ned{display:grid;gap:inherit}
+#laster{position:fixed;inset:0;display:grid;place-items:center;background:#0a0f2c;font:2.4rem var(--tittel);color:var(--gul);z-index:5}

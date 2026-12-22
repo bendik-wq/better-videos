@@ -1,9 +1,27 @@
-import { esc, tall, figur, form, strikk, kobleTil } from '/delt.js';
+import { esc, tall, figur, form, formSvg, strikk, kobleTil } from '/delt.js';
 import { lyd, sang, vekk, bryter } from '/lyd.js';
 const $ = s => document.querySelector(s), app = $('#app'), topp = $('#topp'), fot = $('#fot');
 $('#kant').style.background = strikk('#141b45', '#ffffff', '#ffc928');
 let S = null, nett, nokkel = '', slutt = 0, sisteTikk = 0, lengde = 'full', antallFor = 0, svartFor = 0, tapp = {};
 const minne = { les: () => { try { return JSON.parse(sessionStorage.getItem('jk-tv')); } catch { return null; } }, sett: v => { try { v ? sessionStorage.setItem('jk-tv', JSON.stringify(v)) : sessionStorage.removeItem('jk-tv'); } catch {} } };
+
+// 3D er med når nettleseren klarer det. Ellers, eller hvis TV-en er for svak, brukes 2D-versjonen.
+let verden = null;
+const valg3d = new URLSearchParams(location.search), husk3d = v => { try { if (v !== undefined) localStorage.setItem('jk-3d-av', v ? '1' : ''); return localStorage.getItem('jk-3d-av') === '1'; } catch { return false; } };
+function treAv() { verden = null; document.body.classList.remove('tre'); $('#bTre').textContent = '3D av'; if (S) { nokkel = ''; tegn(); } }
+async function trePaa() {
+  $('#laster').hidden = false;
+  try {
+    const { lagScene } = await import('/scene.js');
+    await Promise.race([Promise.all([document.fonts.load("400 60px 'Titan One'"), document.fonts.load('800 48px Figtree')]), new Promise(r => setTimeout(r, 2500))]).catch(() => {});
+    verden = lagScene($('#tre'), { former: [0, 1, 2, 3].map(formSvg), fjern: pid => nett.send({ t: 'fjern', pid }), giOpp: treAv, kvalitet: valg3d.has('kvalitet') ? +valg3d.get('kvalitet') : undefined });
+    document.body.classList.add('tre'); $('#bTre').textContent = '3D på'; window.verden = verden;
+    if (S) { verden.vis(S); nokkel = ''; tegn(); }
+    if (!valg3d.has('frys')) verden.start();
+  } catch (e) { console.warn('3D er ikke tilgjengelig:', e); $('#tre').replaceChildren(); treAv(); }
+  $('#laster').hidden = true;
+}
+const bryt3d = () => { if (verden) { husk3d(true); verden.stopp(); treAv(); } else { husk3d(false); try { sessionStorage.removeItem('jk-3d'); } catch {} trePaa(); } };
 
 async function start() {
   let rom = minne.les();
@@ -17,7 +35,7 @@ async function start() {
   nett = kobleTil(`/api/rom/${rom.kode}/ws?rolle=tv&nokkel=${rom.nokkel}`, {
     nett: ok => $('#nett').hidden = ok,
     slutt: () => { minne.sett(null); location.reload(); },
-    melding: m => { if (m.tapp) { tapp = m.tapp; return kjor(); } S = m; slutt = Date.now() + m.igjen; tegn(); },
+    melding: m => { if (m.tapp) { tapp = m.tapp; verden?.tapp(tapp); return kjor(); } S = m; slutt = Date.now() + m.igjen; tegn(); },
   });
 }
 const fs = pids => pids.map(p => S.spillere.find(x => x.pid === p)).filter(Boolean);
@@ -76,7 +94,7 @@ function passInn() {
   app.style.alignContent = '';
 }
 addEventListener('resize', passInn); document.fonts?.ready.then(passInn);
-function tegn() { oppdater(); passInn(); }
+function tegn() { verden?.vis(S); oppdater(); passInn(); }
 function oppdater() {
   const { fase, type, spor, fasit } = S;
   document.body.classList.toggle('lobby', fase === 'lobby'); document.body.classList.toggle('pause', S.pause);
@@ -102,8 +120,8 @@ function oppdater() {
   else if (fase === 'spor' && type === 'slede') { tapp = {}; app.innerHTML = `<div class="sporsmal"><h2>Dra sleden! Venstre, høyre, venstre, høyre!</h2>${bane(S.spillere)}</div>`; }
   else if (fase === 'spor') {
     if (type === 'emoji') app.innerHTML = `<div class="sporsmal"><h2>${esc(spor.kategori)}</h2><div class="emo">${spor.tekst}</div><div class="maske">${esc(spor.maske)}</div></div>`;
-    else app.innerHTML = `<div class="sporsmal"><h2>${setning(spor.tekst)}</h2>${spor.valg ? `<div class="valg">${spor.valg.map((v, i) => boks(v, i)).join('')}</div>` : `<p class="fordi">${type === 'bloff' ? 'Skriv en bløff på mobilen som de andre kan tro på.' : 'Skriv tallet ditt på mobilen.'}</p>`}</div>`;
-  } else if (fase === 'stem') app.innerHTML = `<div class="sporsmal"><h2>${setning(spor.tekst)}</h2><div class="valg ${spor.valg.length > 10 ? '' : spor.valg.length < 7 ? 'en' : ''}">${spor.valg.map((v, i) => boks(v, i)).join('')}</div></div>`;
+    else app.innerHTML = `<div class="sporsmal"><h2>${setning(spor.tekst)}</h2>${spor.valg ? `<div class="valg ${spor.valg.length === 2 ? 'to' : ''}" style="--n:${spor.valg.length}">${spor.valg.map((v, i) => boks(v, i)).join('')}</div>` : `<p class="fordi">${type === 'bloff' ? 'Skriv en bløff på mobilen som de andre kan tro på.' : 'Skriv tallet ditt på mobilen.'}</p>`}</div>`;
+  } else if (fase === 'stem') app.innerHTML = `<div class="sporsmal"><h2>${setning(spor.tekst)}</h2><div class="valg mye ${spor.valg.length < 7 ? 'en' : ''}">${spor.valg.map((v, i) => boks(v, i)).join('')}</div></div>`;
   else if (fase === 'fasit') { lyd.fasit(); app.innerHTML = fasitHtml(); }
   else if (fase === 'stilling') {
     const s = [...S.spillere].sort((a, b) => b.poeng - a.poeng).slice(0, 14), to = s.length > 7;
@@ -124,11 +142,11 @@ function fasitHtml() {
     const sp = S.spillere.map(p => ({ ...p, n: n[p.pid] || 0, andel: (n[p.pid] || 0) / maks })).sort((a, b) => b.n - a.n);
     return `<div class="sporsmal"><h2>${sp[0]?.n ? `${esc(sp[0].navn)} kom først fram!` : 'Sledene står fortsatt stille …'}</h2>${bane(sp, true)}</div>`;
   }
-  if (type === 'naermest') return `<div class="sporsmal"><h2>${esc(spor.tekst)}</h2><div class="svaret">${spor.enhet ? tall(fasit.tall) + ' ' + esc(fasit.enhet) : fasit.tall}</div><div class="lapper">${fasit.rekke.slice(0, 10).map(([pid, v]) => { const p = fs([pid])[0]; return p ? `<div class="lapp">${figur(p.fig)}<span>${esc(p.navn)} <i>${spor.enhet ? tall(v) : v}</i></span></div>` : ''; }).join('')}</div></div>`;
-  if (type === 'emoji') return `<div class="sporsmal"><div class="emo">${spor.tekst}</div><div class="svaret">${esc(fasit.tekst)}</div><div class="lapper">${S.spillere.filter(p => p.pluss).sort((a, b) => b.pluss - a.pluss).slice(0, 12).map(p => `<div class="lapp">${figur(p.fig)}<span>${esc(p.navn)} <i>+${p.pluss}</i></span></div>`).join('') || '<h2>Ingen klarte den!</h2>'}</div></div>`;
-  if (type === 'bloff') inni = `<div class="valg ${fasit.bloffer.length < 7 ? 'en' : ''}">${fasit.bloffer.map((b, i) => boks(b.tekst, i, { klasse: b.sann ? 'rett' : 'feil', hvem: fasit.stemmer[i], under: b.sann ? 'Dette er sant!' : b.av.length ? 'Bløff fra ' + esc(fs(b.av).map(p => p.navn).join(' og ')) : 'Husets bløff' })).join('')}</div>`;
-  else inni = `<div class="valg">${spor.valg.map((v, i) => { const rett = type === 'flertall' ? fasit.topp.includes(i) : i === fasit.riktig; return boks(v, i, { klasse: rett ? 'rett' : 'feil', hvem: fasit.stemmer[i] }); }).join('')}</div>${fasit.fordi ? `<p class="fordi">${esc(fasit.fordi)}</p>` : ''}`;
-  return `<div class="sporsmal"><h2>${setning(spor.tekst)}</h2>${inni}</div>`;
+  if (type === 'naermest') return `<div class="sporsmal"><h2>${esc(spor.tekst)}</h2><div class="svaret tall3d">${spor.enhet ? tall(fasit.tall) + ' ' + esc(fasit.enhet) : fasit.tall}</div><div class="lapper">${fasit.rekke.slice(0, 10).map(([pid, v]) => { const p = fs([pid])[0]; return p ? `<div class="lapp">${figur(p.fig)}<span>${esc(p.navn)} <i>${spor.enhet ? tall(v) : v}</i></span></div>` : ''; }).join('')}</div></div>`;
+  if (type === 'emoji') return `<div class="sporsmal"><div class="emo">${spor.tekst}</div><div class="ned"><div class="svaret">${esc(fasit.tekst)}</div><div class="lapper">${S.spillere.filter(p => p.pluss).sort((a, b) => b.pluss - a.pluss).slice(0, 12).map(p => `<div class="lapp">${figur(p.fig)}<span>${esc(p.navn)} <i>+${p.pluss}</i></span></div>`).join('') || '<h2>Ingen klarte den!</h2>'}</div></div></div>`;
+  if (type === 'bloff') inni = `<div class="valg mye ${fasit.bloffer.length < 7 ? 'en' : ''}">${fasit.bloffer.map((b, i) => boks(b.tekst, i, { klasse: b.sann ? 'rett' : 'feil', hvem: fasit.stemmer[i], under: b.sann ? 'Dette er sant!' : b.av.length ? 'Bløff fra ' + esc(fs(b.av).map(p => p.navn).join(' og ')) : 'Husets bløff' })).join('')}</div>`;
+  else inni = `<div class="valg ${spor.valg.length === 2 ? 'to' : ''}" style="--n:${spor.valg.length}">${spor.valg.map((v, i) => { const rett = type === 'flertall' ? fasit.topp.includes(i) : i === fasit.riktig; return boks(v, i, { klasse: rett ? 'rett' : 'feil', hvem: fasit.stemmer[i] }); }).join('')}</div>${fasit.fordi ? `<p class="fordi">${esc(fasit.fordi)}</p>` : ''}`;
+  return `<div class="sporsmal"><h2>${setning(spor.tekst)}</h2><div class="ned">${inni}</div></div>`;
 }
 setInterval(() => {
   if (!S || S.pause) return;
@@ -142,14 +160,15 @@ let sisteNeste = 0;
 const neste = () => { if (Date.now() - sisteNeste < 700 || !S) return; sisteNeste = Date.now(); if (S.fase !== 'lobby' && S.fase !== 'slutt') nett.send({ t: 'neste' }); };
 const pause = () => nett.send({ t: 'pause' }), full = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => {});
 const stum = () => $('#bLyd').textContent = bryter() ? 'Lyd på' : 'Lyd av';
-$('#bNeste').onclick = neste; $('#bPause').onclick = pause; $('#bLyd').onclick = stum; $('#bFull').onclick = full;
+$('#bNeste').onclick = neste; $('#bPause').onclick = pause; $('#bLyd').onclick = stum; $('#bFull').onclick = full; $('#bTre').onclick = bryt3d;
 addEventListener('keydown', e => {
   vekk(); if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === ' ' && S?.fase !== 'lobby' && S?.fase !== 'slutt') { e.preventDefault(); neste(); }
-  if (e.key === 'p') pause(); if (e.key === 'l') stum(); if (e.key === 'f') full();
+  if (e.key === 'p') pause(); if (e.key === 'l') stum(); if (e.key === 'f') full(); if (e.key === '3') bryt3d();
 });
 addEventListener('pointerdown', vekk);
 let ro; addEventListener('pointermove', () => { document.body.classList.add('ror'); clearTimeout(ro); ro = setTimeout(() => document.body.classList.remove('ror'), 2500); });
 navigator.wakeLock?.request('screen').catch(() => {});
 document.addEventListener('visibilitychange', () => document.hidden || navigator.wakeLock?.request('screen').catch(() => {}));
+if (valg3d.get('3d') === '0' || husk3d()) $('#bTre').textContent = '3D av'; else trePaa();
 start();

@@ -1,0 +1,318 @@
+// Regissøren: tar imot spilltilstanden fra tv.js og iscenesetter den i 3D.
+import * as T from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { Font } from 'three/addons/loaders/FontLoader.js';
+import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
+import fontData from '../.gen/font.json';
+import { Skikkelse, del, smelt, mat, stjerneGeo } from './figurer.js';
+import { lagVerden, ut, LOYPE, BAL, MAL } from './verden.js';
+
+const font = new Font(fontData), V3 = (x, y, z) => new T.Vector3(x, y, z), klem = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const sprett = x => x >= 1 ? 1 : 1 + 2.7 * (x - 1) ** 3 + 1.7 * (x - 1) ** 2;
+const FARGER = ['#e8455a', '#2f6fd6', '#1d8a5b', '#8a4bc4'], nb = n => Math.round(n).toLocaleString('nb-NO');
+
+export function lagScene(vert, { former, fjern, giOpp, kvalitet }) {
+  const rolig = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const r = new T.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+  r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.15; r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap;
+  vert.append(r.domElement);
+  const scene = new T.Scene(), cam = new T.PerspectiveCamera(38, 16 / 9, .5, 900);
+  scene.fog = new T.FogExp2('#141a48', .0072); scene.add(cam);
+  const V = lagVerden(scene);
+
+  const himmellys = new T.HemisphereLight('#8ea6ff', '#55507a', 1.5), mane = new T.DirectionalLight('#cfdcff', 1.9), varm = new T.PointLight('#ffb35c', 260, 46, 1.7), front = new T.DirectionalLight('#ffd9a8', 1.15);
+  mane.castShadow = true; mane.shadow.mapSize.set(2048, 2048); mane.shadow.bias = -.0006; mane.shadow.normalBias = .04;
+  Object.assign(mane.shadow.camera, { left: -24, right: 24, top: 20, bottom: -20, near: 5, far: 110 });
+  scene.add(himmellys, mane, mane.target, varm, front, front.target);
+
+  // --- Kvalitet: svake TV-er skrus ned trinn for trinn, og faller til slutt tilbake til 2D ---
+  let niva = 0, comp, bloom, last = kvalitet != null, B = 1, H = 1;
+  try { niva = kvalitet ?? +(sessionStorage.getItem('jk-3d') || 0); } catch {}
+  function storrelse() {
+    B = vert.clientWidth || innerWidth; H = vert.clientHeight || innerHeight;
+    const pr = Math.min(devicePixelRatio, [1.5, 1, .7][niva], Math.sqrt([2560 * 1440, 1920 * 1080, 1280 * 720][niva] / (B * H)));
+    r.setPixelRatio(pr); r.setSize(B, H); cam.aspect = B / H; cam.updateProjectionMatrix();
+    r.shadowMap.enabled = mane.castShadow = niva < 2; V.sno.geometry.setDrawRange(0, [2600, 1500, 600][niva]);
+    comp?.dispose(); comp = null;
+    if (niva === 0) {
+      comp = new EffectComposer(r, new T.WebGLRenderTarget(B * pr, H * pr, { type: T.HalfFloatType, samples: 4 })); comp.setPixelRatio(pr); comp.setSize(B, H);
+      bloom = new UnrealBloomPass(new T.Vector2(B / 2, H / 2), .38, .5, 1); comp.addPass(new RenderPass(scene, cam)); comp.addPass(bloom); comp.addPass(new OutputPass());
+    }
+    V.skala.value = H * pr; if (S) sett(S, true);
+  }
+
+  // --- Partikler: konfetti, gnister, røyk og fyrverkeri i én pott ---
+  const PN = 1400, P = Array.from({ length: PN }, () => ({ liv: 0 })), pp = new Float32Array(PN * 3).fill(-999), pc = new Float32Array(PN * 4), ps = new Float32Array(PN); let pi = 0;
+  const pg = new T.BufferGeometry(); pg.setAttribute('position', new T.BufferAttribute(pp, 3)); pg.setAttribute('farge', new T.BufferAttribute(pc, 4)); pg.setAttribute('s', new T.BufferAttribute(ps, 1));
+  const partikler = new T.Points(pg, new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { skala: V.skala },
+    vertexShader: 'attribute vec4 farge;attribute float s;uniform float skala;varying vec4 c;void main(){c=farge;vec4 m=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*m;gl_PointSize=clamp(s*skala/-m.z*1.5,1.,120.);}',
+    fragmentShader: ut('varying vec4 c;void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(c.rgb,c.a*smoothstep(1.,.25,d));}') }));
+  partikler.frustumCulled = false; scene.add(partikler);
+  const kf = new T.Color();
+  function sprut(p, n, { farger = ['#ff4458', '#ffc928', '#4aa3ff', '#3fe08c', '#ffffff'], fart = 7, opp = 5, liv = 2, tyngde = 8, str = .2, glod = 1.2, spre = .2, brems = .985 } = {}) {
+    for (let i = 0; i < n; i++) {
+      const q = P[pi = (pi + 1) % PN], a = Math.random() * 6.283, u = Math.random() * 2 - 1, w = Math.sqrt(1 - u * u), f = fart * (.4 + Math.random() * .6);
+      kf.set(farger[i % farger.length]).multiplyScalar(glod);
+      Object.assign(q, { x: p.x + (Math.random() - .5) * spre, y: p.y + (Math.random() - .5) * spre, z: p.z + (Math.random() - .5) * spre, vx: Math.cos(a) * w * f, vy: u * f + opp, vz: Math.sin(a) * w * f, liv, max: liv * (.7 + Math.random() * .3), g: tyngde, s: str * (.6 + Math.random() * .8), r: kf.r, gr: kf.g, b: kf.b, br: brems }); q.liv = q.max;
+    }
+  }
+  function stegP(dt) {
+    for (let i = 0; i < PN; i++) {
+      const q = P[i]; if (q.liv <= 0) { if (ps[i]) { ps[i] = 0; pp[i * 3 + 1] = -999; } continue; }
+      q.liv -= dt; q.vy -= q.g * dt; const b = q.br ** (dt * 60); q.vx *= b; q.vy *= b; q.vz *= b; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt;
+      pp[i * 3] = q.x; pp[i * 3 + 1] = q.y; pp[i * 3 + 2] = q.z; ps[i] = q.s; pc.set([q.r, q.gr, q.b, klem(q.liv / q.max * 2)], i * 4);
+    }
+    for (const k of ['position', 'farge', 's']) pg.attributes[k].needsUpdate = true;
+  }
+
+  // --- 3D-bokstaver med snø på toppen ---
+  const bokstavLager = {};
+  function bokstav(t) {
+    if (bokstavLager[t]) return bokstavLager[t];
+    const g = new TextGeometry(t, { font, size: 1, depth: .28, curveSegments: 5, bevelEnabled: true, bevelThickness: .06, bevelSize: .035, bevelSegments: 3 }), n = g.attributes.normal, c = new Float32Array(n.count * 3), gul = new T.Color('#ffbe14'), rod = new T.Color('#b0142c'), sno = new T.Color('#ffffff');
+    for (let i = 0; i < n.count; i++) (n.getY(i) > .55 ? sno : n.getZ(i) > .45 ? gul : rod).toArray(c, i * 3);
+    g.setAttribute('color', new T.BufferAttribute(c, 3)); g.computeBoundingBox(); g.userData.b = fontData.glyphs[t].ha / fontData.resolution; return bokstavLager[t] = g;
+  }
+  const skriftMat = new T.MeshStandardMaterial({ vertexColors: true, roughness: .32, metalness: .12, emissive: '#ffffff', emissiveIntensity: 0 });
+  function skrift(tekst, start = 0) {
+    const g = new T.Group(); let x = 0; g.userData.b = [];
+    for (const t of tekst) { const geo = t === ' ' ? null : bokstav(t); if (geo) { const m = new T.Mesh(geo, skriftMat); m.castShadow = true; m.position.x = x; g.add(m); g.userData.b.push(m); } x += geo ? geo.userData.b * 1.02 : .32; }
+    g.children.forEach(m => m.position.x -= x / 2); g.userData.w = x; g.userData.t0 = tid + start; return g;
+  }
+  function stegSkrift(g) { g.userData.b.forEach((m, i) => { const u = klem((tid - g.userData.t0 - i * .06) / .7), s = sprett(u); m.position.y = (1 - s) * 7 + Math.sin(tid * 1.8 + i * .5) * .035; m.rotation.set((1 - u) * 1.4, Math.sin(tid * 1.1 + i * .35) * .09, (1 - s) * (i % 2 ? .6 : -.6)); m.visible = u > 0; }); }
+
+  // --- Navneskilt ---
+  function skilt(linjer, gull) {
+    const c = document.createElement('canvas'), x = c.getContext('2d'); c.height = linjer.length > 1 ? 150 : 84; const f = i => i ? "400 60px 'Titan One',sans-serif" : "800 48px Figtree,sans-serif";
+    const w = Math.max(...linjer.map((l, i) => { x.font = f(i); return x.measureText(l).width; })) + 52; c.width = Math.ceil(w);
+    x.fillStyle = gull ? '#ffc928' : '#10143c'; x.beginPath(); x.roundRect(2, 2, w - 4, c.height - 4, 34); x.fill(); x.textAlign = 'center'; x.textBaseline = 'middle';
+    linjer.forEach((l, i) => { x.font = f(i); x.fillStyle = gull ? '#1c1430' : i ? '#ffc928' : '#fff'; x.fillText(l, w / 2, i ? 106 : linjer.length > 1 ? 42 : 44); });
+    const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; const s = new T.Sprite(new T.SpriteMaterial({ map: t, depthWrite: false, fog: false, toneMapped: false })); s.scale.set(c.width / 84 * .42, c.height / 84 * .42, 1); s.renderOrder = 5; return s;
+  }
+  const kast = o => o.traverse(x => { if (x.isSprite) { x.material.map?.dispose(); x.material.dispose(); } });
+
+  // --- Spillere ---
+  const spillere = new Map(), ringGeo = new T.TorusGeometry(.56, .06, 8, 32).rotateX(Math.PI / 2), ringMat = new T.MeshBasicMaterial({ color: new T.Color('#ffc928').multiplyScalar(1.6) });
+  function settSkilt(a, linjer, gull) { const n = linjer.join('|') + gull; if (a.sn === n) return; a.sn = n; if (a.skilt) { a.sk.rot.parent && scene.remove(a.skilt); kast(a.skilt); } a.skilt = skilt(linjer, gull); scene.add(a.skilt); }
+  const sledeGeo = smelt([...[-1, 1].flatMap(s => [del(new T.CapsuleGeometry(.05, 1.7, 3, 8), '#d9deef', [.05, .08, s * .34], 1, [0, 0, Math.PI / 2]), del(new T.TorusGeometry(.26, .05, 6, 12, 2.2), '#d9deef', [.93, .33, s * .34], 1, [0, 0, -1.6]), ...[-.5, .4].map(x => del(new T.CylinderGeometry(.04, .04, .3, 6), '#7a4a26', [x, .22, s * .34]))]), del(new T.BoxGeometry(1.7, .1, .86), '#a5122a', [0, .4, 0]), del(new T.BoxGeometry(.12, .7, .86), '#c21c36', [-.82, .7, 0], 1, [0, 0, .2]), del(new T.BoxGeometry(.5, .45, .55), '#1d8a5b', [-.48, .68, 0]), del(new T.BoxGeometry(.52, .47, .12), '#ffc928', [-.48, .68, 0])]);
+  function synk(liste) {
+    const ids = new Set(liste.map(p => p.pid));
+    for (const [id, a] of spillere) if (!ids.has(id)) { sprut(a.sk.pos.clone().add(V3(0, 1, 0)), 40, { farger: ['#ffffff', '#cfe0ff'], fart: 4, opp: 2 }); scene.remove(a.sk.rot, a.skilt, a.ring, a.slede); kast(a.skilt); spillere.delete(id); }
+    for (const p of liste) {
+      let a = spillere.get(p.pid);
+      if (!a) {
+        a = { sk: new Skikkelse(p.fig), ny: true, ring: new T.Mesh(ringGeo, ringMat), slede: new T.Mesh(sledeGeo, mat) }; a.sk.pid = p.pid; a.ring.visible = a.slede.visible = false; a.slede.castShadow = true;
+        a.sk.rot.traverse(o => o.userData.pid = p.pid); scene.add(a.sk.rot, a.ring, a.slede); spillere.set(p.pid, a); a.sk.fall = rolig ? 0 : 13 + Math.random() * 3; a.sk.fart = 7;
+      }
+      if (p.svart && !a.p?.svart && S?.fase !== 'lobby') a.sk.hoppOpp(5.5);
+      a.p = p;
+    }
+  }
+  const verdt = new Skikkelse(0, { mik: true }), kjempe = new Skikkelse(0); scene.add(verdt.rot, kjempe.rot); verdt.rot.scale.setScalar(1.35); verdt.modus = 'prat'; verdt.pos.set(-30, 0, -4); verdt.fart = 9;
+  kjempe.rot.scale.setScalar(30); kjempe.rot.visible = false; kjempe.rot.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = false; });
+
+  // --- Rekvisitter ---
+  const gaver = FARGER.map((f, i) => {
+    const g = new T.Group(), gull = '#ffd24a', b = new T.Mesh(smelt([del(new T.BoxGeometry(2.9, 2.5, 2.6), f, [0, 1.25, 0]), del(new T.BoxGeometry(.42, 2.52, 2.64), gull, [-.95, 1.25, 0]), del(new T.BoxGeometry(2.6, .3, 2.3), '#fff2c0', [0, 2.38, 0], 1, [0, 0, 0], 1.5)]), mat);
+    const slyng = [-1, 1].map(s => del(new T.TorusGeometry(.42, .13, 8, 20), gull, [-.95 + s * .4, .95, 0], [1, .72, 1], [0, .5 * s, s * .45])), l = new T.Mesh(smelt([del(new T.BoxGeometry(3.15, .55, 2.85), f, [0, .27, 0]), del(new T.BoxGeometry(.44, .57, 2.89), gull, [-.95, .275, 0]), ...slyng, del(new T.SphereGeometry(.2, 12, 8), gull, [-.95, .72, 0])]), mat);
+    b.castShadow = b.receiveShadow = l.castShadow = true; l.position.y = 2.5;
+    const merke = new T.Mesh(new T.PlaneGeometry(1.35, 1.35), new T.MeshBasicMaterial({ transparent: true, color: '#fff', opacity: 0 })); merke.position.set(.42, 1.2, 1.32);
+    const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 256; c.getContext('2d').drawImage(im, 8, 8, 240, 240); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; merke.material.map = t; merke.material.opacity = 1; merke.material.needsUpdate = true; }; im.src = 'data:image/svg+xml,' + encodeURIComponent(former[i]);
+    const strale = new T.Mesh(new T.CylinderGeometry(3.4, 1.1, 11, 28, 1, true).translate(0, 5.5, 0), new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, uniforms: { a: { value: 0 }, t: V.tid }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: ut('varying vec2 u;uniform float a,t;void main(){float s=.6+.4*sin(u.x*50.+t*2.);gl_FragColor=vec4(vec3(1.,.8,.35)*pow(clamp(1.-u.y,0.,1.),1.6)*a*s,1.);}') })); strale.position.y = 2.2;
+    const st = new T.Mesh(stjerneGeo, new T.MeshBasicMaterial({ color: new T.Color('#ffd257').multiplyScalar(1.7) })); st.position.y = 2; st.visible = false;
+    g.add(b, l, merke, strale, st); g.visible = false; scene.add(g); return { g, l, st, strale, apen: -1, feil: false, inn: 0 };
+  });
+  const midler = new T.Group(); scene.add(midler); // tømmes ved hvert sceneskifte
+  const pall = [], soyleGeo = new T.CylinderGeometry(.82, .92, 1, 28).translate(0, .5, 0), soyleTopp = new T.CylinderGeometry(.95, .95, .2, 28);
+  let skrifter = [], kuler = [], S = null, nokkel = '', tid = 0, faseTid = 0, tapp = {}, bilde, fest = 0, neste = {}, sledeSlutt = null;
+
+  // --- Kamera ---
+  const kp = V3(0, 9, 34), kl = V3(0, 3, 0); let kfov = 38;
+  const sett3 = (p, l, fov = 38, treg = 2.4) => { bilde = { p: V3(...p), l: V3(...l), fov, treg }; };
+  // Halve bildebredden ved en gitt dybde, så ting kan plasseres etter svarkortene på skjermen.
+  const halvB = z => { const d = bilde.p.distanceTo(bilde.l), a = Math.abs(bilde.p.z - z); return a * Math.tan(bilde.fov * Math.PI / 360) * cam.aspect * (d > 0 ? 1 : 1); };
+
+  const liste = () => [...spillere.values()], sortert = () => liste().sort((a, b) => b.p.poeng - a.p.poeng);
+  function rekker(ar, { z = 3.4, dx = 1.75, dz = -1.35, y = 0, bredde = 15, vend = 0, x = 0, maksPer = 99 } = {}) {
+    const n = ar.length, per = Math.min(maksPer, Math.max(1, Math.min(n, Math.ceil(n / Math.ceil(n / 11)))));
+    ar.forEach((a, i) => { const rad = Math.floor(i / per), iRad = Math.min(per, n - rad * per), d = Math.min(dx, bredde / Math.max(1, iRad - 1 || 1)); a.sk.mal.set(x + (i % per - (iRad - 1) / 2) * d + (rad % 2 ? d / 2 : 0), y, z + rad * dz); a.sk.vend = vend; });
+  }
+  const modus = (m, f) => liste().forEach(a => a.sk.modus = typeof m === 'function' ? m(a) : m);
+  function tom() {
+    kast(midler); midler.clear(); skrifter.forEach(s => s.removeFromParent()); skrifter = []; kuler = []; pall.length = 0; neste = {}; sledeSlutt = null;
+    for (const a of spillere.values()) a.slede.visible = false;
+  }
+  function tittel(tekst, { z, y, maksB, maksH = 2.4, start = .15, x = 0 }) { const s = skrift(tekst, start), k = Math.min(maksB / s.userData.w, maksH); s.scale.setScalar(k); s.position.set(x, y, z); scene.add(s); skrifter.push(s); return s; }
+
+  function sett(ny, tvunget) {
+    const f = S; S = ny; synk(S.spillere);
+    const key = [S.fase, S.runde, S.q].join('|'), skifte = key !== nokkel, { fase, type } = S;
+    if (!skifte && !tvunget) return smating();
+    const var_ = nokkel; nokkel = key; faseTid = skifte ? 0 : faseTid;
+    if (!skifte && fase === 'fasit') return; // bare endret vindusstørrelse
+    tom(); const L = liste(); fest = 0;
+    L.forEach(a => { a.sk.fart = 7; a.loft = 0; });
+    const medGaver = S.spor?.valg && ['quiz', 'sant', 'flertall', 'finale'].includes(type);
+    gaver.forEach(g => { if (!medGaver || fase === 'spor') { g.apen = -1; g.feil = false; } g.vis = false; });
+    kjempe.vil = type === 'finale' && fase !== 'slutt'; verdt.vil = false; if (kjempe.vil) kjempe.rot.visible = true;
+
+    if (fase === 'lobby') {
+      sett3([0, 5.6, 21], [0, 4.1, 0], 38, 1.6); modus('dans');
+      const s = skrift('Julekampen', .3); s.userData.fast = [-.36, .7, .56]; cam.add(s); skrifter.push(s);
+    } else if (fase === 'intro') {
+      sett3([0, 4.6, 19], [0, 4.4, 0], 40); modus('dans'); verdt.vil = true; verdt.mal.set(halvB(1.5) * -.66, 0, 1.2); verdt.vend = .4;
+      rekker(L, { z: 1.4, bredde: 13, x: 1.4 });
+      tittel(S.navn, { z: -3, y: 4.9, maksB: halvB(-3) * 1.6, maksH: 2.5 }); sprut(V3(0, 7, -3), 70, { farger: ['#ffffff', '#dbe8ff'], fart: 5, opp: 1, tyngde: 3, str: .16 });
+    } else if (type === 'slede' && (fase === 'spor' || fase === 'fasit')) {
+      const n = L.length, dz = Math.min(1.7, 12.5 / Math.max(1, n));
+      if (fase === 'spor') tapp = {};
+      else { const m = Object.fromEntries(S.fasit?.rekke || []); tapp = m; }
+      const topp = Math.max(1, ...Object.values(tapp));
+      L.forEach((a, i) => { a.loft = i % 2 * .6; a.lz = LOYPE - 6 + (i + .5) * 12.5 / n; a.k = Math.min(1, dz / 1.35 + .25); a.slede.visible = true; a.sk.modus = 'dra'; a.sk.vend = Math.PI / 2; if (fase === 'spor') { a.lx = -3; a.sk.pos.set(-3, .5, a.lz); a.sk.mal.copy(a.sk.pos); a.sk.fall = 0; a.sk.rot.rotation.y = Math.PI / 2; } a.andel = (tapp[a.p.pid] || 0) / topp; a.vant = topp > 1 && (tapp[a.p.pid] || 0) === topp; });
+      if (fase === 'spor') { sett3([7, 8.2, LOYPE + 15], [-7, 1.6, LOYPE - .5], 42, 9); if (var_) { kp.copy(bilde.p); kl.copy(bilde.l); } }
+      else { sett3([MAL + 13, 4.4, LOYPE + 16], [MAL + 1.5, 2, LOYPE - 1], 42, 3); fest = 1; L.forEach(a => { a.sk.modus = a.vant ? 'jubel' : 'ro'; }); neste.konfetti = .7; }
+    } else if (type === 'bloff' && ['spor', 'stem', 'fasit'].includes(fase)) {
+      const n = L.length, per = 14;
+      L.forEach((a, i) => { const rad = Math.floor(i / per), m = Math.min(per, n - rad * per), v = m > 1 ? (i % per / (m - 1) - .5) * 3.3 : .6, R = 3.7 + rad * 1.4 + Math.max(0, m - 8) * .15; a.sk.mal.set(BAL.x + Math.sin(v) * R * 1.25, 0, BAL.z - Math.cos(v) * R); a.sk.vend = -v * .75; if (!bilde || Math.abs(a.sk.pos.x - BAL.x) > 25) { a.sk.pos.copy(a.sk.mal).add(V3(0, 0, 0)); a.sk.fall = 6 + i * .35; } });
+      if (fase === 'spor') { sett3([BAL.x + 1, 3.3, BAL.z + 14], [BAL.x, 2.4, BAL.z - 1], 40, 2); modus('ro'); }
+      else { sett3([BAL.x - 5, 6.2, BAL.z + 15.5], [BAL.x, .7, BAL.z], 40, 1.6); modus(a => fase === 'stem' ? 'ro' : a.p.pluss > 0 ? 'jubel' : 'trist'); if (fase === 'fasit') neste.konfetti = .2; }
+    } else if (medGaver && (fase === 'spor' || fase === 'fasit')) {
+      const n = S.spor.valg.length, zg = -2.4; sett3(fase === 'spor' ? [0, 6, 20.5] : [0, 5.4, 19], [0, 2.7, 0], 38, fase === 'spor' ? 2.6 : 1.5);
+      const gx = i => ((i + .5) / n * 2 - 1) * (n === 2 ? .72 : .96), k = Math.min(1.3, halvB(zg) * 2 / n / 4.1);
+      gaver.forEach((g, i) => { g.vis = i < n; if (!g.vis) return; g.g.position.x = gx(i) * halvB(zg); g.g.position.z = zg; g.k = k; if (fase === 'spor' && skifte) { g.inn = -.15 * i; g.st.visible = false; } });
+      if (fase === 'spor') { modus('ro'); rekker(L, { z: 4.6 }); }
+      else {
+        const rett = type === 'flertall' ? S.fasit.topp : [S.fasit.riktig], grupper = S.fasit.stemmer || [], med = new Set(grupper.flat());
+        grupper.forEach((g, i) => { const m = g.map(id => spillere.get(id)).filter(Boolean), per = Math.max(3, Math.ceil(m.length / 3)); m.forEach((a, j) => { const rad = Math.floor(j / per), ir = Math.min(per, m.length - rad * per), z = 2.7 - rad * -.95, bredde = halvB(z) * 2 / n * .74; a.sk.mal.set(gx(i) * halvB(z) + (j % per - (ir - 1) / 2) * Math.min(1.35, bredde / Math.max(1, ir - 1 || 1)), 0, z); a.sk.vend = 0; a.sk.fart = 10; a.sk.modus = 'ro'; a.loft = j % 2 * .62; a.etter = rett.includes(i) ? 'jubel' : 'trist'; }); });
+        L.filter(a => !med.has(a.p.pid)).forEach((a, i) => { a.sk.mal.set((i % 2 ? 1 : -1) * (halvB(1) * .98 + i * .3), 0, 1); a.sk.modus = 'ro'; a.etter = 'trist'; });
+        neste.apne = .95; neste.rett = rett;
+      }
+    } else if (type === 'emoji' && (fase === 'spor' || fase === 'fasit')) {
+      sett3([0, 4.8, 19.5], [0, 3.6, 0], 38); if (fase === 'spor') modus('ro'); else { modus(a => a.p.pluss > 0 ? 'jubel' : 'trist'); neste.konfetti = .2; }
+      rekker(L, { z: 2 }); const tegn = [...new Intl.Segmenter('nb', { granularity: 'grapheme' }).segment(S.spor.tekst)].map(x => x.segment), d = Math.min(3.5, halvB(-1) * 1.7 / tegn.length);
+      tegn.forEach((e, i) => {
+        const g = new T.Group(), c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); x.font = '190px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(e, 128, 140);
+        const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; const s = new T.Sprite(new T.SpriteMaterial({ map: t, fog: false, toneMapped: false })), R = d * .47; s.scale.setScalar(R * 1.5);
+        const glass = new T.Mesh(glassGeo, glassMat); glass.scale.setScalar(R); glass.renderOrder = 3; const hette = new T.Mesh(hetteGeo, mat); hette.scale.setScalar(R); g.add(s, glass, hette); s.renderOrder = 2;
+        g.position.set((i - (tegn.length - 1) / 2) * d, 5, -1); midler.add(g); kuler.push({ g, i, t0: tid + i * .12 });
+      });
+    } else if (type === 'naermest' && (fase === 'spor' || fase === 'fasit')) {
+      sett3([0, 5, 20], [0, 3.7, 0], 38);
+      if (fase === 'spor') { modus('ro'); rekker(L, { z: 3.4 }); const s = tittel('?', { z: -2.5, y: 2.6, maksB: 5, maksH: 4.2 }); s.userData.snurr = true; }
+      else {
+        const orden = S.fasit.rekke.map(([id]) => spillere.get(id)).filter(Boolean); L.forEach(a => orden.includes(a) || orden.push(a));
+        rekker(orden, { z: 3.2 }); orden.forEach((a, i) => a.sk.modus = a.p.pluss >= 500 ? 'jubel' : a.p.pluss ? 'dans' : 'trist');
+        tittel(S.spor.enhet ? nb(S.fasit.tall).replace(/\s/g, ' ') : String(S.fasit.tall), { z: -2.5, y: 3.3, maksB: halvB(-2.5) * 1.3, maksH: 3.6, start: .4 }); neste.konfetti = 1.1;
+      }
+    } else if (fase === 'innsats') { sett3([0, 2.6, 17], [0, 6.2, -8], 46, 1.2); modus('ro'); rekker(L, { z: 1.5, bredde: 14, x: -2 }); L.forEach(a => a.sk.vend = Math.PI * .75); }
+    else if (fase === 'stilling' || fase === 'slutt') {
+      const s = sortert(), topp = Math.max(1, s[0]?.p.poeng), slutt = fase === 'slutt', n = Math.min(slutt ? 3 : 10, s.length), bunn = Math.min(0, s[n - 1]?.p.poeng || 0);
+      sett3(slutt ? [0, 3.6, 18] : [0, 5.4, 21], slutt ? [0, 4.1, 0] : [0, 4, 0], 38, 1.5);
+      const d = slutt ? 3 : Math.min(2.6, halvB(0) * 1.75 / n);
+      s.forEach((a, i) => {
+        if (i >= n) return; const x = slutt ? [0, -1, 1][i] * d : (i - (n - 1) / 2) * d, h = slutt ? [3, 2.1, 1.4][i] : .35 + 4.1 * Math.max(0, a.p.poeng - bunn) / topp;
+        const plass = 1 + s.findIndex(q => q.p.poeng === a.p.poeng), m = new T.Mesh(soyleGeo, new T.MeshStandardMaterial({ color: slutt ? ['#e0a010', '#aab4cc', '#b06a34'][Math.min(2, plass - 1)] : i ? '#a5122a' : '#e0a010', roughness: .35, metalness: slutt ? .35 : .05 })), t = new T.Mesh(soyleTopp, snoMat), k = slutt ? 1.45 : Math.min(1.12, d / 1.95);
+        m.scale.set(k, .01, k); t.scale.setScalar(k); m.castShadow = m.receiveShadow = t.castShadow = t.receiveShadow = true; m.position.set(x, 0, slutt ? 1 : 0); t.position.copy(m.position); midler.add(m, t);
+        a.sk.mal.set(x, 0, m.position.z); a.sk.vend = 0; a.sk.fart = 14; a.sk.modus = slutt ? 'jubel' : i ? 'ro' : 'jubel'; pall.push({ m, t, a, h, start: .5 + (n - i) * (slutt ? .55 : .12) });
+      });
+      if (slutt) s.slice(n).forEach((a, i) => { const k = i >> 1; a.sk.mal.set((i % 2 ? -1 : 1) * (6 + k % 3 * 1.7), 0, 2.6 - (k / 3 | 0) * 1.5); a.sk.vend = i % 2 ? .4 : -.4; }); else rekker(s.slice(n), { z: 4.6, bredde: 13 }); s.slice(n).forEach(a => a.sk.modus = slutt ? 'dans' : 'ro');
+      if (slutt) { fest = 1; neste.konfetti = 1.9; neste.fyr = 1; }
+    }
+    // På vei mellom to steder langt fra hverandre skal ingen gå hele veien.
+    if (type !== 'bloff' || !['spor', 'stem', 'fasit'].includes(fase)) if (!(type === 'slede' && ['spor', 'fasit'].includes(fase))) L.forEach((a, i) => { if (a.sk.pos.distanceTo(a.sk.mal) > 26) { a.sk.pos.copy(a.sk.mal); a.sk.fall = 5 + i * .3; } });
+    if (kp.distanceTo(bilde.p) > 45) { kp.copy(bilde.p).add(V3(0, 7, 12)); kl.copy(bilde.l); }
+    L.forEach(a => a.ny = false); smating();
+  }
+  function smating() { // det som kan endre seg midt i en scene
+    const L = liste();
+    if (S.fase === 'lobby') { L.forEach(a => a.sk.modus = 'dans'); rekker(L, { z: 5, dz: -1.7, dx: 1.75, bredde: 9.6, x: -2.1, maksPer: 7 }); }
+    const ber = ['spor', 'stem', 'innsats'].includes(S.fase) && S.type !== 'slede', s = S.fase === 'stilling' || S.fase === 'slutt';
+    const gjett = S.type === 'naermest' && S.fasit ? Object.fromEntries(S.fasit.rekke) : null;
+    const vinner = Math.max(...L.map(a => a.p.poeng));
+    for (const a of L) {
+      if (ber) a.sk.modus = a.p.svart ? 'svart' : 'ro';
+      a.ring.visible = ber && a.p.svart;
+      settSkilt(a, s && (L.length <= 12 || pall.some(p => p.a === a)) ? [a.p.navn, nb(a.p.poeng)] : S.fase === 'fasit' && gjett ? [a.p.navn, a.p.pid in gjett ? (S.spor.enhet ? nb(gjett[a.p.pid]) : String(gjett[a.p.pid])) : '–'] : S.fase === 'fasit' && a.p.pluss ? [a.p.navn, (a.p.pluss > 0 ? '+' : '') + nb(a.p.pluss)] : [a.p.navn], s ? a.p.poeng === vinner : !!gjett && a.p.pluss >= 1000);
+    }
+  }
+  const glassGeo = new T.SphereGeometry(1, 32, 22), hetteGeo = smelt([del(new T.CylinderGeometry(.2, .24, .24, 14), '#ffc928', [0, 1.06, 0]), del(new T.TorusGeometry(.12, .035, 6, 14), '#ffc928', [0, 1.27, 0]), del(new T.CylinderGeometry(.012, .012, 9, 4), '#fff2c0', [0, 5.8, 0])]);
+  const glassMat = new T.ShaderMaterial({ transparent: true, depthWrite: false, vertexShader: 'varying vec3 n,v;void main(){vec4 m=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);v=normalize(-m.xyz);gl_Position=projectionMatrix*m;}', fragmentShader: ut('varying vec3 n,v;void main(){float f=pow(clamp(1.-dot(n,v),0.,1.),2.4);vec3 h=normalize(v+normalize(vec3(-.5,.8,.6)));float s=pow(max(dot(n,h),0.),90.);gl_FragColor=vec4(mix(vec3(.55,.75,1.),vec3(1.),f)*(f*1.2)+s*1.6,clamp(f*.85+s+.10,0.,1.));}') });
+  const snoMat = new T.MeshStandardMaterial({ color: '#ffffff', roughness: .9 });
+
+  // --- Bildet for bilde ---
+  const til = V3(0, 0, 0); let skudd = 0, royk = 0;
+  function steg(dt) {
+    tid += dt; faseTid += dt; if (!S) return; V.steg(tid, dt); V.natt.value += (fest - V.natt.value) * Math.min(1, dt * 1.5);
+    const iLoype = S.type === 'slede' && ['spor', 'fasit'].includes(S.fase);
+    if (iLoype) {
+      const u = klem(faseTid / (S.varighet / 1000)), topp = Math.max(1, ...Object.values(tapp)), leder = S.fase === 'spor' ? -3 + Math.min(1, u * 1.02) * (MAL - 6) : MAL + 1; let forst = -99;
+      for (const a of spillere.values()) {
+        const an = (tapp[a.p.pid] || 0) / topp, malX = S.fase === 'spor' ? leder - (1 - an) * Math.min(17, 3 + faseTid * 3) - (topp > 1 ? 0 : 0) : MAL + 5.5 - (1 - an) * 15;
+        a.lx += (Math.max(-3, malX) - a.lx) * Math.min(1, dt * (S.fase === 'spor' ? 2.6 : 1.8)); forst = Math.max(forst, a.lx);
+        const y = .1 + Math.abs(Math.sin(a.lx * 1.3 + a.lz)) * .07; a.slede.position.set(a.lx, y, a.lz); a.slede.scale.setScalar(a.k * 1.15); a.slede.rotation.z = Math.sin(a.lx * .9 + a.lz) * .04;
+        a.sk.pos.set(a.lx + .12, y + .5 * a.k, a.lz); a.sk.mal.copy(a.sk.pos); a.sk.rot.scale.setScalar(a.k);
+        if (S.fase === 'spor' && an > .05 && Math.random() < dt * 14) sprut(V3(a.lx - .9, .15, a.lz), 2, { farger: ['#ffffff', '#dfeaff'], fart: 1.6, opp: 1.8, liv: .6, tyngde: 6, str: .22, glod: 1 });
+      }
+      if (S.fase === 'spor') { bilde.p.x = forst + 9; bilde.l.x = forst - 4; }
+    } else for (const a of spillere.values()) { const s = a.sk.rot.scale.x; if (s !== 1) a.sk.rot.scale.setScalar(Math.min(1, s + dt * 3)); }
+
+    for (const p of pall) { const u = sprett(klem((faseTid - p.start) / .8)), h = Math.max(.01, p.h * u); p.m.scale.y = h; p.t.position.y = h + .06; if (Math.hypot(p.a.sk.pos.x - p.m.position.x, p.a.sk.pos.z - p.m.position.z) < .9) p.a.sk.mal.y = p.a.sk.pos.y = h + .16; }
+    if (S.fase === 'stilling' || S.fase === 'slutt') {} else for (const a of spillere.values()) if (!iLoype) a.sk.mal.y = 0;
+
+    for (const a of spillere.values()) {
+      const { sk } = a; sk.steg(tid, dt); a.ring.position.set(sk.pos.x, sk.pos.y + .06, sk.pos.z);
+      const naer = kp.distanceTo(sk.pos), st = klem(naer / 17, .75, 1.35) * (spillere.size > 12 && !pall.length ? .8 : 1);
+      if (a.skilt) { const c = a.skilt.material.map.image; a.skilt.position.set(sk.pos.x, sk.pos.y + (2.45 + (c.height > 100 ? .42 : 0)) * sk.rot.scale.x + sk.fall + (sk.hoyde || 0) + (a.loft || 0), sk.pos.z); a.skilt.scale.set(c.width / 84 * .5 * st, c.height / 84 * .5 * st, 1); a.skilt.material.opacity = a.p.på ? 1 : .4; }
+    }
+    verdt.mal.x = verdt.vil ? verdt.mal.x : -34; verdt.steg(tid, dt); verdt.rot.visible = verdt.vil || verdt.pos.x > -28;
+    if (kjempe.rot.visible) { const m = kjempe.vil ? -15 : -75; kjempe.rot.position.set(33, kjempe.rot.position.y || -75, -78); kjempe.y = (kjempe.y ?? -75) + (m - (kjempe.y ?? -75)) * Math.min(1, dt * .9); kjempe.vend = -.42; kjempe.modus = S.fase === 'fasit' ? 'jubel' : 'ro'; kjempe.mal.set(33, kjempe.y, -78); kjempe.pos.copy(kjempe.mal); kjempe.steg(tid * .45, dt * .45); if (!kjempe.vil && kjempe.y < -70) kjempe.rot.visible = false; }
+
+    gaver.forEach((g, i) => {
+      g.inn = klem(g.inn + (g.vis ? dt * 1.7 : -dt * 4), g.vis ? -1 : 0); const s = Math.max(0, g.vis ? sprett(klem(g.inn)) : g.inn) * (g.k || 1); g.g.visible = s > .001; if (!g.g.visible) return;
+      const apen = g.apen >= 0; if (apen) g.apen += dt;
+      const vri = S.fase === 'spor' ? Math.max(0, Math.sin(tid * 1.7 + i * 1.6) - .86) * 1.2 : 0; g.g.rotation.z = Math.sin(tid * 34) * vri * .22; g.g.position.y = g.feil ? Math.max(-1.35 * s, g.g.position.y - dt * 1.5) : 0; g.g.scale.set(s, g.feil ? s * .92 : s, s);
+      const o = apen ? klem(g.apen / .55) : 0; g.l.position.set(-1.9 * o * o * 1.1, 2.5 + Math.sin(o * Math.PI * .62) * 2.6 - (o >= 1 ? 0 : 0), -1.2 * o); g.l.rotation.set(-.4 * o, 0, 1.15 * o); g.l.visible = g.apen < 1.2 || !apen; if (apen && g.apen > .55) { g.l.position.y -= (g.apen - .55) ** 2 * 22; g.l.position.x -= (g.apen - .55) * 3; }
+      g.strale.material.uniforms.a.value = apen ? klem(g.apen * 1.6) * .42 : 0; g.strale.visible = apen; g.st.visible = apen; g.st.scale.setScalar(.85 * sprett(klem(g.apen / .8))); g.st.position.y = 1.6 + 2.1 * sprett(klem(g.apen / 1.1)); g.st.rotation.y = tid * 2.4;
+    });
+    if (neste.apne && faseTid > neste.apne) { neste.apne = 0; const rett = neste.rett; gaver.forEach((g, i) => { if (!g.vis) return; if (rett.includes(i)) { g.apen = 0; sprut(g.g.position.clone().add(V3(0, 3.6 * g.k, 0)), 170, { opp: 9, fart: 6, liv: 3.2, tyngde: 7, str: .24 }); } else g.feil = true; }); for (const a of spillere.values()) a.sk.modus = a.etter || 'ro'; }
+    if (neste.konfetti && faseTid > neste.konfetti) { neste.konfetti = 0; for (const s of [-1, 1]) sprut(V3(bilde.l.x + s * 7, .6, bilde.l.z + 2), 130, { opp: 12, fart: 6, liv: 3.4, tyngde: 8, str: .24 }); }
+    if (neste.fyr && (skudd -= dt) < 0) { skudd = .55 + Math.random() * .5; const f = [['#ff4458', '#ffd0d5'], ['#ffc928', '#fff2c0'], ['#4aa3ff', '#d5e8ff'], ['#3fe08c', '#d8ffe9'], ['#ff7ad9', '#ffe0f6']][Math.floor(Math.random() * 5)]; sprut(V3((Math.random() - .5) * 46, 15 + Math.random() * 9, -34), 110, { farger: f, fart: 13, opp: 1, liv: 1.9, tyngde: 3.5, str: .55, glod: 2.4, spre: 0, brems: .965 }); }
+    if ((royk -= dt) < 0) { royk = .22; const p = V.piper[Math.floor(Math.random() * V.piper.length)]; if (p.distanceTo(kp) < 90) sprut(p, 1, { farger: ['#aeb8dd'], fart: .3, opp: 1.1, liv: 4.5, tyngde: -.15, str: 1.7, glod: .5, spre: .2 }); if (kp.distanceTo(BAL) < 40) sprut(V3(BAL.x, 1.6, BAL.z), 5, { farger: ['#ffb02e', '#ff6a1e'], fart: 1.1, opp: 3.2, liv: 1.8, tyngde: -.6, str: .1, glod: 2.6, spre: .9 }); }
+    kuler.forEach(k => { const u = sprett(klem((tid - k.t0) / .9)), f = S.fase === 'fasit' ? 2.4 : 1; k.g.position.y = 5 + (1 - u) * 9 + Math.sin(tid * 1.2 + k.i) * .1; k.g.rotation.z = Math.sin(tid * 1.4 * f + k.i * .8) * .06 * f; });
+
+    // Kamera og lys
+    const s = 1 - Math.exp(-dt * (bilde?.treg || 2)), dr = rolig ? 0 : 1; if (bilde) { kp.lerp(bilde.p, s); kl.lerp(bilde.l, s); kfov += (bilde.fov - kfov) * s; }
+    cam.position.set(kp.x + Math.sin(tid * .23) * .7 * dr * (S.fase === 'lobby' ? 2.6 : 1), kp.y + Math.sin(tid * .31) * .22 * dr, kp.z); if (Math.abs(cam.fov - kfov) > .01) { cam.fov = kfov; cam.updateProjectionMatrix(); } cam.lookAt(kl); V.kam.value.copy(cam.position);
+    skrifter.forEach(g => { stegSkrift(g); const f = g.userData.fast; if (f) { const z = 9, h = Math.tan(cam.fov * Math.PI / 360) * z, b = h * cam.aspect, k = Math.min(b * 2 * f[2] / g.userData.w, h * .34); g.scale.setScalar(k); g.position.set((-.86 + f[2]) * b, f[1] * h - k * .2, -z); g.rotation.set(.06, .1 + Math.sin(tid * .5) * .05, 0); } if (g.userData.snurr) g.rotation.y = Math.sin(tid * .9) * .6; });
+    til.set(kl.x, 0, kl.z); mane.position.set(kl.x - 16, 34, kl.z + 22); mane.target.position.copy(til); front.position.set(kl.x + 9, 9, kl.z + 24); front.target.position.copy(til);
+    const vedBal = Math.abs(kl.x - BAL.x) < 20; varm.position.set(vedBal ? BAL.x : kl.x, vedBal ? 2.6 : 9, vedBal ? BAL.z : kl.z + 1); varm.intensity = vedBal ? 70 + Math.sin(tid * 11) * 10 + Math.sin(tid * 17) * 7 : 330; varm.color.set(vedBal ? '#ff8a30' : '#ffbe72'); front.intensity = vedBal ? .2 : iLoype ? 1.3 : 1.05; himmellys.intensity = vedBal ? .42 : .62; mane.intensity = vedBal ? .6 : 1.05;
+    stegP(dt);
+  }
+  r.info.autoReset = false;
+  const tegn = () => { r.info.reset(); comp ? comp.render() : r.render(scene, cam); };
+
+  // Måler over tid, ikke antall bilder: en svært treg TV må også rekke å bli skrudd ned.
+  let raf = 0, sist = 0, malt = 0, sum = 0, varme = 0, stoppet = false;
+  document.addEventListener('visibilitychange', () => { malt = sum = varme = 0; sist = performance.now(); });
+  function lokke(n) {
+    raf = requestAnimationFrame(lokke); const d = (n - sist) / 1000; sist = n; if (d <= 0) return;
+    steg(S?.pause ? 0 : Math.min(.06, d)); tegn();
+    if (last || document.hidden) return;
+    if (varme < 2) { varme += Math.min(d, .5); return; } // de første bildene bygger shadere og teller ikke
+    malt++; sum += d;
+    if (malt < 90 && (sum < 3 || malt < 3)) return;
+    const snitt = sum / malt; malt = sum = 0;
+    if (snitt <= [.030, .036, .055][niva]) return;
+    if (niva === 2) return stopp(true);
+    niva = snitt > .09 ? 2 : niva + 1; varme = 1; try { sessionStorage.setItem('jk-3d', niva); } catch {} storrelse();
+  }
+  function stopp(svak) { if (stoppet) return; stoppet = true; cancelAnimationFrame(raf); removeEventListener('resize', storrelse); r.dispose(); r.domElement.remove(); if (svak) giOpp(); }
+  r.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); stopp(true); });
+  const stråle = new T.Raycaster(), mus = new T.Vector2();
+  r.domElement.addEventListener('click', e => { if (S?.fase !== 'lobby') return; mus.set(e.clientX / B * 2 - 1, 1 - e.clientY / H * 2); stråle.setFromCamera(mus, cam); const t = stråle.intersectObjects(liste().map(a => a.sk.rot))[0]; if (t) fjern(t.object.userData.pid); });
+  sett3([0, 5.6, 21], [0, 4.1, 0]); storrelse(); addEventListener('resize', storrelse);
+  return { vis: sett, tapp: t => { tapp = t; }, start: () => { sist = performance.now(); raf = requestAnimationFrame(lokke); }, stopp, spol: (sek, tegnNaa = true) => { for (let i = 0; i < sek * 60; i++) steg(1 / 60); if (tegnNaa) tegn(); }, info: () => ({ kall: r.info.render.calls, trekanter: r.info.render.triangles, niva }) };
+}

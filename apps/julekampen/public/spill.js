@@ -49,7 +49,14 @@ const tid = '<div id="tid"><i></i></div>';
 function skriv(plass, tallfelt) {
   return `<form id="sf"><label for="skriv">${plass}<input id="skriv" ${tallfelt ? 'inputmode="numeric" pattern="[0-9 ]*"' : 'maxlength="60"'} autocomplete="off" required></label><p class="feil" role="alert"></p><button class="knapp">Send svar</button></form>`;
 }
-function tegn() {
+// Figuren i 3D. Går det ikke, står tegningen der fra før.
+let mobil3d;
+function figur3d(fig, modus) {
+  mobil3d ||= import('/mobil3d.js').catch(() => null);
+  mobil3d.then(m => { const el = app.querySelector('.stor'); try { if (m && el) m.vis(el, fig, modus); } catch { mobil3d = Promise.resolve(null); } });
+}
+function tegn() { const f = nokkel; tegnSkjerm(); if (S && nokkel !== f && app.querySelector('.stor')) { const jeg = S.spillere.find(p => p.pid === S.meg.pid), topp = Math.max(...S.spillere.map(p => p.poeng)); figur3d(jeg.fig, S.fase === 'lobby' ? 'dans' : S.fase === 'fasit' ? (jeg.pluss > 0 ? 'jubel' : 'trist') : S.fase === 'slutt' || S.fase === 'stilling' ? (jeg.poeng === topp ? 'jubel' : 'dans') : 'svart'); } }
+function tegnSkjerm() {
   const { meg, spor, fase, type } = S, jeg = S.spillere.find(p => p.pid === meg.pid);
   if (!jeg) return;
   fot.hidden = false;

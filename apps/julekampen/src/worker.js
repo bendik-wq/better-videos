@@ -43,7 +43,7 @@ export default {
     if (url.pathname.startsWith('/api/')) return new Response('Finnes ikke', { status: 404 });
     const fil = Object.hasOwn(filer, url.pathname) && filer[url.pathname];
     if (!fil) return new Response('Finnes ikke', { status: 404 });
-    const hoder = { 'content-type': fil.type, etag: fil.etag, 'cache-control': 'no-cache', 'x-content-type-options': 'nosniff' };
+    const hoder = { 'content-type': fil.type, etag: fil.etag, 'cache-control': fil.fast ? 'public, max-age=31536000, immutable' : 'no-cache', 'x-content-type-options': 'nosniff' };
     if (req.headers.get('if-none-match')?.includes(fil.etag)) return new Response(null, { status: 304, headers: hoder });
     return new Response(fil.tekst, { headers: hoder });
   },

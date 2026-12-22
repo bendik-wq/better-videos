@@ -74,3 +74,4 @@ export function kobleTil(sti, ved) {
   });
   return { send: m => ws.readyState === 1 && (ws.send(JSON.stringify(m)), true), stopp: () => { ferdig = true; ws.close(); } };
 }
+export const formSvg = i => `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 100 100" fill="#fff" color="#fff">${F[i]}</svg>`;
