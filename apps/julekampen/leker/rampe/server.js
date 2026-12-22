@@ -1,7 +1,7 @@
 // Hvem er rampenissen? Tre lass skal i sleden. Rampenissen lurer kull i sekken, og så skal den avsløres.
 // Alt skjer i én omgang med egne deler (L.f): rolle → pakk → aapne (tre ganger) → stem → avsl.
 // Hemmelig til avsløringen: L.rampe, L.valg, L.kull, L.kake og L.stem. De skal bare til spilleren selv, aldri til TV-en eller i apent().
-const P = { kull: 220, unna: 440, rett: 600, tatt: 120, rent: 120, kake: 50 };
+const P = { kull: 220, unna: n => n > 1 ? 300 : 440, rett: 600, tatt: 120, rent: 120, kake: 80, gave: 30 };
 export const antRampe = n => n >= 20 ? 3 : n >= 9 ? 2 : 1;
 export const T = { rolle: 9000, pakk: [8500, 9500, 9500], stem: 21000, sveip: 3600, kand: 3600, sann: 1900, ekte: 3600, luft: 900, ut: 3000 }; // ms
 export const takt = n => Math.max(110, Math.min(800, 4700 / n)); // ms mellom hver ting som kommer opp av sekken
@@ -18,29 +18,29 @@ function nyttLass(k, L, t) {
 }
 function aapne(k, L, t) {
   const her = L.mann.filter(p => k.pids.includes(p)); let kull = 0, resten = [];
-  for (const p of her) { const lur = L.valg[p] === 'l'; if (!lur) resten.push('g'); else if (L.rampe.includes(p)) { kull++; legg(L.kull, p); L.spor.push([p, L.nr]); } else { resten.push('t'); legg(L.kake, p); } }
+  for (const p of her) { const lur = L.valg[p] === 'l'; if (!lur) { resten.push('g'); if (L.valg[p]) legg(L.gave, p); } else if (L.rampe.includes(p)) { kull++; legg(L.kull, p); L.spor.push([p, L.nr]); } else { resten.push('t'); legg(L.kake, p); } }
   // Stokket, men det første som kommer opp er aldri kull (når det går an), så spenningen varer.
   resten = k.stokk(resten); const forst = resten.length ? [resten.pop()] : []; L.sekk = [...forst, ...k.stokk([...resten, ...Array(kull).fill('k')])].join('');
-  const g = L.sekk.split('g').length - 1, n = her.length; L.mann = her; L.res = { g, t: n - g - kull, k: kull, ok: !kull && g * 2 >= n ? 1 : 0 };
+  const g = L.sekk.split('g').length - 1, n = her.length; L.mann = her; const ok = !kull && g * 2 >= n ? 1 : 0; L.res = { g, t: n - g - kull, k: kull, ok, p: ok ? P.rent : Math.round(g / Math.max(1, n) * 6) * 10 };
   start(k, L, 'aapne', t, aapneTid(Math.max(1, n)));
 }
-// De med flest stemmer må opp i lyset, like mange som det er rampenisser. Står det likt på siste plass, kan det bli én ekstra.
+// Et rent lass gir alle snille 120 poeng. Ellers får de litt for hver gave som kom fram (høyst 60).
+// De med flest stemmer må opp i lyset: like mange som det er rampenisser, og én ekstra når det er flere av dem eller når det står likt.
 function finale(k, L, t) {
   const tell = {}; for (const [p, s] of Object.entries(L.stem)) if (k.pids.includes(p) && k.pids.includes(s)) legg(tell, s);
-  const rekke = k.stokk(Object.keys(tell)).sort((a, b) => tell[b] - tell[a]), n = L.n; let ta = rekke.slice(0, n);
-  const lik = rekke.length > n ? rekke.filter(p => tell[p] === tell[rekke[n - 1]]) : []; if (lik.length && rekke.length > n && tell[rekke[n]] === tell[rekke[n - 1]]) { const sikre = rekke.filter(p => tell[p] > tell[rekke[n - 1]]); ta = [...sikre, ...lik].slice(0, n + 1); }
+  const rekke = k.stokk(Object.keys(tell)).sort((a, b) => tell[b] - tell[a]), n = L.n, ta = rekke.slice(0, n > 1 || tell[rekke[1]] === tell[rekke[0]] ? n + 1 : n);
   L.kand = ta.reverse(); L.tell = tell; L.steg = 0; // den med flest stemmer til slutt
   start(k, L, 'avsl', t, T.sveip + L.kand.length * T.kand + T.ekte);
 }
 const unna = (k, L) => L.rampe.filter(p => k.pids.includes(p) && !L.kand.includes(p));
 
 export default {
-  id: 'rampe', navn: 'Hvem er rampenissen?', regel: 'En av dere lurer kull i sleden. Hold rollen din hemmelig, følg med på TV-en og stem fram den skyldige!',
+  id: 'rampe', navn: 'Hvem er rampenissen?', regel: 'Noen lurer kull i sleden. Hold rollen din hemmelig, følg med på TV-en og stem fram den skyldige!',
   tid: k => { const n = k.pids.length, h = halve(n); return Math.ceil((T.rolle + T.pakk[0] + T.pakk[1] + T.pakk[2] + aapneTid(n) + 2 * aapneTid(h) + T.stem + T.sveip + (antRampe(n) + 1) * T.kand + T.ekte) / 1000) + 2; },
   fasitTid: 11, spenn: 0, antall: 1, minSpillere: 4, hz: 10, mobilHver: 3,
   start(k) {
     const n = antRampe(k.pids.length);
-    return { n, rampe: k.stokk(k.pids).slice(0, n), f: 'rolle', nr: -1, fra: 0, til: T.rolle, sett: {}, mann: [], valg: {}, sekk: '', res: null, logg: [], kull: {}, kake: {}, spor: [], rent: 0, stem: {}, gisp: {}, kand: [], tell: {}, steg: 0 };
+    return { n, rampe: k.stokk(k.pids).slice(0, n), f: 'rolle', nr: -1, fra: 0, til: T.rolle, sett: {}, mann: [], valg: {}, sekk: '', res: null, logg: [], kull: {}, kake: {}, gave: {}, spor: [], felles: 0, stem: {}, gisp: {}, kand: [], tell: {}, steg: 0 };
   },
   apent: L => ({ n: L.n }),
   inn(k, L, pid, v, t) {
@@ -55,7 +55,7 @@ export default {
     if (L.f === 'rolle') { if (u > 5000 && her.length && her.every(p => L.sett[p])) kort(900); if (t >= L.til) nyttLass(k, L, t); }
     else if (L.f === 'pakk') { const m = L.mann.filter(p => her.includes(p)); if (u > 3500 && m.length && m.every(p => L.valg[p])) kort(1300); if (t >= L.til) aapne(k, L, t); }
     else if (L.f === 'aapne') {
-      if (t >= L.til) { L.logg.push({ m: L.mann, ...L.res }); if (L.res.ok) L.rent++; if (L.nr < 2) nyttLass(k, L, t); else { L.nr = 3; start(k, L, 'stem', t, T.stem); } }
+      if (t >= L.til) { L.logg.push({ m: L.mann, ...L.res }); L.felles += L.res.p; if (L.nr < 2) nyttLass(k, L, t); else { L.nr = 3; start(k, L, 'stem', t, T.stem); } }
     } else if (L.f === 'stem') { if (u > 13000 && her.length && her.every(p => L.stem[p])) kort(3000); if (t >= L.til) finale(k, L, t); }
     else return t >= L.til;
   },
@@ -84,9 +84,9 @@ export default {
   fasit(k, L) {
     const her = p => k.pids.includes(p), rampe = L.rampe.filter(her), tatt = L.f === 'avsl' ? L.kand.filter(p => rampe.includes(p)) : [], gi = {}, jegere = [];
     for (const p of k.pids) {
-      if (rampe.includes(p)) gi[p] = (L.kull[p] || 0) * P.kull + (tatt.includes(p) ? 0 : P.unna);
-      else { const rett = L.rampe.includes(L.stem[p]); if (rett) jegere.push(p); gi[p] = (rett ? P.rett : 0) + (tatt.length ? P.tatt : 0) + L.rent * P.rent + (L.kake[p] || 0) * P.kake; }
+      if (rampe.includes(p)) gi[p] = (L.kull[p] || 0) * P.kull + (tatt.includes(p) ? 0 : P.unna(L.n));
+      else { const rett = L.rampe.includes(L.stem[p]); if (rett) jegere.push(p); gi[p] = (rett ? P.rett : 0) + tatt.length * P.tatt + L.felles + (L.kake[p] || 0) * P.kake + (L.gave[p] || 0) * P.gave; }
     }
-    return { gi, rampe, tatt, jegere, kand: L.kand.filter(her), rent: L.rent, logg: L.logg.map(({ g, t, k: q, ok }) => ({ g, t, k: q, ok })), kull: Object.fromEntries(rampe.map(p => [p, L.spor.filter(s => s[0] === p).map(s => s[1] + 1)])), kake: L.kake, stemmer: L.tell };
+    return { gi, rampe, tatt, jegere, kand: L.kand.filter(her), logg: L.logg.map(({ g, t, k: q, ok }) => ({ g, t, k: q, ok })), kull: Object.fromEntries(rampe.map(p => [p, L.spor.filter(s => s[0] === p).map(s => s[1] + 1)])), kake: L.kake, stemmer: L.tell };
   },
 };
