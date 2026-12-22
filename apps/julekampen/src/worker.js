@@ -318,11 +318,12 @@ export class Rom extends DurableObject {
   }
 
   // Belønninger oppå poengene: gull, rekker, raskest, medvind og overraskelsesgaver.
-  belonn(gi, svar) {
+  belonn(gi, svar, fasit) {
     const S = this.S, type = this.type, sp = S.spillere, ekstra = S.ekstra = {}, legg = (p, t, v, n) => { (ekstra[p] ||= []).push({ t, v, n }); gi[p] += v; };
     if (LEK[type]?.flytter || (!['quiz', 'sant', 'flertall', 'naermest', 'husk'].includes(type) && !LEK[type])) return;
-    const vinnere = Object.keys(gi).filter(p => gi[p] >= 500 && sp[p]), kunnskap = KUNN(type), rang = Object.keys(sp).sort((a, b) => sp[a].poeng - sp[b].poeng);
-    if (S.gull) for (const p of Object.keys(gi)) if (gi[p] > 0) legg(p, 'gull', gi[p]);
+    const fikk = LEK[type] && Array.isArray(fasit.stemmer) && fasit.rett >= 0 ? new Set(fasit.stemmer[fasit.rett]) : null; // har leken en fasit, er det den som gjelder, ikke poengsummen
+    const stjalet = p => (fasit.flytt || []).reduce((s, [, til, n]) => s + (til === p ? n : 0), 0), vinnere = Object.keys(gi).filter(p => sp[p] && (fikk ? fikk.has(p) : gi[p] >= 500)), kunnskap = KUNN(type), rang = Object.keys(sp).sort((a, b) => sp[a].poeng - sp[b].poeng);
+    if (S.gull) for (const p of Object.keys(gi)) { const v = gi[p] - stjalet(p); if (v > 0) legg(p, 'gull', v); } // gull dobler svaret, ikke byttet
     if (kunnskap) for (const p of Object.keys(sp)) {
       sp[p].rekke = vinnere.includes(p) ? (sp[p].rekke || 0) + 1 : 0;
       if (sp[p].rekke >= 2) legg(p, 'rekke', Math.min(500, (sp[p].rekke - 1) * 100), sp[p].rekke);
@@ -401,7 +402,7 @@ export class Rom extends DurableObject {
     }
     for (const p of alle) S.spillere[p].stat ||= { stj: 0, tapt: 0, rett: 0, rask: 0 };
     for (const [fra, til, n] of fasit.flytt || []) { if (S.spillere[fra]) S.spillere[fra].stat.tapt += n; if (S.spillere[til]) S.spillere[til].stat.stj += n; } // Julekuppet forteller hvem som stjal hva
-    this.belonn(gi, svar);
+    this.belonn(gi, svar, fasit);
     if (S.valg || S.bloffer) fasit.stemmer = (S.valg || S.bloffer).map((_, i) => svar.filter(([, s]) => s.v === i).map(([p]) => p));
     for (const p of alle) { S.spillere[p].pluss = gi[p] || 0; S.spillere[p].poeng += gi[p] || 0; }
     S.fasit = fasit;

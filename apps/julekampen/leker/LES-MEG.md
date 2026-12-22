@@ -113,6 +113,7 @@ Leker med fire svaralternativer deler regler, svarknapper og svarbokser, så du 
 - `felles/kviss.js`: `kviss({ id, navn, regel, antall, bank, tid, vent, velg?(k, bank) → indeks, spor(rad, L) → det alle får se (må ha tekst), ekstra?(k), tvEkstra?(k, L, t), fasitEkstra?(rad, L) })`. En rad er `{ valg: [riktig, feil, feil, feil], fordi: 'én kort setning', … }`. 500 poeng for riktig og opptil 500 for fart. `vent` er ms før svarene vises. Tilstanden L har `i` (rad), `valg`, `rett`, `svar`. Skal poengene regnes annerledes, bytt ut `fasit` i objektet du får tilbake.
 - `felles/mobil.js`: `svarknapper({ tekst, over })` og `kvissResultat`. `felles/tv.js`: `kvissTv({ tekst, tegn2d, … })`: spørsmålet øverst, fire bokser nederst (ca. 100 px av 720 i 3D). `fasit` på TV har `S.fasit.rett`, `stemmer` (pid-er per svar) og `fordi`, som vises under spørsmålet.
 - `felles/kviss.js` har også `bot` til `test.js`.
+- Når fasiten har `rett` og `stemmer`, regnes de som svarte riktig som vinnere uansett poengsum.
 - `kunnskap: true` gir rekker, raskest-bonus, gullspørsmål og ransspørsmål av seg selv.
 - `k.trekk(antall, navn?)` gir et tall som ikke er brukt i rommet før. `k.stat(pid)` gir `{ stj, tapt, rett, rask }` så langt i showet.
 - Sett ALDRI svaret inn i `apent`, og ikke som ord i det TV-en får før fasiten. Indekser og modellnavn er greit.

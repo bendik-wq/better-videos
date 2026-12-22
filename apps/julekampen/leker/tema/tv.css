@@ -1,0 +1,6 @@
+.lek-tema .trekort{width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;padding-left:25%}
+.lek-tema .kort{background:linear-gradient(#ffd766,#ffb31e);color:var(--blekk);border-radius:1.2rem;font-family:var(--tittel);font-size:1.9rem;line-height:1.05;min-height:5rem;display:grid;place-items:center;text-align:center;padding:.5rem .8rem;box-shadow:0 .5rem 1.4rem #0006;animation:sprett .45s both}.lek-tema .kort:nth-child(2){animation-delay:.12s}.lek-tema .kort:nth-child(3){animation-delay:.24s}
+.lek-tema .tid{width:24rem;height:1.1rem;padding:0;overflow:hidden;min-height:0}.lek-tema .tid i{display:block;height:100%;background:var(--gul);transform-origin:left;transition:transform .12s linear}
+.lek-tema .venter{display:flex;align-items:center;gap:.8rem}.lek-tema .venter .fig{width:3rem}
+.lek-tema .ran{background:var(--gul)!important;color:var(--blekk);font-family:var(--tittel);font-size:2.3rem;animation:sprett .5s}
+body:not(.tre) .lek-tema .lektopp:has(.ran) h2{display:none}body:not(.tre) .lek-tema .ran{border-radius:1.2rem;padding:.3rem 1.6rem!important}
