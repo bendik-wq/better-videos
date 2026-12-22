@@ -1,0 +1,2 @@
+.lek-tikk .igjen{font-variant-numeric:tabular-nums}
+body.tre .lek-tikk .lektopp{transition:transform .6s cubic-bezier(.6,0,.8,.4),opacity .5s}body.tre .lek-tikk .lektopp.vekk{transform:translateY(-12rem);opacity:0}

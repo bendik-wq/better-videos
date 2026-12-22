@@ -32,6 +32,15 @@ const GEST = {
   regn: styre, hinder: async () => { const s = n % 2 ? '.hopp' : '.dukk'; if (n++ % 3 === 2) { const q = await boks('.vindu'); if (q) { await dra([q.x, q.y + 30], [q.x, q.y - 40], 3, 15); await opp(); } } else if (s) await trykk(s); await vent(350); },
   auksjon: async () => { const q = await boks('.by'); if (!q) return; await ned(q.x, q.y); await vent(9500); await opp(); await vent(900); await trykk('.ropene button', n++ % 3); await vent(1500); },
   kanon: async () => { const q = await boks('.felt'); if (!q) return; await dra([q.x, q.y0 + q.h * .45], [q.x + (n++ % 3 - 1) * 18, q.y0 + q.h * .45 + 110]); await opp(); await vent(2500); },
+  tikk: async () => {
+    if (await mob.$('.vift button:not(.vekk)')) { await trykk('.vift button:not(.vekk)'); return vent(150); }
+    if (await mob.$('.til button')) { await trykk('.til button'); return vent(300); }
+    if (await mob.$('.kil button:not([disabled])')) { await trykk('.kil button:not([disabled])'); return vent(500); }
+    const d = await boks('.dra'); if (d) { const r = await mob.$eval('.dra .pil', e => parseInt(e.style.getPropertyValue('--r')) * Math.PI / 180); await dra([d.x, d.y], [d.x + Math.sin(r) * 110, d.y - Math.cos(r) * 110], 4, 15); await opp(); return vent(350); }
+    if (await mob.$('.ruter button:not(.vekk)')) { await trykk('.ruter button:not(.vekk)'); return vent(90); }
+    if (await mob.$('.fire button')) { const i = await mob.evaluate(() => { const f = document.querySelector('.fasong').style.getPropertyValue('--f'); return [...document.querySelectorAll('.fire button')].findIndex(b => b.style.getPropertyValue('--f') === f); }), q = await boks('.fire button', i); if (q) { await ned(q.x, q.y); await vent(850); await opp(); } return vent(200); }
+    await vent(120);
+  },
   taarn: async () => { await ned(195, 420); await vent(40); await opp(); await vent(900); },
 };
 assert.ok(GEST[lek], 'mangler fingerbevegelse for ' + lek);
@@ -42,5 +51,5 @@ while (Date.now() < slutt) {
   else { await vent(250); if (sendt.length && !fasit) { fasit = 1; await vent(1500); await mob.screenshot({ path: `${ut}/m-${lek}-fasit.png` }); await tv.screenshot({ path: `${ut}/t-${lek}-fasit.png` }); if (!process.env.HELE) break; } }
 }
 const bredde = await mob.evaluate(() => [document.documentElement.scrollWidth, innerWidth, document.documentElement.scrollHeight, innerHeight]);
-console.log(lek, 'sendt', sendt.length, 'ulike', new Set(sendt.map(v => JSON.stringify(v))).size, 'eksempler', JSON.stringify([...new Map(sendt.map(v => [Object.keys(v || {}).join(), v])).values()].slice(0, 5)), 'side', bredde.join('/'), 'poeng', (await mob.textContent('#app')).match(/[+−-]\s?\d[\d ]*/)?.[0] || '-', feil.length ? 'FEIL ' + [...new Set(feil)].slice(0, 4).join(' | ') : 'ingen feil');
+console.log(lek, 'sendt', sendt.length, 'ulike', new Set(sendt.map(v => JSON.stringify(v))).size, 'eksempler', JSON.stringify([...new Map(sendt.map(v => [Object.keys(v || {}).filter(k => k !== 'nr').join(), v])).values()].slice(0, 9)), 'side', bredde.join('/'), 'poeng', (await mob.textContent('#app')).match(/[+−-]\s?\d[\d ]*/)?.[0] || '-', feil.length ? 'FEIL ' + [...new Set(feil)].slice(0, 4).join(' | ') : 'ingen feil');
 await b.close(); process.exit(feil.length || !sendt.length ? 1 : 0);

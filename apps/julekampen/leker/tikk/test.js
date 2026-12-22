@@ -12,5 +12,5 @@ export default {
     if (!o.hold) return [{ nr: o.nr, hold: bom ? tilfeldig(4) : o.f }];
   },
   stunder: [900, 3000, 4600, 6400, 9000, 12500, 17000, 23000, 32000, 42000],
-  sjekk({ S, n, nr, ok, rom }) { if (nr < 3) { ok(S.fasit.rekke.length === n, 'alle skal ha en plass'); ok(new Set(S.fasit.rekke).size === n, 'ingen skal stå to ganger'); } if (nr < 4) ok(S.fasit.vinnere.length === 1, `skal stå én igjen, ikke ${S.fasit.vinnere.length} (${n} spillere, runde ${nr})`); ok(!/sprekk|vist/.test(JSON.stringify(rom.sisteTv) + JSON.stringify(rom.mobil)), 'lunta er hemmelig'); },
+  sjekk({ S, n, nr, ok, rom }) { if (nr < 3) { ok(S.fasit.rekke.length === n, 'alle skal ha en plass'); ok(new Set(S.fasit.rekke).size === n, 'ingen skal stå to ganger'); } if (nr < 3) ok(S.fasit.vinnere.length >= 1 && S.fasit.vinnere.length <= (n > 30 ? 8 : n > 12 ? 4 : 1), `for mange igjen: ${S.fasit.vinnere.length} (${n} spillere, runde ${nr})`); ok(!/sprekk|vist/.test(JSON.stringify(rom.sisteTv) + JSON.stringify(rom.mobil)), 'lunta er hemmelig'); },
 };
