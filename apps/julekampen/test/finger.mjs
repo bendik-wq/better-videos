@@ -32,6 +32,7 @@ const GEST = {
   regn: styre, hinder: async () => { const s = n % 2 ? '.hopp' : '.dukk'; if (n++ % 3 === 2) { const q = await boks('.vindu'); if (q) { await dra([q.x, q.y + 30], [q.x, q.y - 40], 3, 15); await opp(); } } else if (s) await trykk(s); await vent(350); },
   auksjon: async () => { const q = await boks('.by'); if (!q) return; await ned(q.x, q.y); await vent(9500); await opp(); await vent(900); await trykk('.ropene button', n++ % 3); await vent(1500); },
   kanon: async () => { const q = await boks('.felt'); if (!q) return; await dra([q.x, q.y0 + q.h * .45], [q.x + (n++ % 3 - 1) * 18, q.y0 + q.h * .45 + 110]); await opp(); await vent(2500); },
+  bjeller: async () => { const q = await boks('.bane canvas'); if (!q) return; await ned(q.x0 + q.w * (.125 + .25 * (n++ % 4)), q.y0 + q.h * .85); await vent(40); await opp(); await vent(290); },
   tau: async () => { const q = await boks('.flate'); if (!q) return; await ned(q.x, q.y); await vent(40); await opp(); await vent(560); },
   tegn: async () => {
     if (await mob.$('.valg button')) { await trykk('.valg button', 1); return vent(400); }
