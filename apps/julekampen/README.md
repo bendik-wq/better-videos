@@ -4,13 +4,26 @@ Julegameshow for hele stua. TV-en er scenen, mobilene er kontrollene. Kjører p�
 med én Durable Object per rom.
 
 - `/tv` lager et rom og viser showet. `/` er mobilsiden der spillerne blir med.
-- Vertens snarveier: mellomrom = neste, P = pause, L = lyd, F = fullskjerm.
-- Tolv rundetyper: Nissen snur seg, husk gavene, snøballkrig, press lykken, quiz, sant eller tull, nærmest vinner, emojinøtta, flertallet, sledekappløp, bløff og finale med innsats.
+- Vertens snarveier: mellomrom = neste, P = pause, L = lyd, F = fullskjerm, 3 = 3D av/på, 4 = lås til 4K.
+- Lengder: kort, hele showet og maraton trekker leker tilfeldig (`src/program.js`). «Velg selv» lar verten plukke.
+- De tolv faste rundene ligger i `src/`. De andre lekene er egne mapper i `leker/`, og nye mapper blir med av seg selv.
+
+## Lage en ny lek
+
+Les `leker/LES-MEG.md` og kopier `leker/isflak/`. Prøv den uten å starte serveren:
+
+    node leker/benk.mjs logikk <id>          # regler, poeng, juks og 2 til 40 spillere
+    node leker/benk.mjs bilder <id> 7 3d     # bilder av TV og mobil
+    node test/finger.mjs <adresse> <id>      # ekte berøring på mobilskjermen, mot en kjørende server
+
+## Bildet
 
 TV-siden er en 3D-verden i Three.js (`scene/`): `verden.js` er landsbyen, `figurer.js` de tolv figurene og
-`scene.js` regissøren som iscenesetter hver fase. Svake TV-er skrus ned i to trinn og faller så tilbake til 2D.
+`scene.js` regissøren som iscenesetter hver fase. Bildet tegnes i ekte 4K når skjermen har det. Går det tregt, faller oppløsningen først, så effektene, og til slutt byttes det til 2D.
+`/tv?4k=1` låser 3840 × 2160.
 `/tv?3d=0` tvinger 2D, `/tv?kvalitet=0|1|2` låser kvaliteten, og tasten 3 bytter underveis.
-`bygg.mjs` bunter alt inn i Workeren, og kjøres automatisk av wrangler.
+`bygg.mjs` bunter alt, og kjøres automatisk av wrangler. En gratis Worker får bare være 3 MB, så modellene ligger i tre små
+lager-Workere (`julekampen-lager-0` til `-2`) som bare hovedprogrammet når. `legg-ut.mjs` legger ut alt i riktig rekkefølge.
 
 Modellene og lyset på snøen lages i Blender. De ferdige filene ligger i `modeller/ut/`, så Blender trengs bare når noe skal endres:
 `pip install bpy pillow` (Python 3.13), så `node modeller/dump.mjs`, `python modeller/lag.py figurer`, `… landsby`, `… lyskart` og `node modeller/pakk.mjs`.
@@ -23,6 +36,7 @@ Spørsmål, regler, tider og rekkefølge ligger i `src/innhold.js`. Poeng og fas
     npm install
     npm run dev        # http://localhost:8788
     npm test           # roboter spiller hele showet mot den lokale serveren
+    node test/spill.mjs <adresse> maraton      # eller kort, full, eller lek,lek,lek
     npm run deploy     # trenger CLOUDFLARE_API_TOKEN med Workers-tilgang
 
 Rom slettes tolv timer etter siste aktivitet. `public/qrcode.js` er qrcode-generator 1.4.4 (MIT, Kazuhiko Arase).
