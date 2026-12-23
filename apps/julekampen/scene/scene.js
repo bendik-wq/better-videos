@@ -178,7 +178,7 @@ export function lagScene(vert, { former, fjern, giOpp, kvalitet, firek }) {
   // Fire lyskastere fra riggen. Kjegla er synlig i lufta, og det faller en lyssirkel på gulvet.
   const kastere = [[-10, 16, 9], [10, 16, 9], [-8, 17, -7], [8, 17, -7]].map(p => {
     const u = { a: { value: 0 }, f: { value: new T.Color('#fff2cf') } }, o = { transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, uniforms: u, vertexShader: 'varying vec2 u;varying vec3 n,w;void main(){u=uv;vec4 m=modelViewMatrix*vec4(position,1.);n=normalMatrix*vec3(normal.x,0.,normal.z);w=-m.xyz;gl_Position=projectionMatrix*m;}' };
-    const kjegle = new T.Mesh(new T.CylinderGeometry(1, .06, 1, 40, 1, true).translate(0, .5, 0), new T.ShaderMaterial({ ...o, fragmentShader: ut('varying vec2 u;varying vec3 n,w;uniform float a;uniform vec3 f;void main(){float k=abs(dot(normalize(n),normalize(w)));gl_FragColor=vec4(f*a*(.05+.42*pow(1.-u.y,1.4))*smoothstep(.02,.75,k)*k,1.);}') })), flekk = new T.Mesh(new T.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), new T.ShaderMaterial({ ...o, fragmentShader: ut('varying vec2 u;uniform float a;uniform vec3 f;void main(){float d=length(u-.5)*2.;gl_FragColor=vec4(f*a*.4*smoothstep(1.,.55,d),1.);}') }));
+    const kjegle = new T.Mesh(new T.CylinderGeometry(1, .06, 1, 40, 1, true).translate(0, .5, 0), new T.ShaderMaterial({ ...o, fragmentShader: ut('varying vec2 u;varying vec3 n,w;uniform float a;uniform vec3 f;void main(){float k=abs(dot(normalize(n),normalize(w)));gl_FragColor=vec4(f*a*(.05+.42*pow(1.-u.y,1.4))*smoothstep(.02,.75,k)*k,1.);}') })), flekk = new T.Mesh(new T.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), new T.ShaderMaterial({ ...o, fragmentShader: ut('varying vec2 u;uniform float a;uniform vec3 f;void main(){float d=length(u-.5)*2.;gl_FragColor=vec4(f*a*.26*smoothstep(1.,.55,d),1.);}') }));
     const g = new T.Group(); g.add(kjegle, flekk); g.visible = false; g.traverse(x => { x.frustumCulled = false; x.layers.set(2); }); scene.add(g); return { p: V3(...p), g, kjegle, flekk, u, mal: null, styrke: 0, til: 0, bredde: 1.5, x: V3(0, 0, 0) };
   });
   const ektelys = [0, 1].map(() => { const l = new T.SpotLight('#fff2cf', 0, 0, .12, .45, 0); l.layers.enable(1); scene.add(l, l.target); return l; }); // de to fremste kaster ekte lys på figurene
@@ -186,7 +186,7 @@ export function lagScene(vert, { former, fjern, giOpp, kvalitet, firek }) {
   function lyskaster(i, mal, { farge = '#fff2cf', styrke = 1, bredde = 1.5, fra } = {}) { const q = kastere[i % 4]; if (!mal) { q.til = 0; return; } if (q.styrke < .02) q.x.copy(mal.sk ? mal.sk.pos : mal); q.mal = mal; q.til = styrke; q.bredde = bredde; q.fra = fra ? V3(...fra) : null; q.u.f.value.set(farge); }
   function stegKastere(dt) {
     for (const [i, q] of kastere.entries()) {
-      if (ektelys[i]) ektelys[i].intensity = q.styrke * 2.4;
+      if (ektelys[i]) ektelys[i].intensity = q.styrke * 1.9;
       q.styrke += (q.til - q.styrke) * Math.min(1, dt * 7); q.g.visible = q.styrke > .01; if (!q.g.visible || !q.mal) continue; const m = q.mal.sk ? q.mal.sk.pos : q.mal; q.x.lerp(m, Math.min(1, dt * 6));
       const topp = q.fra || KR.copy(q.p).add(V3(kl.x, 0, kl.z)), d = q.x.clone().sub(topp), L = d.length(); q.kjegle.position.copy(topp); q.kjegle.scale.set(q.bredde, L, q.bredde); q.kjegle.quaternion.setFromUnitVectors(YOPP, d.divideScalar(L)); q.flekk.position.set(q.x.x, (q.mal.sk ? q.x.y : q.x.y) + .05, q.x.z); q.flekk.scale.setScalar(q.bredde * 1.15); q.u.a.value = q.styrke;
       const e = ektelys[i]; if (e) { e.position.copy(topp); e.target.position.copy(q.x).y += .8; e.angle = Math.atan(q.bredde * 1.05 / L); e.color.copy(q.u.f.value); }
@@ -197,7 +197,7 @@ export function lagScene(vert, { former, fjern, giOpp, kvalitet, firek }) {
   const STEMNING = {
     vanlig: { l: [1, 1, 1, 1, 1], eks: 1.15, met: 1.08, ton: [1, 1, 1], vig: .5 }, spenn: { l: [.3, .2, .3, .35, .95], eks: 1.05, met: 1, ton: [.9, .95, 1.1], vig: 1 },
     fest: { l: [1, .92, 1, 1.35, 1.3], eks: 1.16, met: 1.18, ton: [1.03, 1, .97], vig: .35 }, ran: { l: [.35, .24, .35, 1.1, 1.1], farge: '#ff2a1a', eks: 1.1, met: 1.1, ton: [1.1, .9, .92], vig: .9 },
-    gull: { l: [.7, .65, .9, 1.5, 1], farge: '#ffb52e', eks: 1.15, met: 1.12, ton: [1.07, 1, .86], vig: .6 }, morke: { l: [.12, .22, .08, .2, .8], eks: 1, met: .95, ton: [.86, .93, 1.12], vig: 1 },
+    triks: { l: [.4, .3, .5, 1.1, 1.1], farge: '#ffb52e', eks: 1.08, met: 1.1, ton: [1.06, 1, .9], vig: .95 }, gull: { l: [.7, .65, .9, 1.5, 1], farge: '#ffb52e', eks: 1.15, met: 1.12, ton: [1.07, 1, .86], vig: .6 }, morke: { l: [.12, .22, .08, .2, .8], eks: 1, met: .95, ton: [.86, .93, 1.12], vig: 1 },
     rom: { l: [.5, .8, .9, .3, 1.1], farge: '#8aa4ff', eks: 1.12, met: 1.08, ton: [.94, .97, 1.1], vig: .7 } };
   const stemF = [1, 1, 1, 1, 1]; let stem = 'vanlig', stemEgen = false, fokus = null, vis = 0, visFart = 1;
   // Lysshowet: fire fargede kastere som sveiper over scenen. Kjører av seg selv når fasiten kommer, og hele tiden på premieutdelingen.
@@ -232,6 +232,31 @@ export function lagScene(vert, { former, fjern, giOpp, kvalitet, firek }) {
     const n = ar.length, per = Math.min(maksPer, Math.max(1, Math.min(n, Math.ceil(n / Math.ceil(n / 11)))));
     ar.forEach((a, i) => { const rad = Math.floor(i / per), iRad = Math.min(per, n - rad * per), d = Math.min(dx, bredde / Math.max(1, iRad - 1 || 1)); a.sk.mal.set(x + (i % per - (iRad - 1) / 2) * d + (rad % 2 ? d / 2 : 0), y, z + rad * dz); a.sk.vend = vend; });
   }
+  // --- Trikskortene: lyskaster på dem det gjelder, kamera nærmere, og mynter som skifter eier i det øyeblikket kortet treffer ---
+  let trikset = null;
+  function triks(e, treff, sek) {
+    if (lek && S.fase === 'fasit' && e.k !== 'kvitt') return; triksSlutt(); const A = spillere.get(e.av), B = spillere.get(e.paa), d = Object.entries(e.d || {}).map(([p, n]) => [spillere.get(p), n]).filter(x => x[0]), ta = d.filter(x => x[1] < 0), faa = d.filter(x => x[1] > 0);
+    const hvem = [...new Set([A, B, ...ta.map(x => x[0]), ...faa.map(x => x[0]), ...[e.til || [], e.vinnere || []].flat().map(p => spillere.get(p))])].filter(a => a?.sk.rot.visible); if (!hvem.length) return;
+    trikset = { e, t: tid + treff, slutt: tid + sek, ta, faa, A, B, hvem, foer: hvem.map(a => [a, a.sk.modus]), bilde: { ...bilde } }; kastEgen = true; stem = ['tyv', 'robin', 'skatt', 'snylter'].includes(e.k) ? 'ran' : ['pott', 'mynt', 'lodd', 'kvitt', 'vedd', 'dobbel'].includes(e.k) ? 'triks' : 'morke'; stemEgen = true;
+    const to = [B || A, A].filter(Boolean); [0, 1].forEach(i => lyskaster(i, to[i] || hvem[i], { farge: i ? '#ffd98a' : '#ffffff', bredde: 1.5 })); if (A) A.sk.modus = ['kvitt', 'mynt', 'lodd'].includes(e.k) ? 'ro' : 'jubel'; if (B) B.sk.modus = 'ro';
+    if (!lek) { const xs = hvem.map(a => a.sk.pos.x), y = Math.max(...hvem.map(a => a.sk.pos.y)), x = (Math.min(...xs) + Math.max(...xs)) / 2, vidde = Math.max(...xs) - Math.min(...xs), z = hvem[0].sk.pos.z; sett3([x * .8, y + 3.1, z + Math.max(11.5, vidde * 1.05 + 7.5)], [x, y + 2.5, z], 38, 3.2); }
+  }
+  function stegTriks() {
+    const q = trikset; if (!q) return; const { e } = q;
+    if (!q.ferdig && tid >= q.t) {
+      q.ferdig = true; slag = 1; ryst = Math.max(ryst, .3); const ta = q.ta.map(x => x[0]), faa = q.faa.map(x => x[0]), sum = q.faa.reduce((a, x) => a + x[1], 0) || 1, antall = n => Math.max(6, Math.min(30, Math.round(n / 28)));
+      if (ta.length && faa.length && e.k !== 'vedd') { for (const [a, n] of q.ta) for (const [b, m] of q.faa) mynter(a, b, Math.ceil(antall(-n) * m / sum), { mellom: .04, spre: .9 }); }
+      else { for (const [a, n] of q.faa) mynter(V3(a.sk.pos.x, a.sk.pos.y + 8.5, a.sk.pos.z), a, antall(n), { hoyde: .4, spre: 1.6 }); for (const [a, n] of q.ta) mynter(a, V3(a.sk.pos.x, a.sk.pos.y + 9, a.sk.pos.z - 2), antall(-n), { hoyde: .5, spre: 1.4 }); }
+      for (const p of e.k === 'pott' ? e.til : []) { const a = spillere.get(p); if (a) { mynter(V3(a.sk.pos.x, a.sk.pos.y + 9, a.sk.pos.z), a, 50, { hoyde: .3, spre: 2.6, mellom: .03 }); a.sk.modus = 'jubel'; a.sk.hoppOpp(6); } }
+      for (const a of ta) { a.sk.modus = 'trist'; a.sk.trykk = 1; } for (const a of faa) { a.sk.modus = 'jubel'; a.sk.hoppOpp(5); }
+      if (e.bitt && q.A) { q.A.sk.modus = 'skrem'; q.A.sk.hoppOpp(7); if (q.B) q.B.sk.modus = 'jubel'; blink('#ff4a3a', .5); }
+      if (e.k === 'storm') { const a = e.bitt ? q.A : q.B; if (a) { a.sk.modus = 'skrem'; sprut(V3(a.sk.pos.x, a.sk.pos.y + 3.4, a.sk.pos.z), 160, { farger: ['#ffffff', '#dfeaff'], fart: 3, opp: 1, liv: 2.2, tyngde: 6, str: .26, glod: 1.1 }); } }
+      if (e.k === 'dobbel' && q.A) sprut(V3(q.A.sk.pos.x, q.A.sk.pos.y + 1.6, q.A.sk.pos.z + .4), 60, { farger: ['#ff9a3a', '#ffd27a'], fart: 3, opp: 5, liv: 1.4, glod: 1.9 });
+      if (e.vant || e.pott || e.k === 'pott' || (e.k === 'vedd' && e.rett.length)) { blink('#ffe9a8', .45); for (const a of faa.length ? faa : q.hvem) sprut(V3(a.sk.pos.x, a.sk.pos.y + 2.6, a.sk.pos.z), 70, { farger: ['#ffc928', '#fff2c0', '#ff7ad9'], fart: 6, opp: 7, liv: 2.2, glod: 1.9 }); }
+    }
+    if (tid >= q.slutt) triksSlutt();
+  }
+  function triksSlutt() { const q = trikset; if (!q) return; trikset = null; for (const [a, m] of q.foer) a.sk.modus = m; if (!lek) bilde = q.bilde; kastEgen = stemEgen = false; stem = S.fase === 'fasit' && avslort ? 'fest' : 'vanlig'; kastere.forEach(k => { k.til = 0; }); }
   const modus = (m, f) => liste().forEach(a => a.sk.modus = typeof m === 'function' ? m(a) : m);
   function tom() {
     kast(midler); midler.clear(); skrifter.forEach(s => s.removeFromParent()); skrifter = []; pall.length = 0; neste = {}; sledeSlutt = null; kast_ = []; slipp = []; vakt.rot.visible = kull.rot.visible = false; lysS = 'fri';
@@ -243,11 +268,11 @@ export function lagScene(vert, { former, fjern, giOpp, kvalitet, firek }) {
     const f = S; S = ny; synk(S.spillere);
     const key = [S.fase, S.runde, S.q].join('|'), skifte = key !== nokkel, { fase, type } = S;
     if (!skifte && !tvunget) return smating();
-    const var_ = nokkel; nokkel = key; faseTid = skifte ? 0 : faseTid; if (skifte) { stem = 'vanlig'; stemEgen = kastEgen = false; vis = 0; fokus = null; kastere.forEach(q => { q.til = 0; }); }
+    trikset = null; const var_ = nokkel; nokkel = key; faseTid = skifte ? 0 : faseTid; if (skifte) { stem = 'vanlig'; stemEgen = kastEgen = false; vis = 0; fokus = null; kastere.forEach(q => { q.til = 0; }); }
     if (!skifte && fase === 'fasit') return; // bare endret vindusstørrelse
     const erLek = !!LEK[type] && ['spor', 'fasit'].includes(fase); if (lek && (!erLek || lek.nr !== [type, S.runde, S.q].join('|'))) ryddLek();
     tom(); const L = liste(), vent = fase === 'fasit' ? spenn(S) : 0; fest = 0; avslort = !vent;
-    L.forEach(a => { a.sk.fart = 7; a.loft = 0; a.etter = null; });
+    L.forEach(a => { a.sk.fart = 7; a.loft = 0; a.etter = null; if (!erLek) a.visSkilt = fase !== 'vedd' || L.length > 9; });
     const medGaver = (S.spor?.valg && ['quiz', 'sant', 'flertall', 'finale'].includes(type)) || (type === 'husk' && ['spor', 'fasit'].includes(fase));
     gaver.forEach(g => { if (!medGaver || fase === 'spor') { g.apen = -1; g.feil = false; } g.vis = false; });
     kjempe.vil = type === 'finale' && fase !== 'slutt'; verdt.vil = false; if (kjempe.vil) kjempe.rot.visible = true;
@@ -315,6 +340,8 @@ export function lagScene(vert, { former, fjern, giOpp, kvalitet, firek }) {
         rekker(orden, { z: 3.2 }); orden.forEach(a => { a.sk.modus = 'ro'; a.etter = a.p.pluss >= 500 ? 'jubel' : a.p.pluss ? 'dans' : 'trist'; });
         tittel(S.spor.enhet ? nb(S.fasit.tall).replace(/\s/g, ' ') : String(S.fasit.tall), { z: -2.5, y: 3.3, maksB: halvB(-2.5) * 1.3, maksH: 3.6, start: vent }); neste.konfetti = vent + .5;
       }
+    } else if (fase === 'vedd') { // oddsen står på skiltene, og sjetongene flyr dit folk satser
+      sett3([0, 3.4, 15], [0, .95, 0], 38, 1.6); modus('dans'); const n = L.length; if (n > 9) rekker(sortert(), { z: 1.4, bredde: 13.5 }); else sortert().forEach((a, i) => { a.sk.mal.set(((i + .5) / n * 2 - 1) * halvB(1.4) * .955, 0, 1.4); a.sk.vend = 0; }); stem = 'gull';
     } else if (fase === 'innsats') { sett3([0, 2.6, 17], [0, 6.2, -8], 46, 1.2); modus('ro'); rekker(L, { z: 1.5, bredde: 14, x: -2 }); L.forEach(a => a.sk.vend = Math.PI * .75); }
     else if (fase === 'stilling' || fase === 'slutt') {
       const s = sortert(), topp = Math.max(1, s[0]?.p.poeng), slutt = fase === 'slutt', n = Math.min(slutt ? 3 : 10, s.length), bunn = Math.min(0, s[n - 1]?.p.poeng || 0);
@@ -326,7 +353,7 @@ export function lagScene(vert, { former, fjern, giOpp, kvalitet, firek }) {
         m.scale.set(k, .01, k); t.scale.setScalar(k); m.castShadow = m.receiveShadow = t.castShadow = t.receiveShadow = true; m.position.set(x, 0, slutt ? 1 : 0); t.position.copy(m.position); midler.add(m, t);
         a.sk.mal.set(x, 0, m.position.z); a.sk.vend = 0; a.sk.fart = 14; a.sk.modus = slutt ? 'jubel' : i ? 'ro' : 'jubel'; pall.push({ m, t, a, h, h0, start: .5 + (n - i) * (slutt ? .55 : .12) });
       });
-      forP = slutt ? {} : Object.fromEntries(L.map(a => [a.p.pid, a.p.poeng]));
+      pall.plan = slutt ? null : { bunn }; forP = slutt ? {} : Object.fromEntries(L.map(a => [a.p.pid, a.p.poeng]));
       if (slutt) s.slice(n).forEach((a, i) => { const k = i >> 1; a.sk.mal.set((i % 2 ? -1 : 1) * (6 + k % 3 * 1.7), 0, 2.6 - (k / 3 | 0) * 1.5); a.sk.vend = i % 2 ? .4 : -.4; }); else rekker(s.slice(n), { z: 4.6, bredde: 13 }); s.slice(n).forEach(a => a.sk.modus = slutt ? 'dans' : 'ro');
       if (slutt) { fest = 1; neste.konfetti = 1.9; neste.fyr = 1; stem = 'fest'; vis = 9999; visFart = .55; }
     }
@@ -341,10 +368,12 @@ export function lagScene(vert, { former, fjern, giOpp, kvalitet, firek }) {
     const ber = ['spor', 'stem', 'innsats'].includes(S.fase) && !['slede', 'lys'].includes(S.type) && !lek, s = S.fase === 'stilling' || S.fase === 'slutt';
     const gjett = S.type === 'naermest' && S.fasit ? Object.fromEntries(S.fasit.rekke) : null;
     const vinner = Math.max(...L.map(a => a.p.poeng));
+    if (S.fase === 'stilling' && pall.length && pall.plan) { // et triks har flyttet poeng: søylene vokser og synker
+      const topp = Math.max(1, ...L.map(a => a.p.poeng)), { bunn } = pall.plan; for (const p of pall) { const h = .35 + 4.1 * Math.max(0, p.a.p.poeng - bunn) / topp; if (Math.abs(h - p.h) > .01) { p.h0 = p.m.scale.y; p.h = h; p.start = Math.max(faseTid, p.start); } } forP = Object.fromEntries(L.map(a => [a.p.pid, a.p.poeng])); }
     for (const a of L) {
       if (ber && !(S.type === 'lykke' && !S.spor.inne.includes(a.p.pid))) a.sk.modus = a.p.svart ? 'svart' : 'ro';
       a.ring.visible = ber && a.p.svart;
-      settSkilt(a, lek && a.linjer ? a.linjer : s && (L.length <= 12 || pall.some(p => p.a === a)) ? [a.p.navn, nb(a.p.poeng)] : S.fase === 'fasit' && avslort && gjett ? [a.p.navn, a.p.pid in gjett ? (S.spor.enhet ? nb(gjett[a.p.pid]) : String(gjett[a.p.pid])) : '–'] : S.fase === 'fasit' && avslort && a.p.pluss ? [a.p.navn, (a.p.pluss > 0 ? '+' : '') + nb(a.p.pluss)] : [a.p.navn], s ? a.p.poeng === vinner : (avslort && !!gjett && a.p.pluss >= 1000));
+      settSkilt(a, S.fase === 'vedd' && S.vedd ? [a.p.navn, `×${String(S.vedd.odds[a.p.pid] ?? 2).replace('.', ',')}`] : lek && a.linjer ? a.linjer : s && (L.length <= 12 || pall.some(p => p.a === a)) ? [a.p.navn, nb(a.p.poeng)] : S.fase === 'fasit' && avslort && gjett ? [a.p.navn, a.p.pid in gjett ? (S.spor.enhet ? nb(gjett[a.p.pid]) : String(gjett[a.p.pid])) : '–'] : S.fase === 'fasit' && avslort && a.p.pluss ? [a.p.navn, (a.p.pluss > 0 ? '+' : '') + nb(a.p.pluss)] : [a.p.navn], s ? a.p.poeng === vinner : (avslort && !!gjett && a.p.pluss >= 1000));
     }
   }
   const ballGeo = new T.IcosahedronGeometry(.3, 2);
@@ -402,7 +431,7 @@ export function lagScene(vert, { former, fjern, giOpp, kvalitet, firek }) {
     for (const a of spillere.values()) {
       const { sk } = a; sk.steg(tid, dt); a.ring.position.set(sk.pos.x, sk.pos.y + .06, sk.pos.z);
       const naer = kp.distanceTo(sk.pos), st = klem(naer / 17, .75, 1.35) * (spillere.size > 12 && !pall.length ? .8 : 1);
-      if (a.skilt) { const c = a.skilt.userData; a.skilt.position.set(sk.pos.x, sk.pos.y + (2.45 + (c.h > 100 ? .42 : 0)) * sk.rot.scale.x + sk.fall + (sk.hoyde || 0) + (a.loft || 0), sk.pos.z); a.skilt.scale.set(c.w / 84 * .5 * st, c.h / 84 * .5 * st, 1); a.skilt.material.opacity = a.p.på ? 1 : .4; if (lek) { sk.rot.visible = !a.skjul; a.skilt.visible = !a.skjul && a.visSkilt !== false; } else a.skilt.visible = true; }
+      if (a.skilt) { const c = a.skilt.userData; a.skilt.position.set(sk.pos.x, sk.pos.y + (2.45 + (c.h > 100 ? .42 : 0)) * sk.rot.scale.x + sk.fall + (sk.hoyde || 0) + (a.loft || 0), sk.pos.z); a.skilt.scale.set(c.w / 84 * .5 * st, c.h / 84 * .5 * st, 1); a.skilt.material.opacity = a.p.på ? 1 : .4; if (lek) { sk.rot.visible = !a.skjul; a.skilt.visible = !a.skjul && a.visSkilt !== false; } else a.skilt.visible = a.visSkilt !== false; }
     }
     verdt.mal.x = verdt.vil ? verdt.mal.x : -34; verdt.steg(tid, dt); verdt.rot.visible = verdt.vil || verdt.pos.x > -28;
     if (kjempe.rot.visible) { const m = kjempe.vil ? -15 : -75; kjempe.rot.position.set(33, kjempe.rot.position.y || -75, -78); kjempe.y = (kjempe.y ?? -75) + (m - (kjempe.y ?? -75)) * Math.min(1, dt * .9); kjempe.vend = -.42; kjempe.modus = S.fase === 'fasit' ? 'jubel' : 'ro'; kjempe.mal.set(33, kjempe.y, -78); kjempe.pos.copy(kjempe.mal); kjempe.steg(tid * .45, dt * .45); if (!kjempe.vil && kjempe.y < -70) kjempe.rot.visible = false; }
@@ -431,7 +460,7 @@ export function lagScene(vert, { former, fjern, giOpp, kvalitet, firek }) {
     const egne = lek?.o.lys, alle = { himmel: himmellys, mane, front, varm, kant }; if (egne) { for (const n in alle) if (egne[n] != null) alle[n].intensity = egne[n]; if (egne.varmFarge) varm.color.set(egne.varmFarge); if (egne.varmPos) varm.position.set(...egne.varmPos); }
     { const m = STEMNING[stem], u = Math.min(1, dt * 3.5); Object.values(alle).forEach((o, i) => { stemF[i] += (m.l[i] - stemF[i]) * u; o.intensity *= stemF[i]; }); if (m.farge && !egne?.varmFarge) varm.color.set(m.farge);
       scene.environmentIntensity = (egne?.miljo ?? .5) * (.2 + .8 * Math.min(1.1, stemF[0])); FO.eks += (m.eks - FO.eks) * u; FO.metning += (m.met - FO.metning) * u; FO.vig += (m.vig - FO.vig) * u; FO.toning.r += (m.ton[0] - FO.toning.r) * u; FO.toning.g += (m.ton[1] - FO.toning.g) * u; FO.toning.b += (m.ton[2] - FO.toning.b) * u; FO.blaff.w *= Math.exp(-dt * 7); }
-    stegVis(dt);
+    stegVis(dt); stegTriks();
     stegMynter(); stegKastere(dt); stegP(dt);
   }
   r.info.autoReset = false;
@@ -473,5 +502,6 @@ export function lagScene(vert, { former, fjern, giOpp, kvalitet, firek }) {
   const stråle = new T.Raycaster(), mus = new T.Vector2();
   r.domElement.addEventListener('click', e => { if (S?.fase !== 'lobby') return; mus.set(e.clientX / B * 2 - 1, 1 - e.clientY / H * 2); stråle.setFromCamera(mus, cam); const t = stråle.intersectObjects(liste().map(a => a.sk.rot))[0]; if (t) fjern(t.object.userData.pid); });
   sett3([0, 5.6, 21], [0, 4.1, 0]); storrelse(); addEventListener('resize', storrelse);
-  return { vis: sett, tapp: t => { tapp = t; }, lys: lysNytt, lek: m => { if (lek && S.fase === 'spor') lek.o.ramme?.(m, S); }, start: () => { sist = performance.now(); raf = requestAnimationFrame(lokke); }, stopp, spol: (sek, tegnNaa = true) => { for (let i = 0; i < sek * 60; i++) steg(1 / 60); if (tegnNaa) tegn(); }, info: () => ({ kall: r.info.render.calls, trekanter: r.info.render.triangles, niva, bilde: [r.domElement.width, r.domElement.height] }) };
+  const sjetonger = (fra, til) => { const a = spillere.get(fra), b = spillere.get(til); if (a && b) mynter(a === b ? V3(a.sk.pos.x, a.sk.pos.y + 5, a.sk.pos.z) : a, b, 9, { hoyde: 2.4 }); };
+  return { triks, triksSlutt, sjetonger, vis: sett, tapp: t => { tapp = t; }, lys: lysNytt, lek: m => { if (lek && S.fase === 'spor') lek.o.ramme?.(m, S); }, start: () => { sist = performance.now(); raf = requestAnimationFrame(lokke); }, stopp, spol: (sek, tegnNaa = true) => { for (let i = 0; i < sek * 60; i++) steg(1 / 60); if (tegnNaa) tegn(); }, info: () => ({ kall: r.info.render.calls, trekanter: r.info.render.triangles, niva, bilde: [r.domElement.width, r.domElement.height] }) };
 }

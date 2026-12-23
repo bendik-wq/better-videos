@@ -1,4 +1,5 @@
 // Spiller et show med fire roboter mot en kjørende server: node test/spill.mjs [adresse] [kort|full|maraton|lek,lek,lek]
+// Med TRIKS=1 spiller robotene også trikskort, skraper lodd, vedder og kaster mynt om det de vant.
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync } from 'node:fs';
 import { QUIZ, FINALE, SANT } from '../src/innhold.js';
@@ -9,6 +10,7 @@ assert.match(kode, /^[A-Z]{4}$/);
 const ws = q => new WebSocket(`${base.replace('http', 'ws')}/api/rom/${kode}/ws?${q}`);
 const avvist = await new Promise(r => { ws('rolle=tv&nokkel=feil').onclose = e => r(e.code); });
 assert.equal(avvist, 4003, 'feil nøkkel skal avvises');
+const medTriks = process.env.TRIKS === '1', triksSett = {}, pauser = medTriks ? { intro: 700, vedd: 900, fasit: 2100, stilling: 1200 } : { intro: 60, vedd: 60, fasit: 60, stilling: 60 }; let nyesteTriks = 0;
 const sett = new Set(); let forrige = '', sistePoeng = null;
 const roboter = ['Kari', 'Ola', 'Kari', '<b>Per'].map((navn, i) => {
   const s = ws('hem=robot' + i), r = { s, i, gjort: '' };
@@ -18,6 +20,13 @@ const roboter = ['Kari', 'Ola', 'Kari', '<b>Per'].map((navn, i) => {
     if (m.feil && r.gjort.startsWith('bløff')) return s.send(JSON.stringify({ t: 'svar', v: 'bløff nummer ' + i }));
     if (m.feil || m.bom || m.lysmeg) return;
     if (!m.meg) return s.send(JSON.stringify({ t: 'bli', navn, fig: i }));
+    if (medTriks) { // en pause har ett triks, og samme nøkkel for stillingen og neste intro
+      const g = m.meg, send = o => s.send(JSON.stringify(o)), andre = m.spillere.filter(p => p.pid !== g.pid), pk = m.fase + m.runde;
+      if (g.lodd && r.lk !== pk) { r.lk = pk; send({ t: 'skrapt' }); }
+      if (['stilling', 'intro'].includes(m.fase) && g.kort?.length && !g.brukt && r.pk !== pk) { r.pk = pk; assert.ok(g.kort.length <= 3); send({ t: 'kort', k: g.kort[Math.floor(Math.random() * g.kort.length)], paa: andre[Math.floor(Math.random() * andre.length)].pid }); }
+      if (m.fase === 'vedd' && r.vk !== pk) { r.vk = pk; assert.equal(g.innsatser.length, 3); send(i === 2 ? { t: 'vedd', nei: 1 } : { t: 'vedd', paa: andre[0].pid, i: i % 3 }); }
+      if (m.fase === 'fasit' && g.doble && r.dk !== pk) { r.dk = pk; setTimeout(() => send({ t: 'dobbel' }), 1300); }
+    }
     const k = [m.fase, m.runde, m.q].join();
     if (m.fase === 'spor' || m.fase === 'stem') assert.equal(m.fasit, undefined, 'fasiten lekker');
     if (r.k === k) return; r.k = k;
@@ -51,6 +60,8 @@ await new Promise((ferdig, feil) => {
   setTimeout(() => feil(new Error('tidsavbrudd i ' + forrige)), { kort: 420e3, full: 900e3, maraton: 1500e3 }[lengde] || 420e3);
   tv.onmessage = e => {
     const m = JSON.parse(e.data); if (m.lys) { tvLys = m.lys.s; return; } if (m.lek) { lekTv = m.lek; lekRammer++; return; } if (m.tapp) return; if (m.monster) monster = m.monster;
+    for (const e of m.triks || []) if (e.id > nyesteTriks) { nyesteTriks = e.id; triksSett[e.k] = (triksSett[e.k] || 0) + 1; assert.ok(!e.hemmelig, 'vakthunden skal ikke vises på TV-en'); console.log('   triks', JSON.stringify(e)); }
+    assert.ok(m.spillere.every(p => p.poeng >= 0 && p.kort === undefined && p.skjold === undefined), 'andres kort skal ikke være synlige');
     const k = [m.fase, m.runde, m.q].join(); if (k === forrige) { if (m.fase !== 'lobby') return; }
     else console.log(k, m.type || '', m.spillere.map(p => `${p.navn} ${p.poeng}(${p.pluss})`).join(' | '));
     forrige = k; if (m.type) sett.add(m.type);
@@ -62,13 +73,13 @@ await new Promise((ferdig, feil) => {
     if (lekBot[m.type] && m.fase === 'fasit') { console.log('   lek', m.type, JSON.stringify(m.fasit).slice(0, 160)); assert.ok(['kart', 'delen', 'bilde', 'tema', 'laat', 'kupp', 'premier'].includes(m.type) || m.spillere.some(p => p.pluss > 0), 'noen skal få poeng i ' + m.type); }
     if (m.ran && m.fase === 'fasit') console.log('   RAN');
     if (m.fase === 'fasit') for (const [p, l] of Object.entries(m.ekstra || {})) for (const e of l) { serier++; console.log('   bonus', m.spillere.find(x => x.pid === p).navn, JSON.stringify(e)); }
-    if (m.type === 'husk' && m.fase === 'fasit') { const p = Object.fromEntries(m.spillere.map(x => [x.navn, x.pluss])); assert.ok(p.Ola >= 600 && p['<b>Per'] === 0, 'husk'); }
+    if (!medTriks && m.type === 'husk' && m.fase === 'fasit') { const p = Object.fromEntries(m.spillere.map(x => [x.navn, x.pluss])); assert.ok(p.Ola >= 600 && p['<b>Per'] === 0, 'husk'); }
     if (m.type === 'snoball' && m.fase === 'fasit') assert.equal(m.fasit.kast.length, 3);
     if (m.type === 'lys' && m.fase === 'fasit') { console.log('   lys', JSON.stringify(m.fasit)); assert.ok(m.fasit.rekke.length >= 2, 'de forsiktige skal komme i mål'); assert.ok(!m.fasit.rekke.includes(m.spillere.find(p => p.navn === '<b>Per').pid), 'den som aldri slipper, skal bli tatt'); }
     if (m.type === 'lykke' && m.fase === 'fasit') console.log('   lykke', JSON.stringify(m.fasit));
-    if (m.type === 'slede' && m.fase === 'fasit') assert.deepEqual(m.spillere.map(p => p.pluss).sort((a, b) => a - b), [500, 650, 800, 1000], 'sleden skal gi poeng');
+    if (!medTriks && m.type === 'slede' && m.fase === 'fasit') assert.deepEqual(m.spillere.map(p => p.pluss).sort((a, b) => a - b), [500, 650, 800, 1000], 'sleden skal gi poeng');
     if (m.type === 'bloff' && m.fase === 'fasit') console.log('sannheten sto på plass', m.fasit.bloffer.findIndex(b => b.sann) + 1, 'av', m.fasit.bloffer.length, JSON.stringify(m.fasit.bloffer.map(b => b.tekst)));
-    if (['intro', 'fasit', 'stilling'].includes(m.fase)) setTimeout(() => tv.send(JSON.stringify({ t: 'neste' })), 60);
+    if (pauser[m.fase]) setTimeout(() => tv.send(JSON.stringify({ t: 'neste' })), pauser[m.fase]);
     if (m.fase === 'slutt') { sistePoeng = m.spillere; ferdig(); }
   };
 });
@@ -76,5 +87,6 @@ if (valgt) assert.deepEqual([...sett].filter(t => t !== 'kupp').sort(), [...valg
 if (lengde !== 'kort' && !valgt) assert.ok(serier > 0, 'noen skal få bonus');
 if (Object.keys(lekBot).some(l => sett.has(l))) assert.ok(lekRammer > 20, 'TV-en skal få bilder fra lekene');
 assert.ok(sistePoeng.every(p => p.poeng >= 0));
+if (medTriks) { console.log('triks:', JSON.stringify(triksSett)); if (!valgt) assert.ok(triksSett.vedd > 0, 'det skal veddes minst én gang'); assert.ok(Object.keys(triksSett).length >= 4, 'flere slags triks skal dukke opp'); }
 console.log('OK: hele showet spilt,', lekRammer, 'bilder,', [...sett].join(', '));
 process.exit(0);

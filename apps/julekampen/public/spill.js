@@ -1,5 +1,6 @@
 import { esc, tall, figur, FIGURER, form, strikk, kobleTil, spenn } from '/delt.js';
 import LEK from '/leker-mobil.js';
+import { lagHaand } from '/haand.js';
 const $ = s => document.querySelector(s), app = $('#app'), fot = $('#fot');
 $('#kant').style.background = strikk('#141b45', '#ffffff', '#ffc928');
 const lager = { les: k => { try { return localStorage.getItem(k); } catch { return null; } }, sett: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
@@ -7,8 +8,9 @@ let hem = lager.les('jk-hem');
 if (!hem) { hem = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join(''); lager.sett('jk-hem', hem); }
 let fig = +(lager.les('jk-fig') ?? Math.floor(Math.random() * 12)), nett = null, nokkel = '', S = null, slutt = 0, onske = null, lysmeg = null, forRekke = 0;
 
+const haand = lagHaand({ send: o => nett?.send(o), regn: n => regn(n) });
 function forside(feil = '') {
-  nett?.stopp(); nett = null; S = null; nokkel = ''; onske = null; fot.hidden = true;
+  haand.nullstill(); nett?.stopp(); nett = null; S = null; nokkel = ''; onske = null; fot.hidden = true;
   const kode = (new URLSearchParams(location.search).get('k') || '').toUpperCase().slice(0, 4);
   app.innerHTML = `<h1>Jule&shy;kampen</h1><p>TV-en er scenen. Mobilen er kontrollen.</p>
   <form id="bli"><label for="kode">Romkode fra TV-en<input id="kode" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD" value="${esc(kode)}" required></label>
@@ -32,6 +34,7 @@ function koble(kode) {
     slutt: (_, grunn) => { $('#nett').hidden = true; forside(grunn); },
     melding: m => {
       if (m.feil) return feil(m.feil);
+      if (m.kortfeil) return haand.feil(m.kortfeil);
       if (m.lekmeg) return void (lekNaa?.ramme ? lekNaa.ramme(m.lekmeg) : 0);
       if (m.lysmeg) return lysmeg?.(m.lysmeg);
       if (m.bom) return feil(`«${m.bom}» er ikke riktig. Prøv igjen!`);
@@ -61,19 +64,20 @@ function figur3d(fig, modus) {
   mobil3d ||= import('/mobil3d.js').catch(() => null);
   mobil3d.then(m => { const el = app.querySelector('.stor'); try { if (m && el) m.vis(el, fig, modus); } catch { mobil3d = Promise.resolve(null); } });
 }
-function tegn() { const f = nokkel; tegnSkjerm(); if (S && nokkel !== f && app.querySelector('.stor')) { const jeg = S.spillere.find(p => p.pid === S.meg.pid), topp = Math.max(...S.spillere.map(p => p.poeng)); figur3d(jeg.fig, S.fase === 'lobby' ? 'dans' : S.fase === 'fasit' ? 'svart' : S.fase === 'slutt' || S.fase === 'stilling' ? (jeg.poeng === topp ? 'jubel' : 'dans') : 'svart'); } }
+function tegn() { const f = nokkel; tegnSkjerm(); if (S.fase === 'lobby') haand.nullstill(); else haand.vis(S); if (S && nokkel !== f && app.querySelector('.stor')) { const jeg = S.spillere.find(p => p.pid === S.meg.pid), topp = Math.max(...S.spillere.map(p => p.poeng)); figur3d(jeg.fig, S.fase === 'lobby' ? 'dans' : S.fase === 'fasit' ? 'svart' : S.fase === 'slutt' || S.fase === 'stilling' ? (jeg.poeng === topp ? 'jubel' : 'dans') : 'svart'); } }
 function tegnSkjerm() {
   const { meg, spor, fase, type } = S, jeg = S.spillere.find(p => p.pid === meg.pid);
   if (!jeg) return;
   fot.hidden = false;
-  fot.innerHTML = `${figur(jeg.fig)}<span>${esc(jeg.navn)}</span><b>${tall(jeg.poeng)}</b>`;
+  fot.innerHTML = `${figur(jeg.fig)}${['lobby', 'intro'].includes(fase) && S.runde < 2 ? '' : `<em>${1 + S.spillere.filter(p => p.poeng > jeg.poeng).length}.</em>`}<span>${esc(jeg.navn)}</span><b>${tall(jeg.poeng)}</b>`;
   const svart = meg.svar !== null, ny = [fase, S.runde, S.q, type === 'slede' || (LEK[type] && fase === 'spor') ? '' : svart, fase === 'innsats' ? meg.svar : '', S.pause].join('|');
   if (ny === nokkel) return;
   nokkel = ny; lysmeg = null; lekNaa?.slutt?.(); lekNaa = null; document.body.classList.remove('leker'); window.scrollTo(0, 0); document.body.classList.toggle('gull', !!S.gull && fase === 'spor');
   if (S.pause) return app.innerHTML = midt('<h2>Pause</h2><p>Hent mer pepperkaker. Verten starter igjen fra TV-en.</p>');
   const venter = t => app.innerHTML = tid + midt(`<div class="stor">${figur(jeg.fig)}</div><h2>${t}</h2><p>Venter på de andre …</p>`);
   if (fase === 'lobby') app.innerHTML = midt(`<div class="stor">${figur(jeg.fig)}</div><h2>Du er med, ${esc(jeg.navn)}!</h2><p>Se på TV-en. Showet starter når alle er klare.</p>`);
-  else if (fase === 'intro') app.innerHTML = midt(`<h3>Runde ${S.runde} av ${S.runder}</h3><h2 style="color:var(--gul)">${S.navn}</h2><p>${S.regel}</p>`);
+  else if (fase === 'intro') app.innerHTML = midt(`<div class="skiltet"><h3>Runde ${S.runde} av ${S.runder}</h3><h2>${S.navn}</h2><p>${S.regel}</p></div>`) + haand.html(S);
+  else if (fase === 'vedd') { if (svart) return venter(haand.veddet()); haand.vis(S); haand.vedd(app, tid); }
   else if (fase === 'innsats') {
     if (svart) return venter(`Du satser ${tall(meg.summer[meg.svar])}`);
     app.innerHTML = tid + '<h2>Hvor mye tør du?</h2><p>Riktig svar gir deg innsatsen. Feil svar tar den.</p>' + knapper(['Ingenting', 'Litt', 'Halvparten', 'Alt på nissen!'].map((t, i) => `${t} (${tall(meg.summer[i])})`));
@@ -103,7 +107,7 @@ function tegnSkjerm() {
     else resultat();
   } else {
     const plass = 1 + S.spillere.filter(p => p.poeng > jeg.poeng).length;
-    app.innerHTML = midt(`<div class="stor">${figur(jeg.fig)}</div><h2>${fase === 'slutt' ? (plass === 1 ? 'Du vant Julekampen!' : `Du endte på ${plass}. plass`) : `Du ligger på ${plass}. plass`}</h2><div class="poeng">${tall(jeg.poeng)}</div>${fase === 'slutt' ? '<p>God jul! Verten kan starte en ny runde.</p>' : meg.foran ? `<p>${tall(meg.foran.diff)} poeng opp til ${esc(meg.foran.navn)}.</p>` : '<p>Alle jakter på deg nå!</p>'}`);
+    app.innerHTML = midt(`<div class="stor">${figur(jeg.fig)}</div><h2>${fase === 'slutt' ? (plass === 1 ? 'Du vant Julekampen!' : `Du endte på ${plass}. plass`) : `Du ligger på ${plass}. plass`}</h2><div class="poeng">${tall(jeg.poeng)}</div>${fase === 'slutt' ? '<p>God jul! Verten kan starte en ny runde.</p>' : meg.foran ? `<p>${tall(meg.foran.diff)} poeng opp til ${esc(meg.foran.navn)}.</p>` : '<p>Alle jakter på deg nå!</p>'}`) + (fase === 'stilling' ? haand.html(S) : '');
   }
 }
 // Resultatet på mobilen: poengene teller opp, bonusene spretter fram én og én, og mobilen rister i takt.
@@ -121,15 +125,17 @@ function resultat() {
   if (!p && forRekke >= 3 && KUNN(type)) under = `Rekka på ${forRekke} røk. Start en ny!`;
   forRekke = jeg.rekke || 0;
   const opp = (meg.forPlass || meg.plass) - meg.plass, bak = meg.foran && meg.foran.diff <= 400 ? `Bare ${tall(meg.foran.diff + 10)} poeng til, så er du forbi ${esc(meg.foran.navn)}!` : '';
-  const navn = { gull: 'Gull: dobbelt opp', rekke: null, raskest: 'Raskest!', medvind: 'Medvind bakfra', ran: 'Ransutbytte', gave: 'Overraskelsesgave!' };
-  app.innerHTML = midt(`<div class="stor">${figur(jeg.fig)}</div><h2>${tittel}</h2><div class="poeng" id="tell">${p < 0 ? tall(p) : '+0'}</div>${under ? `<p>${under}</p>` : ''}<div class="bonuser"></div><p class="plass">${opp > 0 ? `<b>Opp ${opp} ${opp > 1 ? 'plasser' : 'plass'}!</b> Du er nummer ${meg.plass}.` : jeg.poeng > 0 ? `Du er nummer ${meg.plass}.` : ''} ${bak}</p>`);
+  const navn = { gull: 'Gull: dobbelt opp', rekke: null, raskest: 'Raskest!', medvind: 'Medvind bakfra', ran: 'Ransutbytte', gave: 'Overraskelsesgave!', pott: 'Julepotten!', dobbel: 'Dobbel gløgg' }, merke = e => e.t === 'snylt' ? (e.v > 0 ? `Snyltet på ${esc(S.spillere.find(q => q.pid === e.n)?.navn)}` : `${esc(S.spillere.find(q => q.pid === e.n)?.navn)} snyltet på deg`) : navn[e.t] ?? `${e.n} på rad`;
+  app.innerHTML = midt(`<div class="stor">${figur(jeg.fig)}</div><h2>${tittel}</h2><div class="poeng" id="tell">${p < 0 ? tall(p) : '+0'}</div>${under ? `<p>${under}</p>` : ''}<div class="bonuser"></div><p class="plass">${opp > 0 ? `<b>Opp ${opp} ${opp > 1 ? 'plasser' : 'plass'}!</b> Du er nummer ${meg.plass}.` : jeg.poeng > 0 ? `Du er nummer ${meg.plass}.` : ''} ${bak}</p><div id="doble"></div>`);
   figur3d(jeg.fig, p > 0 || (type === 'lykke' && !fasit.kull) ? 'jubel' : p < 0 || type !== 'lykke' || fasit.igjen.includes(meg.pid) ? 'trist' : 'ro');
   const min = nokkel, el = $('#tell'), her = f => () => nokkel === min && f();
+  if (p > 0) setTimeout(her(haand.klarForDobling), 1300 + ekstra.length * 520); // samlede poeng i runden kan dobles
+  else setTimeout(her(haand.klarForDobling), 900);
   if (p <= 0) { el.hidden = !p; return navigator.vibrate?.(p < 0 || (type === 'lykke' && fasit.kull && fasit.igjen.includes(meg.pid)) ? [200, 60, 200] : 90); }
   regn(16); navigator.vibrate?.([30, 40, 60]);
   const tell = (fra, til, ms) => { const t0 = performance.now(), steg = () => { if (nokkel !== min) return; const u = Math.min(1, (performance.now() - t0) / ms); el.textContent = '+' + tall(Math.round((fra + (til - fra) * (1 - (1 - u) ** 3)) / 10) * 10); if (u < 1) requestAnimationFrame(steg); else { el.textContent = '+' + tall(til); el.classList.remove('hopp'); void el.offsetWidth; el.classList.add('hopp'); } }; steg(); };
   let sum = grunn; tell(0, grunn, 600);
-  ekstra.forEach((e, i) => setTimeout(her(() => { const d = document.createElement('span'); d.className = 'bonus ' + e.t; d.textContent = `${navn[e.t] ?? `${e.n} på rad`} +${tall(e.v)}`; app.querySelector('.bonuser').append(d); tell(sum, sum + e.v, 350); sum += e.v; regn(10 + i * 8); navigator.vibrate?.([20 + i * 20, 30, 40 + i * 25]); }), 850 + i * 520));
+  ekstra.forEach((e, i) => setTimeout(her(() => { const d = document.createElement('span'); d.className = 'bonus ' + e.t; d.innerHTML = `${merke(e)} ${e.v < 0 ? '−' : '+'}${tall(Math.abs(e.v))}`; app.querySelector('.bonuser').append(d); tell(sum, sum + e.v, 350); sum += e.v; regn(10 + i * 8); navigator.vibrate?.([20 + i * 20, 30, 40 + i * 25]); }), 850 + i * 520));
 }
 // Konfetti på mobilen, uten bibliotek.
 function regn(n) {

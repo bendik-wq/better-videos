@@ -11,7 +11,14 @@
     { "binding": "LAGER3", "service": "julekampen-lager-3" },
     { "binding": "LAGER4", "service": "julekampen-lager-4" },
     { "binding": "LAGER5", "service": "julekampen-lager-5" },
-    { "binding": "LAGER6", "service": "julekampen-lager-6" }
+    { "binding": "LAGER6", "service": "julekampen-lager-6" },
+    { "binding": "LAGER7", "service": "julekampen-lager-7" },
+    { "binding": "LAGER8", "service": "julekampen-lager-8" },
+    { "binding": "LAGER9", "service": "julekampen-lager-9" },
+    { "binding": "LAGER10", "service": "julekampen-lager-10" },
+    { "binding": "LAGER11", "service": "julekampen-lager-11" },
+    { "binding": "LAGER12", "service": "julekampen-lager-12" },
+    { "binding": "LAGER13", "service": "julekampen-lager-13" }
   ],
   "durable_objects": { "bindings": [{ "name": "ROM", "class_name": "Rom" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Rom"] }]

@@ -4,6 +4,7 @@ import LEKER from './leker.gen.js';
 import { Motor, lekSpor } from './motor.js';
 import { lagProgram } from './program.js';
 import { BANK, RUNDER, POTT, FARE } from './innhold.js';
+import * as T from './triks.js';
 
 const LEK = Object.fromEntries(LEKER.map(l => [l.id, l]));
 for (const l of LEKER) { RUNDER[l.id] = l; BANK[l.id] = Array.from({ length: l.antall || 1 }, () => ['']); }
@@ -12,7 +13,8 @@ const KUNN = t => ['quiz', 'sant'].includes(t) || !!LEK[t]?.kunnskap; // spørsm
 const BOKSTAVER = 'BDFGHJKLMNPRSTVX';
 const MAKS_SPILLERE = 40;
 const RYDD_ETTER = 12 * 3600e3;
-const PAUSE_ETTER = { intro: 8, innsats: 20, stem: 35, stilling: 10 };
+const PAUSE_ETTER = { intro: 8, vedd: 20, innsats: 20, stem: 35, stilling: 12 };
+const lekAv = t => LEK[t];
 
 const tilfeldig = n => crypto.getRandomValues(new Uint32Array(1))[0] % n;
 const stokk = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = tilfeldig(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -100,6 +102,7 @@ export class Rom extends DurableObject {
     if (m.t === 'hold') return this.hold(a.pid, !!m.v);
     if (m.t === 'lek') return this.motor?.inn(a.pid, m.v);
     if (m.t === 'svar') return this.svar(ws, a.pid, m.v);
+    if (['kort', 'skrapt', 'vedd', 'dobbel'].includes(m.t) && !this.S.pause) return this.triks(ws, a.pid, m);
   }
   async webSocketClose(ws) { const pid = (ws.deserializeAttachment() || {}).pid; if (pid) this.hold(pid, false); try { ws.close(); } catch {} if (this.S) this.sendAlle(ws); }
   async webSocketError(ws) { if (this.S) this.sendAlle(ws); }
@@ -117,7 +120,7 @@ export class Rom extends DurableObject {
     let fig = Math.min(11, Math.max(0, m.fig | 0));
     if (opptatt.size < 12) while (opptatt.has(fig)) fig = (fig + 1) % 12;
     const pid = 'p' + ++S.nr;
-    sp[pid] = { hem: a.hem, navn, fig, poeng: 0, pluss: 0, rekke: 0 };
+    sp[pid] = { hem: a.hem, navn, fig, poeng: 0, pluss: 0, rekke: 0, kort: [], brukt: 0, kastet: -1 };
     ws.serializeAttachment({ ...a, pid });
     await this.lagre();
     this.sendAlle();
@@ -129,6 +132,7 @@ export class Rom extends DurableObject {
       if (!Object.keys(S.spillere).length) return;
       S.plan = lagProgram(Array.isArray(m.leker) ? m.leker.slice(0, 40).map(String) : String(m.lengde), this.finnes(), Object.keys(S.spillere).length, S.brukt.leker ||= [], stokk).map(([type, antall]) => ({ type, sp: this.trekk(type, antall) }));
       for (const p of Object.values(S.spillere)) { p.poeng = p.pluss = p.rekke = 0; p.stat = { stj: 0, tapt: 0, rett: 0, rask: 0 }; }
+      T.nullstill(S); T.leggVedd(S.plan, Object.keys(S.spillere).length, lekAv);
       S.r = 0; S.q = 0; S.sidenGull = S.sidenRan = 0; S.gull = S.ran = false; S.ekstra = {}; S.pause = false;
       return this.tilFase('intro');
     }
@@ -173,6 +177,7 @@ export class Rom extends DurableObject {
     if (fase === 'fasit') sek = LEK[type]?.fasitTid || { bloff: 16, lykke: 6.5, snoball: 8 }[type] || 10;
     S.varighet = sek ? sek * 1000 : 0;
     S.frist = sek ? Date.now() + S.varighet : 0;
+    if (fase === 'stilling' || fase === 'fasit') S.triksTil = Date.now() + 2600; // stillingen får bygge seg opp før triksene vises
     if (fase === 'spor' && type === 'lys') this.startLys();
     if (fase === 'spor' && LEK[type]) this.startLek();
     await this.lagre();
@@ -183,13 +188,20 @@ export class Rom extends DurableObject {
   async neste() {
     const S = this.S, type = this.type, runde = S.plan[S.r];
     switch (S.fase) {
-      case 'intro': if (type === 'finale') { S.svar = {}; return this.tilFase('innsats'); } return this.nyttSpor();
+      case 'intro':
+        for (const p of Object.keys(S.spillere)) T.skrap(S, p); // lodd som ingen rakk å skrape
+        S.rundePluss = {}; S.vedd = null; S.svar = {};
+        if (type === 'finale') return this.tilFase('innsats');
+        if (runde.vedd && Object.keys(S.spillere).length > 2) { S.odds = T.lagOdds(S); return this.tilFase('vedd'); }
+        return this.nyttSpor();
+      case 'vedd': return this.nyttSpor();
       case 'innsats': S.innsats = Object.fromEntries(Object.keys(S.spillere).map(p => [p, this.sum(p, S.svar[p]?.v ?? 1)])); return this.nyttSpor();
       case 'spor': if (type === 'bloff') return this.tilStemming(); this.regnUt(); return this.tilFase('fasit');
       case 'stem': this.regnUt(); return this.tilFase('fasit');
       case 'fasit':
         if (S.q + 1 < runde.sp.length && !(type === 'lykke' && S.fasit?.over)) { S.q++; return this.nyttSpor(); }
-        return this.tilFase(S.r + 1 < S.plan.length ? 'stilling' : 'slutt');
+        if (S.r + 1 >= S.plan.length) return this.tilFase('slutt');
+        { const e = T.gjorOpp(S); if (T.vanlig(type, LEK[type])) T.ryddRunde(S); T.leggIPotten(S, 50); await this.tilFase('stilling'); T.delUt(S, tilfeldig, lekAv); return this.visTriks(e); }
       case 'stilling': S.r++; S.q = 0; return this.tilFase('intro');
     }
   }
@@ -198,6 +210,7 @@ export class Rom extends DurableObject {
 
   nyttSpor() {
     const S = this.S, type = this.type, rad = this.rad;
+    if (S.q === 0) { S.storm = []; if (T.vanlig(type, LEK[type])) for (const [pid, p] of Object.entries(S.spillere)) if (p.storm) { p.storm = false; S.storm.push(pid); } }
     S.svar = {}; S.fasit = null; S.valg = null; S.bloffer = null; S.ekstra = {}; S.gull = S.ran = false;
     // Gullspørsmål kommer uventet, men sjansen øker til det skjer.
     if ((KUNN(type) || ['flertall', 'naermest', 'husk'].includes(type)) && tilfeldig(8) < (S.sidenGull = (S.sidenGull || 0) + 1) - 2) { S.gull = true; S.sidenGull = 0; }
@@ -268,6 +281,28 @@ export class Rom extends DurableObject {
     this.sendAlle();
   }
 
+  // Trikskort, skrapelodd, veddemål og dobbelt eller kvitt. Reglene ligger i triks.js.
+  async triks(ws, pid, m) {
+    const S = this.S; let e = null;
+    if (m.t === 'kort') { e = T.spillKort(S, pid, String(m.k), m.paa == null ? null : String(m.paa), tilfeldig, lekAv); if (e.feil) return this.trygt(ws, JSON.stringify({ kortfeil: e.feil })); }
+    if (m.t === 'skrapt') { e = T.skrap(S, pid); if (!e) return; }
+    if (m.t === 'dobbel') { if (S.fase !== 'fasit' || Date.now() - (S.frist - S.varighet) < 1200) return; e = T.dobbelt(S, pid, tilfeldig, lekAv); if (!e) return; }
+    if (m.t === 'vedd') {
+      if (S.fase !== 'vedd' || S.svar[pid]) return; if (!m.nei && !T.vedd(S, pid, String(m.paa), m.i)) return;
+      S.svar[pid] = { v: m.nei ? 0 : 1, brukt: 0 }; const til = this.tilkoblet(); if (til.size && [...til].every(p => S.svar[p])) S.frist = Math.min(S.frist, Date.now() + 2400);
+    }
+    return this.visTriks(e);
+  }
+  // Sender hendelsen ut, og lar pausen vare til TV-en har rukket å vise den.
+  async visTriks(e) {
+    const S = this.S; S.triks = (S.triks || []).slice(-14);
+    if (e?.id && !e.hemmelig) { // spilles mange triks på en gang, vises de raskere, så pausen ikke drar ut
+      e.start = Math.max(Date.now() + 250, S.triksTil || 0); const ko = e.start - Date.now(); e.ms = Math.round(T.VARER[e.k] * (ko > 12000 ? .55 : ko > 5000 ? .75 : 1));
+      S.triksTil = e.start + e.ms; const n = S.triksTil + 700 - S.frist; if (S.frist && n > 0) { S.frist += n; S.varighet += n; }
+    }
+    await this.lagre(); this.sendAlle();
+  }
+
   tapp(pid, m) {
     const S = this.S;
     if (S.fase !== 'spor' || this.type !== 'slede' || S.pause) return;
@@ -336,6 +371,7 @@ export class Rom extends DurableObject {
       const del = Math.floor(pott / vinnere.length / 10) * 10; if (del) for (const p of vinnere) { legg(p, 'ran', del); sp[p].stat.stj += del; }
     }
     if (rang.length > 2 && S.r >= S.plan.length / 2 && gi[rang[0]] >= 20 && sp[rang[0]].poeng < sp[rang[1]].poeng) legg(rang[0], 'medvind', Math.round(gi[rang[0]] * .05) * 10);
+    if (S.gull && vinnere.length) { const kjapp = [...vinnere].sort((a, b) => (S.svar[a]?.brukt ?? 1e9) - (S.svar[b]?.brukt ?? 1e9))[0], n = T.delPotten(S, [kjapp]); if (n) legg(kjapp, 'pott', n); } // den raskeste på et gullspørsmål tar Julepotten
     if (vinnere.length && !tilfeldig(4)) legg(vinnere[tilfeldig(vinnere.length)], 'gave', [150, 200, 250, 300, 500][tilfeldig(5)]);
   }
 
@@ -403,8 +439,11 @@ export class Rom extends DurableObject {
     for (const p of alle) S.spillere[p].stat ||= { stj: 0, tapt: 0, rett: 0, rask: 0 };
     for (const [fra, til, n] of fasit.flytt || []) { if (S.spillere[fra]) S.spillere[fra].stat.tapt += n; if (S.spillere[til]) S.spillere[til].stat.stj += n; } // Julekuppet forteller hvem som stjal hva
     this.belonn(gi, svar, fasit);
+    if (type === 'finale') { const rette = alle.filter(p => S.svar[p]?.v === S.riktig), n = T.delPotten(S, rette); for (const p of rette) if (n) { gi[p] += n; S.ekstra[p] = [{ t: 'pott', v: n }]; } }
+    if (T.vanlig(type, LEK[type])) T.rundeTriks(S, gi, S.ekstra);
+    else if (LEK[type]?.risiko) T.leggIPotten(S, Math.max(0, -Object.values(gi).reduce((a, b) => a + b, 0)) / 2); // det huset tar inn, havner i Julepotten
     if (S.valg || S.bloffer) fasit.stemmer = (S.valg || S.bloffer).map((_, i) => svar.filter(([, s]) => s.v === i).map(([p]) => p));
-    for (const p of alle) { S.spillere[p].pluss = gi[p] || 0; S.spillere[p].poeng += gi[p] || 0; }
+    for (const p of alle) { S.spillere[p].pluss = gi[p] || 0; S.spillere[p].poeng = Math.max(0, S.spillere[p].poeng + (gi[p] || 0)); (S.rundePluss ||= {})[p] = (S.rundePluss[p] || 0) + (gi[p] || 0); }
     S.fasit = fasit;
   }
 
@@ -420,10 +459,12 @@ export class Rom extends DurableObject {
     const ut = {
       kode: S.kode, fase: S.fase, pause: S.pause,
       igjen: S.frist ? (S.pause ? S.igjen : Math.max(0, S.frist - Date.now())) : 0, varighet: S.varighet || 0,
-      spillere: Object.entries(S.spillere).map(([pid, p]) => ({ pid, navn: p.navn, fig: p.fig, poeng: p.poeng, pluss: p.pluss, rekke: p.rekke || 0, på: til.has(pid), svart: !!S.svar[pid] })),
+      spillere: Object.entries(S.spillere).map(([pid, p]) => ({ pid, navn: p.navn, fig: p.fig, poeng: p.poeng, pluss: p.pluss, rekke: p.rekke || 0, på: til.has(pid), svart: !!S.svar[pid], ...(p.dobbel && { x2: true }), ...(p.snylt && { snylt: p.snylt.av }) })),
     };
     if (S.plan && S.fase !== 'lobby') {
-      Object.assign(ut, { type, runde: S.r + 1, runder: S.plan.length, q: S.q + 1, antall: S.plan[S.r].sp.length, navn: RUNDER[type].navn, regel: RUNDER[type].regel });
+      Object.assign(ut, { pott: S.pott || 0, triks: (S.triks || []).filter(e => !e.hemmelig).map(({ start, ...e }) => ({ ...e, om: start - Date.now() })), ...(S.fase === 'spor' && S.q === 0 && S.storm?.length && { storm: S.storm }), type, runde: S.r + 1, runder: S.plan.length, q: S.q + 1, antall: S.plan[S.r].sp.length, navn: RUNDER[type].navn, regel: RUNDER[type].regel });
+      if (S.odds && (S.fase === 'vedd' || S.vedd)) ut.vedd = { odds: S.odds, lagt: Object.entries(S.vedd || {}).map(([p, v]) => [p, v.paa, v.n]) };
+      if (S.fase === 'intro' && S.plan[S.r].vedd) ut.skalVedde = true;
       if (['spor', 'stem', 'fasit'].includes(S.fase)) {
         const r = this.rad;
         ut.spor = { tekst: r[0], valg: S.valg };
@@ -445,6 +486,10 @@ export class Rom extends DurableObject {
     const S = this.S, p = a.pid && S.spillere[a.pid];
     if (!p) return { ...f, meg: null };
     const meg = { pid: a.pid, svar: S.svar[a.pid]?.v ?? null };
+    if (S.plan && S.fase !== 'lobby' && S.fase !== 'slutt') Object.assign(meg, { kort: p.kort || [], brukt: p.brukt === T.pauseNr(S) && T.pauseNr(S) > 0, skjold: !!p.skjold, ...(p.lodd && { lodd: p.lodd.v === 'pott' ? { pott: true, v: S.pott } : { v: p.lodd.v } }), ...(S.fase === 'spor' && S.storm?.includes(a.pid) && S.q === 0 && { storm: true }) });
+    if (S.fase === 'vedd') meg.innsatser = T.SJETONG;
+    if (S.vedd?.[a.pid]) meg.vedd = S.vedd[a.pid];
+    if (S.fase === 'fasit') { const n = T.kanDoble(S, a.pid, lekAv); if (n) meg.doble = n; }
     if (S.fase === 'fasit' || S.fase === 'stilling') {
       const foran = Object.values(S.spillere).filter(q => q.poeng > p.poeng).sort((x, y) => x.poeng - y.poeng)[0];
       Object.assign(meg, { plass: 1 + Object.values(S.spillere).filter(q => q.poeng > p.poeng).length, forPlass: p.forPlass, foran: foran && { navn: foran.navn, diff: foran.poeng - p.poeng } });

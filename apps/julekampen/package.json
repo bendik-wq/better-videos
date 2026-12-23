@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node bygg.mjs && wrangler dev --port 8788 -c wrangler.jsonc -c .gen/lager/0/wrangler.jsonc -c .gen/lager/1/wrangler.jsonc -c .gen/lager/2/wrangler.jsonc",
+    "dev": "node bygg.mjs && wrangler dev --port 8788 -c wrangler.jsonc $(printf ' -c %s' .gen/lager/*/wrangler.jsonc)",
     "test": "node test/spill.mjs",
     "deploy": "node legg-ut.mjs"
   },

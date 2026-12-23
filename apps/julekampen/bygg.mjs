@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { build } from 'esbuild';
 import opentype from 'opentype.js';
 
-const LAGRE = 7;
+const LAGRE = 14;
 export const alleLeker = () => readdirSync('leker', { withFileTypes: true }).filter(d => d.isDirectory() && existsSync(`leker/${d.name}/server.js`)).map(d => d.name).sort();
 const skriv = (sti, tekst) => { if (!existsSync(sti) || readFileSync(sti, 'utf8') !== tekst) writeFileSync(sti, tekst); };
 
@@ -19,7 +19,7 @@ export async function bygg(leker = alleLeker()) {
   mkdirSync('.gen', { recursive: true });
   skriv('.gen/font.json', JSON.stringify({ glyphs, resolution: font.unitsPerEm, boundingBox: { yMin: font.descender, yMax: font.ascender }, underlineThickness: 50 }));
 
-  const type = { html: 'text/html', css: 'text/css', js: 'text/javascript', svg: 'image/svg+xml', glb: 'model/gltf-binary', webp: 'image/webp' };
+  const type = { html: 'text/html', css: 'text/css', js: 'text/javascript', svg: 'image/svg+xml', glb: 'model/gltf-binary', webp: 'image/webp', mp3: 'audio/mpeg' };
   const filer = {}, merke = d => `"${createHash('sha256').update(d).digest('hex').slice(0, 16)}"`;
   const ta = (sti, tekst, fast) => { filer[sti] = { type: type[['/', '/tv', '/kreditering'].includes(sti) ? 'html' : sti.split('.').pop()] + ';charset=utf-8', etag: merke(tekst), fast, tekst }; };
   const binaer = (sti, fil) => { const d = readFileSync(fil); filer[sti] = { type: type[sti.split('.').pop()], etag: merke(d), b64: d.toString('base64') }; };
@@ -44,6 +44,7 @@ export async function bygg(leker = alleLeker()) {
   // Modellene fra Blender ligger ferdig pakket, så byggingen trenger ikke Blender.
   for (const f of readdirSync('modeller/ut').sort()) binaer('/' + f, 'modeller/ut/' + f);
   for (const l of leker) if (existsSync(`leker/${l}/modell.glb`)) binaer(`/lek-${l}.glb`, `leker/${l}/modell.glb`);
+  if (existsSync('lyd')) for (const f of readdirSync('lyd').filter(f => f.endsWith('.mp3')).sort()) binaer('/lyd-' + f, 'lyd/' + f);
   // Fotografier: leker/<id>/bilder/*.webp blir til /bilde-<id>-<navn>.webp. Hvert bilde MÅ stå i kreditering.json, og alle vises på /kreditering.
   const html = s => String(s).replace(/[&<>"]/g, t => `&#${t.charCodeAt(0)};`), kred = [];
   for (const l of leker) {
