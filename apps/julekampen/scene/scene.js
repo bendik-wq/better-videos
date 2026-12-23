@@ -83,6 +83,7 @@ export function lagScene(vert, { former, fjern, giOpp, kvalitet, firek }) {
     g.setAttribute('color', new T.BufferAttribute(c, 3)); g.computeBoundingBox(); g.userData.b = fontData.glyphs[t].ha / fontData.resolution; return bokstavLager[t] = g;
   }
   const skriftMat = lys(new T.MeshStandardMaterial({ vertexColors: true, roughness: .16 }), .35, { filt: .5 });
+  { const f0 = skriftMat.onBeforeCompile; skriftMat.onBeforeCompile = s => { f0(s); s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n{ float g = step(vColor.b, .2) * step(.3, vColor.g); diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(.72,.17,.004), vec3(1.,.62,.05), smoothstep(-.12, .62, vOP.y)), g); }'); }; skriftMat.customProgramCacheKey = () => 'skrift'; } // gullet er mørkt nederst og lyst øverst, som på en ordentlig kinoplakat
   skriftMat.defines = { ...skriftMat.defines, GLANS: 'vec2(.7, 1.1)' }; // tittelen skal være lesbar også når alle lyskasterne står på den
   const flyt = []; // bokstavene som er i lufta, så kameraet kan holde dem skarpe
   function skrift(tekst, start = 0) {
@@ -295,7 +296,7 @@ export function lagScene(vert, { former, fjern, giOpp, kvalitet, firek }) {
       else { const m = Object.fromEntries(S.fasit?.rekke || []); tapp = m; }
       const topp = Math.max(1, ...Object.values(tapp));
       L.forEach((a, i) => { a.loft = i % 2 * .6; a.lz = LOYPE - 6 + (i + .5) * 12.5 / n; a.k = Math.min(1, dz / 1.35 + .25); a.slede.visible = true; a.sk.modus = 'dra'; a.sk.vend = Math.PI / 2; if (fase === 'spor') { a.lx = -3; a.sk.pos.set(-3, .5, a.lz); a.sk.mal.copy(a.sk.pos); a.sk.fall = 0; a.sk.rot.rotation.y = Math.PI / 2; } a.andel = (tapp[a.p.pid] || 0) / topp; a.vant = topp > 1 && (tapp[a.p.pid] || 0) === topp; });
-      if (fase === 'spor') { sett3([7, 8.2, LOYPE + 15], [-7, 1.6, LOYPE - .5], 42, 9); if (var_) { kp.copy(bilde.p); kl.copy(bilde.l); } }
+      if (fase === 'spor') { const naer = klem((n - 3) / 9); a_ = { x: 6.2 + naer * 2, y: 4.9 + naer * 2.2, z: 11.6 + naer * 4 }; sett3([a_.x - 3, a_.y, LOYPE + a_.z], [-8, 1.5, LOYPE - 1.2], 42, 9); if (var_) { kp.copy(bilde.p); kl.copy(bilde.l); } }
       else { sett3([MAL + 13, 4.4, LOYPE + 16], [MAL + 1.5, 2, LOYPE - 1], 42, 3); fest = 1; L.forEach(a => { a.sk.modus = a.vant ? 'jubel' : 'ro'; }); neste.konfetti = .7; }
     } else if (type === 'bloff' && ['spor', 'stem', 'fasit'].includes(fase)) {
       const n = L.length, per = 14;
@@ -393,7 +394,7 @@ export function lagScene(vert, { former, fjern, giOpp, kvalitet, firek }) {
     for (const q of P) if (!q.ferdig && faseTid >= q.t) { q.ferdig = true; const { a } = q; a.sk.rot.visible = a.visSkilt = true; a.sk.pos.copy(a.sk.mal); a.sk.fall = 7; a.sk.modus = 'jubel'; slag = Math.max(slag, .7); lyskaster(P.indexOf(q) % 2, a, { farge: '#fff2cf', bredde: 1.7 }); sprut(V3(a.sk.mal.x, .4, a.sk.mal.z), 40, { farger: ['#ffffff', '#dfeaff', '#ffd97a'], fart: 5, opp: 4, liv: 1.1, glod: 1.4 }); }
     if (!P.ferdig && faseTid >= P.slutt) { P.ferdig = true; stem = 'fest'; kastEgen = false; vis = 9; visFart = 1.2; neste.konfetti = faseTid; blink('#fff2d0', .4); for (const a of spillere.values()) { a.sk.modus = 'jubel'; a.sk.hoppOpp(6 + Math.random() * 2); } }
   }
-  const til = V3(0, 0, 0), k_rolig = () => ['lys', 'slede'].includes(S.type); let skudd = 0, royk = 0;
+  const til = V3(0, 0, 0), k_rolig = () => ['lys', 'slede'].includes(S.type); let a_ = { x: 6.2, y: 4.9, z: 11.6 }; let skudd = 0, royk = 0;
   // Trommevirvelen: mørkt i salen mens to søkelys leter over spillerne.
   function stegVirvel() {
     if (avslort || S.fase !== 'fasit' || S.type === 'bloff') return; if (!stemEgen) stem = 'spenn'; if (kastEgen) return;
@@ -412,7 +413,7 @@ export function lagScene(vert, { former, fjern, giOpp, kvalitet, firek }) {
         a.sk.pos.set(a.lx + .12, y + .5 * a.k, a.lz); a.sk.mal.copy(a.sk.pos); a.sk.rot.scale.setScalar(a.k);
         if (S.fase === 'spor' && an > .05 && Math.random() < dt * 14) sprut(V3(a.lx - .9, .15, a.lz), 2, { farger: ['#ffffff', '#dfeaff'], fart: 1.6, opp: 1.8, liv: .6, tyngde: 6, str: .22, glod: 1 });
       }
-      if (S.fase === 'spor') { bilde.p.x = forst + 9; bilde.l.x = forst - 4; }
+      if (S.fase === 'spor') { bilde.p.x = forst + a_.x; bilde.l.x = forst - 4.6; }
     } else for (const a of spillere.values()) { const s = a.sk.rot.scale.x; const m = a.skala ?? 1; if (s !== m) a.sk.rot.scale.setScalar(s < m ? Math.min(m, s + dt * 3) : Math.max(m, s - dt * 3)); }
 
     for (const p of pall) { const u = sprett(klem((faseTid - p.start) / .8)), h = Math.max(.01, p.h0 + (p.h - p.h0) * u); p.m.scale.y = h; p.t.position.y = h + .06; if (Math.hypot(p.a.sk.pos.x - p.m.position.x, p.a.sk.pos.z - p.m.position.z) < .9) p.a.sk.mal.y = p.a.sk.pos.y = h + .16; }
@@ -432,6 +433,7 @@ export function lagScene(vert, { former, fjern, giOpp, kvalitet, firek }) {
     }
     const lysSpill = S.type === 'lys' && ['spor', 'fasit'].includes(S.fase); blikk.visible = lysSpill;
     if (lysSpill) {
+      if (S.fase === 'spor' && bilde) { const xs = [...spillere.values()].map(a => a.sk.pos.x).sort((a, b) => a - b), v = klem((xs[Math.floor(xs.length * .25)] - LX(0)) / (MAL - LX(0))) * .95, m = (a, b) => a + (b - a) * v; bilde.p.set(m(MAL + 1, MAL + 2.2), m(8.2, 4.8), LOYPE + m(21.5, 13.5)); bilde.l.set(m(MAL - 5.4, MAL - 1.6), m(2.7, 2.3), LOYPE - 1); } // jo nærmere de sniker seg, jo tettere på er kameraet
       const rod = S.fase === 'spor' && lysS === 'snudd'; vakt.vend = rod ? -Math.PI / 2 : lysS === 'lur' ? 0 : S.fase === 'fasit' ? -.7 : Math.PI / 2; vakt.modus = rod ? 'skrem' : S.fase === 'fasit' ? 'jubel' : 'ro'; vakt.steg(tid, dt);
       const m = blikk.material.uniforms.a; m.value += ((rod ? 1 : 0) - m.value) * Math.min(1, dt * 12); blikk.rotation.y = Math.sin(tid * 2.2) * .09;
       for (const a of spillere.values()) if (a.kastes && a.kastes < tid) { a.kastes = 0; if (a.sk.modus === 'skrem') a.sk.modus = 'ro'; }
