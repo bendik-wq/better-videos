@@ -2,6 +2,7 @@ import { esc, tall, figur, form, formSvg, strikk, kobleTil, spenn, kastTid } fro
 import { lyd, sang, tenk, vekk, bryter } from '/lyd.js';
 import LEK from '/leker-tv.js';
 import { hent, titler, apne } from '/egne.js';
+import { lagSending, lagHoyttaler, erSendt, lyttSomTv } from '/send.js';
 const $ = s => document.querySelector(s), app = $('#app'), topp = $('#topp'), fot = $('#fot');
 $('#kant').style.background = strikk('#141b45', '#ffffff', '#ffc928');
 let S = null, nett, nokkel = '', slutt = 0, sisteTikk = 0, lengde = 'full', antallFor = 0, svartFor = 0, tapp = {};
@@ -30,9 +31,11 @@ const bryt4k = () => { firek(!firek()); try { sessionStorage.removeItem('jk-3d')
 $('#b4k').textContent = firek() ? '4K låst' : '4K auto';
 const bryt3d = () => { if (verden) { husk3d(true); verden.stopp(); treAv(); } else { husk3d(false); try { sessionStorage.removeItem('jk-3d'); } catch {} trePaa(); } };
 
-const sendLaater = () => nett?.send({ t: 'laater', l: titler() });
+const sendLaater = () => !sending.sendt && nett?.send({ t: 'laater', l: titler() }); // vises showet på en annen skjerm, er det den som har låtene
+let rom = null;
 async function start() {
-  let rom = minne.les();
+  const h = new URLSearchParams(location.hash.slice(1)); // siden er sendt hit fra en annen skjerm og skal vise samme rom
+  rom = h.get('rom') && h.get('nokkel') ? { kode: h.get('rom'), nokkel: h.get('nokkel') } : minne.les(); if (erSendt()) { document.body.classList.add('mottatt'); vekk(); lyttSomTv().catch(() => {}); }
   if (!rom) {
     try {
       const r = await fetch('/api/rom', { method: 'POST' }); rom = await r.json();
@@ -42,7 +45,7 @@ async function start() {
   }
   nett = kobleTil(`/api/rom/${rom.kode}/ws?rolle=tv&nokkel=${rom.nokkel}`, {
     nett: ok => $('#nett').hidden = ok,
-    slutt: () => { minne.sett(null); location.reload(); },
+    slutt: () => { minne.sett(null); history.replaceState(null, '', location.pathname + location.search); location.reload(); },
     melding: m => { if (!S) sendLaater(); if (m.lys) { verden?.lys(m.lys); return lysTv(m.lys); } if (m.lek) { lekSist = m.lek; lekMott = performance.now(); verden?.lek(m.lek); return lekRamme(m.lek); } if (m.tapp) { tapp = m.tapp; verden?.tapp(tapp); return kjor(); } S = m; slutt = Date.now() + m.igjen; tegn(); },
   });
 }
@@ -255,6 +258,10 @@ let sisteNeste = 0;
 const neste = () => { if (Date.now() - sisteNeste < 700 || !S) return; sisteNeste = Date.now(); if (S.fase !== 'lobby' && S.fase !== 'slutt') nett.send({ t: 'neste' }); };
 const pause = () => nett.send({ t: 'pause' }), full = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => {});
 const stum = () => $('#bLyd').textContent = bryter() ? 'Lyd på' : 'Lyd av';
+// Når TV-en har tatt over, blir denne skjermen en stille fjernkontroll i 2D.
+let lydFor = true, treFor = false;
+const sending = lagSending({ rom: () => rom, sendt: () => { treFor = !!verden; if (verden) { verden.stopp(); treAv(); } lydFor = $('#bLyd').textContent === 'Lyd på'; if (lydFor) stum(); }, tilbake: () => { if (lydFor && $('#bLyd').textContent !== 'Lyd på') stum(); if (treFor) trePaa(); sendLaater(); } }), hoyttaler = lagHoyttaler();
+$('#bSend').onclick = sending.apne; $('#bHoyt').onclick = hoyttaler.apne;
 $('#bEgne').onclick = apne; $('#bNeste').onclick = neste; $('#bPause').onclick = pause; $('#bLyd').onclick = stum; $('#bFull').onclick = full; $('#bTre').onclick = bryt3d; $('#b4k').onclick = bryt4k;
 addEventListener('keydown', e => {
   vekk(); if (document.querySelector('dialog[open]')) return; if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;

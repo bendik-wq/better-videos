@@ -1,6 +1,15 @@
 // All lyd lages her og nå med Web Audio. «Jingle Bells» (1857) er fri for rettigheter.
-let c, ut, paa = true, sangTimer, sangNr = 0, bakTimer, stoyBuf;
-export const vekk = () => { try { c ||= new AudioContext(); if (!ut) { ut = c.createGain(); ut.gain.value = paa ? .5 : 0; ut.connect(c.destination); } c.resume(); } catch {} };
+let c, ut, paa = true, sangTimer, sangNr = 0, bakTimer, stoyBuf, omvei, utId = '';
+try { utId = localStorage.getItem('jk-utgang') || ''; } catch {}
+export const vekk = () => { try { c ||= new AudioContext(); if (!ut) { ut = c.createGain(); ut.gain.value = paa ? .5 : 0; ut.connect(c.destination); if (utId) rute(utId).catch(() => {}); } c.resume(); } catch {} };
+// Hvilken høyttaler lyden går til. '' følger maskinen. Firefox kan ikke styre lydmotoren direkte, så der går lyden en omvei om et lydelement.
+async function rute(id) {
+  if (c.setSinkId) return c.setSinkId(id);
+  omvei ||= (() => { const d = c.createMediaStreamDestination(), a = new Audio(); a.srcObject = d.stream; return { d, a }; })();
+  await omvei.a.setSinkId(id); await omvei.a.play(); ut.disconnect(); ut.connect(id ? omvei.d : c.destination);
+}
+export const valgtUtgang = () => utId;
+export async function utgang(id) { vekk(); await rute(id); utId = id; try { localStorage.setItem('jk-utgang', id); } catch {} }
 export const bryter = () => { paa = !paa; if (ut) ut.gain.value = paa ? .5 : 0; return paa; };
 const hz = n => 440 * 2 ** ((n - 69) / 12);
 function klokke(n, t = 0, lengde = .9, styrke = .22, type = 'sine') {

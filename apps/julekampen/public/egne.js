@@ -5,13 +5,15 @@ const db = () => base ||= new Promise((ok, nei) => { const r = indexedDB.open('j
 const lagre = async gjor => { try { const t = (await db()).transaction('laater', 'readwrite'); gjor(t.objectStore('laater')); } catch {} }; // går det ikke, varer lista til siden lukkes
 export const titler = () => liste.map(l => [l.id, l.tittel]);
 export const fil = id => liste.find(l => l.id === id)?.fil;
+export const alleFiler = () => liste; // når showet sendes til TV-en, må låtene bli med
+export const taImot = l => { if (typeof l.id !== 'string' || liste.length >= MAKS || liste.some(x => x.id === l.id)) return; liste.push({ ...l, tittel: String(l.tittel).slice(0, 50) }); vis(); meld(); };
 export async function hent(naarEndret) { meld = naarEndret; try { const s = (await db()).transaction('laater').objectStore('laater').getAll(); await new Promise((ok, nei) => { s.onsuccess = ok; s.onerror = nei; }); liste = s.result; } catch {} vis(); meld(); }
 // «03 - Last Christmas (Official Video).mp3» → «Last Christmas»
 export const ryddTittel = n => n.replace(/\.[^.]{2,5}$/, '').replace(/_/g, ' ').replace(/\s*[([][^)\]]*(official|video|audio|lyric|remaster|\bhd\b|\bhq\b|kbps)[^)\]]*[)\]]/gi, '').replace(/^\s*\d{1,3}\s*[-.)]+\s*(?=\S)|^\s*0\d\s+(?=\S)/, '').replace(/\s+/g, ' ').trim().slice(0, 50) || 'Uten navn';
 const kanSpilles = f => new Promise(ok => { const a = new Audio(), u = URL.createObjectURL(f), ferdig = v => { clearTimeout(t); a.src = ''; URL.revokeObjectURL(u); ok(v); }, t = setTimeout(() => ferdig(false), 8000); a.preload = 'metadata'; a.onloadedmetadata = () => ferdig(a.duration > 15); a.onerror = () => ferdig(false); a.src = u; });
 const lik = t => t.toLowerCase().replace(/[^\p{L}\d]/gu, '');
 
-const D = document.createElement('dialog'); D.id = 'egneD'; D.setAttribute('aria-label', 'Egne låter');
+const D = document.createElement('dialog'); D.id = 'egneD'; D.className = 'ark'; D.setAttribute('aria-label', 'Egne låter');
 D.innerHTML = '<h2>Egne låter</h2><p>Velg minst fire musikkfiler på denne maskinen. Musikken blir liggende her. Bare titlene sendes til mobilene, som svaralternativer.</p><label class="knapp">Velg filer<input type="file" accept="audio/*,.mp3,.m4a,.aac,.ogg,.opus,.wav,.flac" multiple></label><p class="egneord" role="status"></p><ol></ol><button class="knapp lukk">Ferdig</button>';
 document.body.append(D);
 const ord = D.querySelector('.egneord'), ol = D.querySelector('ol'); let lagt = 0;
