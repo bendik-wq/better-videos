@@ -82,7 +82,7 @@ export default (k, S) => {   // kalles når omgangen starter, eller i fasiten hv
 };
 ```
 
-Alt i `return` er valgfritt. `ramme` kommer 5 til 15 ganger i sekundet, `steg` kjøres hvert bilde: flytt ting mykt i `steg` med `k.mot(fra, til, dt, fart)`. `avslor` kalles når trommevirvelen er ferdig (`spenn`), så ikke røp svaret i `fasit` før det. `lys` kan overstyre `{ himmel:.62, mane:1.05, front:1.05, varm:330, varmFarge, varmPos }` og kan endres underveis.
+Alt i `return` er valgfritt. `ramme` kommer 5 til 15 ganger i sekundet, `steg` kjøres hvert bilde: flytt ting mykt i `steg` med `k.mot(fra, til, dt, fart)`. `avslor` kalles når trommevirvelen er ferdig (`spenn`), så ikke røp svaret i `fasit` før det. `lys` kan overstyre `{ himmel, mane, front, varm, kant, varmFarge, varmPos }` og kan endres underveis.
 
 `k`: `T` (three 0.180) `V3 mat del smelt deler ut stjerneGeo gruppe spillere` (Map pid → a) `liste() rekker(liste,{z,dx,dz,x,bredde,vend,maksPer}) modus(navn|fn) kamera([x,y,z],[mot],fov,treghet) klippTil()` (hopp rett dit) `halvB(z)` (halve bildebredden ved dybde z) `aspekt sprut(punkt,antall,{farger,fart,opp,liv,tyngde,str,glod,spre,brems}) konfetti(punkt,antall) rist(0-1.6) slag(0-1) fest(1) tittel(tekst,{x,y,z,maksB,maksH}) skrift(tekst)` + `stegSkrift(g)` (3D-bokstaver) `skilt([linjer], gull)` (navneskilt-sprite) `hoyde(x,z) LOYPE MAL BAL tid faseTid kvalitet` (0 best, 2 svakest: dropp pynt på 2) `rolig` (mindre risting og blinking) `klem sprett mot`.
 
@@ -91,6 +91,17 @@ Spilleren `a`: `a.p` (navn, fig, poeng, pluss, pid), `a.sk` figuren med `pos`, `
 Steder (y er opp, kameraet ser vanligvis mot -z): torget er en rund isflate med radius 13,4 i origo med det store juletreet på z=-27. Løypa går langs x fra -27 til 177 på z=LOYPE (90), 15 bred. Bålplassen er ved BAL (-70, 20). Snøterrenget slutter ved z=160: utenfor det er det tomt, så der kan du bygge din egen verden med eget gulv (isflak-leken ligger ved 60,236). Bruk et sted som ikke skjuler leken bak trær og hytter.
 
 `mat` er ett felles materiale med hjørnefarger: bygg geometri med `del(geometri, '#farge', [pos], skala, [rot], glod)` og slå sammen med `smelt([...])`. `glod` over 1 lyser (glødeeffekten slår inn over 1). Mange like ting → `InstancedMesh`. Lag alt én gang ved start, ikke per bilde. Egne shadere må ha `k.ut(fragmentShader)`. Hele leken bør ligge under 120 tegnekall og 300 000 trekanter utover verden. Sett `castShadow`/`receiveShadow`.
+
+## Kamera, stoff og lys (ny grafikkmotor, `scene/film.js` og `scene/stoff.js`)
+
+- På beste nivå (`KVALITET=0`) går bildet gjennom et ekte kamera: myk skygge i krokene, uskarp bakgrunn med runde lysflekker, glød rundt lamper, fargetoning og vignett. Nivå 1 har bare glød og farger. Se ALLTID på minst noen bilder med `KVALITET=0`, det er det folk får på en vanlig PC.
+- Skarpheten følger punktet kameraet ser på, med et felt på en tredel av avstanden til begge sider. Er noe viktig utenfor (langt bak eller helt nær linsa), kall `k.fokus(punkt, { bredde })` eller `k.fokus(false)`. Det gjelder til neste fase, så kall det både i `spor` og `fasit`.
+- Hjørnefargen avgjør stoffet: gull (`#ffc93c`, `#ffd24a`, `#ffd257`, `#ffbe14`) er blankt metall som speiler omgivelsene, nesten svart (`#171226`, `#22181c`) er blankt glass og lakk, hvitt er snø og ull, alt annet er filt og malt tre med fine fibre. `glod` 1,05–1,25 gir blank glasskule, over 1,3 lyser tingen selv. Store, helt flate gullflater blir mørke fordi de speiler natta: gi dem relieff eller avrunding. Egne materialer: `k.lys(new k.T.MeshStandardMaterial({ vertexColors: true, roughness: .5 }), kant)` gir samme stoff.
+- Lag: `layers.set(1)` er tekst og skilt som tegnes helt skarpt oppå det ferdige bildet (uten å skjules av annet enn ting som står minst en halv meter foran, og bare når du bruker `k.skilt`). `layers.set(2)` er ting som ikke skal speiles i isen.
+- `k.sprut` og `k.konfetti` med standardfarger gir ekte papirkonfetti. Egne `farger` gir lysende gnister. `papir: true/false` tvinger det ene eller andre.
+- Hovedlyset (`mane`, med skygge) kommer varmt fra venstre foran, `front` er svakt fyll fra høyre, og et kaldt lys bakfra (`kant`) tegner en lys kant rundt alt. Vanlige verdier i `lys`: `{ himmel: .34, mane: 1.75, front: .4, varm: 150, kant: 2.2 }`. Har leken din egen verden, sjekk at det ikke blir for lyst: snø og hvitt skal ikke brenne ut.
+
+- Stemning og lysshow: trommevirvelen (mens `spenn` går) blir mørk med to søkelys av seg selv, og ved avsløringen kommer farger, blitz og et lysshow på 3,6 s. Kaller leken din `k.stemning(...)` eller `k.lyskaster(...)`, tar du over selv. `k.lysshow(sek, fart)` starter showet når du vil, `k.blink(farge, styrke)` gir ett glimt (høyst to i sekundet). De to første kasterne kaster ekte lys på det de peker på.
 
 ## Satse, stjele og vinne (nytt)
 

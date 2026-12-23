@@ -4,6 +4,8 @@ import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { mat, lys } from './stoff.js';
+export { mat, lys };
 
 export const deler = {};
 const stjerneForm = (() => { const s = new T.Shape(); for (let i = 0; i < 10; i++) { const a = Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? .5 : 1; s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); } s.closePath(); return s; })();
@@ -27,16 +29,6 @@ export function del(geo, hex, p = [0, 0, 0], s = 1, r = [0, 0, 0], glod = 1) {
   return g;
 }
 export const smelt = deler => { const g = mergeGeometries(deler); deler.forEach(d => d.dispose()); return g; };
-// Kantlys gir leketøysglans, og alfakanalen gir selvlysende deler.
-export function lys(m, kant = .5) {
-  m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-    #ifdef USE_COLOR_ALPHA
-    totalEmissiveRadiance += vColor.rgb * (1. - vColor.a) * 3.6; diffuseColor.a = 1.;
-    #endif
-    totalEmissiveRadiance += diffuseColor.rgb * vec3(.75, .85, 1.25) * pow(clamp(1. - dot(normal, normalize(vViewPosition)), 0., 1.), 3.) * ${kant.toFixed(2)};`); };
-  return m;
-}
-export const mat = lys(new T.MeshStandardMaterial({ vertexColors: true, roughness: .55, metalness: 0 }));
 export class Skikkelse {
   constructor(i, { mik = false } = {}) {
     const m = n => { const x = new T.Mesh(deler[n], mat); x.castShadow = x.receiveShadow = true; return x; };
