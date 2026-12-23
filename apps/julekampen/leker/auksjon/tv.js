@@ -3,7 +3,7 @@ import { nb, ROP } from './server.js';
 const rad = (...d) => `<div class="auksjon-rad">${d.join('')}</div>`, PAPIR = ['#18a565', '#e23a55', '#8a45e0'];
 const klubbe = (l, hardt) => { l.stoy({ l: .12, f: 1400, til: 200, v: hardt ? .7 : .4, type: 'lowpass' }); l.glid(hardt ? 50 : 55, 34, { l: .16, v: hardt ? .5 : .3, type: 'sine' }); };
 export default {
-  musikk: 'tenk',
+  musikk: 'kasino',
   spor: S => ({ topp: rad(`<h2 id="aord">${S.spor.lek.stor ? 'Den store pakka! Gull eller kull?' : 'Hva skjuler seg i pakka?'}</h2>`, `<div class="pille" id="amed">Verdt fra <b>${nb(S.spor.lek.lav)}</b> til <b>${nb(S.spor.lek.hoy)}</b></div>`) }),
   forhand: S => { const v = S.spillere.find(p => p.pid === S.fasit.vinner); return { topp: rad(`<h2>${v ? 'Gull eller kull …?' : 'Hva gikk dere glipp av …?'}</h2>`) }; },
   ramme(m, S, hj) {

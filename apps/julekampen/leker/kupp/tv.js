@@ -17,7 +17,7 @@ function lyder(lyd, hj, a, d) { // d: sekunder fra start til pengene skifter hen
   if (a.t === 'slutt') { lyd.virvel(d); hj.om(d + .1, () => a.ny === a.gml ? lyd.mal() : lyd.seier()); }
 }
 export default {
-  musikk: 'tenk',
+  musikk: 'kupp',
   spor: () => ({ topp: '<h2 id="ktopp">Hvem vil du stjele fra? Velg i smug på mobilen</h2>', ned: '<div class="pille" id="kned"><span></span><i class="bar"></i></div>' }),
   ramme(m, S, hj) {
     const { lyd, minne } = hj, topp = hj.q('#ktopp'), ned = hj.q('#kned'); if (!topp) return; const si = (t, k = '') => { if (minne.si === t) return; minne.si = t; topp.innerHTML = t; topp.className = k; void topp.offsetWidth; topp.classList.add('nytt'); };

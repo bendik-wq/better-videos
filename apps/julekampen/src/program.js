@@ -1,11 +1,12 @@
 // Setter sammen programmet for kvelden. Faste poster (quiz, finale) holdes sammen av leker som trekkes tilfeldig, så ingen to show er like.
-// Julekuppet (stjeling) kommer jevnlig og alltid rett før slutten, så ledelsen aldri er trygg. Premiene deles ut før siste spørsmål.
-const FART = ['isflak', 'hinder', 'regn', 'tikk', 'lys', 'slede'], TREFF = ['taarn', 'kanon', 'bjeller', 'tau'], HODE = ['husk', 'finn', 'tegn', 'bloff', 'naermest'], SOSIAL = ['rampe', 'auksjon', 'snoball', 'lykke'];
+// Tyveri og sats kommer jevnlig, og Julekuppet alltid rett før slutten, så ledelsen aldri er trygg. Premiene deles ut før siste spørsmål.
+const FART = ['isflak', 'hinder', 'regn', 'tikk', 'lys', 'slede'], TREFF = ['taarn', 'kanon', 'bjeller', 'tau'], HODE = ['husk', 'finn', 'tegn', 'bloff', 'naermest'], SOSIAL = ['rampe', 'snoball', 'hvem', 'flertall'];
+const STJEL = ['tyver', 'pakke', 'delstjel', 'duell'], SATS = ['rakett', 'hjul', 'bank', 'rein', 'auksjon', 'lykke']; // poengene skifter eier
 const VET = ['kart', 'delen', 'bilde', 'tema', 'laat'], KUPP = ['kupp', 1], SLUTT = [KUPP, ['premier', 1], ['finale', 1]];
 export const PROGRAM = {
-  kort: [VET, FART, KUPP, ['flertall', 2], TREFF, VET, ...SLUTT],
-  full: [['quiz', 3], VET, FART, KUPP, VET, TREFF, HODE, KUPP, ['flertall', 2], VET, SOSIAL, KUPP, FART, ['sant', 3], VET, TREFF, ...SLUTT],
-  maraton: [['quiz', 3], VET, FART, KUPP, HODE, SOSIAL, VET, TREFF, ['flertall', 2], FART, KUPP, VET, HODE, TREFF, SOSIAL, ['sant', 4], FART, KUPP, VET, HODE, TREFF, FART, VET, SOSIAL, KUPP, HODE, ['quiz', 3], TREFF, FART, ...SLUTT],
+  kort: [VET, FART, STJEL, VET, SATS, ...SLUTT],
+  full: [['quiz', 3], FART, STJEL, VET, SATS, HODE, KUPP, TREFF, VET, STJEL, SOSIAL, SATS, FART, VET, ...SLUTT],
+  maraton: [['quiz', 3], FART, STJEL, VET, SATS, HODE, KUPP, TREFF, VET, SOSIAL, STJEL, ['sant', 3], SATS, FART, VET, KUPP, HODE, TREFF, STJEL, VET, SATS, FART, ['quiz', 3], SOSIAL, TREFF, SATS, ...SLUTT],
 };
 // Slik er lekene sortert i menyen på TV-en.
 export const GRUPPER = [['Kunnskap', ['quiz', 'sant', 'naermest', 'egne', ...VET]], ['Fart og treff', [...FART, ...TREFF]], ['Hode og luring', ['husk', 'finn', 'tegn', 'bloff', 'rampe', 'flertall', 'hvem', 'snoball']], ['Stjel', ['kupp', 'tyver', 'pakke', 'delstjel', 'duell', 'premier']], ['Sats', ['rakett', 'hjul', 'bank', 'rein', 'auksjon', 'lykke', 'finale']]];

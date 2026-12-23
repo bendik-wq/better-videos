@@ -6,7 +6,7 @@ const utfall = r => `<span>${TING.gave}${r.g}</span><span>${TING.kake}${r.t}</sp
 const logg = (l, hj, S) => `<div class="logg">${l.map((r, i) => `<div class="${r.k ? 'kull' : ''}"><span>${NR[i]} lass${i ? '' : ': alle var med'}</span>${i && r.m ? `<div class="figs ${r.m.length > 7 ? 'mange' : ''}" style="max-width:${r.m.length > 7 ? Math.ceil(r.m.length / 2) * 1.75 : 17}rem">${hj.fs(r.m).filter(Boolean).map(p => hj.figur(p.fig)).join('')}</div>` : ''}<div class="ut">${utfall(r)}</div></div>`).join('')}</div>`;
 
 export default {
-  musikk: 'tenk',
+  musikk: 'kupp',
   spor: S => ({ topp: '<h2 id="rtopp">Se rollen din i hemmelighet på mobilen</h2>', ned: '<div class="rad2" id="rned"></div>' }),
   ramme(m, S, hj) {
     const { lyd, minne } = hj, topp = hj.q('#rtopp'), ned = hj.q('#rned'), N = S.spor.lek.n; if (!topp) return;
