@@ -2,6 +2,7 @@ import { esc, tall, figur, form, formSvg, strikk, kobleTil, spenn, kastTid, apni
 import * as LYD from '/lyd.js';
 import { lagTriks } from '/tvtriks.js';
 import { lagRegi } from '/tvlyd.js';
+import { lagGraf } from '/graf.js';
 import LEK from '/leker-tv.js';
 import { hent, titler, apne } from '/egne.js';
 import { lagSending, lagHoyttaler, erSendt, lyttSomTv } from '/send.js';
@@ -196,7 +197,7 @@ function oppdater() {
   if (fase === 'lobby') { if (skifte) { lobby(); regi.fase(S); } return gjeng(); }
   if (fase === 'vedd') { triks.tavle(app, skifte); }
   if (!skifte) return;
-  ryddVent(); $('#stas').replaceChildren(); lysS = ''; document.body.classList.remove('stopp'); for (const n of ['gull', 'ran']) document.body.classList.toggle(n, !!S[n] && ['spor', 'fasit'].includes(fase));
+  graf?.stopp(); graf = null; ryddVent(); $('#stas').replaceChildren(); lysS = ''; document.body.classList.remove('stopp'); for (const n of ['gull', 'ran']) document.body.classList.toggle(n, !!S[n] && ['spor', 'fasit'].includes(fase));
   if (S.runde === 1 && fase === 'intro') { forRang = null; rekker = {}; }
   if (skifte && fase === 'spor') { lekSist = null; lekMinne = {}; }
   sisteTikk = 0; const stilt = fase === 'stilling' ? drama([...S.spillere].sort((a, b) => b.poeng - a.poeng)) : null; regi.fase(S, stilt?.slag);
@@ -230,8 +231,14 @@ function oppdater() {
     const s = [...S.spillere].sort((a, b) => b.poeng - a.poeng), plass = p => 1 + s.findIndex(x => x.poeng === p.poeng);
     const t = (i, b, h) => s[i] ? `<div style="--b:${b}rem;--h:${h}rem">${figur(s[i].fig)}${esc(s[i].navn)}<div class="trinn">${plass(s[i])}<small>${tall(s[i].poeng)}</small></div></div>` : '';
     app.innerHTML = `<div class="sporsmal" style="gap:1.2rem"><h2>${s[0] ? `${esc(s.filter(p => p.poeng === s[0].poeng).map(p => p.navn).join(' og '))} vinner Julekampen!` : 'God jul!'}</h2><div class="pall">${t(1, 7, 8)}${t(0, 9.5, 11)}${t(2, 6, 6)}</div><p class="resten">${s.slice(3, 12).map(p => `${plass(p)}. ${esc(p.navn)} (${tall(p.poeng)})`).join(' &nbsp; ')}</p><div class="start" style="justify-content:center"><button class="knapp" id="igjen">Spill igjen med nye spørsmål</button></div></div>${matchMedia('(prefers-reduced-motion:reduce)').matches ? '' : Array.from({ length: 40 }, (_, i) => `<i class="sno" style="left:${i * 2.5}vw;animation-duration:${4 + i * 7 % 5}s;animation-delay:-${i * 13 % 9}s"></i>`).join('')}`;
-    $('#igjen').onclick = startShow;
+    $('#igjen').onclick = startShow; if (S.historie?.logg.length > 3 && S.spillere.length > 1) om(valg3d.has('frys') ? 0 : 9.5, visHistorie);
   }
+}
+// Etter seierspallen: hele kvelden som et linjekappløp ved siden av pallen.
+let graf = null;
+function visHistorie() {
+  const e = document.createElement('section'); e.id = 'historie'; app.append(e); app.firstElementChild.classList.add('medgraf'); verden?.skyv(6.1); lyd.svisj?.();
+  graf = lagGraf(e, S, { rolig: stilleVipe, vedSkifte: i => lyd.stas(i % 8) });
 }
 // Åpningen: logoen smeller inn, og alle som er med, presenteres én etter én.
 function apning() {

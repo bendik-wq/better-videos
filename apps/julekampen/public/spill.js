@@ -110,8 +110,14 @@ function tegnSkjerm() {
     else resultat();
   } else {
     const plass = 1 + S.spillere.filter(p => p.poeng > jeg.poeng).length;
-    app.innerHTML = midt(`<div class="stor">${figur(jeg.fig)}</div><h2>${fase === 'slutt' ? (plass === 1 ? 'Du vant Julekampen!' : `Du endte på ${plass}. plass`) : `Du ligger på ${plass}. plass`}</h2><div class="poeng">${tall(jeg.poeng)}</div>${fase === 'slutt' ? '<p>God jul! Verten kan starte en ny runde.</p>' : meg.foran ? `<p>${tall(meg.foran.diff)} poeng opp til ${esc(meg.foran.navn)}.</p>` : '<p>Alle jakter på deg nå!</p>'}`) + (fase === 'stilling' ? haand.html(S) : '');
+    app.innerHTML = midt(`<div class="stor">${figur(jeg.fig)}</div><h2>${fase === 'slutt' ? (plass === 1 ? 'Du vant Julekampen!' : `Du endte på ${plass}. plass`) : `Du ligger på ${plass}. plass`}</h2><div class="poeng">${tall(jeg.poeng)}</div>${fase === 'slutt' ? kvelden(meg) + '<p>God jul! Verten kan starte en ny runde.</p>' : meg.foran ? `<p>${tall(meg.foran.diff)} poeng opp til ${esc(meg.foran.navn)}.</p>` : '<p>Alle jakter på deg nå!</p>'}`) + (fase === 'stilling' ? haand.html(S) : '');
   }
+}
+// Når showet er slutt: prisen du fikk, og kvelden din i fire tall.
+const PRISER = { tyv: 'Du er kveldens tyv!', uflaks: 'Du hadde kveldens uflaks!', bok: 'Du er kveldens bokorm!', lyn: 'Du er kveldens lyn!' };
+function kvelden({ stat, pris }) {
+  if (!stat) return ''; const l = [['stjålet', stat.stj], ['mistet', stat.tapt], ['riktige svar', stat.rett], [stat.rask === 1 ? 'gang raskest' : 'ganger raskest', stat.rask]];
+  return `${pris ? `<p class="prisen">${PRISER[pris.k]}</p>` : ''}<div class="kvelden">${l.map(([n, v]) => `<div><b>${tall(v || 0)}</b><span>${n}</span></div>`).join('')}</div>`;
 }
 // Resultatet på mobilen: poengene teller opp, bonusene spretter fram én og én, og mobilen rister i takt.
 function resultat() {

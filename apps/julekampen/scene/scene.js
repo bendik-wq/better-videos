@@ -156,7 +156,7 @@ export function lagScene(vert, { former, fjern, giOpp, kvalitet, firek }) {
 
   // --- Kamera ---
   const kp = V3(0, 9, 34), kl = V3(0, 3, 0); let kfov = 38;
-  const sett3 = (p, l, fov = 38, treg = 2.4) => { bilde = { p: V3(...p), l: V3(...l), fov, treg }; };
+  let skyvX = 0; const sett3 = (p, l, fov = 38, treg = 2.4) => { bilde = { p: V3(p[0] + skyvX, p[1], p[2]), l: V3(l[0] + skyvX, l[1], l[2]), fov, treg }; };
   // Halve bildebredden ved en gitt dybde, så ting kan plasseres etter svarkortene på skjermen.
   const halvB = z => { const d = bilde.p.distanceTo(bilde.l), a = Math.abs(bilde.p.z - z); return a * Math.tan(bilde.fov * Math.PI / 360) * cam.aspect * (d > 0 ? 1 : 1); };
 
@@ -268,7 +268,7 @@ export function lagScene(vert, { former, fjern, giOpp, kvalitet, firek }) {
 
   function sett(ny, tvunget) {
     const f = S; S = ny; synk(S.spillere);
-    const key = [S.fase, S.runde, S.q].join('|'), skifte = key !== nokkel, { fase, type } = S;
+    const key = [S.fase, S.runde, S.q].join('|'), skifte = key !== nokkel, { fase, type } = S; if (skifte) skyvX = 0;
     if (!skifte && !tvunget) return smating();
     trikset = null; const var_ = nokkel; nokkel = key; faseTid = skifte ? 0 : faseTid; if (skifte) { stem = 'vanlig'; stemEgen = kastEgen = false; vis = 0; fokus = null; kastere.forEach(q => { q.til = 0; }); }
     if (!skifte && fase === 'fasit') return; // bare endret vindusstørrelse
@@ -519,5 +519,6 @@ export function lagScene(vert, { former, fjern, giOpp, kvalitet, firek }) {
   r.domElement.addEventListener('click', e => { if (S?.fase !== 'lobby') return; mus.set(e.clientX / B * 2 - 1, 1 - e.clientY / H * 2); stråle.setFromCamera(mus, cam); const t = stråle.intersectObjects(liste().map(a => a.sk.rot))[0]; if (t) fjern(t.object.userData.pid); });
   sett3([0, 5.6, 21], [0, 4.1, 0]); storrelse(); addEventListener('resize', storrelse);
   const sjetonger = (fra, til) => { const a = spillere.get(fra), b = spillere.get(til); if (a && b) mynter(a === b ? V3(a.sk.pos.x, a.sk.pos.y + 5, a.sk.pos.z) : a, b, 9, { hoyde: 2.4 }); };
-  return { triks, triksSlutt, sjetonger, vis: sett, tapp: t => { tapp = t; }, lys: lysNytt, lek: m => { if (lek && S.fase === 'spor') lek.o.ramme?.(m, S); }, start: () => { sist = performance.now(); raf = requestAnimationFrame(lokke); }, stopp, spol: (sek, tegnNaa = true) => { for (let i = 0; i < sek * 60; i++) steg(1 / 60); if (tegnNaa) tegn(); }, maal: film.maal, info: () => ({ ...(medFilm && { oye: film.les() }), kall: r.info.render.calls, trekanter: r.info.render.triangles, niva, bilde: [r.domElement.width, r.domElement.height] }) };
+  const skyv = x => { bilde.p.x += x - skyvX; bilde.l.x += x - skyvX; bilde.treg = 1.6; skyvX = x; }; // flytter hele bildet sidelengs til neste fase, så det blir plass til noe ved siden av
+  return { triks, triksSlutt, sjetonger, skyv, vis: sett, tapp: t => { tapp = t; }, lys: lysNytt, lek: m => { if (lek && S.fase === 'spor') lek.o.ramme?.(m, S); }, start: () => { sist = performance.now(); raf = requestAnimationFrame(lokke); }, stopp, spol: (sek, tegnNaa = true) => { for (let i = 0; i < sek * 60; i++) steg(1 / 60); if (tegnNaa) tegn(); }, maal: film.maal, info: () => ({ ...(medFilm && { oye: film.les() }), kall: r.info.render.calls, trekanter: r.info.render.triangles, niva, bilde: [r.domElement.width, r.domElement.height] }) };
 }
