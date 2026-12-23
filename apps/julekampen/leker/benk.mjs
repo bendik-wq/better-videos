@@ -54,7 +54,7 @@ async function logikk() {
           rom.motor.tikk();
         }
         const gi = rom.avslutt(); tider.push(t / 1000); ok(rom.ferdig || t >= S.varighet, 'ble aldri ferdig');
-        for (const [p, g] of Object.entries(gi)) { ok(Number.isFinite(g), 'ugyldige poeng'); ok(def.flytter ? Math.abs(g) < 1e5 : g <= 1500 && g >= -1000, `for mange poeng: ${g}`); if (!kaos && nr !== 2) (sumF[rob.flink(+p.slice(1))] ||= []).push(g); }
+        for (const [p, g] of Object.entries(gi)) { ok(Number.isFinite(g), 'ugyldige poeng'); ok(def.flytter ? Math.abs(g) < 1e5 : def.risiko ? g <= 6000 && g >= -S.spillere[p].poeng - Math.abs(g) : g <= 1500 && g >= -1000, `for mange poeng: ${g}`); if (!kaos && nr !== 2) (sumF[rob.flink(+p.slice(1))] ||= []).push(g); }
         const f = JSON.stringify(S.fasit); ok(f.length < 12000, `fasit er ${f.length} tegn`); ok(rom.storst.tv < 9000, `TV-meldingen er ${rom.storst.tv} tegn med ${n} spillere`); ok(rom.storst.mobil < 2500, `mobilmeldingen er ${rom.storst.mobil} tegn`);
         prove.sjekk?.({ rom, S, gi, n, nr, ok, flink: rob.flink });
         if (nr === 0) rapport.push(`${n} spillere: ${(t / 1000).toFixed(1)} s, TV ${rom.storst.tv} tegn, mobil ${rom.storst.mobil}, ${rom.oppdatert} full oppdatering`);

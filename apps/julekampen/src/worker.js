@@ -320,7 +320,7 @@ export class Rom extends DurableObject {
   // Belønninger oppå poengene: gull, rekker, raskest, medvind og overraskelsesgaver.
   belonn(gi, svar, fasit) {
     const S = this.S, type = this.type, sp = S.spillere, ekstra = S.ekstra = {}, legg = (p, t, v, n) => { (ekstra[p] ||= []).push({ t, v, n }); gi[p] += v; };
-    if (LEK[type]?.flytter || (!['quiz', 'sant', 'flertall', 'naermest', 'husk'].includes(type) && !LEK[type])) return;
+    if (LEK[type]?.flytter || LEK[type]?.risiko || (!['quiz', 'sant', 'flertall', 'naermest', 'husk'].includes(type) && !LEK[type])) return;
     const fikk = LEK[type] && Array.isArray(fasit.stemmer) && fasit.rett >= 0 ? new Set(fasit.stemmer[fasit.rett]) : null; // har leken en fasit, er det den som gjelder, ikke poengsummen
     const stjalet = p => (fasit.flytt || []).reduce((s, [, til, n]) => s + (til === p ? n : 0), 0), vinnere = Object.keys(gi).filter(p => sp[p] && (fikk ? fikk.has(p) : gi[p] >= 500)), kunnskap = KUNN(type), rang = Object.keys(sp).sort((a, b) => sp[a].poeng - sp[b].poeng);
     if (S.gull) for (const p of Object.keys(gi)) { const v = gi[p] - stjalet(p); if (v > 0) legg(p, 'gull', v); } // gull dobler svaret, ikke byttet

@@ -54,3 +54,10 @@ form{display:grid;gap:16px}.knapp{font-size:21px;width:100%;min-height:58px}
 
 /* fire svar i lekene */
 .kv{flex:1;display:flex;flex-direction:column;gap:12px;min-height:0}.kv .valgt{outline:5px solid var(--gul);outline-offset:2px}.kv .svar{transition:opacity .3s}.kv .svar.lukket{opacity:.18;pointer-events:none}.kvord{min-height:1.4em;text-align:center;font-weight:800;margin:0}@media(max-height:620px){.kv{gap:8px}.kv .svar{grid-auto-rows:minmax(56px,1fr);gap:8px}}
+/* Sjetonger: likt i alle leker der man satser */
+.innsatsord{font-weight:800;text-align:center;margin:.4rem 0 .6rem}
+.sjetonger{display:flex;justify-content:center;gap:.7rem}
+.sjetong{--f:#1d8a5b;width:min(29vw,7.2rem);aspect-ratio:1;border-radius:50%;color:#fff;display:grid;place-content:center;text-align:center;touch-action:manipulation;transition:transform .15s;box-shadow:0 .4rem 0 #0006;
+  background:radial-gradient(circle,var(--f) 0 57%,#fff 57.5% 61%,transparent 61.5%),repeating-conic-gradient(from -11.25deg,#fff 0 22.5deg,var(--f) 22.5deg 45deg)}
+.sjetong.s1{--f:#2f6fd6}.sjetong.s2{--f:#c4203a}.sjetong b{font:400 1.25rem/1 var(--tittel)}.sjetong span{font-size:.72rem;font-weight:800;opacity:.92}
+.sjetong.valgt{transform:translateY(-.35rem) scale(1.08);box-shadow:0 .75rem 0 #0006,0 0 0 .3rem var(--gul)}.sjetong:disabled:not(.valgt){opacity:.35}

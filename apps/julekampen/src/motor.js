@@ -13,6 +13,8 @@ export class Motor {
       get pids() { const s = S(); return (s.lekMed || []).filter(p => s.spillere[p]); },
       spiller: p => { const x = S().spillere[p]; return x && { navn: x.navn, fig: x.fig, poeng: x.poeng }; },
       paa: p => vert.tilkoblet().has(p),
+      // Hvor mye en spiller får satse: en andel av egne poeng, men alltid minst litt, så også den som ligger sist kan være med. Man taper aldri mer enn man har.
+      tak: (p, andel = .5, { minst = 300, maks = 2000 } = {}) => Math.round(Math.min(maks, Math.max(minst, andel * (S().spillere[p]?.poeng || 0))) / 10) * 10,
       hendelse: h => { if (this.hend.length < 60) this.hend.push(h); },
       til: (p, h) => vert.tilMobil(p, { lekmeg: { h } }),
       svart: p => { if (!S().svar[p]) { S().svar[p] = { v: 1, brukt: Math.round(this.naa()) }; this.nytt = true; } },

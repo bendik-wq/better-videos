@@ -154,6 +154,40 @@ export function lagScene(vert, { former, fjern, giOpp, kvalitet, firek }) {
   // Halve bildebredden ved en gitt dybde, så ting kan plasseres etter svarkortene på skjermen.
   const halvB = z => { const d = bilde.p.distanceTo(bilde.l), a = Math.abs(bilde.p.z - z); return a * Math.tan(bilde.fov * Math.PI / 360) * cam.aspect * (d > 0 ? 1 : 1); };
 
+  // --- Mynter som flyr fra en til en annen, sjetonger og lyskastere: felles rekvisitter for alt som stjeles og satses ---
+  const skive = (r1, h) => new T.CylinderGeometry(r1, r1, h, 40).rotateX(Math.PI / 2), kantring = z => del(new T.TorusGeometry(.375, .05, 8, 40), '#ffdf7a', [0, 0, z]);
+  deler.mynt ||= smelt([del(skive(.42, .11), '#ffc93c'), kantring(.055), kantring(-.055), del(stjerneGeo, '#ffe28a', [0, 0, .05], .21), del(stjerneGeo, '#ffe28a', [0, 0, -.05], .21)]);
+  ['#e8455a', '#2f6fd6', '#1d8a5b', '#8a4bc4', '#1c1430', '#e0a010'].forEach((f, i) => { deler['sjetong' + i] ||= smelt([del(new T.CylinderGeometry(.5, .5, .15, 40), f), ...Array.from({ length: 8 }, (_, j) => del(new T.BoxGeometry(.13, .156, .17), '#fff8ea', [Math.sin(j * Math.PI / 4) * .44, 0, Math.cos(j * Math.PI / 4) * .44], 1, [0, j * Math.PI / 4, 0])), del(new T.CylinderGeometry(.3, .3, .17, 32), '#fff8ea'), del(stjerneGeo, f, [0, .07, 0], .2, [-Math.PI / 2, 0, 0])]); });
+  const MN = 180, myntM = new T.InstancedMesh(deler.mynt, mat, MN), MY = Array.from({ length: MN }, () => null), MO = new T.Object3D(); let myntNr = 0, myntI = false; myntM.castShadow = true; myntM.frustumCulled = false; myntM.visible = false; scene.add(myntM);
+  const sted = x => x.sk ? V3(x.sk.pos.x, x.sk.pos.y + 1.25 * (x.skala ?? 1), x.sk.pos.z + .2) : x;
+  function mynter(fra, til, n = 14, { tid: varer = .85, spre = .8, hoyde: bue = 3, mellom = .045, str = .6 } = {}) {
+    n = Math.min(n, 60); for (let i = 0; i < n; i++) MY[myntNr = (myntNr + 1) % MN] = { fra, til, t0: tid + i * mellom, v: varer * (.9 + Math.random() * .2), d: V3((Math.random() - .5) * spre, (Math.random() - .5) * spre, (Math.random() - .5) * spre), h: bue * (.7 + Math.random() * .6), s: str, r: Math.random() * 6 };
+    return (n - 1) * mellom + varer;
+  }
+  function stegMynter() {
+    let med = false; for (let i = 0; i < MN; i++) {
+      const q = MY[i]; MO.scale.setScalar(0); if (q) { const u = (tid - q.t0) / q.v; med = true; if (u >= 1) { const b = sted(q.til); MY[i] = null; if (q.til.sk) q.til.sk.trykk = Math.max(q.til.sk.trykk || 0, .4); sprut(b, 3, { farger: ['#ffc928', '#fff2c0'], fart: 2.6, opp: 2, liv: .5, str: .16, glod: 2.2 }); }
+        else if (u > 0) { const e = u * u * (3 - 2 * u), a = sted(q.fra), b = sted(q.til); MO.position.lerpVectors(a, b, e).addScaledVector(q.d, Math.sin(u * Math.PI) + (1 - u) * .5); MO.position.y += Math.sin(u * Math.PI) * q.h; MO.rotation.set(tid * 7 + q.r, tid * 9 + q.r, 0); MO.scale.setScalar(q.s * Math.min(1, u * 8)); } }
+      MO.updateMatrix(); myntM.setMatrixAt(i, MO.matrix); }
+    if (med || myntI) myntM.instanceMatrix.needsUpdate = true; myntM.visible = myntI = med;
+  }
+  // Fire lyskastere fra riggen. Kjegla er synlig i lufta, og det faller en lyssirkel på gulvet.
+  const kastere = [[-10, 16, 9], [10, 16, 9], [-8, 17, -7], [8, 17, -7]].map(p => {
+    const u = { a: { value: 0 }, f: { value: new T.Color('#fff2cf') } }, o = { transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, uniforms: u, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}' };
+    const kjegle = new T.Mesh(new T.CylinderGeometry(1, .06, 1, 40, 1, true).translate(0, .5, 0), new T.ShaderMaterial({ ...o, fragmentShader: ut('varying vec2 u;uniform float a;uniform vec3 f;void main(){gl_FragColor=vec4(f*a*(.05+.34*pow(1.-u.y,1.5)),1.);}') })), flekk = new T.Mesh(new T.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), new T.ShaderMaterial({ ...o, fragmentShader: ut('varying vec2 u;uniform float a;uniform vec3 f;void main(){float d=length(u-.5)*2.;gl_FragColor=vec4(f*a*.55*smoothstep(1.,.72,d),1.);}') }));
+    const g = new T.Group(); g.add(kjegle, flekk); g.visible = false; g.traverse(x => { x.frustumCulled = false; x.layers.set(1); }); scene.add(g); return { p: V3(...p), g, kjegle, flekk, u, mal: null, styrke: 0, til: 0, bredde: 1.5, x: V3(0, 0, 0) };
+  });
+  const YOPP = V3(0, 1, 0), KR = V3(0, 0, 0);
+  function lyskaster(i, mal, { farge = '#fff2cf', styrke = 1, bredde = 1.5, fra } = {}) { const q = kastere[i % 4]; if (!mal) { q.til = 0; return; } if (q.styrke < .02) q.x.copy(mal.sk ? mal.sk.pos : mal); q.mal = mal; q.til = styrke; q.bredde = bredde; q.fra = fra ? V3(...fra) : null; q.u.f.value.set(farge); }
+  function stegKastere(dt) {
+    for (const q of kastere) {
+      q.styrke += (q.til - q.styrke) * Math.min(1, dt * 7); q.g.visible = q.styrke > .01; if (!q.g.visible || !q.mal) continue; const m = q.mal.sk ? q.mal.sk.pos : q.mal; q.x.lerp(m, Math.min(1, dt * 6));
+      const topp = q.fra || KR.copy(q.p).add(V3(kl.x, 0, kl.z)), d = q.x.clone().sub(topp), L = d.length(); q.kjegle.position.copy(topp); q.kjegle.scale.set(q.bredde, L, q.bredde); q.kjegle.quaternion.setFromUnitVectors(YOPP, d.divideScalar(L)); q.flekk.position.set(q.x.x, (q.mal.sk ? q.x.y : q.x.y) + .05, q.x.z); q.flekk.scale.setScalar(q.bredde * 1.15); q.u.a.value = q.styrke;
+    }
+  }
+  // Stemningen i lyset. Settes av lekene eller regissøren og faller tilbake til vanlig ved neste fase.
+  const STEMNING = { vanlig: [1, 1, 1, 1], spenn: [.34, .3, .34, .45], fest: [1.05, .9, 1.1, 1.35], ran: [.4, .3, .4, 1, '#ff2a1a'], gull: [.75, .7, .9, 1.35, '#ffb52e'], morke: [.14, .3, .08, .2], rom: [.5, .8, .9, .3, '#8aa4ff'] }, stemF = [1, 1, 1, 1]; let stem = 'vanlig', fokus = null;
+
   // --- Lekene i leker/<id>/scene.js får dette verktøyskrinet ---
   let lek = null;
   const K = { T, V3, klem, sprett, mat, del, smelt, deler, ut, hoyde, LOYPE, MAL, BAL, rolig, FARGER, nb, stjerneGeo, skaler: V.skala, vannTid: V.tid,
@@ -161,7 +195,9 @@ export function lagScene(vert, { former, fjern, giOpp, kvalitet, firek }) {
     get tid() { return tid; }, get faseTid() { return faseTid; }, get kvalitet() { return niva; }, get S() { return S; }, spenn: () => spenn(S), avslort: () => avslort,
     spillere, liste: () => liste(), rekker: (a, o) => rekker(a, o), modus: (m, f) => modus(m, f), sprut, konfetti: (p, n = 130) => sprut(p, n, { opp: 11, fart: 6, liv: 3, tyngde: 8, str: .24 }),
     rist: x => { ryst = Math.max(ryst, x); }, slag: x => { slag = Math.max(slag, x); }, fest: x => { fest = x; }, tittel: (t, o) => tittel(t, o), skrift: t => skrift(t), stegSkrift, skilt: (l, g) => { const s = skilt(l, g); s.layers.set(1); return s; },
-    mot: (a, b, dt, fart = 8) => a + (b - a) * (1 - Math.exp(-dt * fart)) };
+    mot: (a, b, dt, fart = 8) => a + (b - a) * (1 - Math.exp(-dt * fart)),
+    mynter, lyskaster, stemning: n => { stem = STEMNING[n] ? n : 'vanlig'; }, fokus: (p, o = {}) => { fokus = p === false ? false : p == null ? null : { p, ...o }; },
+    figur: (nr, o) => { const f = new Skikkelse(nr, o); K.gruppe.add(f.rot); return f; } };
   function ryddLek() {
     if (!lek) return; lek.o.rydd?.(); scene.remove(lek.gruppe); const delt = new Set(Object.values(deler));
     lek.gruppe.traverse(x => { if (x.geometry && !delt.has(x.geometry) && !x.isSprite) x.geometry.dispose(); for (const m of [x.material].flat()) if (m && m !== mat) { m.map?.dispose(); m.dispose(); } }); lek = null;
@@ -188,7 +224,7 @@ export function lagScene(vert, { former, fjern, giOpp, kvalitet, firek }) {
     const f = S; S = ny; synk(S.spillere);
     const key = [S.fase, S.runde, S.q].join('|'), skifte = key !== nokkel, { fase, type } = S;
     if (!skifte && !tvunget) return smating();
-    const var_ = nokkel; nokkel = key; faseTid = skifte ? 0 : faseTid;
+    const var_ = nokkel; nokkel = key; faseTid = skifte ? 0 : faseTid; if (skifte) { stem = 'vanlig'; fokus = null; kastere.forEach(q => { q.til = 0; }); }
     if (!skifte && fase === 'fasit') return; // bare endret vindusstørrelse
     const erLek = !!LEK[type] && ['spor', 'fasit'].includes(fase); if (lek && (!erLek || lek.nr !== [type, S.runde, S.q].join('|'))) ryddLek();
     tom(); const L = liste(), vent = fase === 'fasit' ? spenn(S) : 0; fest = 0; avslort = !vent;
@@ -368,8 +404,9 @@ export function lagScene(vert, { former, fjern, giOpp, kvalitet, firek }) {
     skrifter.forEach(g => { stegSkrift(g); const f = g.userData.fast; if (f) { const z = 9, h = Math.tan(cam.fov * Math.PI / 360) * z, b = h * cam.aspect, k = Math.min(b * 2 * f[2] / g.userData.w, h * .34); g.scale.setScalar(k); g.position.set((-.86 + f[2]) * b, f[1] * h - k * .2, -z); g.rotation.set(.06, .1 + Math.sin(tid * .5) * .05, 0); } if (g.userData.snurr) g.rotation.y = Math.sin(tid * .9) * .6; });
     til.set(kl.x, 0, kl.z); mane.position.set(kl.x - 16, 34, kl.z + 22); mane.target.position.copy(til); front.position.set(kl.x + 9, 9, kl.z + 24); front.target.position.copy(til);
     const vedBal = Math.abs(kl.x - BAL.x) < 20; varm.position.set(vedBal ? BAL.x : kl.x, vedBal ? 2.6 : 9, vedBal ? BAL.z : kl.z + 1); varm.intensity = vedBal ? 70 + Math.sin(tid * 11) * 10 + Math.sin(tid * 17) * 7 : 330; varm.color.set(vedBal ? '#ff8a30' : '#ffbe72'); front.intensity = vedBal ? .2 : iLoype ? 1.3 : 1.05; himmellys.intensity = vedBal ? .42 : .62; mane.intensity = vedBal ? .6 : 1.05; if (S.gull) varm.color.set('#ffc23a'); if (kull.rot.visible || (lysSpill && lysS === 'snudd' && S.fase === 'spor')) { varm.color.set('#ff2a1a'); varm.intensity = 260; front.intensity = .7; }
-    if (lek?.o.lys) { const l = lek.o.lys; for (const [n, o] of Object.entries({ himmel: himmellys, mane, front, varm })) if (l[n] != null) o.intensity = l[n]; if (l.varmFarge) varm.color.set(l.varmFarge); if (l.varmPos) varm.position.set(...l.varmPos); }
-    stegP(dt);
+    { const m = STEMNING[stem], u = Math.min(1, dt * 3.5); [himmellys, mane, front, varm].forEach((o, i) => { stemF[i] += (m[i] - stemF[i]) * u; if (!lek?.o.lys || i > 3) o.intensity *= stemF[i]; }); if (m[4]) varm.color.set(m[4]); }
+    if (lek?.o.lys) { const l = lek.o.lys; for (const [n, o] of Object.entries({ himmel: himmellys, mane, front, varm })) if (l[n] != null) o.intensity = l[n]; [himmellys, mane, front, varm].forEach((o, i) => { o.intensity *= stemF[i]; }); if (l.varmFarge) varm.color.set(l.varmFarge); if (l.varmPos) varm.position.set(...l.varmPos); }
+    stegMynter(); stegKastere(dt); stegP(dt);
   }
   r.info.autoReset = false;
   const tegn = () => { r.info.reset(); comp ? comp.render() : r.render(scene, cam); };
