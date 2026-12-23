@@ -4,7 +4,7 @@ import { Font } from 'three/addons/loaders/FontLoader.js';
 import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
 import fontData from '../.gen/font.json';
 import { Skikkelse, del, deler, hent, smelt, stjerneGeo } from './figurer.js';
-import { spenn, kastTid } from '/delt.js';
+import { spenn, kastTid, apningTid } from '/delt.js';
 import { lagFilm } from './film.js';
 import { lagOmgivelser, lys, mat } from './stoff.js';
 import { lagVerden, ut, LOYPE, BAL, MAL, hoyde } from './verden.js';
@@ -272,7 +272,7 @@ export function lagScene(vert, { former, fjern, giOpp, kvalitet, firek }) {
     if (!skifte && fase === 'fasit') return; // bare endret vindusstørrelse
     const erLek = !!LEK[type] && ['spor', 'fasit'].includes(fase); if (lek && (!erLek || lek.nr !== [type, S.runde, S.q].join('|'))) ryddLek();
     tom(); const L = liste(), vent = fase === 'fasit' ? spenn(S) : 0; fest = 0; avslort = !vent;
-    L.forEach(a => { a.sk.fart = 7; a.loft = 0; a.etter = null; if (!erLek) a.visSkilt = fase !== 'vedd' || L.length > 9; });
+    L.forEach(a => { a.sk.fart = 7; a.loft = 0; a.etter = null; if (!erLek) { a.visSkilt = fase !== 'vedd' || L.length > 9; a.sk.rot.visible = true; } }); pall.apning = null;
     const medGaver = (S.spor?.valg && ['quiz', 'sant', 'flertall', 'finale'].includes(type)) || (type === 'husk' && ['spor', 'fasit'].includes(fase));
     gaver.forEach(g => { if (!medGaver || fase === 'spor') { g.apen = -1; g.feil = false; } g.vis = false; });
     kjempe.vil = type === 'finale' && fase !== 'slutt'; verdt.vil = false; if (kjempe.vil) kjempe.rot.visible = true;
@@ -281,6 +281,9 @@ export function lagScene(vert, { former, fjern, giOpp, kvalitet, firek }) {
     if (fase === 'lobby') {
       sett3([0, 5.6, 21], [0, 4.1, 0], 38, 1.6); modus('dans');
       const s = skrift('Julekampen', .3); s.userData.fast = [-.36, .7, .56]; s.traverse(o => o.layers.set(1)); cam.add(s); skrifter.push(s);
+    } else if (fase === 'apning') { // kameraet stuper ned fra stjernene, logoen smeller inn, og spillerne faller ned på scenen i tur og orden
+      sett3([0, 4.1, 17], [0, 2.7, 0], 40, 1.4); rekker(L, { z: .6, bredde: 14 }); modus('dans'); const n = L.length; pall.apning = L.map((a, i) => { const t = apningTid(i, n); if (faseTid < t && skifte) { a.sk.rot.visible = a.visSkilt = false; } return { a, t, ferdig: false }; });
+      pall.apning.slutt = apningTid(n - 1, n) + .95; tittel('Julekampen', { z: -3.2, y: 5.1, maksB: halvB(-3.2) * 1.6, maksH: 3.2, start: 2.4 }); stem = 'spenn'; stemEgen = true; kastEgen = true; if (skifte) { kp.copy(APN[0][1]); kl.copy(APN[0][2]); kfov = 52; fokusNy = true; }
     } else if (fase === 'intro') {
       sett3([0, 4.6, 19], [0, 4.4, 0], 40, 1.5); if (skifte) { kp.set(-9, 9.5, 27); kl.set(1, 6.5, -4); kfov = 46; fokusNy = true; } modus('dans'); verdt.vil = true; verdt.mal.set(halvB(1.5) * -.66, 0, 1.2); verdt.vend = .4;
       rekker(L, { z: 1.4, bredde: 13, x: 1.4 });
@@ -380,6 +383,15 @@ export function lagScene(vert, { former, fjern, giOpp, kvalitet, firek }) {
   const snoMat = new T.MeshStandardMaterial({ color: '#ffffff', roughness: .9 });
 
   // --- Bildet for bilde ---
+  // Kameraturen i åpningen: [sekund, sted, blikk]
+  const APN = [[0, V3(-26, 54, 74), V3(6, 40, -60)], [1.5, V3(-20, 30, 48), V3(0, 12, -14)], [2.9, V3(-7, 8.5, 28), V3(0, 5.2, -2)], [4.4, V3(0, 4.1, 17), V3(0, 2.7, 0)]], myk = u => u * u * (3 - 2 * u);
+  function stegApning() {
+    const P = pall.apning; if (!P || S.fase !== 'apning') return;
+    if (faseTid < 4.4) { let i = 0; while (i < APN.length - 2 && faseTid > APN[i + 1][0]) i++; const [a, b] = [APN[i], APN[i + 1]], p = APN[Math.max(0, i - 1)], n = APN[Math.min(APN.length - 1, i + 2)], u = klem((faseTid - a[0]) / (b[0] - a[0])), kr = (k, x) => { const [A, B, C, D] = [p[k][x], a[k][x], b[k][x], n[k][x]]; return .5 * (2 * B + (C - A) * u + (2 * A - 5 * B + 4 * C - D) * u * u + (3 * B - A - 3 * C + D) * u ** 3); }; kp.set(kr(1, 'x'), kr(1, 'y'), kr(1, 'z')); kl.set(kr(2, 'x'), kr(2, 'y'), kr(2, 'z')); kfov = 52 - 12 * myk(klem(faseTid / 4.4)); }
+    if (!P.logo && faseTid > 2.9) { P.logo = true; slag = 1; ryst = Math.max(ryst, .8); blink('#fff2d0', .5); sprut(V3(0, 6, -3), 200, { opp: 7, fart: 10, liv: 2.6, glod: 1.8 }); }
+    for (const q of P) if (!q.ferdig && faseTid >= q.t) { q.ferdig = true; const { a } = q; a.sk.rot.visible = a.visSkilt = true; a.sk.pos.copy(a.sk.mal); a.sk.fall = 7; a.sk.modus = 'jubel'; slag = Math.max(slag, .7); lyskaster(P.indexOf(q) % 2, a, { farge: '#fff2cf', bredde: 1.7 }); sprut(V3(a.sk.mal.x, .4, a.sk.mal.z), 40, { farger: ['#ffffff', '#dfeaff', '#ffd97a'], fart: 5, opp: 4, liv: 1.1, glod: 1.4 }); }
+    if (!P.ferdig && faseTid >= P.slutt) { P.ferdig = true; stem = 'fest'; kastEgen = false; vis = 9; visFart = 1.2; neste.konfetti = faseTid; blink('#fff2d0', .4); for (const a of spillere.values()) { a.sk.modus = 'jubel'; a.sk.hoppOpp(6 + Math.random() * 2); } }
+  }
   const til = V3(0, 0, 0), k_rolig = () => ['lys', 'slede'].includes(S.type); let skudd = 0, royk = 0;
   // Trommevirvelen: mørkt i salen mens to søkelys leter over spillerne.
   function stegVirvel() {
@@ -450,6 +462,7 @@ export function lagScene(vert, { former, fjern, giOpp, kvalitet, firek }) {
     if (neste.fyr && (skudd -= dt) < 0) { skudd = .55 + Math.random() * .5; const f = [['#ff4458', '#ffd0d5'], ['#ffc928', '#fff2c0'], ['#4aa3ff', '#d5e8ff'], ['#3fe08c', '#d8ffe9'], ['#ff7ad9', '#ffe0f6']][Math.floor(Math.random() * 5)]; sprut(V3((Math.random() - .5) * 46, 15 + Math.random() * 9, -34), 110, { farger: f, fart: 13, opp: 1, liv: 1.9, tyngde: 3.5, str: .55, glod: 2.4, spre: 0, brems: .965 }); }
     if ((royk -= dt) < 0) { royk = .22; const p = V.piper[Math.floor(Math.random() * V.piper.length)]; if (p.distanceTo(kp) < 90) sprut(p, 1, { farger: ['#aeb8dd'], fart: .3, opp: 1.1, liv: 4.5, tyngde: -.15, str: 1.7, glod: .5, spre: .2 }); if (kp.distanceTo(BAL) < 40) sprut(V3(BAL.x, 1.6, BAL.z), 5, { farger: ['#ffb02e', '#ff6a1e'], fart: 1.1, opp: 3.2, liv: 1.8, tyngde: -.6, str: .1, glod: 2.6, spre: .9 }); }
 
+    stegApning();
     // Kamera og lys
     const s = 1 - Math.exp(-dt * (bilde?.treg || 2)), dr = rolig ? 0 : 1; if (bilde) { kp.lerp(bilde.p, s); kl.lerp(bilde.l, s); kfov += (bilde.fov - kfov) * s; }
     ryst = Math.max(0, ryst - dt * 1.9); slag = Math.max(0, slag - dt * 1.6); const rx = dr * ryst * ryst * .32;

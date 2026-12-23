@@ -64,3 +64,4 @@ form{display:grid;gap:16px}.knapp{font-size:21px;width:100%;min-height:58px}
 .sjetong.valgt{transform:translateY(-.35rem) scale(1.08);box-shadow:0 .75rem 0 #0006,0 0 0 .3rem var(--gul)}.sjetong:disabled:not(.valgt){opacity:.35}
 /* Skiltet som presenterer runden */
 .skiltet{position:relative;width:100%;padding:26px 18px 20px;border:3px solid transparent;border-radius:24px;background:var(--plate) padding-box,var(--gull) border-box;box-shadow:0 14px 30px #0006,inset 0 2px 0 #ffffff33;display:grid;gap:8px}.skiltet::before{content:"";position:absolute;left:50%;top:-23px;width:88px;height:44px;translate:-50%;background:var(--pynt) center/contain no-repeat;filter:drop-shadow(0 3px 5px #0008)}.skiltet h2{color:var(--gul);font-size:clamp(28px,8.4vw,38px);text-shadow:0 3px 0 #7a3a00}.skiltet h3{opacity:.85;font-size:17px}
+.roper{animation:roper .7s cubic-bezier(.2,1.8,.4,1)}@keyframes roper{0%{transform:scale(.6) rotate(-12deg)}100%{transform:none}}

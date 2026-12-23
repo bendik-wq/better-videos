@@ -52,6 +52,9 @@ export function strikk(bunn, x, o, m = 12) {
   return `${bunn} url("data:image/svg+xml,${encodeURIComponent(svg)}") center/auto 100% repeat-x`;
 }
 
+// Åpningen av showet: når spiller nummer i av n presenteres, i sekunder fra start. Samme klokke på TV-en, i 3D og på mobilen.
+export const APNING = 12, apningTid = (i, n) => 4.8 + i * Math.min(.8, 4.4 / n);
+
 export function kobleTil(sti, ved) {
   let ws, ferdig = false, vent = 500, sist = 0;
   const adr = `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}${sti}`;

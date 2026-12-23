@@ -13,7 +13,7 @@ const KUNN = t => ['quiz', 'sant'].includes(t) || !!LEK[t]?.kunnskap; // spørsm
 const BOKSTAVER = 'BDFGHJKLMNPRSTVX';
 const MAKS_SPILLERE = 40;
 const RYDD_ETTER = 12 * 3600e3;
-const PAUSE_ETTER = { intro: 8, vedd: 20, innsats: 20, stem: 35, stilling: 12 };
+const PAUSE_ETTER = { apning: 12, intro: 8, vedd: 20, innsats: 20, stem: 35, stilling: 12 };
 const lekAv = t => LEK[t];
 
 const tilfeldig = n => crypto.getRandomValues(new Uint32Array(1))[0] % n;
@@ -134,7 +134,7 @@ export class Rom extends DurableObject {
       for (const p of Object.values(S.spillere)) { p.poeng = p.pluss = p.rekke = 0; p.stat = { stj: 0, tapt: 0, rett: 0, rask: 0 }; }
       T.nullstill(S); T.leggVedd(S.plan, Object.keys(S.spillere).length, lekAv);
       S.r = 0; S.q = 0; S.sidenGull = S.sidenRan = 0; S.gull = S.ran = false; S.ekstra = {}; S.pause = false;
-      return this.tilFase('intro');
+      return this.tilFase('apning');
     }
     if (m.t === 'laater' && Array.isArray(m.l)) { // vertens egne låter. Bare id og tittel, aldri lyd
       const l = m.l.slice(0, 40).filter(x => Array.isArray(x) && typeof x[0] === 'string' && typeof x[1] === 'string' && x[1].trim()).map(([id, t]) => [id.slice(0, 20), t.trim().slice(0, 50)]);
@@ -188,6 +188,7 @@ export class Rom extends DurableObject {
   async neste() {
     const S = this.S, type = this.type, runde = S.plan[S.r];
     switch (S.fase) {
+      case 'apning': return this.tilFase('intro');
       case 'intro':
         for (const p of Object.keys(S.spillere)) T.skrap(S, p); // lodd som ingen rakk å skrape
         S.rundePluss = {}; S.vedd = null; S.svar = {};

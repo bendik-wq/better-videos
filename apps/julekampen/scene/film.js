@@ -52,7 +52,7 @@ export function lagFilm(r) {
       c+=texture2D(tG,u).rgb*glod;c*=toning;c*=eks*(1.-vig*smoothstep(.08,.62,r2));
       c=aces(c);float g=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(g),c,metning);
       c=mix(c,c*c*(3.-2.*c),.22);c+=vec3(.012,.004,.030)*(1.-smoothstep(0.,.45,g));c*=mix(vec3(1.),vec3(1.035,1.,.94),varme*smoothstep(.25,.9,g));
-      c*=1.-sort;c=mix(c,blaff.rgb,blaff.a);c=clamp(c,0.,1.);c=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));
+      c=c*(1.+1.7*blaff.a)+blaff.rgb*blaff.a*blaff.a*.4;c*=1.-sort;c=clamp(c,0.,1.);c=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));
       float n=fract(sin(dot(gl_FragCoord.xy+fract(tid)*61.,vec2(12.9898,78.233)))*43758.5453)-.5;c+=n*korn*(1.25-g);gl_FragColor=vec4(c,1.);}`,
     { tD, nf, t: U(null), tA: U(null), tF: U(null), tG: U(null), res: U(new T.Vector2()), fok: mD0.uniforms.fok, tid: U(0), eks: U(1.15), glod: U(.55), vig: U(.5), korn: U(.022), metning: U(1.08), varme: U(1), sort: U(0), aoS: U(1), toning: U(new T.Color(1, 1, 1)), blaff: U(new T.Vector4(1, 1, 1, 0)) }, { defines: { FULL: 1 } });
 

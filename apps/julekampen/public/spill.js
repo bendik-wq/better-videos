@@ -1,4 +1,4 @@
-import { esc, tall, figur, FIGURER, form, strikk, kobleTil, spenn } from '/delt.js';
+import { esc, tall, figur, FIGURER, form, strikk, kobleTil, spenn, apningTid } from '/delt.js';
 import LEK from '/leker-mobil.js';
 import { lagHaand } from '/haand.js';
 const $ = s => document.querySelector(s), app = $('#app'), fot = $('#fot');
@@ -69,14 +69,17 @@ function tegnSkjerm() {
   const { meg, spor, fase, type } = S, jeg = S.spillere.find(p => p.pid === meg.pid);
   if (!jeg) return;
   fot.hidden = false;
-  fot.innerHTML = `${figur(jeg.fig)}${['lobby', 'intro'].includes(fase) && S.runde < 2 ? '' : `<em>${1 + S.spillere.filter(p => p.poeng > jeg.poeng).length}.</em>`}<span>${esc(jeg.navn)}</span><b>${tall(jeg.poeng)}</b>`;
+  fot.innerHTML = `${figur(jeg.fig)}${['lobby', 'apning', 'intro'].includes(fase) && S.runde < 2 ? '' : `<em>${1 + S.spillere.filter(p => p.poeng > jeg.poeng).length}.</em>`}<span>${esc(jeg.navn)}</span><b>${tall(jeg.poeng)}</b>`;
   const svart = meg.svar !== null, ny = [fase, S.runde, S.q, type === 'slede' || (LEK[type] && fase === 'spor') ? '' : svart, fase === 'innsats' ? meg.svar : '', S.pause].join('|');
   if (ny === nokkel) return;
   nokkel = ny; lysmeg = null; lekNaa?.slutt?.(); lekNaa = null; document.body.classList.remove('leker'); window.scrollTo(0, 0); document.body.classList.toggle('gull', !!S.gull && fase === 'spor');
   if (S.pause) return app.innerHTML = midt('<h2>Pause</h2><p>Hent mer pepperkaker. Verten starter igjen fra TV-en.</p>');
   const venter = t => app.innerHTML = tid + midt(`<div class="stor">${figur(jeg.fig)}</div><h2>${t}</h2><p>Venter på de andre …</p>`);
   if (fase === 'lobby') app.innerHTML = midt(`<div class="stor">${figur(jeg.fig)}</div><h2>Du er med, ${esc(jeg.navn)}!</h2><p>Se på TV-en. Showet starter når alle er klare.</p>`);
-  else if (fase === 'intro') app.innerHTML = midt(`<div class="skiltet"><h3>Runde ${S.runde} av ${S.runder}</h3><h2>${S.navn}</h2><p>${S.regel}</p></div>`) + haand.html(S);
+  else if (fase === 'apning') { // når TV-en roper opp navnet ditt, lyser mobilen opp og rister
+    app.innerHTML = midt(`<div class="stor">${figur(jeg.fig)}</div><h2>Gjør deg klar!</h2><p>Se på TV-en. Snart ropes du opp.</p>`);
+    const min = nokkel, i = S.spillere.indexOf(jeg), om = apningTid(i, S.spillere.length) * 1000 - (S.varighet - S.igjen); if (om > 0) setTimeout(() => { if (nokkel !== min) return; app.querySelector('h2').textContent = `${jeg.navn}!`; app.querySelector('p').textContent = 'Heia deg! La kampen begynne.'; app.querySelector('.stor').classList.add('roper'); regn(44); navigator.vibrate?.([60, 40, 60, 40, 180]); }, om);
+  } else if (fase === 'intro') app.innerHTML = midt(`<div class="skiltet"><h3>Runde ${S.runde} av ${S.runder}</h3><h2>${S.navn}</h2><p>${S.regel}</p></div>`) + haand.html(S);
   else if (fase === 'vedd') { if (svart) return venter(haand.veddet()); haand.vis(S); haand.vedd(app, tid); }
   else if (fase === 'innsats') {
     if (svart) return venter(`Du satser ${tall(meg.summer[meg.svar])}`);
