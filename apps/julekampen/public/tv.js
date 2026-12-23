@@ -68,10 +68,12 @@ const scene = `<svg id="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidY
 function lobby() {
   const adr = `${location.origin}/?k=${S.kode}`;
   const qr = qrcode(0, 'M'); qr.addData(adr); qr.make();
-  app.innerHTML = `${scene}<div class="lob"><div class="v"><h1>Julekampen</h1><p>Quiz, kart, bløff, kupp og over tjue andre leker. Ta opp mobilen og bli med!</p>
+  app.innerHTML = `${scene}<div class="lob"><div class="v"><h1>Julekampen</h1><p>Quiz, kupp, lykkehjul, rakett og over tretti andre leker. Ta opp mobilen og bli med!</p>
   <div class="start"><div class="bryter" role="group" aria-label="Lengde"><button data-l="kort">Kort<small>10 min</small></button><button data-l="full">Hele showet<small>25 min</small></button><button data-l="maraton">Maraton<small>40 min</small></button><button data-l="egen">Velg selv<small>egen miks</small></button></div><button class="knapp" id="go">Start showet</button></div><div id="egen" hidden></div><div id="gjeng"></div></div>
   <aside>${qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true })}<span>Skann koden, eller gå til <b>${esc(location.host)}</b> og skriv</span><span class="rk">${S.kode}</span></aside></div>`;
-  const vis = () => app.querySelectorAll('[data-l]').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === lengde)); const egne = () => { $('#egen').hidden = lengde !== 'egen'; app.classList.toggle('egen', lengde === 'egen'); $('#egen').innerHTML = (S.leker || []).map(l => `<button data-e="${l.id}" title="${esc(l.regel)}" aria-pressed="${egneLeker.includes(l.id)}">${esc(l.navn)}</button>`).join(''); $('#egen').querySelectorAll('button').forEach(b => b.onclick = () => { const i = egneLeker.indexOf(b.dataset.e); i < 0 ? egneLeker.push(b.dataset.e) : egneLeker.splice(i, 1); egne(); gjeng(); }); };
+  const vis = () => app.querySelectorAll('[data-l]').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === lengde)); const egne = () => { $('#egen').hidden = lengde !== 'egen'; app.classList.toggle('egen', lengde === 'egen'); $('#egen').innerHTML = (S.grupper || ['Leker']).map((g, i) => { const l = (S.leker || []).filter(l => (l.g || 0) === i); return l.length ? `<div class="gruppe g${i}"><button data-g="${i}">${g}</button>${l.map(l => `<button data-e="${l.id}" title="${esc(l.regel)}" aria-pressed="${egneLeker.includes(l.id)}" ${l.navn.length > 17 ? 'class="lang"' : ''}>${esc(l.navn)}</button>`).join('')}</div>` : ''; }).join('');
+    $('#egen').querySelectorAll('[data-e]').forEach(b => b.onclick = () => { const i = egneLeker.indexOf(b.dataset.e); i < 0 ? egneLeker.push(b.dataset.e) : egneLeker.splice(i, 1); egne(); gjeng(); });
+    $('#egen').querySelectorAll('[data-g]').forEach(b => b.onclick = () => { const l = S.leker.filter(l => (l.g || 0) === +b.dataset.g).map(l => l.id), alle = l.every(x => egneLeker.includes(x)); egneLeker = alle ? egneLeker.filter(x => !l.includes(x)) : [...new Set([...egneLeker, ...l])]; egne(); gjeng(); }); };
   app.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { lengde = b.dataset.l; vis(); egne(); gjeng(); }); vis(); egne();
   $('#go').onclick = () => { vekk(); startShow(); };
 }
@@ -140,6 +142,9 @@ const hj = { esc, tall, figur, form, lyd, sang, stas, fs: p => fs(p), spiller: p
   lapper: (l, tekst = p => (p.pluss > 0 ? '+' : '') + tall(p.pluss)) => `<div class="lapper">${l.slice(0, 8).map(p => `<div class="lapp">${figur(p.fig)}<span>${esc(p.navn)} <i>${tekst(p)}</i></span></div>`).join("")}</div>`, beste: () => [...S.spillere].filter(p => p.pluss).sort((a, b) => b.pluss - a.pluss) };
 const ikoner = {}; // figurene som bilder til 2D-flaten
 function figurBilde(i) { if (!ikoner[i]) { const im = ikoner[i] = new Image(); im.src = 'data:image/svg+xml,' + encodeURIComponent(figur(i).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="232" height="232" ')); } return ikoner[i]; }
+// Teksten i svarboksene krymper til det lengste ordet får plass på én linje, så ingen ord blir delt.
+function tilpass() { for (const e of app.querySelectorAll('.boks span:not([data-p])')) { e.dataset.p = 1; let f = 1; const trangt = () => e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.parentNode.clientHeight * 1.02; if (trangt()) e.parentNode.classList.add('trang'); while (f > .55 && trangt()) e.style.fontSize = (f -= .05).toFixed(2) + 'em'; } }
+new MutationObserver(tilpass).observe(app, { childList: true, subtree: true });
 const lekHtml = d => { const { topp: t = '', ned = '' } = typeof d === 'string' ? { topp: d } : d || {}; return `<div class="sporsmal lek lek-${S.type}"><div class="lektopp">${t}</div><canvas class="lek2d"></canvas><div class="lekned">${ned}</div></div>`; };
 function lekRamme(m) { if (LEK[S?.type] && S.fase === 'spor') LEK[S.type].ramme?.(m, S, hj); }
 function lekTegn2d(n) {
@@ -171,7 +176,7 @@ function passInn() {
 addEventListener('resize', passInn); document.fonts?.ready.then(passInn);
 function tegn() { verden?.vis(S); oppdater(); passInn(); }
 // Tavla viser poengene slik de var før de triksene som ennå ikke er vist.
-const triks = lagTriks({ S: () => S, lyd, stemme: LYD.stemme, verden: () => verden, poeng: () => { poengNaa(); if (vipeTimer) return; verden?.vis(S); radPoeng(); } });
+const triks = lagTriks({ S: () => S, lyd, regi, verden: () => verden, poeng: () => { poengNaa(); if (vipeTimer) return; verden?.vis(S); radPoeng(); } });
 const poengNaa = () => { for (const p of S.spillere) p.poeng = Math.max(0, p.rent - triks.uvist(p.pid)); };
 function radPoeng() { for (const p of S.spillere) { const b = app.querySelector(`.rad[data-p="${p.pid}"] b`); if (b) b.textContent = tall(p.poeng); } }
 function oppdater() {
@@ -201,6 +206,8 @@ function oppdater() {
     app.innerHTML = `<div class="intro"><div class="vertnisse">${figur(0)}</div><h2>Runde ${S.runde} av ${S.runder}</h2><h1>${S.navn}</h1><p>${S.regel}</p></div>`;
   } else if (fase === 'innsats') app.innerHTML = '<div class="intro"><h2>Siste spørsmål</h2><h1>Hvor mye tør du?</h1><p>Velg innsats på mobilen. Riktig svar gir deg den. Feil svar tar den.</p></div>';
   if (fase === 'spor' && S.gull) { stas('<span>Gullspørsmål!<b>Alt er verdt dobbelt</b></span><i>×2</i>', 'gave'); }
+  if (fase === 'spor' && S.storm?.length) om(.5, () => fs(S.storm).slice(0, 3).forEach(p => stas(`${figur(p.fig)}<span>${esc(p.navn)}<b>er snødd ned!</b></span>`, 'treff')));
+  if (fase === 'stilling' && S.runde === 1) om(4.2, () => { stas('<span>Nye trikskort!<b>Spill dem fra mobilen</b></span>', 'gave'); lyd.kort?.(); regi.si('triks'); });
   if (fase === 'spor' && S.ran) { stas('<span>Ran!<b>Feil svar betaler riktig svar</b></span>', 'ran'); }
   if (['apning', 'intro', 'innsats', 'vedd'].includes(fase)) {}
   else if (fase === 'spor' && LEK[type]) { app.innerHTML = lekHtml(LEK[type].spor(S, hj)); LEK[type].klar?.(app.firstElementChild, S, hj); }
@@ -261,6 +268,8 @@ function fasitHtml() {
   else inni = `<div class="valg ${spor.valg.length === 2 ? 'to' : ''}" style="--n:${spor.valg.length}">${spor.valg.map((v, i) => { const rett = type === 'flertall' ? fasit.topp.includes(i) : i === fasit.riktig; return boks(v, i, { klasse: rett ? 'rett' : 'feil', hvem: fasit.stemmer[i] }); }).join('')}</div>${fasit.fordi ? `<p class="fordi">${esc(fasit.fordi)}</p>` : ''}`;
   return `<div class="sporsmal"><h2>${setning(spor.tekst)}</h2><div class="ned">${inni}</div></div>`;
 }
+// Merkene øverst viker når en bred overskrift trenger plassen.
+setInterval(() => { const hoder = [...app.querySelectorAll('.lektopp > *, .over, .sporsmal > h2')].map(e => e.getBoundingClientRect()).filter(b => b.width && b.height); for (const m of topp.querySelectorAll('.pottstrek, .rundenavn, .kode')) { const a = m.getBoundingClientRect(); m.classList.toggle('vekk', hoder.some(b => b.top < a.bottom - 3 && b.bottom > a.top && b.left < a.right + 4 && b.right > a.left - 4)); } }, 400);
 setInterval(() => {
   if (!S || S.pause) return;
   const k = $('#klokke'); if (!k) return;

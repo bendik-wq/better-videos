@@ -34,13 +34,17 @@ export function lagFilm(r) {
   const mD2 = pass(`varying vec2 u;uniform sampler2D t;uniform vec2 px;void main(){vec4 s=texture2D(t,u)*2.;for(int i=0;i<4;i++){vec2 o=vec2(i%2,i/2)*2.-1.;s+=texture2D(t,u+o*px*.75);}gl_FragColor=s/6.;}`, { t: U(null), px: U(new T.Vector2()) });
 
   // Glød: lyset halveres seks ganger og legges sammen igjen. Terskelen er myk, så snø og hvite figurer ikke koker over.
-  const mNed = pass(`varying vec2 u;uniform sampler2D t;uniform vec2 px;uniform float terskel;vec3 h(vec2 o){vec3 c=texture2D(t,u+o*px).rgb;return any(isnan(c))||any(isinf(c))?vec3(0.):min(c,vec3(30.));}
+  const mNed = pass(`varying vec2 u;uniform sampler2D t,tE;uniform vec2 px;uniform float terskel;vec3 h(vec2 o){vec3 c=texture2D(t,u+o*px).rgb;return any(isnan(c))||any(isinf(c))?vec3(0.):min(c,vec3(30.));}
     void main(){vec3 c=h(vec2(0.))*.25+(h(vec2(-1.,-1.))+h(vec2(1.,-1.))+h(vec2(-1.,1.))+h(vec2(1.,1.)))*.125+(h(vec2(-2.,0.))+h(vec2(2.,0.))+h(vec2(0.,-2.))+h(vec2(0.,2.)))*.0625;
-      if(terskel>0.){float m=max(c.r,max(c.g,c.b));c*=smoothstep(terskel,terskel*2.6,m)/(1.+m*.06);}gl_FragColor=vec4(c,1.);}`, { t: U(null), px: U(new T.Vector2()), terskel: U(0) });
+      if(terskel>0.){float m=max(c.r,max(c.g,c.b)),T=terskel/texture2D(tE,vec2(.5)).r;c*=smoothstep(T,T*2.6,m)/(1.+m*.06);}gl_FragColor=vec4(c,1.);}`, { t: U(null), tE: U(null), px: U(new T.Vector2()), terskel: U(0) });
   const mOpp = pass(`varying vec2 u;uniform sampler2D t,b;uniform vec2 px;uniform float k;void main(){vec3 s=texture2D(t,u).rgb*4.;for(int i=0;i<4;i++){vec2 o=vec2(i%2,i/2)*2.-1.;s+=texture2D(t,u+o*px).rgb*2.;}for(int i=0;i<4;i++){float a=float(i)*1.5708;s+=texture2D(t,u+vec2(cos(a),sin(a))*px*1.2).rgb;}gl_FragColor=vec4(texture2D(b,u).rgb+s/16.*k,1.);}`, { t: U(null), b: U(null), px: U(new T.Vector2()), k: U(1) });
 
+  // Øyet venner seg til lyset: hvor lyst bildet er, måles i et rutenett, og ett eneste bildepunkt husker det fra bilde til bilde. Lyse områder teller mest, så snø og hvite figurer aldri brenner ut.
+  const mOye = pass(`uniform sampler2D t,f;uniform float k,fro;uniform vec4 maal;void main(){float s=0.,w=0.;for(int y=0;y<10;y++)for(int x=0;x<18;x++){vec2 p=(vec2(x,y)+fract(vec2(.7549,.5698)*(fro+float(y*18+x))))/vec2(18.,10.);vec3 c=texture2D(t,p).rgb;if(any(isnan(c))||any(isinf(c)))continue;float l=min(dot(c,vec3(.3,.6,.1)),2.6),v=1.-.6*length(p-.5);s+=l*l*v;w+=l*v;}
+    float b=s/max(w,1e-3),e=clamp(pow(maal.x/max(b,1e-3),maal.w),maal.y,maal.z);gl_FragColor=vec4(mix(texture2D(f,vec2(.5)).r,e,k),b,0.,1.);}`, { t: U(null), f: U(null), k: U(1), fro: U(0), maal: U(new T.Vector4(.62, .55, 1.12, .85)) });
+  const oye = [0, 1].map(() => { const t = new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, depthBuffer: false, minFilter: T.NearestFilter, magFilter: T.NearestFilter }); t.texture.generateMipmaps = false; return t; }); let oyeTid = -1e9, oyeNr = 0;
   // Framkallingen
-  const mSlutt = pass(`${DYBDE}${SK}varying vec2 u;uniform sampler2D t,tA,tF,tG;uniform vec2 res;uniform float tid,eks,glod,vig,korn,metning,varme,sort,aoS;uniform vec3 toning;uniform vec4 blaff;
+  const mSlutt = pass(`${DYBDE}${SK}varying vec2 u;uniform sampler2D t,tA,tF,tG,tE;uniform vec2 res;uniform float tid,eks,glod,vig,korn,metning,varme,sort,aoS;uniform vec3 toning;uniform vec4 blaff;
     vec3 aces(vec3 c){const mat3 a=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777),b=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602);c=a*(c/.6);c=(c*(c+.0245786)-.000090537)/(c*(.983729*c+.4329510)+.238081);return clamp(b*c,0.,1.);}
     void main(){vec2 v=u-.5;float r2=dot(v*vec2(1.,res.y/res.x*1.35),v*vec2(1.,res.y/res.x*1.35));
       vec3 c=texture2D(t,u).rgb;if(any(isnan(c))||any(isinf(c)))c=vec3(0.);
@@ -49,12 +53,12 @@ export function lagFilm(r) {
       float l=dot(c,vec3(.3,.6,.1));vec3 skygge=mix(vec3(.10,.07,.20),vec3(1.),ao);c*=mix(vec3(1.),skygge,aoS*(1.-smoothstep(1.2,3.,l)));
       vec4 f=texture2D(tF,u);float m=smoothstep(.06,.34,max(abs(skarp(d)),f.a*step(.02,f.a)));c=mix(c,f.rgb,m);
       #endif
-      c+=texture2D(tG,u).rgb*glod;c*=toning;c*=eks*(1.-vig*smoothstep(.08,.62,r2));
+      c+=texture2D(tG,u).rgb*glod;c*=toning;c*=eks*texture2D(tE,vec2(.5)).r*(1.-vig*smoothstep(.08,.62,r2));
       c=aces(c);float g=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(g),c,metning);
       c=mix(c,c*c*(3.-2.*c),.22);c+=vec3(.012,.004,.030)*(1.-smoothstep(0.,.45,g));c*=mix(vec3(1.),vec3(1.035,1.,.94),varme*smoothstep(.25,.9,g));
       c=c*(1.+1.7*blaff.a)+blaff.rgb*blaff.a*blaff.a*.4;c*=1.-sort;c=clamp(c,0.,1.);c=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));
       float n=fract(sin(dot(gl_FragCoord.xy+fract(tid)*61.,vec2(12.9898,78.233)))*43758.5453)-.5;c+=n*korn*(1.25-g);gl_FragColor=vec4(c,1.);}`,
-    { tD, nf, t: U(null), tA: U(null), tF: U(null), tG: U(null), res: U(new T.Vector2()), fok: mD0.uniforms.fok, tid: U(0), eks: U(1.15), glod: U(.55), vig: U(.5), korn: U(.022), metning: U(1.08), varme: U(1), sort: U(0), aoS: U(1), toning: U(new T.Color(1, 1, 1)), blaff: U(new T.Vector4(1, 1, 1, 0)) }, { defines: { FULL: 1 } });
+    { tD, nf, t: U(null), tA: U(null), tF: U(null), tG: U(null), tE: U(null), res: U(new T.Vector2()), fok: mD0.uniforms.fok, tid: U(0), eks: U(1.15), glod: U(.55), vig: U(.5), korn: U(.022), metning: U(1.08), varme: U(1), sort: U(0), aoS: U(1), toning: U(new T.Color(1, 1, 1)), blaff: U(new T.Vector4(1, 1, 1, 0)) }, { defines: { FULL: 1 } });
 
   const til = (m, mal_) => { q.material = m; r.setRenderTarget(mal_); q.render(r); };
   function rydd() { mal.splice(0).forEach(t => { t.depthTexture?.dispose(); t.dispose(); }); ned = []; opp = []; }
@@ -69,6 +73,7 @@ export function lagFilm(r) {
   function tegn(scene, cam, o) {
     const s = mSlutt.uniforms; nf.value.set(cam.near, cam.far); s.fok.value.set(o.fokus, o.bredde, o.styrke, 0);
     r.setRenderTarget(A); r.clear(); r.render(scene, cam); const auto = r.autoClear; r.autoClear = false;
+    { const dt = o.tid - oyeTid, m = mOye.uniforms, fra = oye[oyeNr], til_ = oye[oyeNr ^= 1]; oyeTid = o.tid; m.t.value = A.texture; m.f.value = fra.texture; m.k.value = dt < 0 || dt > 1 || o.klipp ? 1 : 1 - Math.exp(-dt * 2.4); m.fro.value = Math.floor(o.tid * 60) % 512; til(mOye, til_); s.tE.value = mNed.uniforms.tE.value = til_.texture; }
     if (!lett) {
       const ty = Math.tan(cam.fov * Math.PI / 360); mAo.uniforms.tan2.value.set(ty * cam.aspect, ty); mAo.uniforms.px.value.set(1 / W, 1 / H).multiplyScalar(1.5); til(mAo, ao);
       mAoB.uniforms.t.value = ao.texture; mAoB.uniforms.px.value.set(1 / ao.width, 1 / ao.height); til(mAoB, ao2);
@@ -82,5 +87,6 @@ export function lagFilm(r) {
     s.t.value = A.texture; s.tG.value = opp[0].texture; s.tid.value = o.tid % 97; s.eks.value = o.eks ?? 1.15; s.metning.value = o.metning ?? 1.08; s.toning.value.copy(o.toning); s.sort.value = o.sort || 0; s.blaff.value.copy(o.blaff); s.vig.value = o.vig ?? .5;
     r.setRenderTarget(null); til(mSlutt, null); r.autoClear = auto;
   }
-  return { storrelse, tegn, rydd: () => { rydd(); [mAo, mAoB, mD0, mD1, mD2, mNed, mOpp, mSlutt].forEach(m => m.dispose()); q.dispose(); }, dybde: { tD, nf, res: mSlutt.uniforms.res }, stoff: mSlutt };
+  const les = () => { const b = new Uint16Array(4); r.readRenderTargetPixels(oye[oyeNr], 0, 0, 1, 1, b); return [T.DataUtils.fromHalfFloat(b[0]), T.DataUtils.fromHalfFloat(b[1])]; }; // [justering, målt lysstyrke], bare til måling
+  return { storrelse, tegn, les, maal: mOye.uniforms.maal.value, rydd: () => { rydd(); oye.forEach(t => t.dispose()); mOye.dispose(); [mAo, mAoB, mD0, mD1, mD2, mNed, mOpp, mSlutt].forEach(m => m.dispose()); q.dispose(); }, dybde: { tD, nf, res: mSlutt.uniforms.res }, stoff: mSlutt };
 }

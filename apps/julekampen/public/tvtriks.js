@@ -1,9 +1,10 @@
 // Triksene på TV-en: viser hvert kort stort, i tur og orden, og holder igjen poengene på tavla til øyeblikket de skifter hender.
 import { esc, tall, figur } from '/delt.js';
 import { KORT, kortHtml, myntHtml } from '/kort.js';
+import { stikk } from '/lyd.js';
 const TREFF = { tyv: 900, snylter: 700, dobbel: 700, mynt: 2150, storm: 800, bytte: 900, robin: 900, skatt: 900, lodd: 700, vedd: 1100, kvitt: 1700, pott: 600 }; // ms fra start til poengene flytter seg
 
-export function lagTriks({ S, lyd, stemme, verden, poeng }) {
+export function lagTriks({ S, lyd, regi, verden, poeng }) {
   const rot = document.querySelector('#triks'); let sett = 0, venter = [], tider = [], rom = '', pottVist = null;
   const om = (ms, f) => { const id = setTimeout(() => { tider = tider.filter(x => x !== id); f(); }, ms); tider.push(id); };
   const p = pid => S().spillere.find(x => x.pid === pid), navn = pid => esc(p(pid)?.navn || 'noen'), navner = l => { const n = l.map(navn); return n.length > 1 ? n.slice(0, -1).join(', ') + ' og ' + n.at(-1) : n[0] || ''; };
@@ -41,15 +42,16 @@ export function lagTriks({ S, lyd, stemme, verden, poeng }) {
     if (e.k === 'mynt' || e.k === 'kvitt') { lyd.sus?.(); om(f * .35, () => lyd.hjul?.()); om(f * .7, () => lyd.hjul?.()); }
     om(f, () => {
       const i = venter.indexOf(e); if (i >= 0) venter.splice(i, 1); poeng();
-      if (e.bitt) { lyd.feil?.(); bytt(d, 'Vakthunden beit!', { tyv: `${A} må betale ${B} ${n}.`, snylter: `Nå er det ${B} som snylter på ${A}.`, storm: `Nå er det ${A} som snør ned.`, bytte: `${A} må betale ${B} ${n}.`, robin: `${A} må betale ${B} ${n}.` }[e.k], 'bitt'); d.querySelector('.kort')?.insertAdjacentHTML('afterend', kortHtml('vakt', 'smekk')); return; }
-      if (e.k === 'mynt') { bytt(d, e.vant ? `Kron! +${n} til ${A}` : `Mynt! ${A} taper ${n}`, e.vant ? 'Nissen smiler.' : 'Halvparten går i Julepotten.', e.vant ? 'jackpot' : 'kull'); return (e.vant ? lyd.kasse : lyd.kull)?.(); }
-      if (e.k === 'kvitt') { bytt(d, e.vant ? `DOBBELT! +${n} til ${A}` : `KVITT! ${A} taper ${n}`, e.vant ? 'Den satt!' : 'Alt fra runden er borte.', e.vant ? 'jackpot' : 'kull'); return (e.vant ? lyd.kasse : lyd.kull)?.(); }
-      if (e.k === 'pott' || e.pott) return lyd.jackpot ? lyd.jackpot() : lyd.seier();
-      if (e.k === 'storm') return lyd.vind?.(); if (e.k === 'dobbel') return lyd.pling?.(); if (e.k === 'lodd') return e.n ? lyd.kasse?.() : lyd.kull(); if (e.k === 'vedd') return (e.rett.length ? lyd.kasse : lyd.kull)?.();
-      lyd.mynter?.(); if (e.k === 'tyv' || e.k === 'robin') stemme?.('stjalet-' + (1 + e.id % 3));
+      if (e.bitt) { lyd.hund?.(); lyd.feil?.(); bytt(d, 'Vakthunden beit!', { tyv: `${A} må betale ${B} ${n}.`, snylter: `Nå er det ${B} som snylter på ${A}.`, storm: `Nå er det ${A} som snør ned.`, bytte: `${A} må betale ${B} ${n}.`, robin: `${A} må betale ${B} ${n}.` }[e.k], 'bitt'); d.querySelector('.kort')?.insertAdjacentHTML('afterend', kortHtml('vakt', 'smekk')); return; }
+      if (e.k === 'mynt') { bytt(d, e.vant ? `Kron! +${n} til ${A}` : `Mynt! ${A} taper ${n}`, e.vant ? 'Nissen smiler.' : 'Halvparten går i Julepotten.', e.vant ? 'jackpot' : 'kull'); return utfall(e.vant); }
+      if (e.k === 'kvitt') { bytt(d, e.vant ? `DOBBELT! +${n} til ${A}` : `KVITT! ${A} taper ${n}`, e.vant ? 'Den satt!' : 'Alt fra runden er borte.', e.vant ? 'jackpot' : 'kull'); regi.si(e.vant ? 'doblet' : 'tapte', { etter: .8, hvil: 14 }); return utfall(e.vant); }
+      if (e.k === 'pott' || e.pott) { stikk('jackpot'); lyd.jubel?.(); return regi.si('jackpot', { etter: 1.2, viktig: true }); }
+      if (e.k === 'storm') return lyd.vind?.(); if (e.k === 'dobbel') return lyd.pling?.(); if (e.k === 'lodd') return e.n ? lyd.kasse?.() : lyd.kull(); if (e.k === 'vedd') return utfall(e.rett.length);
+      stikk('tyveri'); lyd.mynter?.(); if (e.k !== 'snylter') regi.si('stjalet', { etter: .9, hvil: 12 });
     });
     om(e.ms - 260, () => { d.classList.add('ut'); }); om(e.ms, () => { d.remove(); if (!rot.firstChild) document.body.classList.remove('triksnaa'); });
   }
+  const utfall = bra => { stikk(bra ? 'gevinst' : 'tap'); (bra ? lyd.kasse : lyd.kull)?.(); };
   function veddet(e) {
     const rad = ([pid, n]) => `<span class="${n > 0 ? 'inn' : 'ut_'}">${p(pid) ? figur(p(pid).fig) : ''}<b>${navn(pid)}</b><i>${n > 0 ? '+' : '−'}${tall(Math.abs(n))}</i></span>`, alle = [...e.rett.sort((a, b) => b[1] - a[1]), ...e.feil];
     return { slag: e.rett.length ? 'jackpot' : 'kull', k: '', t: e.vinnere.length ? `${navner(e.vinnere.slice(0, 3))} vant runden` : 'Ingen vant runden', u: e.rett.length ? `${navner(e.rett.map(x => x[0]))} trodde på det!` : e.vinnere.length ? 'Og ingen hadde trodd det. Halve innsatsen går i Julepotten.' : 'Alle får innsatsen tilbake.', figurer: e.vinnere.slice(0, 3), liste: alle.length ? `<div class="veddrad">${alle.slice(0, 10).map(rad).join('')}</div>` : '' };
@@ -64,7 +66,7 @@ export function lagTriks({ S, lyd, stemme, verden, poeng }) {
     const s = S(), v = s.vedd; if (!v) return; const L = [...s.spillere].sort((a, b) => b.poeng - a.poeng);
     if (nytt) { forLagt = 0; app.innerHTML = `<div class="sporsmal veddtavle"><div class="over"><h2>Hvem vinner «${esc(s.navn)}»?</h2><p class="fordi">Sats på mobilen. Jo lenger bak, jo høyere odds!</p></div><div class="ned"><div class="oddsrad ${L.length > 9 ? 'mange' : ''}" style="--n:${L.length}">${L.map(p => `<div class="odds" data-p="${p.pid}">${figur(p.fig)}<span>${esc(p.navn)}</span><b>×${String(v.odds[p.pid] ?? 2).replace('.', ',')}</b><div class="hvem"></div></div>`).join('')}</div></div></div>`; }
     for (const el of app.querySelectorAll('.odds')) { const l = v.lagt.filter(x => x[1] === el.dataset.p), h = el.lastElementChild; if (h.children.length !== l.length) { h.innerHTML = l.map(([pid, , n]) => `<span>${figur(p(pid)?.fig ?? 0)}<i>${tall(n)}</i></span>`).join(''); el.classList.remove('hopp'); void el.offsetWidth; el.classList.add('hopp'); } }
-    if (v.lagt.length > forLagt) { lyd.mynt?.(v.lagt.length); const [av, paa] = v.lagt.at(-1); verden()?.sjetonger?.(av, paa); } forLagt = v.lagt.length;
+    if (v.lagt.length > forLagt) { lyd.sjetong?.(); lyd.mynt?.(v.lagt.length); const [av, paa] = v.lagt.at(-1); verden()?.sjetonger?.(av, paa); } forLagt = v.lagt.length;
   }
   return { motta, uvist, strek, pott, tavle, get opptatt() { return venter.length > 0; } };
 }

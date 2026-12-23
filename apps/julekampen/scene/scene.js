@@ -83,6 +83,7 @@ export function lagScene(vert, { former, fjern, giOpp, kvalitet, firek }) {
     g.setAttribute('color', new T.BufferAttribute(c, 3)); g.computeBoundingBox(); g.userData.b = fontData.glyphs[t].ha / fontData.resolution; return bokstavLager[t] = g;
   }
   const skriftMat = lys(new T.MeshStandardMaterial({ vertexColors: true, roughness: .16 }), .35, { filt: .5 });
+  skriftMat.defines = { ...skriftMat.defines, GLANS: 'vec2(.7, 1.1)' }; // tittelen skal være lesbar også når alle lyskasterne står på den
   const flyt = []; // bokstavene som er i lufta, så kameraet kan holde dem skarpe
   function skrift(tekst, start = 0) {
     const g = new T.Group(); let x = 0; g.userData.b = [];
@@ -486,7 +487,7 @@ export function lagScene(vert, { former, fjern, giOpp, kvalitet, firek }) {
     const u = fokusNy ? 1 : .14; fokusNy = false; FO.fokus += ((n + l) / 2 - FO.fokus) * u; FO.bredde += ((l - n) / 2 - FO.bredde) * u; FO.styrke += (st - FO.styrke) * u; FO.tid = tid;
   }
   const tegn = () => {
-    r.info.reset(); if (!medFilm) return r.render(scene, cam); settFokus(); film.tegn(scene, cam, FO);
+    r.info.reset(); if (!medFilm) return r.render(scene, cam); FO.klipp = fokusNy; settFokus(); film.tegn(scene, cam, FO);
     const a = r.autoClear, sk = r.shadowMap.autoUpdate; r.autoClear = false; r.shadowMap.autoUpdate = false; cam.layers.set(1); r.render(scene, cam); cam.layers.set(0); cam.layers.enable(2); r.autoClear = a; r.shadowMap.autoUpdate = sk;
   };
 
@@ -516,5 +517,5 @@ export function lagScene(vert, { former, fjern, giOpp, kvalitet, firek }) {
   r.domElement.addEventListener('click', e => { if (S?.fase !== 'lobby') return; mus.set(e.clientX / B * 2 - 1, 1 - e.clientY / H * 2); stråle.setFromCamera(mus, cam); const t = stråle.intersectObjects(liste().map(a => a.sk.rot))[0]; if (t) fjern(t.object.userData.pid); });
   sett3([0, 5.6, 21], [0, 4.1, 0]); storrelse(); addEventListener('resize', storrelse);
   const sjetonger = (fra, til) => { const a = spillere.get(fra), b = spillere.get(til); if (a && b) mynter(a === b ? V3(a.sk.pos.x, a.sk.pos.y + 5, a.sk.pos.z) : a, b, 9, { hoyde: 2.4 }); };
-  return { triks, triksSlutt, sjetonger, vis: sett, tapp: t => { tapp = t; }, lys: lysNytt, lek: m => { if (lek && S.fase === 'spor') lek.o.ramme?.(m, S); }, start: () => { sist = performance.now(); raf = requestAnimationFrame(lokke); }, stopp, spol: (sek, tegnNaa = true) => { for (let i = 0; i < sek * 60; i++) steg(1 / 60); if (tegnNaa) tegn(); }, info: () => ({ kall: r.info.render.calls, trekanter: r.info.render.triangles, niva, bilde: [r.domElement.width, r.domElement.height] }) };
+  return { triks, triksSlutt, sjetonger, vis: sett, tapp: t => { tapp = t; }, lys: lysNytt, lek: m => { if (lek && S.fase === 'spor') lek.o.ramme?.(m, S); }, start: () => { sist = performance.now(); raf = requestAnimationFrame(lokke); }, stopp, spol: (sek, tegnNaa = true) => { for (let i = 0; i < sek * 60; i++) steg(1 / 60); if (tegnNaa) tegn(); }, maal: film.maal, info: () => ({ ...(medFilm && { oye: film.les() }), kall: r.info.render.calls, trekanter: r.info.render.triangles, niva, bilde: [r.domElement.width, r.domElement.height] }) };
 }

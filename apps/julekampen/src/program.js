@@ -7,6 +7,8 @@ export const PROGRAM = {
   full: [['quiz', 3], VET, FART, KUPP, VET, TREFF, HODE, KUPP, ['flertall', 2], VET, SOSIAL, KUPP, FART, ['sant', 3], VET, TREFF, ...SLUTT],
   maraton: [['quiz', 3], VET, FART, KUPP, HODE, SOSIAL, VET, TREFF, ['flertall', 2], FART, KUPP, VET, HODE, TREFF, SOSIAL, ['sant', 4], FART, KUPP, VET, HODE, TREFF, FART, VET, SOSIAL, KUPP, HODE, ['quiz', 3], TREFF, FART, ...SLUTT],
 };
+// Slik er lekene sortert i menyen på TV-en.
+export const GRUPPER = [['Kunnskap', ['quiz', 'sant', 'naermest', 'egne', ...VET]], ['Fart og treff', [...FART, ...TREFF]], ['Hode og luring', ['husk', 'finn', 'tegn', 'bloff', 'rampe', 'flertall', 'hvem', 'snoball']], ['Stjel', ['kupp', 'tyver', 'pakke', 'delstjel', 'duell', 'premier']], ['Sats', ['rakett', 'hjul', 'bank', 'rein', 'auksjon', 'lykke', 'finale']]];
 const ANTALL = { quiz: 4, sant: 4, flertall: 2, finale: 1, lys: 1, slede: 1, husk: 3, snoball: 3, bloff: 2, naermest: 2, lykke: 5 };
 
 // valg: 'kort', 'full', 'maraton' eller en liste med id-er. finnes: { id: { antall?, minSpillere? } }. brukt: leker fra tidligere show i samme rom.

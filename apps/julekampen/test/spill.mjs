@@ -87,6 +87,6 @@ if (valgt) assert.deepEqual([...sett].filter(t => t !== 'kupp').sort(), [...valg
 if (lengde !== 'kort' && !valgt) assert.ok(serier > 0, 'noen skal få bonus');
 if (Object.keys(lekBot).some(l => sett.has(l))) assert.ok(lekRammer > 20, 'TV-en skal få bilder fra lekene');
 assert.ok(sistePoeng.every(p => p.poeng >= 0));
-if (medTriks) { console.log('triks:', JSON.stringify(triksSett)); if (!valgt) assert.ok(triksSett.vedd > 0, 'det skal veddes minst én gang'); assert.ok(Object.keys(triksSett).length >= 4, 'flere slags triks skal dukke opp'); }
+if (medTriks) { console.log('triks:', JSON.stringify(triksSett)); if (!valgt) assert.ok(triksSett.vedd > 0, 'det skal veddes minst én gang'); assert.ok(Object.keys(triksSett).length >= (valgt?.length === 1 ? 1 : 4), 'flere slags triks skal dukke opp'); } // et show på én runde har ingen pause å spille kort i
 console.log('OK: hele showet spilt,', lekRammer, 'bilder,', [...sett].join(', '));
 process.exit(0);

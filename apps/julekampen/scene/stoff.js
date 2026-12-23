@@ -3,6 +3,16 @@
 // Alfakanalen forteller hvor mye punktet lyser selv: 1 er ingenting. Litt under 1 (glod 1,05 til 1,25) er lakk og glass, som julekuler.
 import * as T from 'three';
 
+// Lyst stoff i sterkt lys skal ikke bli til en hvit flekk: det spredte lyset flater ut når det nærmer seg hvitt. Blanke refleksjoner og lamper får fortsatt gnistre.
+T.ShaderChunk.opaque_fragment = `#ifdef STANDARD
+#ifndef GLANS
+#define GLANS vec2(1.6, .4)
+#endif
+{ float mS = max(totalSpecular.r, max(totalSpecular.g, totalSpecular.b)); vec2 gl = GLANS; if (mS > gl.x) outgoingLight -= totalSpecular * (1. - (gl.x + (mS - gl.x) / (1. + (mS - gl.x) * gl.y)) / mS); }
+{ float mD = max(totalDiffuse.r, max(totalDiffuse.g, totalDiffuse.b)); if (mD > .7) outgoingLight -= totalDiffuse * (1. - (.7 + (mD - .7) / (1. + (mD - .7) * 1.15)) / mD); }
+#endif
+` + T.ShaderChunk.opaque_fragment;
+
 // Fibre: tilfeldige korte streker som går rundt kantene, gjort om til en normalretning. Rød og grønn er helning, blå er høyde.
 function lagFibre(N = 256) {
   const h = new Float32Array(N * N).fill(.5); let fro = 11; const rnd = () => (fro = fro * 16807 % 2147483647) / 2147483647;

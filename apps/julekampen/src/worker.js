@@ -2,7 +2,7 @@ import { DurableObject } from 'cloudflare:workers';
 import filer from './filer.gen.js';
 import LEKER from './leker.gen.js';
 import { Motor, lekSpor } from './motor.js';
-import { lagProgram } from './program.js';
+import { GRUPPER, lagProgram } from './program.js';
 import { BANK, RUNDER, POTT, FARE } from './innhold.js';
 import * as T from './triks.js';
 
@@ -175,6 +175,7 @@ export class Rom extends DurableObject {
     let sek = PAUSE_ETTER[fase];
     if (fase === 'spor') sek = type === 'husk' ? this.visTid / 1000 + 3 + this.rad[1] * 1.3 : typeof RUNDER[type].tid === 'function' ? RUNDER[type].tid(this.motor.k) : RUNDER[type].tid;
     if (fase === 'fasit') sek = LEK[type]?.fasitTid || { bloff: 16, lykke: 6.5, snoball: 8 }[type] || 10;
+    if (fase === 'fasit' && Object.keys(S.spillere).some(p => T.kanDoble(S, p, lekAv))) sek += 3; // tid til å kaste mynten
     S.varighet = sek ? sek * 1000 : 0;
     S.frist = sek ? Date.now() + S.varighet : 0;
     if (fase === 'stilling' || fase === 'fasit') S.triksTil = Date.now() + 2600; // stillingen får bygge seg opp før triksene vises
@@ -482,7 +483,7 @@ export class Rom extends DurableObject {
     return ut;
   }
   medMeg(f, a) {
-    if (a.tv && f.fase === 'lobby') return { ...f, leker: Object.entries(this.finnes()).filter(([, r]) => !r.skjult).map(([id, r]) => ({ id, navn: r.navn, regel: r.regel, min: r.minSpillere || 1 })) };
+    if (a.tv && f.fase === 'lobby') return { ...f, leker: Object.entries(this.finnes()).filter(([, r]) => !r.skjult).map(([id, r]) => ({ id, navn: r.navn, regel: r.regel, min: r.minSpillere || 1, g: Math.max(0, GRUPPER.findIndex(g => g[1].includes(id))) })), grupper: GRUPPER.map(g => g[0]) };
     if (a.tv) return this.type === 'husk' && this.S.fase === 'spor' ? { ...f, monster: this.S.monster } : f; // bare TV-en får se mønsteret
     const S = this.S, p = a.pid && S.spillere[a.pid];
     if (!p) return { ...f, meg: null };
