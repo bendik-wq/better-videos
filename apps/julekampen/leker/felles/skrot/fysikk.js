@@ -10,9 +10,10 @@ export const SEKK = ['rakett', 'helium', 'fjaer', 'kull']; // det som kan ligge 
 
 // R: byggetegningen (RUTER.rakett …), f: farkosten [[id, x, y, teip]]. o: { fro, x, y, rot, fart, skinne, turbo: [sekunder], vind, bakke, maks, trygg }
 // Gir { n, X, Y, R (60 bilder i sekundet, setets midtpunkt og dreining), hend: [[t, type, …]], tid, slutt, topp, land }.
-// Hendelser: tenn i · slukk i · av i (delen falt av) · smell i · sekk i hva · turbo · bakke styrke x · stopp
+// kurve: [vinkel, lengde] retter ut skinna mot slutten, og sats: sekundet spilleren satset (skihopp).
+// Hendelser: hopp · sats prosent · tenn i · slukk i · av i (delen falt av) · smell i · sekk i hva · turbo · bakke styrke x · stopp
 export function kjor(R, f, o = {}) {
-  const { fro = 1, x: x0 = 0, y: y0 = 0, rot = 0, fart = 9, skinne = 7, turbo = [], vind = 0, bakke = null, maks = 16, trygg = false, lim = 1 } = o, ekte = trekning(fro), rnd = trygg ? () => (ekte(), .5) : ekte, opp = R.fram === 'opp', kx = R.kj[0] + .5, ky = R.kj[1] + 1, hend = [];
+  const { fro = 1, x: x0 = 0, y: y0 = 0, rot = 0, fart = 9, skinne = 7, turbo = [], vind = 0, bakke = null, maks = 16, trygg = false, lim = 1, kurve = null, sats = null, kick = 8 } = o, ekte = trekning(fro), rnd = trygg ? () => (ekte(), .5) : ekte, opp = R.fram === 'opp', kx = R.kj[0] + .5, ky = R.kj[1] + 1, hend = [];
   // Delene. Nummer 0 er setet med figuren.
   const P = [{ X: 0, Y: 0, hw: .5, hh: 1, m: PILOT, cf: opp ? 1 : 1.8, cs: opp ? 1.1 : .6, nese: 1.1, e: .3, mu: .3, feste: 1e9, F: 0, loft: 0, seil: 0, paa: true }, ...f.map(([id, x, y, teip]) => {
     const q = DELER[id], [b, h] = maal(id, R.fram), snudd = !opp && q.o, a = rnd(), c = rnd(), s = rnd(), z = rnd(), z2 = rnd(); // alltid like mange trekninger per del
@@ -27,7 +28,7 @@ export function kjor(R, f, o = {}) {
       let foran = null, best = -1e9; for (const q of P) if (q.paa && q !== p) { const fr = opp ? q.Y - p.Y : q.X - p.X, over = opp ? Math.min(p.X + p.hw, q.X + q.hw) - Math.max(p.X - p.hw, q.X - q.hw) : Math.min(p.Y + p.hh, q.Y + q.hh) - Math.max(p.Y - p.hh, q.Y - q.hh); if (fr > .4 && over > .3 && fr > best) { best = fr; foran = q; } } // det forreste som skygger for vinden
       p.kf = p.cf * (foran ? .4 * foran.nese : p.nese); }
   }
-  regn(); let c = cos(rot), s = sin(rot), th = rot, w = 0, fx = opp ? -s : c, fy = opp ? c : s, x = x0 + c * cx - s * cy, y = y0 + s * cx + c * cy, vx = fx * fart, vy = fy * fart, gaatt = 0, paaSkinne = skinne > 0, topp = -1e9, land = -1, rolig = 0, t = 0, tuNr = 0, tuSlutt = -1, n = 0;
+  regn(); let c = cos(rot), s = sin(rot), th = rot, w = 0, fx = opp ? -s : c, fy = opp ? c : s, x = x0 + c * cx - s * cy, y = y0 + s * cx + c * cy, vx = fx * fart, vy = fy * fart, gaatt = 0, paaSkinne = skinne > 0, topp = -1e9, land = -1, rolig = 0, t = 0, tuNr = 0, tuSlutt = -1, n = 0, slapp = -1, satset = false;
   const N = Math.ceil(maks * HZ) + 2, X = new Float32Array(N), Y = new Float32Array(N), RO = new Float32Array(N), setX = () => x - c * cx + s * cy, setY = () => y - s * cx - c * cy, kladd = [];
   const lagre = () => { X[n] = setX(); Y[n] = setY(); RO[n] = th; n++; };
   // En del (og alt som bare hang fast i den) faller av
@@ -52,8 +53,9 @@ export function kjor(R, f, o = {}) {
     }
     if (t < tuSlutt) { const q = 27 * M; ax += fx * q; ay += fy * q; }
     ax /= M; ay /= M; kladd[0] = ax; kladd[1] = ay;
-    if (paaSkinne) { const a = Math.max(-2, ax * fx + ay * fy), v = Math.max(2.5, vx * fx + vy * fy + a * DT); vx = fx * v; vy = fy * v; gaatt += v * DT; w = 0; if (gaatt >= skinne) paaSkinne = false; } // skinna holder den rett de første meterne
+    if (paaSkinne) { const a = Math.max(-2, ax * fx + ay * fy), v = Math.max(2.5, vx * fx + vy * fy + a * DT); vx = fx * v; vy = fy * v; gaatt += v * DT; w = 0; if (kurve && gaatt < skinne) { const q = klem((gaatt - skinne + kurve[1]) / kurve[1], 0, 1), ny = rot + (kurve[0] - rot) * q * q * (3 - 2 * q); th = ny; } if (gaatt >= skinne) { paaSkinne = false; slapp = t; hend.push([t, 'hopp']); } } // skinna holder den rett de første meterne
     else { vx += ax * DT; vy += ay * DT; w += mo / I * DT; w *= 1 - .25 * DT; w = klem(w, -16, 16); }
+    if (sats !== null && !satset && slapp >= 0 && t >= sats) { satset = true; const a = sats - slapp, q = klem(1 - (a < 0 ? -a : a) / .5, 0, 1); vy += kick * q; vx += kick * .35 * q; w += .25 * q; hend.push([t, 'sats', Math.round(q * 100)]); } // satsen: midt på hoppkanten er best
     x += vx * DT; y += vy * DT; th += w * DT; c = cos(th); s = sin(th);
     // Bakken: hvert hjørne som er nede, får et støt. Sprett og friksjon kommer fra delen som treffer.
     const gulv = bakke ? bakke(x) : 0; if (!paaSkinne && y - gulv < 7) {
@@ -70,7 +72,7 @@ export function kjor(R, f, o = {}) {
     }
     if (y > topp) topp = y; if (k % 2) lagre();
   }
-  hend.push([t, 'stopp']); return { n, X, Y, R: RO, hend, tid: Math.round((n - 1) / HZ * 1000) / 1000, slutt: Math.round(X[n - 1] * 100) / 100, topp: Math.round(topp * 10) / 10, land: Math.round(land * 1000) / 1000 };
+  hend.push([t, 'stopp']); return { n, X, Y, R: RO, hend, tid: Math.round((n - 1) / HZ * 1000) / 1000, slutt: Math.round(X[n - 1] * 100) / 100, hopp: slapp, topp: Math.round(topp * 10) / 10, land: Math.round(land * 1000) / 1000 };
 }
 // Hvor er farkosten etter t sekunder? Gir [x, y, dreining]
 export function sted(b, t, ut = []) { const q = klem(t * HZ, 0, b.n - 1.001), i = Math.floor(q), u = q - i, j = Math.min(b.n - 1, i + 1); ut[0] = b.X[i] + (b.X[j] - b.X[i]) * u; ut[1] = b.Y[i] + (b.Y[j] - b.Y[i]) * u; ut[2] = b.R[i] + (b.R[j] - b.R[i]) * u; return ut; }

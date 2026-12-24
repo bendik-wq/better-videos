@@ -13,7 +13,7 @@ export const farkostHtml = (R, c, r, figur) => { const pl = (x, y, h, html, mer 
 
 // kjor: farkost → tur (proffens spådom). meter: tur → meter. dom: (farkost, tur) → en kort kommentar.
 export function verksted(rot, S, hj, { R, kjor, meter, dom, over = 'Bygg!' }) {
-  rot.innerHTML = `<div class="skrot"><div class="sktavle"><canvas></canvas><p></p></div><div class="skbrett"><div class="sknett"></div><button class="skrull" type="button"><span></span>Teip</button><div class="sktall"></div></div><p class="sktips" role="status"></p><div class="skhaug"></div><div class="skknapper"><button class="skgrav" type="button"></button><button class="skstjel" type="button" hidden>Stjel en del</button><button class="skklar" type="button">Klar!</button></div><div class="skran" hidden></div></div>`;
+  rot.innerHTML = `<div class="skrot ${R.H > R.B ? 'hoy' : 'bred'}"><div class="skhoved"><div class="skbrett"><div class="sknett"></div></div><div class="skside"><div class="sktavle"><p></p><canvas></canvas></div><button class="skrull" type="button"><span></span>Teip</button><div class="sktall"></div></div></div><p class="sktips" role="status"></p><div class="skhaug"></div><div class="skknapper"><button class="skgrav" type="button"></button><button class="skstjel" type="button" hidden>Stjel en del</button><button class="skklar" type="button">Klar!</button></div><div class="skran" hidden></div></div>`;
   const $ = s => rot.querySelector(s), tavle = $('.sktavle canvas'), spaa = $('.sktavle p'), nettEl = $('.sknett'), haugEl = $('.skhaug'), tips = $('.sktips'), grav = $('.skgrav'), klar = $('.skklar'), rull = $('.skrull'), stjel = $('.skstjel'), ran = $('.skran'), tall = $('.sktall'), figur = hj.figur(hj.jeg.fig);
   let m = null, hg = [], c = [], ventTil = 0, drag = null, teip = false, r = 40, sisteC = null, sisteH = null, sisteSk = null, ranNr = '', valgt = null, slattAv = false, tipsT = 0, slutt = false;
   const si = (t, rod) => { tips.textContent = t; tips.classList.toggle('rod', !!rod); clearTimeout(tipsT); tipsT = setTimeout(() => { tips.textContent = over; tips.classList.remove('rod'); }, 2600); };
@@ -48,17 +48,17 @@ export function verksted(rot, S, hj, { R, kjor, meter, dom, over = 'Bygg!' }) {
 
   // --- Tegning ---
   function skisse() { // proffens skisse: kritt på tavle
-    const n = JSON.stringify(nett(c)); if (n === sisteSk || !tavle.clientWidth) return; sisteSk = n; const W = tavle.clientWidth, H = tavle.clientHeight, pr = Math.min(2, devicePixelRatio || 1); tavle.width = W * pr; tavle.height = H * pr; const x = tavle.getContext('2d'); x.scale(pr, pr);
+    const n = JSON.stringify(nett(c)); if (n === sisteSk || !tavle.clientWidth) return; sisteSk = n; const W = tavle.clientWidth, H = tavle.clientHeight, pr = Math.min(2, devicePixelRatio || 1); tavle.width = W * pr; tavle.height = H * pr; const x = tavle.getContext('2d'); x.scale(pr, pr); 
     const b = kjor(nett(c)), M = meter(b); let hoy = 10, langt = 60, bak = 0; for (let i = 0; i < b.n; i += 4) { hoy = Math.max(hoy, b.Y[i]); langt = Math.max(langt, b.X[i]); bak = Math.min(bak, b.X[i]); } const s = Math.min((W - 30) / (langt - bak + 6), (H - 20) / hoy), X = v => 14 + (v - bak) * s, Y = v => H - 9 - Math.max(0, v) * s;
     x.strokeStyle = '#ffffff66'; x.lineWidth = 2; x.beginPath(); x.moveTo(6, H - 8); x.lineTo(W - 6, H - 8); x.stroke(); x.setLineDash([7, 5]); x.lineCap = 'round'; x.strokeStyle = '#fff3c4'; x.lineWidth = 3; x.beginPath(); for (let i = 0; i < b.n; i += 3) x[i ? 'lineTo' : 'moveTo'](X(b.X[i]), Y(b.Y[i])); x.stroke();
     x.setLineDash([]); const e = b.n - 1, ex = X(b.X[e]), ey = Y(b.Y[e]); x.strokeStyle = '#ff8a8a'; x.lineWidth = 4; x.beginPath(); x.moveTo(ex - 6, ey - 6); x.lineTo(ex + 6, ey + 6); x.moveTo(ex + 6, ey - 6); x.lineTo(ex - 6, ey + 6); x.stroke();
     spaa.innerHTML = `<b>${c.length ? 'ca. ' + Math.round(M / 10) * 10 + ' m' : '?'}</b> ${dom(nett(c), b)}`;
   }
   function tegn(tving) {
-    if (slutt) return; const brett = $('.skbrett'), ny = Math.floor(Math.min((brett.clientWidth - 150) / R.B, (brett.clientHeight - 6) / R.H)); if (ny > 8 && ny !== r) { r = ny; tving = true; } nettEl.style.cssText = `width:${R.B * r}px;height:${R.H * r}px;--r:${r}px`;
+    if (slutt) return; const ho = $('.skhoved'), hoy = R.H > R.B, ny = Math.floor(Math.min((ho.clientWidth - (hoy ? 116 : 8)) / R.B, (ho.clientHeight - (hoy ? 6 : 104)) / R.H, 56)); if (ny > 8 && ny !== r) { r = ny; tving = true; } nettEl.style.cssText = `width:${R.B * r}px;height:${R.H * r}px;--r:${r}px`;
     const nc = JSON.stringify(c), nh = JSON.stringify(hg); if (tving || nc !== sisteC) { sisteC = nc; nettEl.innerHTML = farkostHtml(R, c, r, figur); setTimeout(skisse, 20); }
     if (tving || nh !== sisteH) { sisteH = nh; const v = (haugEl.clientWidth - 8) / Math.max(4, Math.ceil(hg.length / 2)), hh = (haugEl.clientHeight - 6) / 2; haugEl.style.setProperty('--n', Math.max(4, Math.ceil(hg.length / 2))); haugEl.innerHTML = hg.map(([nr, id]) => { const [w, h] = maal(id, R.fram), s = Math.min(v * .86 / w, hh * .84 / h, 60); return `<button type="button" data-nr="${nr}" aria-label="${DELER[id].n}" style="--v:${(nr * 47 % 25) - 12}deg">${delHtml(id, s, R.fram)}</button>`; }).join(''); }
-    tall.textContent = `${c.length}/${MAKS}`; rull.classList.toggle('paa', teip); nettEl.classList.toggle('teiper', teip); rull.disabled = !!m && !m.te && !c.some(q => q[4]);
+    tall.textContent = `${c.length} av ${MAKS}`; rull.classList.toggle('paa', teip); nettEl.classList.toggle('teiper', teip); rull.disabled = !!m && !m.te && !c.some(q => q[4]);
     if (m) { grav.textContent = `Grav (${m.g})`; grav.disabled = !m.g; klar.textContent = m.ok ? 'Klar! Vent litt' : 'Klar!'; klar.classList.toggle('paa', !!m.ok); stjel.hidden = !m.r || !!m.kl || !m.st?.length; }
   }
   function visRan() {
