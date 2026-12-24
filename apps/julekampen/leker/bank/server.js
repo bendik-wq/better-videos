@@ -11,7 +11,7 @@ const fase = (L, f, t, varer) => { L.f = f; L.fra = Math.round(t); L.til = Math.
 
 // Hvor lenge vi kan vente nå. Det faste som gjenstår regnes fra, og litt til de neste, så leken aldri varer lenger enn TAK.
 function ventetid(L, t, mest, minst) {
-  const b = L.f === 'svar' ? L.b + 1 : L.b, gaver = 10 - L.apne.length, ringer = 4 - b, fast = gaver * (T.velgMin + T.rull + T.apnet) + ringer * (T.ring + 4500 + T.gikk) + 3000 + T.sluttrull + T.slutt;
+  const b = L.f === 'svar' ? L.b + 1 : L.b, gaver = 10 - L.apne.length, ringer = 4 - b, fast = gaver * ((L.treg ? 2200 : T.velgMin) + T.rull + T.apnet) + 2 * (T.stor - T.apnet) + ringer * (T.ring + 4500 + T.gikk) + 3000 + T.sluttrull + T.slutt; // sover folk, bruker hver gave minst 2,2 s
   return Math.max(minst, Math.min(mest, TAK - t - fast));
 }
 // Neste som får peke: rundgang blant dem som fortsatt er med, sistemann på tavla først
@@ -20,7 +20,7 @@ function nesteVelger(k, L) {
   if (!l.length) { L.velger = null; return; }
   const n = L.ko.length; for (let i = 0; i < n; i++) { const p = L.ko[(L.ki + i) % n]; if (l.includes(p)) { L.ki = (L.ki + i + 1) % n; L.velger = p; return; } }
 }
-function tilVelg(k, L, t) { if (!L.velger) nesteVelger(k, L); fase(L, 'velg', t, L.velger ? ventetid(L, t, L.treg > 1 ? 2600 : L.pf ? Math.max(3200, T.velg - (t - L.pf)) : T.velg, 2200) : 900); }
+function tilVelg(k, L, t) { if (!L.velger) nesteVelger(k, L); fase(L, 'velg', t, L.velger ? ventetid(L, t, L.treg > 1 ? 2600 : L.pf ? Math.max(3200, T.velg - (t - L.pf)) : T.velg, L.treg > 1 ? 1700 : 2200) : 900); }
 function ring(k, L, t) {
   const rest = igjen(L), raus = L.raus === L.b, forrige = L.tb; L.fb = forrige; L.tb = regnTilbud(rest, L.b, k.rnd, raus); L.bud.push(L.tb); L.rt = raus ? 1 : 0;
   L.r = velgReplikk({ runde: L.b, raus, tilbud: L.tb, forrige: forrige || L.tb, rest, nyss: L.apne.slice(-BOLK[L.b]).map(i => L.v[i]), inne: L.inne.length, gikk: L.gikk.length }, L.sagt, k.tilfeldig); L.sagt.push(L.r); L.svar = {}; L.gikk = [];
@@ -33,7 +33,7 @@ function gjorOpp(k, L, t) { // alle har valgt, eller tida er ute
 
 export default {
   id: 'bank', navn: 'Gaven eller banken', regel: 'Ingen vet hva som er i den store gaven. Ta pengene banken byr, eller bli med videre!',
-  tid: TAK / 1000 + 6, fasitTid: 10, spenn: 0, antall: 1, minSpillere: 2, hz: 10, mobilHver: 2, risiko: true, musikk: 'tenk',
+  tid: TAK / 1000 + 8, fasitTid: 10, spenn: 0, antall: 1, minSpillere: 2, hz: 10, mobilHver: 2, risiko: true, musikk: 'tenk',
   start(k) {
     const ko = k.stokk(k.pids).sort((a, b) => k.spiller(a).poeng - k.spiller(b).poeng);
     return { f: 'intro', fra: 0, til: T.intro, v: k.stokk(VERDIER), tom: k.tilfeldig(12), apne: [], nr: null, velger: null, valgt: null, vt: 0, pf: 0, ko, ki: 0, treg: 0, b: 0, n: BOLK[0], inne: [...k.pids], ute: {}, tipp: {}, bytt: [], gikk: [], svar: {}, tb: 0, fb: 0, bud: [], rt: 0, r: '', sagt: [], raus: k.tilfeldig(3) ? -1 : 1 + k.tilfeldig(2), sist: {}, h: 0, nisse: 0 };

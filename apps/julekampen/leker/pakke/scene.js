@@ -89,7 +89,7 @@ export default (k, S) => {
   const straal = sprite(straaler, '#ffd27a', 1), aura = sprite(glo, '#ffd27a', 1), dis = { x: 0, y: 0, z: 0, s: 0, vil: 0 }; straal.visible = aura.visible = false;
 
   // ------------------------------------------------------------ kameraene
-  const kamP = V3(X0, 3, Z0 + 9), langt = vidde / 6.1, BRED = stor ? { p: [0, 4.8, 12.7], l: [0, 3.1, -1.4] } : { p: [0, 4.1 + .25 * langt, 8.6 + 1.8 * langt], l: [0, 2.7, -.9] }; function kam(n, treg, klipp) {
+  const kamP = V3(X0, 3, Z0 + 9), langt = vidde / 6.1, BRED = stor ? { p: [0, 4.8, 12.7], l: [0, 3.1, -1.4] } : { p: [0, 4.2 + .28 * langt, 9.5 + 2.1 * langt], l: [0, 2.7, -.9] }; function kam(n, treg, klipp) {
     kamN = n; const q = { bred: [BRED.p, BRED.l, 36], haug: [[-1.6, 3.1, 5.6], [0, 1.3, -.5], 34], klokke: [[1.2, klokke.KY - .1, klokke.z + 5.9], [.1, klokke.KY - .32, klokke.z], 36], ring: [[.2, klokke.KY - .9, klokke.z + 5], [0, klokke.KY - .22, klokke.z], 40], frys: stor ? [[0, 3.6, 10.6], [0, 3.0, -1.8], 36] : [[0, 2.75, 7.2 + 1.9 * langt], [0, 2.35, -1.4], 36] }[n]; k.kamera([X0 + q[0][0], q[0][1], Z0 + q[0][2]], [X0 + q[1][0], q[1][1], Z0 + q[1][2]], q[2], treg); if (klipp) k.klippTil(); }
   function kamEier(i, inn, treg, klipp) { const p = plass[i], sd = p.x > .5 ? -1 : 1, d = 8.2 - inn, [x, , z] = ut(i, d, sd * 1.15), [lx, , lz] = ut(i, 1.2, sd * .8); kamP.set(X0 + x, 3 - inn * .2, Z0 + z); k.kamera(kamP.toArray(), [X0 + lx, 1.5, Z0 + lz], 34, treg); if (klipp) k.klippTil(); }
 

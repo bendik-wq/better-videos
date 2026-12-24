@@ -1,0 +1,3 @@
+// Midlertidig scene, til den ordentlige er på plass
+import { RUTER } from '../felles/skrot/deler.js'; import { lagTegner, Rigg } from '../felles/skrot/rigg.js';
+export default (k, S) => { const T = lagTegner(k), G = new Map(); return { spor() { k.kamera([0, 9, 34], [0, 5, 0], 40, 3); }, ramme(m) { k.liste().forEach((a, i, l) => { let g = G.get(a.p.pid); if (!g) { G.set(a.p.pid, g = new Rigg(k, RUTER.rakett, a)); g.x = (i - (l.length - 1) / 2) * 5.6; g.y = 4; } g.sett(m.c[a.p.pid] || '', { fra: k.V3(0, 0, 8) }); }); }, fasit() {}, steg(dt) { T.start(); for (const g of G.values()) g.steg(dt, T); T.slutt(); } }; };
