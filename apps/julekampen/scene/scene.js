@@ -370,7 +370,7 @@ export function lagScene(vert, { former, fjern, giOpp, kvalitet, firek }) {
   }
   function smating() { // det som kan endre seg midt i en scene
     const L = liste();
-    if (S.fase === 'lobby') { L.forEach(a => a.sk.modus = 'dans'); rekker(L, { z: 5, dz: -1.7, dx: 1.75, bredde: 9.6, x: -2.1, maksPer: 7 }); }
+    if (S.fase === 'lobby') { L.forEach(a => { a.sk.modus = 'dans'; a.visSkilt = !S.lag; }); rekker(L, { z: 5, dz: -1.7, dx: 1.75, bredde: 9.6, x: -2.1, maksPer: 7 }); }
     const ber = ['spor', 'stem', 'innsats'].includes(S.fase) && !['slede', 'lys'].includes(S.type) && !lek, s = S.fase === 'stilling' || S.fase === 'slutt';
     const gjett = S.type === 'naermest' && S.fasit ? Object.fromEntries(S.fasit.rekke) : null;
     const vinner = Math.max(...L.map(a => a.p.poeng));

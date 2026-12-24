@@ -5,10 +5,11 @@ const INN = 1200, FRAM = 1350, GRIP = 520, UT = 1900, TITTEL = 3300; // ms: vent
 
 export function lagMarsvin({ S, lyd, regi }) {
   const rot = document.createElement('div'); rot.id = 'marsvin'; rot.setAttribute('aria-live', 'polite'); document.querySelector('#triks').before(rot); new Image().src = '/marsvin.webp';
-  let sett = 0, ferdig = true, nr = 0, lop = null, tider = []; const om = (ms, f) => tider.push(setTimeout(f, ms)), hvem = pid => S().spillere.find(p => p.pid === pid);
-  const rydd = () => { nr++; tider.forEach(clearTimeout); tider = []; lop?.kutt?.(); lop = null; rot.replaceChildren(); };
+  let sett = 0, ferdig = true, nr = 0, lop = null, tider = [], skilt = ''; // skilt: den lille lappen i topplinja, som aldri dekker svarene
+  const om = (ms, f) => tider.push(setTimeout(f, ms)), hvem = pid => S().spillere.find(p => p.pid === pid);
+  const rydd = () => { nr++; tider.forEach(clearTimeout); tider = []; lop?.kutt?.(); lop = null; rot.replaceChildren(); heng(''); };
   function motta() {
-    const v = S().marsvin; if (!v || S().fase === 'lobby') { if (rot.firstChild) rydd(); if (S().fase === 'lobby') sett = 0; return; }
+    const v = S().marsvin; if (!v || S().fase === 'lobby') { if (rot.firstChild || skilt) rydd(); if (S().fase === 'lobby') sett = 0; return; } plasser();
     if (v.id !== sett) { sett = v.id; ferdig = !!v.slutt; rydd(); if (!v.slutt && hvem(v.pid)) v.gikk < 2500 ? tatt(v) : lapp(v); }
     if (v.slutt && !ferdig) { ferdig = true; utfall(v); }
   }
@@ -29,12 +30,15 @@ export function lagMarsvin({ S, lyd, regi }) {
     })(performance.now());
     om(INN + FRAM + GRIP + TITTEL, () => { rot.querySelectorAll('.svinmorke,.svintekst').forEach(e => e.classList.add('ut')); }); om(INN + FRAM + GRIP + TITTEL + 350, () => { rydd(); if (!S().marsvin?.slutt) lapp(v); });
   }
-  const kort = (p, klasse, t, u) => `<div class="svinlapp ${klasse}"><div class="bur">${figur(p.fig)}</div><span>${t}<b>${u}</b></span></div>`;
-  function lapp(v) { const p = hvem(v.pid); if (p) rot.innerHTML = kort(p, '', `${esc(p.navn)} er i sekken`, 'Rømmer på mobilen …'); }
+  // Topplinja tegnes på nytt for hver fase, så lappen henges opp igjen om den mangler.
+  function plasser() { const q = document.querySelector('#topp .rundenavn'); if (skilt && q && !document.querySelector('#topp .sekk')) q.insertAdjacentHTML('afterend', skilt); }
+  function heng(html) { skilt = html; document.querySelector('#topp .sekk')?.remove(); plasser(); }
+  const brikke = (p, klasse, t) => `<span class="sekk ${klasse}"><span class="bur">${figur(p.fig)}</span><b>${t}</b></span>`;
+  function lapp(v) { const p = hvem(v.pid); if (p) heng(brikke(p, '', `${esc(p.navn)} rømmer på mobilen …`)); }
   function utfall(v) {
-    rydd(); const p = hvem(v.pid); if (!p) return; const fri = v.slutt === 'fri', min = nr; rot.innerHTML = kort(p, fri ? 'fri' : 'tapt', fri ? `${esc(p.navn)} slapp fri!` : `Julemarsvinet vant over ${esc(p.navn)}`, fri ? `+${tall(v.n)} poeng` : v.n ? `Spiste ${tall(-v.n)} poeng` : 'Men det var ingen poeng å spise') + '<div class="tvsvin liten"></div>';
-    const e = rot.querySelector('.tvsvin'); let i = 0; const steg = () => { rute(e, 2, fri ? 6 : 3 + i++ % 2); if (!fri && nr === min) om(190, steg); }; steg();
-    lyd[fri ? 'marsvin-fri' : 'marsvin-tapt']?.(); if (!fri) om(700, () => lyd['marsvin-gnag']?.()); regi.si(fri ? 'marsvin-fri' : 'marsvin-tapt', { etter: .5, hvil: 20 }); om(4300, () => rot.firstChild && [...rot.children].forEach(x => x.classList.add('ut'))); om(4700, rydd);
+    rydd(); const p = hvem(v.pid); if (!p) return; const fri = v.slutt === 'fri', min = nr; heng(brikke(p, fri ? 'fri' : 'tapt', fri ? `${esc(p.navn)} slapp fri! +${tall(v.n)}` : v.n ? `Marsvinet spiste ${tall(-v.n)} fra ${esc(p.navn)}` : `Marsvinet vant over ${esc(p.navn)}`)); rot.innerHTML = '<div class="tvsvin liten"></div>';
+    const e = rot.firstChild; let i = 0; const steg = () => { rute(e, 2, fri ? 6 : 3 + i++ % 2); if (!fri && nr === min) om(190, steg); }; steg();
+    lyd[fri ? 'marsvin-fri' : 'marsvin-tapt']?.(); if (!fri) om(700, () => lyd['marsvin-gnag']?.()); regi.si(fri ? 'marsvin-fri' : 'marsvin-tapt', { etter: .5, hvil: 20 }); om(4300, () => { e.classList.add('ut'); document.querySelector('#topp .sekk')?.classList.add('ut'); }); om(4700, rydd);
   }
   return { motta };
 }

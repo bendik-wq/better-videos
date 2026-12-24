@@ -103,7 +103,7 @@ let lagS = '';
 function lagene() {
   const n = S.lag?.length || 0, s = JSON.stringify([n, S.spillere.map(p => [p.pid, p.navn, p.lag, p.på])]); app.classList.toggle('paalag', n > 0); if (s === lagS) return; lagS = s;
   app.querySelectorAll('[data-lag]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.lag === n)); const el = $('#lagene'); el.style.setProperty('--n', n || 1);
-  el.innerHTML = (S.lag || []).map((l, i) => { const m = S.spillere.filter(p => p.lag === i); return `<div class="lagboks ${m.length > 6 ? 'mange' : ''}" style="--lag:${l.farge}"><h3>${l.navn}</h3><div>${m.map(p => `<button data-p="${p.pid}" title="Trykk for å fjerne" style="opacity:${p.på ? 1 : .4}">${figur(p.fig)}${esc(p.navn)}</button>`).join('') || '<p>Bytt lag på mobilen</p>'}</div></div>`; }).join('');
+  el.innerHTML = (S.lag || []).map((l, i) => { const m = S.spillere.filter(p => p.lag === i), rader = Math.ceil(m.length / [6, 4, 3][n - 2]) || 1; return `<div class="lagboks ${rader > 2 ? 'mange' : ''}" style="--lag:${l.farge};--rader:${rader};--per:${Math.ceil(m.length / rader) || 1}"><h3>${l.navn}</h3><div>${m.map(p => `<button data-p="${p.pid}" title="Trykk for å fjerne" style="opacity:${p.på ? 1 : .4}">${figur(p.fig)}${esc(p.navn)}</button>`).join('') || '<p>Bytt lag på mobilen</p>'}</div></div>`; }).join('');
   el.querySelectorAll('[data-p]').forEach(b => b.onclick = () => nett.send({ t: 'fjern', pid: b.dataset.p }));
 }
 // Lagplatene over stillingen: det beste laget først, med snittet til dem som er med.
@@ -232,9 +232,9 @@ function oppdater() {
   if (fase === 'vedd') { triks.tavle(app, skifte); }
   if (!skifte) return;
   graf?.stopp(); graf = null; ryddVent(); $('#stas').replaceChildren(); lysS = ''; document.body.classList.remove('stopp'); for (const n of ['gull', 'ran']) document.body.classList.toggle(n, !!S[n] && ['spor', 'fasit'].includes(fase));
-  if (S.runde === 1 && fase === 'intro') { forRang = null; rekker = {}; }
+  if (S.runde === 1 && fase === 'intro') { forRang = lagForst = null; rekker = {}; }
   if (skifte && fase === 'spor') { lekSist = null; lekMinne = {}; }
-  sisteTikk = 0; const stilt = fase === 'stilling' ? drama([...S.spillere].sort((a, b) => b.poeng - a.poeng)) : null; regi.fase(S, stilt?.slag);
+  sisteTikk = 0; const stilt = fase === 'stilling' ? lagDrama() || drama([...S.spillere].sort((a, b) => b.poeng - a.poeng)) : null; regi.fase(S, stilt?.slag);
   topp.innerHTML = `<span class="rundenavn">${fase === 'slutt' ? '<i>★</i>Julekampen' : `<i>${S.runde}/${S.runder}</i>${S.navn}${S.antall > 1 && spor ? `, ${S.q} av ${S.antall}` : ''}`}</span><span class="fyll"></span>${S.pott && fase !== 'slutt' ? triks.strek(S) : ''}<span class="kode">${esc(location.host)} <b>${S.kode}</b></span>${ber ? '<span id="klokke"></span>' : ''}`;
   if (fase === 'apning') apning();
   else if (fase === 'intro') {
@@ -282,6 +282,14 @@ function apning() {
   S.spillere.forEach((p, i) => { const t = apningTid(i, n) - gatt; if (t > 0) om(t, () => { const e = app.querySelector('.pres'); if (e) e.innerHTML = `<div class="kronet">${figur(p.fig)}<span>${esc(p.navn)}</span></div>`; lyd.dunk?.(); lyd.stas(Math.round(i / Math.max(1, n - 1) * 7)); }); });
   const s = apningTid(n - 1, n) + .95 - gatt; if (s > 0) om(s, () => { const e = app.querySelector('.pres'); if (e) e.innerHTML = '<div class="kronet alle"><span>Da er vi i gang!</span></div>'; lyd.tada?.(); lyd.applaus?.(3); });
 }
+// Det samme for lagene, når dere spiller på lag.
+let lagForst = null;
+function lagDrama() {
+  const r = lagRekke().filter(l => l.m.length); if (r.length < 2) return null; const [a, b] = r, d = a.poeng - b.poeng, ny = lagForst !== null && lagForst !== a.i && d > 0; if (d > 0) lagForst = a.i;
+  if (ny) return { slag: 'nyleder', linje: `Nytt lag på topp! ${a.navn} tar ledelsen.` };
+  if (d < 150) return { slag: 'tett', linje: d ? `Bare ${tall(d)} poeng skiller ${a.navn} og ${b.navn}!` : `${a.navn} og ${b.navn} deler ledelsen!` };
+  return { linje: `${a.navn} leder med ${tall(d)} poeng. Hvem tar igjen?` };
+}
 // Én setning som gjør stillingen spennende: et byks, en ny leder eller en hårfin avstand.
 function drama(s) {
   const for_ = forRang; forRang = Object.fromEntries(s.map((p, i) => [p.pid, i])); if (s.length < 2) return { linje: '' };
@@ -312,7 +320,7 @@ function fasitHtml() {
   return `<div class="sporsmal"><h2>${setning(spor.tekst)}</h2><div class="ned">${inni}</div></div>`;
 }
 // Merkene øverst viker når en bred overskrift trenger plassen.
-setInterval(() => { const hoder = [...app.querySelectorAll('.lektopp > *, .over, .sporsmal > h2')].map(e => e.getBoundingClientRect()).filter(b => b.width && b.height); for (const m of topp.querySelectorAll('.pottstrek, .rundenavn, .kode')) { const a = m.getBoundingClientRect(); m.classList.toggle('vekk', hoder.some(b => b.top < a.bottom - 3 && b.bottom > a.top && b.left < a.right + 4 && b.right > a.left - 4)); } }, 400);
+setInterval(() => { const hoder = [...app.querySelectorAll('.lektopp > *, .over, .sporsmal > h2')].map(e => e.getBoundingClientRect()).filter(b => b.width && b.height); for (const m of topp.querySelectorAll('.pottstrek, .rundenavn, .sekk, .kode')) { const a = m.getBoundingClientRect(); m.classList.toggle('vekk', hoder.some(b => b.top < a.bottom - 3 && b.bottom > a.top && b.left < a.right + 4 && b.right > a.left - 4)); } }, 400);
 setInterval(() => {
   if (!S || S.pause) return;
   const k = $('#klokke'); if (!k) return;
