@@ -1,6 +1,7 @@
 import { esc, tall, medAdj, figur, FIGURER, form, strikk, kobleTil, spenn, apningTid } from '/delt.js';
 import LEK from '/leker-mobil.js';
 import { lagHaand } from '/haand.js';
+import { romning, forhandslast } from '/romning.js';
 const $ = s => document.querySelector(s), app = $('#app'), fot = $('#fot');
 $('#kant').style.background = strikk('#141b45', '#ffffff', '#ffc928');
 const lager = { les: k => { try { return localStorage.getItem(k); } catch { return null; } }, sett: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
@@ -10,7 +11,7 @@ let fig = +(lager.les('jk-fig') ?? Math.floor(Math.random() * 12)), nett = null,
 
 const haand = lagHaand({ send: o => nett?.send(o), regn: n => regn(n) });
 function forside(feil = '') {
-  haand.nullstill(); nett?.stopp(); nett = null; S = null; nokkel = ''; onske = null; fot.hidden = true;
+  haand.nullstill(); marsvinet(null); nett?.stopp(); nett = null; S = null; nokkel = ''; onske = null; fot.hidden = true;
   const kode = (new URLSearchParams(location.search).get('k') || '').toUpperCase().slice(0, 4);
   app.innerHTML = `<h1>Jule&shy;kampen</h1><p>TV-en er scenen. Mobilen er kontrollen.</p>
   <form id="bli"><label for="kode">Romkode fra TV-en<input id="kode" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD" value="${esc(kode)}" required></label>
@@ -64,7 +65,15 @@ function figur3d(fig, modus) {
   mobil3d ||= import('/mobil3d.js').catch(() => null);
   mobil3d.then(m => { const el = app.querySelector('.stor'); try { if (m && el) m.vis(el, fig, modus); } catch { mobil3d = Promise.resolve(null); } });
 }
-function tegn() { const f = nokkel; tegnSkjerm(); if (S.fase === 'lobby') haand.nullstill(); else haand.vis(S); if (S && nokkel !== f && app.querySelector('.stor')) { const jeg = S.spillere.find(p => p.pid === S.meg.pid), topp = Math.max(...S.spillere.map(p => p.poeng)); figur3d(jeg.fig, S.fase === 'lobby' ? 'dans' : S.fase === 'fasit' ? 'svart' : S.fase === 'slutt' || S.fase === 'stilling' ? (jeg.poeng === topp ? 'jubel' : 'dans') : 'svart'); } }
+// Julemarsvinet har tatt deg: et lite løp oppå alt annet, mens spillet går videre under.
+let flukt = null;
+function marsvinet(m) {
+  const v = m?.marsvin?.pid === m?.meg?.pid ? m?.marsvin : null; if (m?.fase === 'intro') forhandslast();
+  if (flukt && (!v || v.id !== flukt.id)) { flukt.spill.slutt(); flukt.el.remove(); flukt = null; }
+  if (v && !v.slutt && !flukt) { const el = document.createElement('div'); el.id = 'romning'; el.setAttribute('role', 'dialog'); document.body.append(el); navigator.vibrate?.([200, 80, 200, 80, 300]); flukt = { id: v.id, el, spill: romning(el, { fig: m.spillere.find(p => p.pid === m.meg.pid).fig, rolig: matchMedia('(prefers-reduced-motion:reduce)').matches, ferdig: r => nett?.send({ t: 'marsvin', ...r }) }) }; }
+  if (v?.slutt && flukt && !flukt.over) { const denne = flukt; denne.over = true; denne.spill.resultat(v); if (v.slutt === 'fri') regn(40); setTimeout(() => { denne.spill.slutt(); denne.el.remove(); if (flukt === denne) flukt = null; }, 1900); }
+}
+function tegn() { const f = nokkel; tegnSkjerm(); marsvinet(S); if (S.fase === 'lobby') haand.nullstill(); else haand.vis(S); if (S && nokkel !== f && app.querySelector('.stor')) { const jeg = S.spillere.find(p => p.pid === S.meg.pid), topp = Math.max(...S.spillere.map(p => p.poeng)); figur3d(jeg.fig, S.fase === 'lobby' ? 'dans' : S.fase === 'fasit' ? 'svart' : S.fase === 'slutt' || S.fase === 'stilling' ? (jeg.poeng === topp ? 'jubel' : 'dans') : 'svart'); } }
 function tegnSkjerm() {
   const { meg, spor, fase, type } = S, jeg = S.spillere.find(p => p.pid === meg.pid);
   if (!jeg) return;

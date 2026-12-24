@@ -365,6 +365,45 @@ def _(): return rommet(sum_((0, ut('0508', 1.345, .39, .02, .04, .95), 0), (.42,
 @fx(-18, 'drink-rap')
 def _(): return rommet(sum_((0, ut('1338', .09, .4, .01, .06, 1.12), 0), (0, ut('1709', .15, .1, .005, .04, .9), -8)), .08, hale=.1)[:n_(.52)]
 
+# julemarsvinet. Ingen opptak av marsvin var å finne fritt, så pipene er regnet ut
+def pip(l, f, seed=1, skurr=.35, luft=.12):
+    """Et marsvin: en tone som skyter oppover, med sterke overtoner, litt skurr i starten og pust rundt."""
+    Q = np.random.default_rng(seed); n = n_(l); u = np.arange(n) / n; t = u * l; f0 = tone(u, f) * (1 + .25 * _baand(Q.normal(0, 1, (n, 1)), 6, 70)[:, 0]); p = 2 * np.pi * np.cumsum(f0) / SR; x = sum(a * np.sin(k * p) * np.clip((13000 - k * f0) / 4000, 0, 1) for k, a in ((1, 1.), (2, .62), (3, .34), (4, .17), (5, .08)))
+    x *= 1 - skurr * (1 - u) ** 1.5 * (.5 + .5 * np.sin(2 * np.pi * 62 * t)); x = st(x) * np.interp(u, [0, .06, .3, .75, .93, 1], [0, .45, .7, 1, .8, 0])[:, None]; return (x + sveipstoy(l, [(a, b * 1.5) for a, b in f], 2.5, .3) * luft * env(n, [(0, 0), (.2, 1), (.9, .8), (1, 0)])).astype('float32') * .6
+def hihi(antall, topp, bunn, sprang=.094, seed=5):
+    """Marsvinet ler: korte pip på rad nedover, det siste litt lengre."""
+    Q = np.random.default_rng(seed); return [(i * sprang + float(Q.uniform(0, .008)), pip(.07 if i < antall - 1 else .17, [(0, h * .72), (.35, h), (1, h * (.66 if i < antall - 1 else .45))], 20 + i, .15, .2), -3 * (i % 2) - (2 if i == 0 else 0), .12 * (-1) ** i) for i, h in enumerate(np.geomspace(topp, bunn, antall))]
+POTE = (.4, .55, 1.5, 1.7, 2.75, 3., 3.95, 5.16, 6.31, 7.42, 7.6, 8.75, 11.2)  # der det knaser i opptaket av skritt i snø
+def tass(seed, fart):
+    """Én liten pote i snøen: et knas på 55 millisekunder og et mykt dunk."""
+    Q = np.random.default_rng(seed); x = ut('2890', float(Q.choice(POTE)), .055, .003, .035, fart); return sum_((0, _baand(x, 350, None), 0), (0, dunk_(210, 110, 40, .05), -9))
+@fx(-18, 'marsvin-piip-1')
+def _(): return rommet(sum_((0, pip(.2, [(0, 640), (.3, 980), (1, 2100)], 1), -2, -.1), (.265, pip(.3, [(0, 700), (.25, 1100), (.75, 2250), (1, 2850)], 2), 0, .1)), .07, hale=.1)[:n_(.66)]
+@fx(-18, 'marsvin-piip-2')
+def _(): return rommet(sum_((0, pip(.085, [(0, 1000), (1, 1900)], 3), -4, -.15), (.13, pip(.085, [(0, 1050), (1, 2050)], 4), -3, 0), (.265, pip(.36, [(0, 680), (.2, 1050), (.65, 2200), (.85, 2900), (1, 2700)], 5), 0, .12)), .07, hale=.1)[:n_(.72)]
+@fx(-18, 'marsvin-piip-3')
+def _(): return rommet(sum_((0, pip(.46, [(0, 560), (.22, 900), (.5, 1900), (.62, 1650), (.74, 2250), (.84, 1950), (1, 2950)], 6), 0, 0), (.52, pip(.075, [(0, 1700), (.4, 2300), (1, 1500)], 7), -4, .2)), .07, hale=.1)[:n_(.7)]
+@fx(-19, 'marsvin-lop', ring=True)
+def _():  # fire små sprang på 1,2 sekunder, fire poter i hvert, og bjella rundt halsen som henger med. Går i ring
+    n = n_(1.2); y = np.zeros((n, 2)); legg = lambda t, x, g, p=0.: np.add.at(y, (n_(t) + np.arange(len(x))) % n, panorer(x, p) * db(g)); Q = np.random.default_rng(17)
+    for i in range(4):
+        for k, (d, g) in enumerate(((0, 0), (.052, -2.5), (.148, -1), (.2, -3.5))): legg(i * .3 + d + float(Q.uniform(0, .006)), tass(40 + 4 * i + k, float(Q.uniform(1.5, 2.1))), g + float(Q.uniform(-1.5, 0)), (-.22, .22)[k % 2])
+        legg(i * .3 + .02, _baand(ut('0585', (.06, .68, 1.15, 1.72)[i], .2, .004, .12, 1.25), 1800, None), -17)
+    return (y / np.abs(y).max()).astype('float32') * .5
+@fx(-16, 'marsvin-tatt')
+def _():  # et pip, sekken dras over hodet, noen mumler der inne, og så er de borte
+    return rommet(sum_((0, pip(.21, [(0, 700), (.3, 1200), (1, 2700)], 8), -2, -.2), (.2, ut('1104', 4.55, .3, .01, .1, 1.), -1, -.1), (.24, sveipstoy(.34, [(0, 4200), (1, 420)], 1.2) * env(n_(.34), [(0, 0), (.25, 1), (.8, .7), (1, 0)]), -4), (.53, dunk_(150, 62, 16, .2), -4), (.53, ut('0576', .0, .22, .002, .12), -7), *[(t, _baand(strupe(l, [(0, f), (.5, f * 1.25), (1, f * .95)], [(290, 90, 1.), (950, 260, .45), (2100, 400, .2)], .1, 0., .03), None, 1800) * env(n_(l), [(0, 0), (.2, 1), (.7, .8), (1, 0)]), -8, .1) for t, l, f in ((.62, .15, 235), (.8, .2, 265))],
+        (.86, sveipstoy(.5, [(0, 500), (.45, 3400), (1, 800)], 1.1) * env(n_(.5), [(0, 0), (.45, 1), (1, 0)]), -3, .45), *[(.95 + i * .062, tass(70 + i, 1.8), -8 - 1.6 * i, .3 + .06 * i) for i in range(8)]), .1, hale=.12)[:n_(1.5)]
+@fx(-16, 'marsvin-fri')
+def _():  # propp ut av sekken, og en liten fanfare oppover med bjeller
+    A = [(0, .09, 'c5', .75), (.1, .09, 'e5', .8), (.2, .09, 'g5', .85), (.32, .1, 'e5', .8), (.42, .1, 'g5', .9), (.53, .6, 'c6', .98)]; return rommet(sum_((0, ut('1719', .93, .1, .001, .05, 1.1), -3), (.07, spill(TPS, A, 1.3, tidlig=.02), -3, .2), (.07, spill(TBS, [(t, d, {'c5': 'c4', 'e5': 'g4', 'g5': 'c5', 'c6': 'e5'}[p], v) for t, d, p, v in A], 1.3, tidlig=.02), -7, -.25), (.6, spill('sf:0:61', [(0, .55, p, .85) for p in ('c4', 'g4', 'c5', 'e5', 'g5')], .9), -7), (.6, spill(GLOCK, [(0, .3, 'g6', .8), (.07, .3, 'c7', .85), (.14, .5, 'e7', .9)], .9, slipp=.4), -8), (.6, ut('0585', .05, .9, .003, .5), -9), (.6, spill(PAUKE, [(0, .6, 48, .8)], .9, slipp=.5), -9)), .16, 'klubb', .25)[:n_(1.6)]
+@fx(-16, 'marsvin-tapt')
+def _():  # «wah-wah-waaah», og så ler marsvinet av deg
+    m = [(0, .24, 'a4', .85), (.27, .24, 'ab4', .85), (.54, .5, 'g4', .95)]; return rommet(sum_((0, spill('sf:17:59', m, 1.2, kurve=[(0, .95), (.2, .5), (.27, .95), (.47, .5), (.54, 1.), (.8, .6), (1.1, .2)], bend=[(0, 0), (.6, 0), (1.05, -1.8)]), 0, -.15), (0, spill('sf:17:57', [(t, d, {'a4': 'f3', 'ab4': 'e3', 'g4': 'eb3'}[p], v * .8) for t, d, p, v in m], 1.2, kurve=[(0, .8), (1.1, .4)], bend=[(0, 0), (.6, 0), (1.05, -1.8)]), -6, .2), (0, spill(TUS, [(0, .16, 'f2', .8), (.27, .16, 'e2', .8), (.54, .3, 'eb2', .9)], .95, tidlig=.02), -6), *[(1.04 + t, x, g - 3, p) for t, x, g, p in hihi(8, 2500, 1500)]), .1, hale=.12)[:n_(1.98)]
+@fx(-19, 'marsvin-hopp')
+def _(): return hylster(sum_((0, spill(PIZA, [(0, .05, 'e5', .85)], .16), -4), (0, sinus(.11, [(0, 360), (1, 1150)], 20), -2), (0, tass(90, 1.6), -9)), .001, .04)[:n_(.17)]
+@fx(-18, 'marsvin-gnag')
+def _(): return rommet(sum_(*[(t, ut(i, a, l, .001, .035, f), g, p) for t, i, a, l, f, g, p in ((0, '1594', .322, .07, 1.25, 0, -.1), (.12, '1595', .378, .07, 1.4, -2, .1), (.17, '0185', 1.84, .1, 1.1, -9, 0), (.25, '1594', .322, .06, 1.5, -2, -.1), (.36, '1595', .378, .08, 1.2, -1, .1), (.41, '0185', 1.84, .12, 1.25, -9, 0))]), .04, hale=.06)[:n_(.52)]
 # Klokketonene som gamle og nye leker spiller på (lyd.klokke): rund og lys, og plukket og mørk
 def toner():
     for f, inst2, noter, l in (('sine', ((CEL, -3), (GLOCK, -14)), (60, 67, 74, 81, 88, 95), 1.3), ('triangle', ((PIZC, -2), (BASS, -7)), (33, 41, 49, 57, 65), .9)):

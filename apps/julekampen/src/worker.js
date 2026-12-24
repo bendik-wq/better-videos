@@ -7,6 +7,7 @@ import { BANK, RUNDER, POTT, FARE } from './innhold.js';
 import { loggfor, historie } from './historie.js';
 import * as T from './triks.js';
 import { nyStat, tell, tellSvar, tellSatset, tellRunde, tilnavn } from './tilnavn.js';
+import * as M from './marsvin.js';
 
 const LEK = Object.fromEntries(LEKER.map(l => [l.id, l]));
 for (const l of LEKER) { RUNDER[l.id] = l; BANK[l.id] = Array.from({ length: l.antall || 1 }, () => ['']); }
@@ -75,7 +76,7 @@ export class Rom extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     this.sisteTapp = 0;
-    ctx.blockConcurrencyWhile(async () => { this.S = await ctx.storage.get('S'); this.byttFjernede(); if (this.S?.fase === 'spor' && LEK[this.type] && this.S.lek) this.startLek(); }); // rommet kan ha blitt flyttet midt i en lek
+    ctx.blockConcurrencyWhile(async () => { this.S = await ctx.storage.get('S'); this.byttFjernede(); if (this.S?.fase === 'spor' && LEK[this.type] && this.S.lek) this.startLek(); this.vaktMarsvin(); }); // rommet kan ha blitt flyttet midt i en lek
   }
 
   // Et show som var i gang da en lek ble tatt ut av spillet, får quizspørsmål i stedet for den.
@@ -120,6 +121,7 @@ export class Rom extends DurableObject {
     if (m.t === 'hold') return this.hold(a.pid, !!m.v);
     if (m.t === 'lek') return this.motor?.inn(a.pid, m.v);
     if (m.t === 'svar') return this.svar(ws, a.pid, m.v);
+    if (m.t === 'marsvin') { if (M.rom(this.S, a.pid, m, Date.now())) { await this.lagre(); this.sendAlle(); } return; }
     if (['kort', 'skrapt', 'vedd', 'dobbel'].includes(m.t) && !this.S.pause) return this.triks(ws, a.pid, m);
   }
   async webSocketClose(ws) { const pid = (ws.deserializeAttachment() || {}).pid; if (pid) this.hold(pid, false); try { ws.close(); } catch {} if (this.S) this.sendAlle(ws); }
@@ -150,7 +152,7 @@ export class Rom extends DurableObject {
       if (!Object.keys(S.spillere).length) return;
       S.plan = lagProgram(Array.isArray(m.leker) ? m.leker.slice(0, 40).map(String) : String(m.lengde), this.finnes(), Object.keys(S.spillere).length, S.brukt.leker ||= [], stokk).map(([type, antall]) => ({ type, sp: this.trekk(type, antall) }));
       for (const p of Object.values(S.spillere)) { p.poeng = p.pluss = p.rekke = 0; p.stat = nyStat(); delete p.adj; }
-      S.logg = []; S.beste = null; S.nyeAdj = []; T.nullstill(S); T.leggVedd(S.plan, Object.keys(S.spillere).length, lekAv);
+      S.logg = []; S.beste = null; S.nyeAdj = []; S.marsvin = null; S.sidenMarsvin = 0; T.nullstill(S); T.leggVedd(S.plan, Object.keys(S.spillere).length, lekAv);
       S.r = 0; S.q = 0; S.sidenGull = S.sidenRan = 0; S.gull = S.ran = false; S.ekstra = {}; S.pause = false;
       return this.tilFase('apning');
     }
@@ -161,8 +163,8 @@ export class Rom extends DurableObject {
     }
     if (m.t === 'neste' && !['lobby', 'slutt'].includes(S.fase)) { S.pause = false; return this.neste(); }
     if (m.t === 'pause' && S.frist) {
-      if (S.pause) { S.frist = Date.now() + S.igjen; S.pause = false; }
-      else { S.igjen = Math.max(0, S.frist - Date.now()); S.pause = true; }
+      if (S.pause) { S.frist = Date.now() + S.igjen; S.pause = false; if (S.marsvin && S.pauset) { S.marsvin.til += Date.now() - S.pauset; this.vaktMarsvin(); } }
+      else { S.igjen = Math.max(0, S.frist - Date.now()); S.pause = true; S.pauset = Date.now(); }
       await this.lagre(); return this.sendAlle();
     }
     if (m.t === 'fjern' && Object.hasOwn(S.spillere, m.pid)) {
@@ -201,6 +203,7 @@ export class Rom extends DurableObject {
     if (fase === 'fasit' && Object.keys(S.spillere).some(p => T.kanDoble(S, p, lekAv))) sek += 3; // tid til å kaste mynten
     S.varighet = sek ? sek * 1000 : 0;
     S.frist = sek ? Date.now() + S.varighet : 0;
+    if (fase === 'intro' && M.taNoen(S, this.tilkoblet(), tilfeldig, Date.now())) { S.varighet += M.LENGER; S.frist += M.LENGER; this.vaktMarsvin(); }
     if (fase === 'stilling' || fase === 'fasit') S.triksTil = Date.now() + 2600; // stillingen får bygge seg opp før triksene vises
     if (fase === 'spor' && type === 'lys') this.startLys();
     if (fase === 'spor' && LEK[type]) this.startLek();
@@ -226,10 +229,17 @@ export class Rom extends DurableObject {
       case 'fasit':
         if (S.q + 1 < runde.sp.length && !(type === 'lykke' && S.fasit?.over)) { S.q++; return this.nyttSpor(); }
         for (const p of this.tilkoblet()) if (S.spillere[p]?.kastet === S.r || T.kanDoble(S, p, lekAv)) tell(S, p, 'sjanse');
+        M.forSent(S); // runden er over før marsvinet slapp taket
         if (S.r + 1 >= S.plan.length) { loggfor(S); this.giTilnavn(true); return this.tilFase('slutt'); }
         { const e = T.gjorOpp(S); loggfor(S); this.giTilnavn(); if (T.vanlig(type, LEK[type])) T.ryddRunde(S); T.leggIPotten(S, 50); await this.tilFase('stilling'); T.delUt(S, tilfeldig, lekAv); return this.visTriks(e); }
       case 'stilling': S.r++; S.q = 0; return this.tilFase('intro');
     }
+  }
+
+  // Rekker ikke den som er tatt å rømme, vinner marsvinet.
+  vaktMarsvin() {
+    clearTimeout(this.marsvinTid); const v = this.S?.marsvin; if (!v || v.slutt) return;
+    this.marsvinTid = setTimeout(async () => { const S = this.S; if (S?.marsvin?.id !== v.id || S.marsvin.slutt || S.pause) return; if (Date.now() < S.marsvin.til) return this.vaktMarsvin(); M.forSent(S); await this.lagre(); this.sendAlle(); }, Math.max(200, v.til - Date.now() + 50));
   }
 
   // Hver spiller får et adjektiv etter hver runde, ut fra det han eller hun har gjort så langt. Reglene ligger i tilnavn.js.
@@ -492,6 +502,7 @@ export class Rom extends DurableObject {
       spillere: Object.entries(S.spillere).map(([pid, p]) => ({ pid, navn: p.navn, fig: p.fig, poeng: p.poeng, pluss: p.pluss, rekke: p.rekke || 0, på: til.has(pid), svart: !!S.svar[pid], ...(p.adj && { adj: p.adj.ord }), ...(p.dobbel && { x2: true }), ...(p.snylt && { snylt: p.snylt.av }) })),
     };
     if (S.plan && S.fase !== 'lobby') {
+      if (S.marsvin && S.fase !== 'slutt') ut.marsvin = M.synlig(S, Date.now());
       Object.assign(ut, { pott: S.pott || 0, triks: (S.triks || []).filter(e => !e.hemmelig).map(({ start, ...e }) => ({ ...e, om: start - Date.now() })), ...(S.fase === 'spor' && S.q === 0 && S.storm?.length && { storm: S.storm }), type, runde: S.r + 1, runder: S.plan.length, q: S.q + 1, antall: S.plan[S.r].sp.length, navn: RUNDER[type].navn, regel: RUNDER[type].regel });
       if (S.odds && (S.fase === 'vedd' || S.vedd)) ut.vedd = { odds: S.odds, lagt: Object.entries(S.vedd || {}).map(([p, v]) => [p, v.paa, v.n]) };
       if (S.fase === 'intro' && S.plan[S.r].vedd) ut.skalVedde = true;

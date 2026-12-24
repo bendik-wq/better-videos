@@ -16,7 +16,7 @@ export function lagRegi(LEK, rest) {
     switch (S.fase) {
       case 'lobby': return spill('lobby');
       case 'apning': spill(false); stikk('apning'); return si('velkommen-' + (1 + Math.floor(Math.random() * 3)), { etter: 5.2, viktig: true });
-      case 'intro': spill(false); stikk('runde'); return si('lek-' + type, { etter: 1, viktig: true });
+      case 'intro': { spill(false); stikk('runde'); const denne = nr, om = S.marsvin && !S.marsvin.slutt && S.marsvin.gikk < 2500 ? 5400 : 0; return om ? void setTimeout(() => denne === nr && si('lek-' + type, { viktig: true }), om) : si('lek-' + type, { etter: 1, viktig: true }); } // blir noen kidnappet, venter reglene til marsvinet er ute av bildet
       case 'vedd': spill('vedde'); return si('vedde', { etter: .7, viktig: true });
       case 'innsats': spill('vedde'); return si('finale-innsats', { etter: .5, viktig: true });
       case 'stem': return spill('tenk');

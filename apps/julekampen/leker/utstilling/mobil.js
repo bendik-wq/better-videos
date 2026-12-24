@@ -7,7 +7,7 @@ import { VASK, BORST, MAT, KOS, REDSKAP, BIT, PYNT, TALL, STELL, PYNTTID, fint, 
 const { sin, cos, abs, min, max, PI, random } = Math, TAU = PI * 2, klem = (x, a = 0, b = 1) => min(b, max(a, x)), IK = ['vask', 'borst', 'mat', 'kos'];
 const lag = (b, h) => Object.assign(document.createElement('canvas'), { width: b, height: h });
 const STR = 512, NS = 20, NF = 16, FERDIG = ['Skinnende ren!', 'Silkemyk pels!', 'God og mett!', 'Kjempeglad!'];
-const MUNN = { hund: [.70, .68, .70, .38], katt: [.73, .69, .68, .47], rev: [.80, .71, .78, .46], pinnsvin: [.86, .72, .82, .48], skunk: [.81, .71, .77, .48], elg: [.68, .72, .66, .51], gris: [.72, .66, .71, .42], kanin: [.70, .70, .68, .48] }; // munnen på det triste og det stolte bildet
+const MUNN = { hund: [.70, .68, .70, .38], katt: [.73, .69, .68, .47], rev: [.80, .71, .78, .46], pinnsvin: [.86, .72, .82, .48], skunk: [.81, .71, .77, .48], elg: [.68, .72, .66, .51], gris: [.72, .66, .71, .42], kanin: [.59, .73, .59, .54] }; // munnen på det triste og det stolte bildet
 
 // Bilder som tegnes én gang: gjørmeklatter, skum, stjerner og hjerter
 let stempel = null; function stempler() {

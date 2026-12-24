@@ -10,6 +10,8 @@ IDER = ['hund', 'katt', 'rev', 'pinnsvin', 'skunk', 'elg', 'gris', 'kanin']
 SVART, HVIT, KREM, GULL, ROSA, GAP, GAP2, TUNGE = '#171226', '#f6f2ea', '#fbe8cb', '#ffc93c', '#f08a9b', '#8e2434', '#561424', '#f2727f'
 
 def bygg(L):
+    if os.environ.get('DYR_HVA') == 'marsvin':  # Julemarsvinet: bare et sprite-ark (marsvin.py ved siden av). Stopper før pakkinga, så modell.glb blir stående urørt
+        import importlib.util as iu; q = iu.spec_from_file_location('marsvin', 'leker/dyr/marsvin.py'); mv = iu.module_from_spec(q); q.loader.exec_module(mv); mv.tegn(L, lag_alt(L, 3, 'verktøy'), types_(globals()), os.environ['DYR_BILDE']); raise SystemExit('Julemarsvinet er tegnet, modell.glb er ikke rørt')
     lager = os.environ.get('DYR_LAGER'); ut, MAAL = lag_alt(L, 1, lager)
     for id in IDER:
         d = {o.name.split('_')[-1]: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in ut if o.name.startswith(f'dyr_{id}_')}
@@ -27,6 +29,9 @@ def bygg(L):
             for o in ut: o.name = o.data.name = o.name[1:]
         for o in ut: o.hide_render = False; o.data.materials.clear(); o.data.materials.append(L.D.materials.get('m') or L.D.materials.new('m'))
     return ut
+
+def types_(g):
+    import types; return types.SimpleNamespace(**g)
 
 def lag_alt(L, fin, lager, humor=0):  # humor: -1 trist, 0 som i spillet, 1 stolt (bare til bildene)
     lin = L.lin; ut = []; MAAL = {}; bare = [b for b in os.environ.get('DYR_BARE_STOR', os.environ.get('DYR_BARE', '')).split(',') if b]; tett = 1 + (fin > 1)
@@ -106,13 +111,13 @@ def lag_alt(L, fin, lager, humor=0):  # humor: -1 trist, 0 som i spillet, 1 stol
         h = q['hals']; q['hals'] = [h[0] * kx * st, h[1] * st, h[2] * st, h[3]]; return deler, q
 
     # ---------------------------------------------------------------- Ansiktet
-    def oye(tre, s, y, z, R, iris, hudf, lokk=0, skjev=0, se=(0, 0), pup=(.62, .62), ut_=.42, hoy=1.14, dyp=.40, vipper=0):
+    def oye(tre, s, y, z, R, iris, hudf, lokk=0, skjev=0, se=(0, 0), pup=(.62, .62), ut_=.42, hoy=1.14, dyp=.40, ir_=(.44, .92)):
         """Et øye på siden s: hvitt, iris, blank pupill, glimt og et øyelokk som er lokk (0 til 1) lukket. Gir (det som sitter på hodet, det lukkede lokket, midten)."""
         if humor < 0: lokk = max(lokk, .30) + .05; skjev = .50; se = (se[0], -.16)
         elif humor > 0: lokk *= .5; se = (se[0], .06)
         h = tre.ray_cast(V((3, s * y, z)), V((-1, 0, 0)), 5)[0] or V((.4, s * y, z)); d = V((1, s * ut_, .10)).normalized(); c = h - d * R * dyp; M = ramme(c, d) @ Matrix.Diagonal((1, hoy, 1, 1)); x, op = V(M.col[0][:3]).normalized(), V(M.col[1][:3]).normalized()
         b = (d + x * se[0] + op * se[1]).normalized(); B = ramme(c, b) @ Matrix.Diagonal((1, hoy, 1, 1)); fi = lin(iris); D = [kappe(M, R, .62, 1.70, 12 * tett, 2 * tett, HVIT, 1.08)]
-        ni = 13 * tett; ir = kappe(B, R * 1.018, .44, .92, ni, 2, iris, 1.08); a = ir.data.color_attributes['Col'].data
+        ni = 13 * tett; ir = kappe(B, R * 1.018, *ir_, ni, 2, iris, 1.08); a = ir.data.color_attributes['Col'].data
         for q in range(len(a)): u = (q // ni) / 2; f = bland([min(1, w * 1.7) for w in fi], [w * .34 for w in fi], trinn(.5, 1, u)); a[q].color = (*f, a[q].color[3])
         D += [ir, kappe(B, R * 1.036, 0, 1, 12 * tett, 2 * tett, SVART, el=pup)]
         def glimt(v, r, n, g): v = v.normalized(); return kappe(ramme(c + V(((v.x), (v.y), (v.z))) * R * 1.045 + op * v.dot(op) * R * (hoy - 1), v) @ Matrix.Diagonal((1, 1, .40, 1)), R * r, 0, 1.5, n * tett, 2 if r > .15 else 1, '#ffffff', g)
@@ -177,6 +182,7 @@ def lag_alt(L, fin, lager, humor=0):  # humor: -1 trist, 0 som i spillet, 1 stol
         return D
     def ferdig(id, navn, obs): o = L.slaa(obs, f'dyr_{id}_{navn}'); ut.append(o); return o
     return_ = dict(locals()); import types; G = types.SimpleNamespace(**return_)
+    if lager == 'verktøy': return G
 
     egne = {}
     for id in IDER:

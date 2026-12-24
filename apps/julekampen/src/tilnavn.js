@@ -49,6 +49,8 @@ const TREKK = [
   { k: 'forsiktig', ord: ['Forsiktige', 'Nøkterne', 'Sparsommelige'], krav: m => m.sjanse >= 3 && m.tatt / m.sjanse <= .25, x: m => m.sjanse ? 1 - m.tatt / m.sjanse : 0, per: () => .45, fordi: m => `har takket nei til ${m.sjanse - m.tatt} sjanser` },
   { k: 'lumsk', ord: ['Lumske', 'Slue', 'Utspekulerte'], krav: m => m.lumsk >= 2, x: m => m.lumsk, per: m => .6 + .12 * m.r, fordi: m => `har spilt ${m.lumsk} stygge kort` },
   { k: 'vern', ord: ['Skuddsikre', 'Påpasselige'], krav: m => m.vern >= 1, x: m => m.vern, per: () => .8, fordi: () => 'hadde vakthund da tyven kom' },
+  { k: 'romt', ord: ['Glatte', 'Unnslupne'], krav: m => m.romt >= 1, x: m => m.romt, per: () => 1.1, fordi: () => 'rømte fra Julemarsvinet' },
+  { k: 'sekk', ord: ['Kidnappede', 'Sekkekledde'], krav: m => m.sekk >= 1, x: m => m.sekk, per: () => 1.2, fordi: () => 'havnet i sekken til Julemarsvinet' },
   { k: 'bloff', ord: ['Troverdige', 'Oppdiktede'], krav: m => m.lurt >= 2, x: m => m.lurt, per: () => 1.6, fordi: m => `har lurt ${m.lurt} med en bløff` },
   { k: 'seig', ord: ['Seige', 'Sprettne', 'Ustanselige'], krav: m => m.n > 2 && m.klatret >= Math.max(2, m.n * .3), x: m => m.klatret, per: m => Math.max(1.4, m.n * .3), fordi: m => `har klatret ${m.klatret} plasser` },
   { k: 'leder', ord: ['Majestetiske', 'Suverene'], krav: m => m.n > 1 && m.plass === 1 && m.ledet >= 2, x: m => m.ledet / Math.max(1, m.r), per: () => .42, fordi: m => `har ledet ${m.ledet} runder` },
@@ -59,7 +61,7 @@ const TREKK = [
   { k: 'snill', ord: ['Snille', 'Fredelige', 'Uskyldige'], krav: m => m.r >= 3 && !m.stj && !m.lumsk && m.snittStj >= 120, x: m => m.stj || m.lumsk ? 0 : 1, per: () => 1.1, fordi: () => 'har ikke stjålet et eneste poeng' },
 ];
 const ROLIGE = ['Stødige', 'Blide', 'Lune', 'Trivelige', 'Trauste', 'Muntre', 'Gemyttlige', 'Koselige', 'Lystige', 'Hyggelige', 'Rolige', 'Godmodige', 'Vennlige', 'Festlige', 'Solide', 'Fornøyde', 'Jevne', 'Sindige', 'Folkekjære', 'Rutinerte', 'Vittige', 'Elskverdige', 'Tapre', 'Høflige', 'Veloppdragne'];
-const TELLERE = ['stj', 'tapt', 'rett', 'rask', 'kn', 'feil', 'stum', 'tn', 'sek', 'andel', 'sats', 'sjanse', 'tatt', 'gv', 'gt', 'lumsk', 'vern', 'lurt', 'lek', 'lp', 'best', 'sist'];
+const TELLERE = ['stj', 'tapt', 'rett', 'rask', 'kn', 'feil', 'stum', 'tn', 'sek', 'andel', 'sats', 'sjanse', 'tatt', 'gv', 'gt', 'lumsk', 'vern', 'lurt', 'lek', 'lp', 'best', 'sist', 'romt', 'sekk'];
 
 function maal(S, pids, p) {
   const s = S.spillere[p].stat || {}, l = S.logg || [], n = pids.length, plasser = l.map(x => 1 + pids.filter(q => (x[q] ?? 0) > (x[p] ?? 0)).length), plass = plasser.at(-1) || 1;

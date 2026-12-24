@@ -59,7 +59,11 @@ def syng_ut(m, bolk, fro):
     w, _ = m.s3gen.inference(speech_tokens=torch.cat(alt), ref_dict=m.conds.gen, n_cfm_timesteps=STEG); w = w.squeeze(0).numpy()
     return [m.watermarker.apply_watermark(w[a * 960:(a + len(b) + PAUSE - 2) * 960], sample_rate=m.sr) for a, b in zip(start, bolk)]
 
-def uttale(s): return re.sub(r'\b(Skrot|super|[Ss]maks|vakt|dyre|søppel)(?=(?:[a-zæøå]*(?:panelet|krefter|dyr|utstillingen|kasse)\b))|\bSkrot(?=[a-zæøå])', lambda m: m[0] + '-', s).replace('stjele og tisse', 'stjele, og tisse')  # modellen leser sammensatte ord bedre med bindestrek, og en liten pust skiller ord som flyter sammen
+def uttale(s):
+    """Hjelp til modellen: bindestrek i sammensatte ord, trykkstrek der den ellers gjetter feil, og en liten pust mellom ord som flyter sammen."""
+    s = re.sub(r'\b(Skrot|super|vakt|dyre|søppel|Jule)(?=(?:[a-zæøå]*(?:krefter|dyr|utstillingen|kasse|marsvinet)\b))|\bSkrot(?=[a-zæøå])', lambda m: m[0] + '-', s)
+    for a, b in (('Smakspanelet', 'Smakspanélet'), ('stjele og tisse', 'stjele, og tisse'), ('Fri igjen', 'Fri, igjen')): s = s.replace(a, b)
+    return s
 def puss(w, sr):
     """Kutter stillhet i endene, men lar pusten og etterklangen være."""
     e = np.sqrt(np.convolve(w ** 2, np.ones(480) / 480, 'same')); i = np.where(e > max(.004, e.max() * .02))[0]
