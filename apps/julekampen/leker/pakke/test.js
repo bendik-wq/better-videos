@@ -23,7 +23,7 @@ export default {
       if (minne.k !== m.k) { minne.k = m.k; minne.naar = t + 800 + 500 + (1 - flink) * tilfeldig(2600); } if (t < minne.naar) return; minne.naar = t + 1200;
       if (m.v.t === 'ta') return [{ v: m.v.l[tilfeldig(m.v.l.length)][0] }];
       if (m.v.t === 'st') { const l = m.v.l.filter(x => x[1] !== i).map(x => [x[0], (GOD[x[2]] || 2.5) * flink + tilfeldig(100) / 60]).sort((a, b) => b[1] - a[1]); return l.length ? [{ v: l[0][0] }] : []; }
-      const d = m.mi.map(x => [x[0], DAARLIG[x[1]] || 0]).sort((a, b) => b[1] - a[1])[0]; if (!d || d[1] < 4 || tilfeldig(100) > 40 + flink * 60) return [{ b: 1 }]; const andre = pids.map((_, j) => L.med.indexOf(pids[j])).filter(j => j !== i && j >= 0); return [{ g: d[0], m: andre[tilfeldig(andre.length)] }];
+      const d = m.mi.map(x => [x[0], DAARLIG[x[1]] || 0]).sort((a, b) => b[1] - a[1])[0]; if (!d || d[1] < 4 || tilfeldig(100) > 40 + flink * 60) return [{ b: 1 }]; const andre = pids.map((_, j) => (L?.med || pids).indexOf(pids[j])).filter(j => j !== i && j >= 0); return [{ g: d[0], m: andre[tilfeldig(andre.length)] }];
     }
     if (t < (minne.neste || 0)) return; const u = m.mi.find(x => !x[1]); if (u && m.f === 'stjel' && tilfeldig(100) < 55 * flink) { minne.neste = t + 1100; return [{ r: u[0] }]; }
     minne.neste = t + 900 + (1 - flink) * tilfeldig(900); return [{ k: 1 }];

@@ -19,7 +19,7 @@ function sjekkLekk(tv, L) { // TV-en og mobilene skal aldri vite mer enn det som
 }
 export default {
   bot({ pid, m, minne, t, flink, tilfeldig, tv, L }) {
-    naa = { L, t }; sjekkLekk(tv, L); if (!m) return; if (m.s && m.f !== 'slutt') lekk.add('mobilen fikk svaret for tidlig'); if ('v' in m) lekk.add('verdiene ligger på mobilen');
+    if (L) { naa = { L, t }; sjekkLekk(tv, L); } if (!m) return; if (m.s && m.f !== 'slutt') lekk.add('mobilen fikk svaret for tidlig'); if ('v' in m) lekk.add('verdiene ligger på mobilen');
     const ut = [], n = [m.f, m.b, m.n].join(); if (minne.n !== n) { minne.n = n; minne.naar = t + 500 + tilfeldig(2600); minne.gjort = 0; }
     if (m.din && m.valgt == null && t > (minne.pek ||= t + 700 + tilfeldig(2200))) { const l = Array.from({ length: 11 }, (_, i) => i + 1).filter(i => !m.a.includes(i)); minne.pek = 0; ut.push({ n: l[tilfeldig(l.length)] }); } if (!m.din) minne.pek = 0;
     if (m.f === 'tilbud' && m.med && !minne.gjort && t > minne.naar) { minne.gjort = 1; const s = m.r.reduce((a, b) => a + b, 0) / m.r.length, mot = (1 - flink) * .55 + tilfeldig(100) / 260, ta = m.tb > s * (1.12 - mot * .9) || m.tb > 1100 + tilfeldig(900); ut.push({ s: ALLE && (ALLE !== 'bytt' || m.b === 3) ? ALLE : ta ? 'ta' : m.b === 3 && tilfeldig(2) ? 'bytt' : 'bli' }); }

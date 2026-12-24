@@ -35,7 +35,7 @@ function stunder(n) {
 
 export default {
   bot({ pid, m, h, minne, t, flink, tilfeldig: r, tv, L }) {
-    se(tv, m); if (L.d) par[L.r] ||= L.d.map(d => [...d.p]); if (BILDER) return manus(L, pid, minne, t); if (!m) return;
+    se(tv, m); if (L?.d) par[L.r] ||= L.d.map(d => [...d.p]); if (BILDER) return manus(L, pid, minne, t); if (!m) return;
     if (h?.t === 'kast') minne.k = t + 260 + (1 - flink) * 420 + r(160); if (minne.k && t >= minne.k) { minne.k = 0; return [{ k: 1 }]; }
     if (m.mot === -1) return; const nr = m.r * 10 + m.n; if (m.tk === 2 && !m.fe && r(900) > 897) return [{ k: 1 }];
     if (m.dk && !m.dob[0]) return r(100) < (m.dob[1] ? 9 : 3) ? [{ dob: 1 }] : [];

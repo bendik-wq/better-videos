@@ -6,6 +6,8 @@ import opentype from 'opentype.js';
 
 const LAGRE = 14;
 export const alleLeker = () => readdirSync('leker', { withFileTypes: true }).filter(d => d.isDirectory() && existsSync(`leker/${d.name}/server.js`)).map(d => d.name).sort();
+// Stiler som flere leker deler, ligger i leker/felles/<navn>/ og tas med når en av lekene bruker mappa.
+const fellesCss = (leker, d) => { const bruk = leker.flatMap(l => ['tv', 'mobil', 'scene'].map(f => `leker/${l}/${f}.js`)).filter(existsSync).map(f => readFileSync(f, 'utf8')).join('\n'); return !existsSync('leker/felles') ? [] : readdirSync('leker/felles', { withFileTypes: true }).filter(m => m.isDirectory() && bruk.includes(`felles/${m.name}/`)).map(m => `leker/felles/${m.name}/${d}.css`); };
 const skriv = (sti, tekst) => { if (!existsSync(sti) || readFileSync(sti, 'utf8') !== tekst) writeFileSync(sti, tekst); };
 
 export async function bygg(leker = alleLeker()) {
@@ -40,7 +42,7 @@ export async function bygg(leker = alleLeker()) {
     build({ ...felles, entryPoints: { 'leker-tv': 'leker:tv', 'leker-mobil': 'leker:mobil' }, outdir: '/' }),
   ]);
   for (const f of [...ut.outputFiles, ...klient.outputFiles]) { const sti = '/' + f.path.split('/').pop(); ta(sti, f.text, sti.startsWith('/del-')); }
-  for (const d of ['tv', 'mobil']) ta(`/leker-${d}.css`, leker.map(l => `leker/${l}/${d}.css`).filter(existsSync).map(f => readFileSync(f, 'utf8')).join('\n'));
+  for (const d of ['tv', 'mobil']) ta(`/leker-${d}.css`, [...fellesCss(leker, d), ...leker.map(l => `leker/${l}/${d}.css`)].filter(existsSync).map(f => readFileSync(f, 'utf8')).join('\n'));
   // Modellene fra Blender ligger ferdig pakket, så byggingen trenger ikke Blender.
   for (const f of readdirSync('modeller/ut').sort()) binaer('/' + f, 'modeller/ut/' + f);
   for (const l of leker) if (existsSync(`leker/${l}/modell.glb`)) binaer(`/lek-${l}.glb`, `leker/${l}/modell.glb`);
