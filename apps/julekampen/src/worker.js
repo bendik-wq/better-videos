@@ -30,8 +30,9 @@ function avstand(a, b) {
   }
   return rad[b.length];
 }
+const uten = s => String(s).trim().replace(/^(en|ei|et|ett|den|det|de)\s+/i, ''); // «en katt» er det samme svaret som «katt»
 const likt = (gjett, fasit) => {
-  const g = norm(gjett), f = norm(fasit);
+  const g = norm(uten(gjett)), f = norm(uten(fasit));
   return !!g && avstand(g, f) <= (f.length > 10 ? 2 : f.length > 5 ? 1 : 0);
 };
 

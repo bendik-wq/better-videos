@@ -3,7 +3,18 @@
 import BOT from 'leker:robot';
 import { BANK } from './innhold.js';
 import ORD from '../leker/tegn/ord.js';
+import { STED, NAAL } from '../leker/kart/bank.js';
+import { BANK as DELER } from '../leker/delen/bank.js';
+import { BANK as BILDER } from '../leker/bilde/bank.js';
+import { BANK as TEMAER } from '../leker/tema/sporsmal.js';
+import { LAATER } from '../leker/laat/laater.js';
 const FLINK = [.6, .8, .4, .7, .3], ri = n => Math.floor(Math.random() * n), en = l => l[ri(l.length)], sjanse = p => Math.random() < p, alle = new Map(), lav = t => String(t).toLowerCase();
+// Lekene med kart, bilder og låter sender aldri fasiten, så robotene slår den opp. Hvor flinke de er, avgjør fortsatt om de svarer riktig.
+const VET = {
+  kart: o => o.naal ? { i: NAAL.findIndex(r => r.navn === o.navn) } : o.valg.find(v => STED[v]?.join() === o.s.join()), delen: o => DELER[o.nr].valg[0], bilde: o => BILDER[BILDER.findIndex(r => r.slag === o.slag) + o.n].valg[0],
+  tema: o => TEMAER.find(q => q.tekst === o.tekst && q.b === o.b)?.valg[0], laat: () => LAATER[lek?.l]?.t,
+};
+const fasit = (type, o, vet) => { const v = o && VET[type]?.(o); return v?.i >= 0 ? v : vet && o?.valg?.includes(v) ? { rett: o.valg.indexOf(v) } : undefined; };
 let adr = '', lek = null, lys = 'fri', monster = [];
 
 function robot({ hem, navn, fig, i }) {
@@ -33,11 +44,11 @@ function robot({ hem, navn, fig, i }) {
     if (m.fase === 'stem') { const sann = BANK.bloff.find(q => q[0] === spor.tekst)?.[1], fri = spor.valg.map((_, i) => i).filter(i => i !== m.meg.min), rett = spor.valg.findIndex(v => lav(v) === lav(sann)); return senere(om(), () => svar(sjanse(flink * .6) && fri.includes(rett) ? rett : en(fri))); }
     if (m.fase !== 'spor') return;
     if (BOT[type]) { // spiller leken i sanntid
-      const minne = {}; r.m = r.hend = null; lek = null;
+      const minne = {}, vet = sjanse(.85); r.m = r.hend = null; lek = null;
       r.iv = setInterval(() => {
         const h = r.hend; r.hend = null; if (r.S.pause) return; const t = Date.now() - r.t0; let ut = [];
         if (type === 'tegn' && r.m?.f === 'tegn' && !r.m.jeg && !r.m.plass && ![...alle.values()].some(x => x.m?.jeg)) { const g = gjett(r.m.mk, minne, t); ut = g ? [{ g }] : []; }
-        else try { ut = BOT[type]({ pid: r.S.meg.pid, i, m: r.m || undefined, h, info: r.S.spor?.lek, minne, t, flink, tilfeldig: ri, pids: r.S.spor?.med || [], tv: lek || undefined }) || []; } catch (e) { r.feil ||= (console.warn('robot', type, e), 1); }
+        else try { ut = BOT[type]({ pid: r.S.meg.pid, i, m: r.m || undefined, h, info: r.S.spor?.lek, minne, t, flink, tilfeldig: ri, pids: r.S.spor?.med || [], tv: lek || undefined, L: fasit(type, r.S.spor?.lek, vet) }) || []; } catch (e) { r.feil ||= (console.warn('robot', type, e), 1); }
         for (const v of ut) send({ t: 'lek', v });
       }, 90); return;
     }
