@@ -142,7 +142,7 @@ let lekSist = null, lekMott = 0, lekMinne = {}, lekBilde = 0;
 const hj = { esc, tall, figur, form, lyd, sang, stas, fs: p => fs(p), spiller: p => fs([p])[0], om: (s, f) => om(s, f), q: s => app.querySelector(s), get tre() { return !!verden; }, get S() { return S; }, get minne() { return lekMinne; }, rolig: matchMedia('(prefers-reduced-motion:reduce)').matches, ikon: fig => figurBilde(fig),
   lapper: (l, tekst = p => (p.pluss > 0 ? '+' : '') + tall(p.pluss)) => `<div class="lapper">${l.slice(0, 8).map(p => `<div class="lapp">${figur(p.fig)}<span>${esc(p.navn)} <i>${tekst(p)}</i></span></div>`).join("")}</div>`, beste: () => [...S.spillere].filter(p => p.pluss).sort((a, b) => b.pluss - a.pluss) };
 const ikoner = {}; // figurene som bilder til 2D-flaten
-function figurBilde(i) { if (!ikoner[i]) { const im = ikoner[i] = new Image(); im.src = 'data:image/svg+xml,' + encodeURIComponent(figur(i).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="232" height="232" ')); } return ikoner[i]; }
+function figurBilde(i) { if (!ikoner[i]) { const im = ikoner[i] = new Image(); im.src = `/portrett-${i}.webp`; } return ikoner[i]; }
 // Teksten i svarboksene krymper til det lengste ordet får plass på én linje, så ingen ord blir delt.
 function tilpass() { for (const e of app.querySelectorAll('.boks span:not([data-p])')) { e.dataset.p = 1; let f = 1; const trangt = () => e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.parentNode.clientHeight * 1.02; if (trangt()) e.parentNode.classList.add('trang'); while (f > .55 && trangt()) e.style.fontSize = (f -= .05).toFixed(2) + 'em'; } }
 new MutationObserver(tilpass).observe(app, { childList: true, subtree: true });

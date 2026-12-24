@@ -1,4 +1,5 @@
 // Teksten, lyden og 2D-utgaven. Rutenettet er det samme i 2D, i 3D og på mobilen.
+import { figurTegning } from '../../public/delt.js';
 import { kull } from './kull.js';
 const KOL = 8, RAD = 5, navn = i => 'ABCDEFGH'[i % KOL] + (1 + Math.floor(i / KOL));
 const HINT = ['Horn, røde øyne og bitte liten nisselue', 'Pass deg for svarte katter og sorte sauer', 'Strømmen gikk! Følg lyskasterne'];
@@ -17,7 +18,7 @@ export default {
     const M = hj.minne, fasit = S.fase === 'fasit', rute = fasit ? S.fasit.rute : m?.c, uv = fasit ? S.fasit : m; if (rute == null || !uv) return; const { fro, nr } = S.spor.lek, mx = Math.max(26, W * .035), my = Math.max(22, H * .055), bx = (W - 2 * mx) / KOL, by = (H - my * 1.5) / RAD, X0 = mx, Y0 = my;
     if (!M.kull || M.W !== W || M.H !== H) {
       M.W = W; M.H = H; const lag = svg => { const im = new Image(); im.src = 'data:image/svg+xml,' + encodeURIComponent(svg); return im; }; M.kull ||= lag(kull('').replace('<svg ', '<svg width="232" height="232" '));
-      M.hoder ||= Array.from({ length: 12 }, (_, i) => lag(hj.figur(i).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="232" height="232" ').replace(/<circle cx="50" cy="50" r="58" fill="[^"]*"\/>/, '')));
+      M.hoder ||= Array.from({ length: 12 }, (_, i) => lag(figurTegning(i).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="232" height="232" ').replace(/<circle cx="50" cy="50" r="58" fill="[^"]*"\/>/, '')));
       const r = slump(fro), rader = 11, s = by * .62, han = { k: 1, x: X0 + (rute % KOL + .36 + .28 * uv.u) * bx, y: Y0 + (Math.floor(rute / KOL) + .5 + .1 * (uv.v - .5)) * by, s: s * .98 }, F = []; M.han = han;
       for (let i = 0; i < rader; i++) { const y = Y0 + (i + .35) * (H - Y0) / rader; for (let x = -s * .2 + r() * s * .5; x < W; x += s * (.72 + r() * .25)) { const o = { x, y: y + (r() - .5) * s * .25, s: s * (.92 + r() * .16), i: r() < [.06, .2, .34][nr] ? 8 : Math.floor(r() * 12), f: r() * 6 }; const dx = Math.abs(o.x - han.x), foran = o.y > han.y; if (foran ? dx < s * .82 && o.y - han.y < s * .8 && !(nr && dx > s * .5) : dx < s * .3 && han.y - o.y < s * .3) continue; F.push(o); } }
       F.push(han); F.sort((a, b) => a.y - b.y); M.F = F; M.farger = ['#c23b52', '#1f7a5c', '#2f6fd6', '#d98a1c', '#8a4bc4', '#e0703a'];

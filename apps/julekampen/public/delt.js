@@ -19,7 +19,9 @@ export const FIGURER = [
   ['Lutefisken', '#c79a1e', `<path d="M70 50l26-22q-4 22 0 44z" fill="#6d93a8"/><ellipse cx="44" cy="50" rx="40" ry="27" fill="#a9cbd8"/><path d="M4 50a40 27 0 0080 0q-40 16-80 0z" fill="#d9ebf0"/><path d="M36 25q14-16 28 4z" fill="#6d93a8"/><path d="M52 36q12 14 0 28" fill="none" stroke="#6d93a8" stroke-width="3.5"/><circle cx="26" cy="43" r="8" fill="#fff"/><circle cx="25" cy="44" r="4.5" fill="#1c1430"/><path d="M8 60q9 6 17 0" fill="none" stroke="#1c1430" stroke-width="3" stroke-linecap="round"/>`],
   ['Appelsinen', '#2c6b4a', `<circle cx="50" cy="55" r="36" fill="#f78f1e"/><path d="M62 21a36 36 0 010 68 44 44 0 000-68z" fill="#e2740f"/><path d="M50 20q4-16 24-14-4 18-24 14z" fill="#2e9e56"/><g fill="#6b3512"><circle cx="30" cy="36" r="3.4"/><circle cx="43" cy="31" r="3.4"/><circle cx="57" cy="31" r="3.4"/><circle cx="70" cy="36" r="3.4"/><circle cx="28" cy="76" r="3.4"/><circle cx="72" cy="76" r="3.4"/></g>${oyne(54, 13)}${kinn(65, 22)}${smil(65, 10)}`],
 ];
-export const figur = i => { const f = FIGURER[i] || FIGURER[0]; return `<svg class="fig" viewBox="-8 -8 116 116" role="img" aria-label="${f[0]}"><circle cx="50" cy="50" r="58" fill="${f[1]}"/>${f[2]}</svg>`; };
+// Portrettet er laget av de samme modellene som står på TV-en. figurTegning er den enkle strektegningen, for leker som tegner hodene selv.
+export const figur = i => { i = FIGURER[i] ? +i : 0; return `<img class="fig" src="/portrett-${i}.webp" width="256" height="256" alt="${FIGURER[i][0]}" draggable="false">`; };
+export const figurTegning = i => { const f = FIGURER[i] || FIGURER[0]; return `<svg class="fig" viewBox="-8 -8 116 116" role="img" aria-label="${f[0]}"><circle cx="50" cy="50" r="58" fill="${f[1]}"/>${f[2]}</svg>`; };
 
 const F = [
   '<path d="M50 6l13 28 31 4-23 21 6 31-27-15-27 15 6-31L6 38l31-4z"/>',

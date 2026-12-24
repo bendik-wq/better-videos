@@ -34,7 +34,9 @@ TV-siden er en 3D-verden i Three.js (`scene/`): `verden.js` er landsbyen, `figur
 lager-Workere (`julekampen-lager-0` til `-6`, antallet er `LAGRE` i `bygg.mjs`) som bare hovedprogrammet når. `legg-ut.mjs` legger ut alt i riktig rekkefølge.
 
 Modellene og lyset på snøen lages i Blender. De ferdige filene ligger i `modeller/ut/`, så Blender trengs bare når noe skal endres:
-`pip install bpy pillow` (Python 3.13), så `node modeller/dump.mjs`, `python modeller/lag.py figurer`, `… landsby`, `… lyskart` og `node modeller/pakk.mjs`.
+`pip install bpy pillow` (Python 3.13), så `node modeller/dump.mjs`, `python modeller/lag.py landsby`, `… lyskart` og `node modeller/pakk.mjs`.
+Figurene har sin egen fil: `python modeller/figurer.py 0,5 lett` (nummer og `lett` eller `full`, uten noe bygges alt), så `node modeller/pakk-fig.mjs`.
+Se på dem med `node test/figurer.mjs nart,modus <mappe>`, og lag portrettene med `node test/figurer.mjs portrett modeller/ut skarp`.
 
 Belønningene ligger i `belonn()` i `src/worker.js`: rekker, raskest, medvind for sisteplassen, overraskelsesgaver og gullspørsmål.
 Hvor lenge svaret holdes tilbake, styres av `spenn()` i `public/delt.js`, som TV, 3D-scene og mobil deler.

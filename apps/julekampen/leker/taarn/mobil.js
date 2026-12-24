@@ -5,7 +5,7 @@ export default {
     rot.innerHTML = '<div class="hode"><b class="plass"></b><b class="etasjer">0</b></div><div class="flate"><canvas></canvas><div class="rop"></div><div class="hjelp">Trykk når plata er midt over tårnet!</div></div>';
     const q = s => rot.querySelector(s), flate = q('.flate'), lerret = q('canvas'), rop = q('.rop'), hjelp = q('.hjelp'), c = lerret.getContext('2d'), nr = Math.max(0, S.spillere.findIndex(p => p.pid === hj.meg)), farge = FARGE[nr % 8];
     let st = null, av = null, raf = 0, sist = 0, kam = 0, vent = null, slapp = 0, W = 0, H = 0, pr = 1, bilde = null, glo = 0, rist = 0, ko = null, biter = []; const deler = [];
-    { const i = new Image(); i.onload = () => { bilde = i; }; i.src = 'data:image/svg+xml,' + encodeURIComponent(hj.figur(hj.jeg.fig).replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"')); }
+    { const i = new Image(); i.onload = () => { bilde = i; }; i.src = `/portrett-${hj.jeg.fig}.webp`; }
     const klokka = () => performance.now() + av, mal = () => { const b = flate.getBoundingClientRect(); pr = Math.min(2, devicePixelRatio || 1); W = b.width; H = b.height; lerret.width = W * pr; lerret.height = H * pr; };
     const rop_ = (t, k) => { rop.textContent = t; rop.className = 'rop'; void rop.offsetWidth; rop.className = 'rop ' + k; };
     // Svaret kommer med en gang på mobilen. Serveren retter hvis den så det annerledes.
