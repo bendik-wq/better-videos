@@ -31,6 +31,7 @@ export const MESTER = {
   auksjon: 'Handlekraftige', bank: 'Rike', bilde: 'Skarpsynte', delen: 'Praktiske', delstjel: 'Beregnende', duell: 'Modige', egne: 'Musikalske', finn: 'Årvåkne', flaate: 'Sjødyktige', hjul: 'Lykkelige', hvem: 'Innsiktsfulle', isflak: 'Stødige',
   kanon: 'Treffsikre', kart: 'Bereiste', laat: 'Musikalske', pakke: 'Pakkeglade', rakett: 'Høytflyvende', rampe: 'Lure', regn: 'Nevenyttige', rein: 'Reinlige', skihopp: 'Svevende', skrot: 'Oppfinnsomme', tegn: 'Kunstneriske', tema: 'Allsidige', tikk: 'Kaldblodige', tyver: 'Listige',
   dyr: 'Dyrekjære', tog: 'Sporsikre', utstilling: 'Velstelte', baesj: 'Møkkheldige', drink: 'Smakfulle', adjektiv: 'Ordrike',
+  promp: 'Gassfylte', borg: 'Urokkelige', lava: 'Brannsikre', krig: 'Taktiske', kunst: 'Klussete', oppuss: 'Hendige', skroll: 'Skjermglade', tavla: 'Belærte', hundre: 'Folkekjære',
 };
 // Alt det andre: når det gjelder (krav), hvor mye av det spilleren har (x), hva som er en tydelig forskjell (per), og grunnen folk får lese.
 const TREKK = [

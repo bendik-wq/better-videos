@@ -1,0 +1,5 @@
+.lek-hundre .linje{display:grid;justify-items:center;gap:.45rem}.lek-hundre h2{font-family:var(--tittel)!important;font-weight:400!important;text-wrap:balance}.lek-hundre h2{font-size:min(2.5rem,calc(88rem/var(--n,20)))!important}.lek-hundre .pille b{color:var(--gul)}.lek-hundre .hran{background:#c2182f!important;color:#fff;animation:hran .6s infinite alternate;border-radius:1.1rem;padding:.2rem 1.1rem}.lek-hundre .hran b{color:#ffe08a}@keyframes hran{to{transform:scale(1.05)}}
+.lek-hundre .slutt h2{color:var(--gul);animation:sprett .5s}
+.lek-hundre.i3d .lektopp{position:fixed;top:.6rem;left:9rem;right:9rem;z-index:3;gap:.3rem}.lek-hundre.i3d h2{font-size:min(2.35rem,calc(78rem/var(--n,20)))!important;line-height:1.08;padding:.4rem 1.5rem .45rem!important}.lek-hundre.i3d .pille{font-size:1.3rem;padding:.2rem 1.1rem!important;border-radius:.9rem!important}
+.lek-hundre .lekned .lapper{flex-wrap:nowrap;gap:.6rem}.lek-hundre .lekned .lapp{font-size:1.15rem;white-space:nowrap}.lek-hundre .lekned .lapp .fig{width:2.3rem}
+@media(prefers-reduced-motion:reduce){.lek-hundre .hran{animation:none}}

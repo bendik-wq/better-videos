@@ -119,6 +119,25 @@ const GEST = {
     if (f < 7 && haug && (minne.legg = (minne.legg || 0) + 1) < 14) { const q = await H(n++ % haug); if (!q) return; await ned(...q); await vent(40); await opp(); return vent(350); }
     if (!await mob.$('.skklar.paa')) { await trykk('.skklar'); await maa('klar', () => mob.$('.skklar.paa')); } await vent(400);
   },
+  borg: async () => { // bygg med fingeren, få hjelp, bli ferdig, sikt og skyt, og reparer én gang
+    if (await mob.$('.hylle:not([hidden])')) {
+      const i = n++, f = await boks('.felt'), h = await boks('.hylle button', [2, 0, 2, 1][i % 4]); if (!f || !h) return vent(200);
+      if (i < 4) { await dra([h.x, h.y], [f.x + [-34, 0, 34, 0][i], f.y0 + f.h * .74], 10, 18); if (i === 1) await mob.screenshot({ path: `${ut}/m-borg-drar.png` }); await opp(); return vent(250); }
+      if (i === 4) { await mob.screenshot({ path: `${ut}/m-borg-egen.png` }); await trykk('.meg'); await vent(500); await mob.screenshot({ path: `${ut}/m-borg-bygd.png` }); assert.match(await mob.textContent('.sagt'), /støtt/, 'den ferdige borgen skal stå støtt'); return; }
+      if (i === 5) await trykk('.ferdig'); return vent(400);
+    }
+    if (!minne.rep && await mob.$('.reparer:not([hidden])')) { minne.rep = 1; await mob.screenshot({ path: `${ut}/m-borg-reparer.png` }); await trykk('.reparer'); return vent(500); }
+    if (/Dra bakover|Slipp/.test(await mob.textContent('.sagt').catch(() => '') || '')) { const f = await boks('.felt'), i = n++; await dra([f.x + 60, f.y + 30], [f.x - 50 - i % 3 * 12, f.y + 70 + i % 3 * 14], 9, 25); await mob.screenshot({ path: `${ut}/m-borg-sikt.png` }); await opp(); await vent(900); return void await mob.screenshot({ path: `${ut}/m-borg-skudd.png` }); }
+    await vent(250);
+  },
+  hundre: async () => { // skriv svar med tastaturet, bruk nissehjelp, bråk under tyveriet
+    if (await mob.$('.hteppe:not([hidden]) .hbu')) { await trykk('.hbu'); if (!minne.brak) { minne.brak = 1; await mob.screenshot({ path: `${ut}/m-hundre-brak.png` }); } return vent(700); }
+    if (await mob.$('.hteppe:not([hidden]) h2')) return vent(300);
+    if (!await mob.$('form input')) return vent(200); const i = n++, sp = (await mob.textContent('.hsp')) || '', { SPM } = await import('../leker/hundre/bank.js'), q = SPM.find(x => x.s === sp);
+    if (i % 3 === 2 && await mob.$('.hfo:not(.laast) button') && !await mob.$('.lek.tomt, .tomt')) { const foer = sendt.length; await trykk('.hfo button', i % 4); await vent(250); if (sendt.length > foer) { minne.hjelp = 1; await mob.screenshot({ path: `${ut}/m-hundre-hjelp.png` }); } return vent(500); }
+    const svar = q ? i % 4 === 3 ? 'elefant' : q.svar[i % 6].x.replace(/[«»!]/g, '').toLowerCase() : 'nisse'; await trykk('form input'); await mob.keyboard.type(svar, { delay: 10 }); if (i % 2) await mob.keyboard.press('Enter'); else await trykk('form button'); await vent(350);
+    const s = (await mob.textContent('.hsvar').catch(() => '')) || ''; if (/poeng til laget/.test(s)) minne.rett = 1; else if (/niss|Null|alt funnet/.test(s)) minne.svar = 1; if (i < 4) await mob.screenshot({ path: `${ut}/m-hundre-skriv${i}.png` }); await vent(700);
+  },
   premier: async () => { const q = await boks('.lek button') || await boks('.lek'); if (q) { await ned(q.x, q.y); await vent(40); await opp(); } await vent(500); },
 };
 for (const l of ['delen', 'bilde', 'laat', 'baesj']) GEST[l] = GEST.kviss; for (const l of ['skihopp', 'flaate']) GEST[l] = GEST.skrot;
