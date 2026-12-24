@@ -38,7 +38,7 @@ export default {
 };
 ```
 
-`k`: `pids` (de som er med og ikke er fjernet, kan krympe underveis), `spiller(pid)` → `{navn, fig, poeng}`, `paa(pid)` tilkoblet?, `tilfeldig(n)` heltall 0..n-1, `rnd()` 0..1, `stokk(liste)`, `q`, `antall`, `hendelse({t:'type', …})` sendes én gang til TV-en i `m.h`, `til(pid, {…})` engangsmelding til én mobil (kommer som `m.h`), `svart(pid)` merker at spilleren er ferdig, `alleSvart()` alle tilkoblede er ferdige, `ikkeSvart()` nullstiller, `apentEndret()` sender `apent(L)` på nytt til alle. `show` er et objekt som varer hele kvelden og deles av lekene (kjæledyrene ligger i `k.show.dyr`, se `leker/felles/dyr/dyr.js`). Det må også tåle JSON.
+`k`: `pids` (de som er med og ikke er fjernet, kan krympe underveis), `spiller(pid)` → `{navn, fig, poeng}`, og `lag` (0 til 3) når kvelden spilles på lag, `paa(pid)` tilkoblet?, `tilfeldig(n)` heltall 0..n-1, `rnd()` 0..1, `stokk(liste)`, `q`, `antall`, `hendelse({t:'type', …})` sendes én gang til TV-en i `m.h`, `til(pid, {…})` engangsmelding til én mobil (kommer som `m.h`), `svart(pid)` merker at spilleren er ferdig, `alleSvart()` alle tilkoblede er ferdige, `ikkeSvart()` nullstiller, `apentEndret()` sender `apent(L)` på nytt til alle. `show` er et objekt som varer hele kvelden og deles av lekene (kjæledyrene ligger i `k.show.dyr`, se `leker/felles/dyr/dyr.js`). Det må også tåle JSON.
 
 Regler for poeng: den beste i en omgang får omtrent 1000, en middels spiller 300 til 600, den svakeste litt for innsatsen. Aldri over 1500 eller under -1000 per omgang. Mange omganger → færre poeng i hver. Klart sterkere spillere skal klart oftere vinne, men de svake skal ha det gøy og få noe.
 

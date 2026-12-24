@@ -53,7 +53,7 @@ Alle adopterer et dyr med hver sin superkraft, og dyret følger spilleren hele k
 - `leker/tog` (Dyretoget), `leker/utstilling` (Dyreutstillingen) og `leker/baesj` (Hvem har størst bæsj?) bruker de samme dyrene eller den samme stilen.
 - Felles kode ligger i `leker/felles/dyr/`: `dyr.js` (dyrene, navnene og adopsjonen), `flokk.js` (riggen i 3D), `maal.js` (leddene, skrives av modellen), `velg.js` (velgeren på mobilen) og `tegn2d.js`.
 - Dyret ligger i `k.show.dyr`, minnet som varer hele kvelden. `fin` går fra -100 (vanstelt) til 100 (nystelt) og endres med `stell(k, pid, endring)`: et dyr som blir tisset på i ett spill, ser verre ut på utstillingen.
-- I Dyreutstillingen kan et dyr ta på seg den forbudte Ribbedrakten. Den koster 100 poeng, og så avgjør Skjebnehjulet: jackpot, slikket ren eller middag. Et dyr som blir middag, spøker resten av showet (`sp: 1` på dyret), og får nytt liv når neste show starter.
+- I Dyreutstillingen kan et dyr ta på seg den forbudte Ribbedrakten. Den koster 100 poeng, og så avgjør Skjebnehjulet: jackpot, slikket ren eller middag. Et dyr som blir middag, spøker resten av showet i hagen og i alle dyrespillene (`sp: 1` på dyret), og får nytt liv når neste show starter. `SPOK=1 node leker/benk.mjs bilder tog` viser hvordan det ser ut.
 - Modellene bygges med `python modeller/lek.py dyr`. Leker som låner dem, må bygges sammen med `dyr`.
 
 ## Hagen
