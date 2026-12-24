@@ -120,7 +120,7 @@ function tegnSkjerm() {
     else resultat();
   } else {
     const plass = 1 + S.spillere.filter(p => p.poeng > jeg.poeng).length;
-    app.innerHTML = midt(`<div class="stor">${figur(jeg.fig)}</div><h2>${fase === 'slutt' ? (plass === 1 ? 'Du vant Julekampen!' : `Du endte på ${plass}. plass`) : `Du ligger på ${plass}. plass`}</h2><div class="poeng">${tall(jeg.poeng)}</div>${meg.adj ? `<p class="tilnavn ${meg.adj.ny ? 'ny' : ''}"><b style="--n:${meg.adj.ord.length + jeg.navn.length + 1}">${esc(meg.adj.ord)} ${esc(jeg.navn)}</b>Du ${esc(meg.adj.fordi)}</p>` : ''}${fase === 'slutt' ? kvelden(meg) + '<p>God jul! Verten kan starte en ny runde.</p>' : meg.foran ? `<p>${tall(meg.foran.diff)} poeng opp til ${esc(meg.foran.navn)}.</p>` : '<p>Alle jakter på deg nå!</p>'}${mittLag.html(S)}`) + (fase === 'stilling' ? haand.html(S) : '');
+    app.innerHTML = midt(`<div class="stor">${figur(jeg.fig)}</div><h2>${fase === 'slutt' ? (plass === 1 ? 'Du vant Julekampen!' : `Du endte på ${plass}. plass`) : `Du ligger på ${plass}. plass`}</h2><div class="poeng">${tall(jeg.poeng)}</div>${meg.adj ? `<p class="tilnavn ${meg.adj.ny ? 'ny' : ''}"><b style="--n:${meg.adj.ord.length + jeg.navn.length + 1}">${esc(meg.adj.ord)} ${esc(jeg.navn)}</b>Du ${esc(meg.adj.fordi)}</p>` : ''}${fase === 'slutt' ? kvelden(meg) + '<p>God jul! Verten kan starte en ny runde.</p>' : S.lag ? '' : meg.foran ? `<p>${tall(meg.foran.diff)} poeng opp til ${esc(meg.foran.navn)}.</p>` : '<p>Alle jakter på deg nå!</p>'}${mittLag.html(S)}`) + (fase === 'stilling' ? haand.html(S) : '');
   }
 }
 // Når showet er slutt: prisen du fikk, og kvelden din i fire tall.

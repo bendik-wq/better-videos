@@ -13,7 +13,7 @@ export function lagLag({ send }) {
     if (el) {
       const ny = S.fase === 'lobby' ? 'L' + JSON.stringify(S.spillere.map(p => [p.navn, p.lag])) + S.lag.length : [l.navn, plass, l.poeng, u?.stemt, u?.mot, !!u].join('|');
       if (ny !== tegnet || !el.firstChild) { tegnet = ny; if (S.fase === 'lobby') lobby(el); else {
-        el.innerHTML = `<p class="laglinje"><b>${l.navn}</b>${S.lag.length > 1 ? (plass === 1 ? 'leder' : `ligger på ${plass}. plass`) + ` med ${tall(l.poeng)}` : ''}</p>${u ? `${u.mot ? `<p class="lagfare">${u.mot > 1 ? `${u.mot} på laget` : 'Noen på laget'} vil ha deg ut!</p>` : ''}<button class="knapp stille" id="stemut">${u.stemt ? `Du vil ha ut ${esc(S.spillere.find(p => p.pid === u.stemt)?.navn)}` : 'Stem ut noen fra laget'}</button>` : ''}`;
+        el.innerHTML = `<div class="laglinje"><p><b>${l.navn}</b><span>${plass === 1 ? 'Leder' : `${plass}. plass`} med ${tall(l.poeng)}</span></p>${u ? `<button class="knapp stille" id="stemut">${u.stemt ? `Ut med ${esc(S.spillere.find(p => p.pid === u.stemt)?.navn)}!` : 'Stem ut noen'}</button>` : ''}</div>${u?.mot ? `<p class="lagfare">${u.mot > 1 ? `${u.mot} på laget` : 'Noen på laget'} vil ha deg ut!</p>` : ''}`;
         const k = el.querySelector('#stemut'); if (k) k.onclick = () => { vibrer(15); apne(); }; } }
     }
     if (u?.mot > motFor) vibrer([120, 60, 120]); motFor = u?.mot || 0; if (!ark.hidden) apne();

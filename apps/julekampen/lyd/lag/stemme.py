@@ -61,7 +61,7 @@ def syng_ut(m, bolk, fro):
 
 def uttale(s):
     """Hjelp til modellen: bindestrek i sammensatte ord, trykkstrek der den ellers gjetter feil, og en liten pust mellom ord som flyter sammen."""
-    s = re.sub(r'\b(Skrot|super|vakt|dyre|søppel|Jule)(?=(?:[a-zæøå]*(?:krefter|dyr|utstillingen|kasse|marsvinet)\b))|\bSkrot(?=[a-zæøå])', lambda m: m[0] + '-', s)
+    s = re.sub(r'\b(Skrot|super|vakt|dyre|søppel|Jule|Prompe|Lava|Snø|Oppussings|Skrolle|Kort)(?=(?:krefter|dyr|utstillingen|kasse|marsvinet|raketten|huset|krigen|festen|kongen|veggen)\b)|\bSkrot(?=[a-zæøå])', lambda m: m[0] + '-', s)
     for a, b in (('Smakspanelet', 'Smakspanélet'), ('stjele og tisse', 'stjele, og tisse'), ('Fri igjen', 'Fri, igjen')): s = s.replace(a, b)
     return s
 def puss(w, sr):
