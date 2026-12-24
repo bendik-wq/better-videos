@@ -1,0 +1,10 @@
+.lek-skroll .toppen{display:flex;gap:.9rem;justify-content:center;flex-wrap:nowrap}
+.lek-skroll .toppen .pille{display:flex;align-items:center;gap:.6rem;padding:.35rem 1.2rem .35rem .45rem;font-size:1.45rem;white-space:nowrap}
+.lek-skroll .toppen .fig{width:2.6rem}.lek-skroll .toppen b{font:400 1.5rem var(--tittel);color:var(--gul)}
+.lek-skroll:is(body:not(.tre) *) .toppen .pille{background:var(--natt2);border-radius:99px}
+.lek-skroll .blink{animation:skrollblink .5s}@keyframes skrollblink{40%{transform:scale(1.07)}}
+.lek-skroll .varsel{position:fixed;left:50%;top:25.7%;width:0;display:grid;justify-content:center;justify-items:center;z-index:4;pointer-events:none}
+.lek-skroll:is(body:not(.tre) *) .varsel{top:33.6%}
+.lek-skroll .varsel .stas{white-space:nowrap;font-size:.95rem;gap:.55rem;padding:.35rem 1.1rem .35rem .4rem;animation-name:skrollvarsel}
+.lek-skroll .varsel .stas .fig{width:2.4rem}.lek-skroll .varsel .stas b{font-size:1.2rem}.lek-skroll .varsel .stas i{font-size:1.3rem;padding-left:.2rem}
+@keyframes skrollvarsel{0%{opacity:0;transform:translateY(-1.4rem) scale(.6)}9%{opacity:1;transform:scale(1.08)}15%,86%{opacity:1;transform:none}100%{opacity:0;transform:scale(.9)}}

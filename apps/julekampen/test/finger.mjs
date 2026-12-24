@@ -172,6 +172,12 @@ const GEST = {
     }
     return vent(300);
   },
+  skroll: async () => { // dytt videoene oppover, lik gullvideoene, og trykk vekk reklamen
+    const q = await boks('.nt'); if (!q) return vent(200); const t = await mob.$eval('.nt', e => e.dataset.t), snap = async navn => { if (!minne[navn]) { minne[navn] = 1; await mob.screenshot({ path: `${ut}/m-skroll-${navn}.png` }); } };
+    if (t === 'r') { await snap('reklame'); await trykk('.vid.av .kryss'); return vent(120); }
+    if (t === 'g' && !await mob.$('.vid.av.likt')) { await trykk('.vid.av .hj'); await vent(120); await snap('gull'); return; }
+    await dra([q.x, q.y0 + q.h * .72], [q.x, q.y0 + q.h * .36], 4, 12); await opp(); if (++n % 12 === 4) await mob.screenshot({ path: `${ut}/m-skroll-v${n}.png` }); if (await mob.$('.nt.oppned')) await snap('katt'); return vent(130);
+  },
   premier: async () => { const q = await boks('.lek button') || await boks('.lek'); if (q) { await ned(q.x, q.y); await vent(40); await opp(); } await vent(500); },
 };
 for (const l of ['delen', 'bilde', 'laat', 'baesj']) GEST[l] = GEST.kviss; for (const l of ['skihopp', 'flaate']) GEST[l] = GEST.skrot;
