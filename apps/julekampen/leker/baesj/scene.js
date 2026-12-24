@@ -1,0 +1,187 @@
+// Fire utedoer i vinterskogen. Dyrene trår på stedet til tiden er ute, stormer inn på hver sin do, og så går dørene opp fra den minste til den største bæsjen.
+// Alt i avsløringen er regnet ut fra k.faseTid og klokka i tid.js, så bildet følger lyden på TV-en. Banen ligger for seg selv langt bak landsbyen.
+import { lagFlokk } from '../felles/dyr/flokk.js';
+import { SPENN, INNE, APNE, TELL, LAND, PRUTT, storrelser, telling } from './tid.js';
+import { kjaeledyr } from './dyrene.js';
+const X0 = 0, Z0 = 330, GULV = .55, DS = 1.15, DZ = -2, AZ = 1, PZ = 6.9, { sin, cos, PI, min, max, abs } = Math, TAU = PI * 2, FRAM = -PI / 2; // FRAM: modellene ser langs +x, og med denne vridningen ser de mot kameraet
+const glatt = (a, b, x) => { x = min(1, max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, bland = (a, b, u) => a + (b - a) * u, bue = u => sin(min(1, max(0, u)) * PI);
+const gx = i => ((i + .5) / 4 * 2 - 1) * .945, KAM = { p: [0, 5, 18], l: [0, 1.42, 0], fov: 33 }, HB = z => { const d = [KAM.l[1] - KAM.p[1], KAM.l[2] - KAM.p[2]], n = Math.hypot(...d); return ((0 - KAM.p[1]) * d[0] + (z - KAM.p[2]) * d[1]) / n * Math.tan(KAM.fov * PI / 360) * 16 / 9; };
+const doX = i => gx(i) * HB(DZ) + .72, dyrX = i => gx(i) * HB(AZ) - .98, haugX = i => gx(i) * HB(1.6) + .3;
+const SKITT = { ruke: ['ruke', [[0, 0, 0, 1], [.46, 0, .3, .26], [-.44, 0, .32, .2]]], kuler: ['kule', [...Array.from({ length: 8 }, (_, j) => [cos(j * TAU / 8 + .2) * .36, 0, sin(j * TAU / 8 + .2) * .33, .28]), ...Array.from({ length: 6 }, (_, j) => [cos(j * TAU / 6) * .25, .205, sin(j * TAU / 6) * .23, .28]), ...[0, 1, 2, 3].map(j => [cos(j * TAU / 4 + .8) * .15, .41, sin(j * TAU / 4 + .8) * .14, .27]), [0, .60, 0, .26]]],
+  perler: ['perle', Array.from({ length: 84 }, (_, j) => { const u = 1 - (j + .5) / 84, v = j * 2.399, r = .43 * Math.sqrt(1 - u * u * .92), n = sin(j * 91.7) * .02; return [cos(v) * r + n, u * .40, sin(v) * r - n, .15]; }).reverse()], terninger: ['terning', [...Array.from({ length: 9 }, (_, j) => [(j % 3 - 1) * .32 + sin(j * 7) * .02, 0, ((j / 3 | 0) - 1) * .32, .29]), ...[0, 1, 2, 3].map(j => [(j % 2 - .5) * .33, .275, ((j >> 1) - .5) * .33 + .02, .29]), [.02, .55, .03, .29]]],
+  klatt: ['klatt', [[0, 0, 0, 1, 1.5], [.03, .15, 0, .78, 1.6], [-.03, .29, .01, .56, 1.7], [.01, .41, 0, .35, 2]]], polse: ['polse', [[-.02, 0, .27, .62], [.05, 0, 0, .66], [-.03, 0, -.27, .6], [-.14, .2, .02, .6, 1, 1.4], [.16, .2, 0, .58, 1, 1.75], [0, .40, .02, .56, 1, .25]]],
+  sprut: ['sprut', [[0, 0, 0, 1, 1.6], [.04, .06, .02, .66, 3.2], [-.03, .16, 0, .36, 6]]], krill: ['krill', [[0, 0, -.05, .82], [.36, 0, .18, .42], [-.36, 0, .14, .46], [.05, 0, .36, .36], [.02, .40, -.04, .42]]], sand: ['sand', [[0, 0, 0, 1], [.40, 0, .28, .4], [-.42, 0, .24, .34]]] };
+
+export default (k, S) => {
+  const { T, V3, mat, del, smelt, klem, sprett } = k, G = new T.Group(); G.position.set(X0, GULV, Z0); k.gruppe.add(G);
+  const lek = S.spor.lek, mest = lek.type === 'mest', dr = k.rolig ? 0 : 1, enkel = k.kvalitet === 2, D3 = new T.Object3D(), P0 = V3(0, 0, 0), verden = (x, y, z) => V3(X0 + x, GULV + y, Z0 + z), kast = [];
+  const hent = (navn, lag) => k.deler[navn] ||= lag(), ting = (g, p, s = 1, vend = 0, skygge = true) => { const m = new T.Mesh(g, mat); m.position.set(...p); m.scale.setScalar(s); m.rotation.y = vend; m.castShadow = skygge; m.receiveShadow = true; G.add(m); return m; };
+  const flere = (g, n, farge) => { const m = new T.InstancedMesh(g, mat, n); m.frustumCulled = false; m.castShadow = m.receiveShadow = true; m.instanceMatrix.setUsage(T.DynamicDrawUsage); if (farge) m.instanceColor = new T.InstancedBufferAttribute(new Float32Array(n * 3).fill(1), 3); for (let i = 0; i < n; i++) m.setMatrixAt(i, D3.matrix.makeScale(0, 0, 0)); G.add(m); kast.push(m); return m; };
+  const sett = (m, i, x, y, z, s, rx = 0, ry = 0, rz = 0, sy = s) => { D3.position.set(x, y, z); D3.rotation.set(rx, ry, rz); D3.scale.set(s, sy, s); D3.updateMatrix(); m.setMatrixAt(i, D3.matrix); };
+
+  // Landsbyen bak bakken hviler så lenge leken varer
+  const hviler = (k.gruppe.parent?.children || []).filter(o => o.visible && (o.isReflector || o.type === 'Reflector' || o.isInstancedMesh || (o.isMesh && (o.material === mat || o.material.emissiveMap)))), foer = hviler.map(o => o.visible); hviler.forEach(o => { o.visible = false; });
+
+  // --- Lysningen i skogen ---
+  ting(hent('baesj_mark', () => {
+    const g = new T.PlaneGeometry(130, 96, 104, 76).rotateX(-PI / 2).translate(0, 0, -22), p = g.attributes.position, c = new Float32Array(p.count * 4), A = new T.Color('#ffffff'), B = new T.Color('#6f86d0'), F = new T.Color();
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), ut = max(0, abs(x) - 11.5), bak = max(0, -4.6 - z), foran = glatt(3.4, 4.6, z), y = -GULV * foran + ut * .10 + ut * ut * .012 * (z < 6 ? 1 : .3) + bak * .13 + bak * bak * .008 + (ut + bak > .1 ? (sin(x * .42 + z * .2) * cos(z * .37) * .35 + sin(x * 1.1) * sin(z * .9) * .10) * min(1, (ut + bak) / 4) : sin(x * 1.7 + z) * sin(z * 1.3) * .018); p.setY(i, y); F.lerpColors(A, B, klem(.05 + .85 * glatt(7, 17, Math.hypot(x * .82, (z - .5) * (z < 0 ? 1.7 : 1))) + foran * (1 - glatt(4.6, 6, z)) * .35)).toArray(c, i * 4); c[i * 4 + 3] = 1; }
+    g.setAttribute('color', new T.BufferAttribute(c, 4)); g.deleteAttribute('uv'); g.computeVertexNormals(); return g; }), [0, 0, 0], 1, 0, false);
+  const markY = (x, z) => { const ut = max(0, abs(x) - 11.5), bak = max(0, -4.6 - z); return ut * .10 + ut * ut * .012 + bak * .13 + bak * bak * .008; };
+  const skog = (navn, l) => { const m = flere(k.deler[navn], l.length, true), C = new T.Color(), nar = new T.Color('#9cc2bd'), langt = new T.Color('#3a5a9a'); l.forEach(([x, z, s, v], i) => { sett(m, i, x, markY(x, z) - .15, z, s, 0, v, 0, s * (1 + sin(i * 5) * .12)); C.lerpColors(nar, langt, glatt(-7, -20, z)).multiplyScalar(.85 + .3 * fro(i + 7)).toArray(m.instanceColor.array, i * 3); }); m.castShadow = false; return m; }, fro = i => { const x = sin(i * 127.1 + 4.7) * 43758.5; return x - Math.floor(x); };
+  skog('gran0', Array.from({ length: enkel ? 9 : 17 }, (_, i) => [(i - (enkel ? 4 : 8)) * (enkel ? 4.1 : 2.35) + (fro(i) - .5) * 1.4, -8.6 - fro(i + 30) * 3.6, 1.0 + fro(i + 60) * .5, fro(i + 90) * 6])); skog('gran1', Array.from({ length: enkel ? 24 : 58 }, (_, i) => [(fro(i + 200) - .5) * 64, -13 - fro(i + 300) * 26, 1.1 + fro(i + 400) * .7, fro(i) * 6]));
+  ting(hent('baesj_pynt', () => {
+    const d = [], TRE = '#7a4a30', LYST = '#a8703f', kasse = (x, y, z, w, h, l, f, r) => d.push(del(new T.BoxGeometry(w, h, l), f, [x, y, z], 1, r || [0, 0, 0]));
+    for (let i = 0; i < 13; i++) { const x = (i - 6) * 1.95, z = -5.0 - abs(i - 6) * .02; d.push(del(new T.CylinderGeometry(.09, .11, 1.5, 7), TRE, [x, .62, z], 1, [0, 0, (fro(i) - .5) * .12]), del(new T.SphereGeometry(.17, 9, 6), '#ffffff', [x, 1.38, z], [1, .55, 1])); if (i < 12) for (const y of [.5, .98]) kasse(x + .97, y + (fro(i + y) - .5) * .08, z + .07, 2.05, .10, .06, LYST, [0, 0, (fro(i * 3 + y) - .5) * .05]); }
+    // Lyslenka mellom to stolper, med pærer i alle fargene
+    for (const s of [-1, 1]) { d.push(del(new T.CylinderGeometry(.12, .15, 6.1, 9), TRE, [s * 11.3, 3, -3.4]), del(new T.SphereGeometry(.24, 10, 8), '#ffd257', [s * 11.3, 6.15, -3.4])); }
+    const P = u => [bland(-11.3, 11.3, u), 5.95 - sin((u * 3 % 1) * PI) * .75, -3.4]; for (let i = 0; i < 60; i++) { const a = P(i / 60), b = P((i + .999) / 60), l = Math.hypot(b[0] - a[0], b[1] - a[1]); d.push(del(new T.CylinderGeometry(.018, .018, l, 4), '#22181c', [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, -3.4], 1, [0, 0, Math.atan2(b[1] - a[1], b[0] - a[0]) - PI / 2])); }
+    for (let i = 0; i < 36; i++) { const [x, y, z] = P((i + .5) / 36); d.push(del(new T.SphereGeometry(.13, 9, 7), ['#ff5a4a', '#ffcf5a', '#5ad08a', '#6ab4ff', '#ff8ad0'][i % 5], [x, y - .17, z], [1, 1.25, 1], [0, 0, 0], 1.9)); }
+    // Stabler med dorull og en benk med avis i hver ende
+    for (const s of [-1, 1]) { const x = s * 10.4; kasse(x, .46, -.4, 1.5, .1, .62, LYST); for (const q of [-1, 1]) kasse(x + q * .58, .2, -.4, .12, .44, .5, TRE); d.push(del(new T.SphereGeometry(.5, 12, 7), '#ffffff', [x + .1, .50, -.5], [1.2, .12, .5])); }
+    return smelt(d); }), [0, 0, 0]);
+  { const g = k.deler.baesj_rull, l = []; for (const s of [-1, 1]) for (const [a, y, b] of [[-.42, .52, 0], [.05, .52, .05], [.5, .52, -.04], [-.18, .92, .02], [.28, .92, 0], [.05, 1.32, .02]]) l.push([s * 10.4 + a, y, -.38 + b]); const m = flere(g, l.length); l.forEach(([x, y, z], i) => sett(m, i, x, y, z, .46, 0, fro(i) * 6, 0)); }
+  if (!enkel) for (const [n, x, z, v] of [['hytte0', -17.5, -21, .5], ['hytte1', 18.5, -23, -.55]]) if (k.deler[n]) ting(k.deler[n], [x, markY(x, z) + .3, z], 1.15, v);
+  // Filtmatter i svarfargene, så alle ser hvilket dyr som hører til hvilken knapp
+  for (let i = 0; i < 4; i++) ting(hent('baesj_matte' + i, () => smelt([del(new T.CylinderGeometry(1.42, 1.46, .07, 40), '#fff3dc', [0, .035, 0]), del(new T.CylinderGeometry(1.28, 1.28, .05, 40), k.FARGER[i], [0, .065, 0]), del(new T.CylinderGeometry(.86, .86, .05, 36), '#fff3dc', [0, .072, 0]), del(new T.CylinderGeometry(.76, .76, .05, 36), k.FARGER[i], [0, .08, 0])])), [dyrX(i), 0, AZ], [1][0], 0, false);
+
+  // --- Utedoene. Døra er hengslet på venstre side, og lyset bak hjertet tennes når noen sitter der ---
+  const lysG = hent('baesj_lys', () => smelt([del(new T.PlaneGeometry(.62, .62), '#ffc25a', [0, 1.63, .84], 1, [0, 0, 0], 1.4), del(new T.SphereGeometry(.12, 10, 8), '#fff0c0', [0, 2.12, -.2], 1, [0, 0, 0], 1.9)]));
+  const doer = lek.dyr.map((_, i) => { const g = new T.Group(); g.position.set(doX(i), 0, DZ); g.scale.setScalar(DS); G.add(g); const legg = (geo, p) => { const m = new T.Mesh(geo, mat); m.position.set(...p); m.castShadow = m.receiveShadow = true; g.add(m); return m; }; const hus = legg(k.deler.baesj_do, [0, 0, 0]), dor = legg(k.deler.baesj_dor, [-.61, .11, .95]), lys = legg(lysG, [0, 0, 0]); lys.castShadow = false; lys.visible = false; return { g, hus, dor, lys, apen: 0, smell: false }; });
+
+  // --- Dyrene. Alle står i en holder som ser langs +x, enten de er en modell, et av kjæledyrene eller Nissen ---
+  const F = lagFlokk(k, { maks: 4 }); let harKjae = false;
+  const dyr = lek.dyr.map((id, i) => {
+    const hold = new T.Object3D(), q = { id, i, hold, s: 1, topp: V3(0, 2, 0), l: 1.6, b: 1, h: 1.6 }, nr = kjaeledyr(id); hold.rotation.order = 'YZX'; G.add(hold);
+    if (id === 'nisse') { q.fig = k.figur(0); hold.add(q.fig.rot); q.fig.vend = PI / 2; q.fig.rot.rotation.y = PI / 2; q.b = 1.5; q.h = 2; q.topp.set(0, 2.05, 0); }
+    else if (nr >= 0) { harKjae = true; q.kj = F.ny(nr, { vend: 0, str: 1.22 }); q.kj.feste = hold; q.b = 1.2; q.h = 1.8; q.l = 2; q.topp.set(.6, 1.9, 0); }
+    else { const g = k.deler['baesj_' + id], m = new T.Mesh(g, mat); m.castShadow = m.receiveShadow = true; hold.add(m); g.boundingBox || g.computeBoundingBox(); const bb = g.boundingBox, p = g.attributes.position; q.l = bb.max.x - bb.min.x; q.b = bb.max.z - bb.min.z; q.h = bb.max.y; let n = 0; q.topp.set(0, 0, 0); for (let j = 0; j < p.count; j++) if (p.getY(j) > q.h - .1) { q.topp.x += p.getX(j); q.topp.z += p.getZ(j); n++; } q.topp.x /= n; q.topp.z /= n; q.topp.y = q.h - .06; }
+    q.s = min(1.12, 3.15 / (q.b * .94 + q.l * .28), 3.1 / q.h); return q;
+  });
+  const pose = (q, x, y, z, vend, s = 1, { rull = 0, nikk = 0, sx = 1, sy = 1 } = {}) => { const h = q.hold; h.position.set(x, y, z); h.rotation.set(rull, vend, nikk); h.scale.set(q.s * s * sx, q.s * s * sy, q.s * s * sx); h.visible = s > .01; if (q.kj) q.kj.synlig = h.visible; if (q.fig) q.fig.rot.visible = h.visible; };
+
+  // --- Promp og røyk: myke dotter som vokser og krymper ---
+  const PN = enkel ? 40 : 96, dotter = flere(hent('baesj_dott', () => del(new T.IcosahedronGeometry(1, 2), '#ffffff')), PN, true), DO = Array(PN).fill(null), GF = ['#b9d65a', '#9cc24a', '#cfe07a'].map(f => new T.Color(f)), HF = ['#ffffff', '#efe6dc', '#d9c8b4'].map(f => new T.Color(f)); let dn = 0;
+  const pust = (x, y, z, n, o = {}) => { for (let j = 0; j < n; j++) DO[dn = (dn + 1) % PN] = { x: x + (Math.random() - .5) * (o.spre || .3), y: y + (Math.random() - .5) * (o.spre || .3), z: z + (Math.random() - .5) * (o.spre || .3), vx: (Math.random() - .5) * (o.fart || 1) + (o.vx || 0), vy: (o.opp ?? .9) * (.6 + Math.random() * .7), vz: (Math.random() - .5) * (o.fart || 1) + (o.vz || 0), r: (o.r || .22) * (.6 + Math.random() * .7), t: 0, v: (o.liv || 1.2) * (.7 + Math.random() * .5), f: (o.hvit ? HF : GF)[j % 3], ny: true }; };
+  function stegDotter(dt) { let med = false; for (let i = 0; i < PN; i++) { const q = DO[i]; if (!q) continue; med = true; q.t += dt; const u = q.t / q.v; if (u >= 1) { DO[i] = null; sett(dotter, i, 0, 0, 0, 0); continue; } const b = 1 - dt * 1.8; q.vx *= b; q.vz *= b; q.vy *= 1 - dt * .7; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; if (q.ny) { q.f.toArray(dotter.instanceColor.array, i * 3); dotter.instanceColor.needsUpdate = true; q.ny = false; } sett(dotter, i, q.x, q.y, q.z, q.r * (.35 + 1.1 * Math.sqrt(u)) * (1 - glatt(.55, 1, u)), q.t, i, 0); } dotter.visible = med; if (med) dotter.instanceMatrix.needsUpdate = true; }
+
+  // --- Skiltene ---
+  const brett = (b, h, gull) => hent('baesj_skilt' + (gull ? 'g' : ''), () => { const rund = (w, l, r) => { const f = new T.Shape(), x = w / 2, y = l / 2; f.moveTo(-x + r, -y); f.lineTo(x - r, -y); f.quadraticCurveTo(x, -y, x, -y + r); f.lineTo(x, y - r); f.quadraticCurveTo(x, y, x - r, y); f.lineTo(-x + r, y); f.quadraticCurveTo(-x, y, -x, y - r); f.lineTo(-x, -y + r); f.quadraticCurveTo(-x, -y, -x + r, -y); return f; }, plate = (w, l, r, d, f, z) => del(new T.ExtrudeGeometry(rund(w, l, r), { depth: d, bevelEnabled: true, bevelSize: .03, bevelThickness: .03, bevelSegments: 2, curveSegments: 6 }), f, [0, 0, z]);
+    const d = [plate(b + .16, h + .16, .2, .08, gull ? '#b3202e' : '#7a4a30', -.10), plate(b, h, .15, .07, gull ? '#ffb01e' : '#f1d7a8', 0)]; for (let i = 0; i < 9; i++) d.push(del(new T.SphereGeometry(.2, 10, 7), '#ffffff', [(i - 4) * b / 8.6, h / 2 + .10, -.02], [1.35, .55 + fro(i) * .35, .75])); if (!gull) for (const s of [-1, 1]) d.push(del(new T.SphereGeometry(.05, 8, 6), '#8c8f9a', [s * (b / 2 - .14), 0, .1])); else for (const s of [-1, 1]) d.push(del(new T.CylinderGeometry(.08, .08, 1.3, 8), '#7a4a30', [s * b * .36, -h / 2 - .45, -.1]), del(k.stjerneGeo, '#ffd24a', [s * (b / 2 + .04), h / 2, .12], .2, [0, 0, s * .2])); return smelt(d); });
+  function lagSkilt(gull) {
+    const b = gull ? 3.7 : 3.1, h = gull ? 1.12 : .92, g = new T.Group(), c = document.createElement('canvas'); c.width = 768; c.height = 230; const x = c.getContext('2d'), t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4;
+    const m = new T.Mesh(brett(b, h, gull), mat), f = new T.Mesh(new T.PlaneGeometry(b * .96, b * .96 * 230 / 768), new T.MeshBasicMaterial({ map: t, transparent: true, fog: false })); m.castShadow = true; f.position.z = .112; g.add(m, f); g.visible = false; G.add(g); let naa = null;
+    return { g, skriv(tekst) { if (tekst === naa) return; naa = tekst; x.clearRect(0, 0, 768, 230); let px = 172; x.textAlign = 'center'; x.textBaseline = 'middle'; do x.font = `400 ${px}px 'Titan One',sans-serif`; while (x.measureText(tekst).width > 735 && (px -= 6) > 40); x.fillStyle = '#3a1610'; x.fillText(tekst, 384, 122); t.needsUpdate = true; } };
+  }
+
+  // --- Haugene. Hver haug er mange like biter i ett tegnekall. Bitene flyr ut av døra, eller faller fra himmelen for vinneren ---
+  function lagHaug(i, [form, farge], b, vin) {
+    const [navn, L] = SKITT[form] || SKITT.ruke, geo = k.deler['baesj_' + navn], m = flere(geo, L.length, true); geo.boundingBox || geo.computeBoundingBox(); const bb = geo.boundingBox, w = max(bb.max.x - bb.min.x, bb.max.z - bb.min.z), midt = [(bb.max.x + bb.min.x) / 2, (bb.max.z + bb.min.z) / 2];
+    // Modellene er brune fra før. Fargen fra banken legges på som forholdet mellom den og snittet i modellen
+    const C = geo.attributes.color, snitt = [0, 0, 0], n = C.count, onsk = new T.Color(farge), ton = new T.Color(1, 1, 1); for (let j = 0; j < n; j++) { snitt[0] += C.getX(j) / n; snitt[1] += C.getY(j) / n; snitt[2] += C.getZ(j) / n; } if (!['sprut', 'krill', 'sand'].includes(form)) ton.setRGB(...['r', 'g', 'b'].map((q, j) => klem(bland(1, onsk[q] / snitt[j], .6), .5, 1.6)));
+    for (let j = 0; j < L.length; j++) ton.toArray(m.instanceColor.array, j * 3); m.visible = false; const topp = max(...L.map(([, y, , s, sy = 1]) => y + s * sy * (bb.max.y - bb.min.y) / w * .9)) * b;
+    return { m, b, topp, x: vin ? gx(i) * HB(1.2) + .85 : haugX(i), z: vin ? 1.2 : 1.75, vin, ferdig: false, L: L.map(([x, y, z, s, sy = 1, ry], j) => ({ x: x * b, y: y * b, z: z * b, s: s * b / w, sy, ry: ry ?? (L.length > 12 ? fro(j) * 6 : (fro(j) - .5) * .8), t: vin ? LAND - .22 + j / L.length * .5 : .10 + j / L.length * .42, dt: vin ? .34 : .44, v: (fro(j + 9) - .5) * 9, midt })) };
+  }
+  function stegHaug(h, u, i) { // u: sekunder siden døra gikk opp
+    if (!h || u < 0 || h.ferdig) return; h.m.visible = true; let alle = true;
+    h.L.forEach((q, j) => { const v = (u - q.t) / q.dt; if (v < 0) { alle = false; return sett(h.m, j, 0, 0, 0, 0); } const w = min(1, v), etter = (v - 1) * q.dt; if (etter < .8) alle = false; const fx = h.vin ? h.x + q.x * 1.6 : doX(i), fy = h.vin ? 11 : 1.1, fz = h.vin ? h.z : DZ + 1; const klem_ = v >= 1 ? 1 - .42 * Math.exp(-6.5 * etter) * cos(etter * 19) : 1.12, s = q.s * (h.vin ? 1 : .35 + .65 * w), bred = v >= 1 ? 2 - klem_ : .95;
+      const x = bland(fx, h.x + q.x, w), y = h.vin ? bland(fy, q.y, w * w) : bland(fy, q.y, w) + bue(w) * 1.5, z = bland(fz, h.z + q.z, w); D3.position.set(x, y, z); D3.rotation.set((1 - w) * q.v, q.ry, (1 - w) * q.v * .7); D3.scale.set(s * bred, s * q.sy * klem_, s * bred); D3.updateMatrix(); h.m.setMatrixAt(j, D3.matrix); if (v >= 1 && !q.lagt) { q.lagt = true; if (j % 6 === 0 || h.L.length < 14) k.sprut(verden(h.x + q.x, .15, h.z + q.z + .2), h.vin ? 14 : 5, { farger: ['#ffffff', '#e6efff', '#8a5c34'], fart: 2 + h.b * .9, opp: 1.6 + h.b * .5, liv: .7, tyngde: 9, str: .14 + h.b * .03, glod: 1 }); } });
+    h.m.instanceMatrix.needsUpdate = true; h.m.boundingSphere = null; if (alle) h.ferdig = true;
+  }
+
+  // --- Eim og fluer over haugene ---
+  const eim = flere(hent('baesj_eim', () => del(new T.TubeGeometry(new T.CatmullRomCurve3(Array.from({ length: 9 }, (_, i) => V3(sin(i * 1.5) * .13, i * .13, 0))), 30, .045, 7), '#a9c94a', [0, 0, 0], 1, [0, 0, 0], 1.15)), 14), fluer = flere(hent('baesj_flue', () => smelt([del(new T.SphereGeometry(.075, 8, 6), '#171226'), del(new T.SphereGeometry(.06, 6, 4), '#dfe8ff', [0, .07, .06], [1.2, .3, .8]), del(new T.SphereGeometry(.06, 6, 4), '#dfe8ff', [0, .07, -.06], [1.2, .3, .8])])), 14); eim.castShadow = fluer.castShadow = false; eim.visible = fluer.visible = false;
+
+  // --- Smellet: planker, ruller og dør ---
+  let vrak = null; function smell(i) {
+    const d = doer[i], x = doX(i); d.hus.visible = d.lys.visible = false; vrak = { i, pl: flere(k.deler.baesj_planke, enkel ? 18 : 34, false), ru: flere(k.deler.baesj_rull, 8, false), L: [] };
+    const n = vrak.pl.count, legg = (m, j, s, p, f) => vrak.L.push({ m, j, s, p, f, r: [Math.random() * 6, Math.random() * 6, Math.random() * 6], w: [(Math.random() - .5) * 16, (Math.random() - .5) * 12, (Math.random() - .5) * 16], ro: false });
+    for (let j = 0; j < n; j++) { const a = fro(j) * TAU, h = fro(j + 50) * 3.4, kr = 3.5 + fro(j + 70) * 6; legg(vrak.pl, j, 1.15 + fro(j + 20) * .5, [x + cos(a) * 1.0, .3 + h, DZ + sin(a) * 1.0], [cos(a) * kr, 5.5 + fro(j + 90) * 9, sin(a) * kr * .75 + 1.5]); }
+    for (let j = 0; j < 8; j++) { const a = fro(j + 11) * TAU; legg(vrak.ru, j, .62, [x, 1.4, DZ], [cos(a) * 6, 9 + fro(j + 5) * 6, sin(a) * 4 + 2]); }
+    d.g.remove(d.dor); G.add(d.dor); d.dor.scale.setScalar(DS); vrak.L.push({ o: d.dor, s: DS, p: [x - .7, .2, DZ + 1.1], f: [i > 1 ? -3.5 : 3.5, 11, 5.5], r: [0, 0, 0], w: [-7, 3, 5], ro: false });
+    pust(x, 1.6, DZ, enkel ? 14 : 34, { spre: 1.6, fart: 11, opp: 2.6, r: .85, liv: 1.5, hvit: true }); pust(x, 1.8, DZ, enkel ? 8 : 18, { spre: 1.4, fart: 8, opp: 3.4, r: .62, liv: 1.9 });
+    k.sprut(verden(x, 1.6, DZ + .6), 130, { farger: ['#ffb02e', '#ff6a1e', '#ffe27a', '#ffffff'], fart: 11, opp: 6, liv: 1.3, tyngde: 9, str: .34, glod: 2 }); k.sprut(verden(x, 1.6, DZ + .6), 90, { farger: ['#7a4a26', '#5d371c', '#96613a'], fart: 10, opp: 7, liv: 1.7, tyngde: 13, str: .3, glod: 1 }); k.konfetti(verden(x, 2, DZ), 160);
+  }
+  function stegVrak(dt) {
+    if (!vrak) return; for (const q of vrak.L) { if (!q.ro) { q.f[1] -= 17 * dt; for (let a = 0; a < 3; a++) { q.p[a] += q.f[a] * dt; q.r[a] += q.w[a] * dt; } const gulv = markY(q.p[0], q.p[2]) + .06 - (q.p[2] > 4 ? GULV : 0); if (q.p[1] < gulv && q.f[1] < 0) { q.p[1] = gulv; if (abs(q.f[1]) < 3.4) { q.ro = true; if (!q.o || q.o) { q.r[0] = q.m === vrak.ru ? PI / 2 : q.o ? -PI / 2 : 0; q.r[2] = 0; } } else { q.f[1] *= -.34; q.f[0] *= .55; q.f[2] *= .55; q.w = q.w.map(v => v * .5); } } } if (q.o) { q.o.position.set(...q.p); q.o.rotation.set(...q.r); } else sett(q.m, q.j, ...q.p, q.s, ...q.r); } vrak.pl.instanceMatrix.needsUpdate = vrak.ru.instanceMatrix.needsUpdate = true;
+  }
+
+  // --- Gullrullen og strålene bak vinneren ---
+  let gull = null, straaler = null; function premie() {
+    gull = ting(k.deler.baesj_gullrull, [0, 0, 0], .9); gull.visible = false; const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d'); x.translate(256, 256); for (let j = 0; j < 16; j++) { x.rotate(TAU / 16); const g = x.createLinearGradient(0, 0, 0, -256); g.addColorStop(0, 'rgba(255,226,130,.95)'); g.addColorStop(1, 'rgba(255,200,80,0)'); x.fillStyle = g; x.beginPath(); x.moveTo(0, 0); x.lineTo(-26, -256); x.lineTo(26, -256); x.fill(); }
+    const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; straaler = new T.Mesh(new T.PlaneGeometry(15, 15), new T.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, blending: T.AdditiveBlending, fog: false, opacity: 0 })); straaler.visible = false; G.add(straaler);
+  }
+
+  // --- Spillerne står i snøen foran ---
+  let plassert = ''; function plasser() {
+    const L = k.liste(), n = L.length, rader = n <= 9 ? 1 : n <= 26 ? 2 : 3, per = Math.ceil(n / rader), sk = n <= 6 ? .86 : n <= 9 ? .78 : n <= 18 ? .64 : n <= 26 ? .54 : .46, nokkel = L.map(a => a.p.pid).join(); if (plassert === nokkel) return; const forst = !plassert; plassert = nokkel;
+    L.forEach((a, i) => { const r = i / per | 0, ant = min(per, n - r * per), z = PZ - r * 1.05, dx = min(1.7, HB(z) * 1.86 / max(1, per)); a.skala = sk; a.visSkilt = n <= 14; a.lx = (i % per - (ant - 1) / 2) * dx + (r % 2 ? dx / 2 : 0) * (ant === per ? 1 : 0); a.sk.mal.set(X0 + a.lx, 0, Z0 + z); a.sk.vend = PI; a.sk.fart = 9; if (forst) { a.sk.pos.copy(a.sk.mal); a.sk.fall = 0; } });
+  }
+  const kam = (o = {}) => { const b = max(1, 1.74 / k.aspekt), fov = Math.atan(Math.tan(KAM.fov * PI / 360) * b * (o.zoom || 1)) * 360 / PI, x = o.x || 0; k.kamera([X0 + x * .85, GULV + KAM.p[1] + (o.py || 0), Z0 + KAM.p[2] + (o.pz || 0)], [X0 + x, GULV + KAM.l[1] + (o.ly || 0), Z0 + (o.lz || 0)], fov, o.treg || 2.2); };
+
+  // --- Dyrenes historie ---
+  let H = null, skilt = [], landet = [], prutt = 0, sist = -1, f = null, stt = null, smalt = false, skjult = false;
+  const VEND = i => FRAM + .34 * (i < 2 ? 1 : 1), apner = i => { const n = f.rekke.indexOf(i); return n ? APNE[3 - n] : SPENN; };
+  function trippe(q, t, tid, styrke) { // på tå hev foran doen
+    const i = q.i, a = styrke, r = sin(tid * (5.5 + 4.5 * a) + i * 1.9), holder = bue(((tid * .31 + i * .37) % 1) * 3.2) * (((tid * .31 + i * .37) % 1) < .3125 ? 1 : 0), ser = bue(((tid * .19 + i * .29) % 1) * 4) * (((tid * .19 + i * .29) % 1) < .25 ? 1 : 0);
+    return [dyrX(i) + r * .05 * a, abs(r) * .20 * a * dr * (1 - holder), AZ, VEND(i) - ser * 1.0 + sin(tid * 41) * .05 * holder * dr, 1, { rull: r * .11 * a * dr + sin(tid * 53 + i) * .03 * holder * dr, nikk: -.05 * holder, sx: 1 + .10 * holder + .02 * r, sy: 1 - .13 * holder - .02 * r }];
+  }
+  function spor(dt, tid, t) {
+    for (const q of dyr) { const t0 = .15 + q.i * .24, u = (t - t0) / .5; if (u < 0) { pose(q, dyrX(q.i), 0, AZ, VEND(q.i), 0); continue; } if (u < 1) { pose(q, dyrX(q.i), 9 * (1 - u * u), AZ, VEND(q.i) + (1 - u) * 3, 1, { sy: 1.12, sx: .94 }); continue; }
+      if (!landet[q.i]) { landet[q.i] = true; const v = q.h * q.s; k.sprut(verden(dyrX(q.i), .1, AZ + .6), 14 + v * 14 | 0, { farger: ['#ffffff', '#dfeaff'], fart: 2 + v * 1.2, opp: 2, liv: .9, tyngde: 9, str: .22, glod: 1 }); k.rist(.06 + v * .09); q.land = tid; }
+      const e = tid - q.land, l = .30 * Math.exp(-6 * e) * cos(e * 17), P = trippe(q, t, tid, (.35 + .65 * klem(t / 17)) * klem(e * 1.6)); P[5].sy *= 1 - l; P[5].sx *= 1 + l * .6; if (q.pip && tid - q.pip < .9) { const v = (tid - q.pip) / .9; P[1] += bue(v * 1.5) * .8; P[3] += sin(tid * 22) * .22 * (1 - v); } pose(q, ...P); }
+    // Noen klarer ikke å holde seg
+    const n = PRUTT.filter(x => t * 1000 >= x).length; if (n > prutt) { prutt = n; const q = dyr[(n * 7 + S.q * 3 + S.runde) % 4]; q.pip = tid; pust(dyrX(q.i) + .5, .75, AZ - .7, 9, { vx: 1.4, fart: 1.2, r: .3, liv: 1.6 }); }
+  }
+  function avslor(dt, tid, t) {
+    const vinner = f.rekke[0], naer = t > SPENN && t < SPENN + 5; for (const q of dyr) {
+      const i = q.i, d = doer[i], T0 = apner(i), v = t - T0, vin = i === vinner, x0 = dyrX(i), dx = doX(i), h = H[i];
+      // Døra: opp når dyret stormer inn, igjen med et smell, og opp på nytt når det er dyrets tur
+      if (!(vin && v >= 0)) { d.apen = v >= 0 ? 1 - Math.exp(-7 * v) * cos(v * 14) : max(0, glatt(0, .22, t) - glatt(.70, .92, t)); d.dor.rotation.y = -1.95 * d.apen; }
+      if (t > .92 && !d.smalt) { d.smalt = true; d.klem = 1; k.rist(.22); k.sprut(verden(dx, 2.9, DZ + 1.3), 12, { farger: ['#ffffff', '#e6efff'], fart: 2, opp: 1.2, liv: .9, tyngde: 9, str: .2, glod: 1 }); }
+      // Doen rister og svulmer mens noen presser
+      const trykk = t < INNE || v >= 0 ? 0 : vin ? .30 + 1.3 * glatt(APNE[2], SPENN, t) : .30 + .8 * glatt(T0 - 1.1, T0, t), svulm = vin && v < 0 ? glatt(APNE[2] + .2, SPENN, t) : 0; d.klem = max(0, (d.klem || 0) - dt * 4); if (v >= 0 && !d.apnet) { d.apnet = true; d.klem = 1; if (!vin) { pust(dx, 1.3, DZ + 1.5, enkel ? 5 : 10, { vz: 3.4, fart: 2.4, r: .28, liv: 1.1, opp: .9 }); k.rist(mest ? .25 + h.b * .12 : .15); } }
+      const pr = trykk * dr, puls = svulm * (.5 + .5 * sin(tid * 13)) * .05; d.g.rotation.z = sin(tid * 37 + i * 2) * .034 * pr; d.g.rotation.x = sin(tid * 29 + i) * .018 * pr; d.g.position.y = abs(sin(tid * 21 + i)) * .05 * pr; d.g.scale.set(DS * (1 + svulm * .17 + puls + d.klem * .05), DS * (1 + svulm * .07 + puls - d.klem * .07), DS * (1 + svulm * .15 + puls)); d.lys.visible = t > .8 && v < 0;
+      if (trykk > .25 && Math.random() < dt * (2 + 9 * trykk)) pust(dx + (Math.random() - .5) * 1.3, 1.2 + Math.random() * 2, DZ + 1.2, 1, { r: .15 + .16 * trykk, liv: 1.1, opp: 1.1, fart: 1.6, vz: .7 });
+      if (trykk > .8 && Math.random() < dt * 16) k.sprut(verden(dx + (Math.random() - .5) * 2.4, 3.1, DZ + .9), 2, { farger: ['#ffffff', '#e6efff'], fart: 1.4, opp: .8, liv: .9, tyngde: 9, str: .16, glod: 1 });
+      // Dyret: inn, borte, og ut igjen
+      if (t < .86) { const u = glatt(.04 + i * .03, .78, t); pose(q, bland(x0, dx, u), bue(u) * 1.0, bland(AZ, DZ + .2, u), bland(VEND(i), PI / 2, min(1, u * 2)), 1 - .52 * u, { nikk: .2 * bue(u), sy: 1 + .12 * bue(u * 2 % 1) }); if (u > .93) pose(q, dx, 0, DZ, 0, 0); }
+      else if (v < 0) pose(q, dx, 0, DZ, 0, 0);
+      else if (!vin) { const u = glatt(.22, .72, v), e = max(0, v - .72), hopp = t > SPENN ? bue((t - SPENN) / .5) * .7 : 0, mot = t > SPENN + .3 ? klem((t - SPENN - .3) * 2) * (vinner > i ? .55 : -.75) : 0, l = .25 * Math.exp(-6 * e) * cos(e * 17) * (e > 0 ? 1 : 0); if (v < .14) { pose(q, dx, 0, DZ, 0, 0); continue; }
+        const flau = mest ? 0 : 1, nei = flau * sin(tid * 7 + i) * .38 * (1 - glatt(2.2, 2.8, e)); pose(q, bland(dx, x0 - .1, u), bue(u) * 1.1 + hopp + (mest ? abs(sin(tid * 4 + i)) * .07 * (1 - klem(t - SPENN)) : 0), bland(DZ + .6, mest ? .25 : AZ, u), VEND(i) + mot + nei + (1 - u) * 2.6, .5 + .5 * u, { rull: mest ? sin(tid * 4 + i) * .035 : 0, nikk: flau * -.07, sy: (1 - l) * (1 - .06 * flau), sx: 1 + l * .6 }); if (q.kj) q.kj.modus = mest ? 'glad' : 'trist'; if (q.fig) q.fig.modus = mest ? 'dans' : 'trist'; }
+      else { const u = klem((v - .12) / (LAND + .45)), e = v - LAND - .57, vx = h.x - h.b * .44 - q.b * q.s * .42; if (v < .12) { pose(q, dx, 0, DZ, 0, 0); continue; } const l = e > 0 ? .28 * Math.exp(-5.5 * e) * cos(e * 16) : 0, r = sin(tid * 5.2); pose(q, bland(dx, vx, u), 1.5 * (1 - u) + bue(u) * 6 + (e > .4 ? abs(r) * .13 * dr : 0), bland(DZ, .95, u), FRAM + .30 + (1 - u) * 9 + (e > 0 ? sin(tid * 1.3) * .22 : 0), min(1.06, 2.5 / (q.h * q.s)), { rull: e > .4 ? r * .05 * dr : 0, sy: 1 - l, sx: 1 + l * .6 }); if (q.kj) q.kj.modus = 'glad'; if (q.fig) q.fig.modus = 'jubel';
+        if (e > 0 && !q.landet) { q.landet = true; k.rist(.4); k.konfetti(verden(h.x - 1, 3.5, h.z + 1), 200); k.fest(1); } if (gull && e > .25) { q.hold.updateMatrix(); P0.copy(q.topp).applyMatrix4(q.hold.matrix); if (q.kj) { G.worldToLocal(q.kj.punkt('topp', P0)); } const w = klem((e - .25) / .5); gull.visible = true; gull.position.set(P0.x, P0.y + (1 - w * w) * 5 + .02, P0.z); gull.rotation.set(.62, 0, sin(tid * 5.2) * .10); gull.rotateY(tid * 1.1); gull.scale.setScalar(.78 * (w >= 1 ? 1 : 1.1)); if (w >= 1 && !q.gull) { q.gull = true; k.sprut(verden(P0.x, P0.y + .5, P0.z + .4), 50, { farger: ['#ffd257', '#fff3c4'], fart: 5, opp: 3, liv: 1.1, tyngde: 6, str: .2, glod: 2 }); } } }
+      if (mest || vin) stegHaug(h, v, i);
+      if (vin && v > LAND && !d.landet) { d.landet = true; k.rist(1.1); k.slag(1); pust(h.x, .2, h.z + .4, enkel ? 8 : 18, { spre: h.b * 1.1, fart: 10, opp: .5, r: .36, liv: .9, hvit: true }); k.sprut(verden(h.x, .3, h.z + 1), 90, { farger: ['#ffffff', '#dfeaff', '#8a5c34'], fart: 8, opp: 4, liv: 1.2, tyngde: 10, str: .32, glod: 1.05 }); }
+      // Skiltet
+      const s = skilt[i], w = v - (vin ? LAND + .15 : .3); const ute = t - SPENN - 5 - .12 * f.rekke.indexOf(i); if (!vin && naer) s.g.visible = false; else if (w > 0) { const e = sprett(klem((vin || t < SPENN ? w : ute) / .4)); s.g.visible = true; s.g.scale.setScalar(max(.01, e)); if (vin) { s.g.position.set(h.x + .25, max(1.5, h.topp - .10) + (1 - e) * 1.5, h.z + h.b * .16 + .25); s.g.rotation.set(-.06, 0, sin(tid * 1.7) * .02); } else { s.g.position.set(dx, 3.22 + sin(tid * 1.6 + i) * .02, DZ + 1.62 * DS); s.g.rotation.set(-.05, 0, (1 - e) * .5 + sin(tid * 1.6 + i) * .015); } s.skriv(mest ? telling(f.vis[i], w / (vin ? TELL * 1.5 : TELL)) : vin ? f.vis[i] || lek.valg[i] + '!' : 'Ikke meg!'); }
+    }
+    if (t >= SPENN && !smalt) { smalt = true; smell(vinner); k.rist(1.6); }
+    stegVrak(dt);
+    // Eimen og fluene: litt over de små haugene, mye over den største
+    let e = 0, fl = 0; for (const h of H) { if (!h?.ferdig) continue; const n = h.vin ? 5 : h.b > 1.4 ? 3 : 2, st = .5 + h.b * .28; for (let j = 0; j < n && e < 14; j++) { const u = (tid * .32 + j / n + h.x) % 1; sett(eim, e++, h.x + (h.vin ? (j % 2 ? 1 : -1) * h.b * (.26 + .09 * j) : (j - (n - 1) / 2) * h.b * .2), h.vin ? .5 + u * 1.0 : h.topp * .8 + u * .7 * st, h.z + h.b * (h.vin ? .30 : .15), (h.vin ? .85 : st) * bue(u), 0, j, 0); } for (let j = 0; j < (h.vin ? 6 : 2) && fl < 14; j++) { const a = tid * (2.1 + j * .4) + j * 2.2, r = h.b * .5 + .25; sett(fluer, fl++, h.x + cos(a) * r, h.topp * .75 + .3 + sin(tid * 3.7 + j * 2) * .25, h.z + sin(a) * r * .7, 1, 0, -a, 0); } }
+    eim.count = max(1, e); fluer.count = max(1, fl); eim.visible = e > 0; fluer.visible = fl > 0; eim.instanceMatrix.needsUpdate = fluer.instanceMatrix.needsUpdate = true;
+    if (straaler && t > SPENN + LAND) { const h = H[vinner], a = glatt(0, .8, t - SPENN - LAND); straaler.visible = true; straaler.position.set(h.x, h.topp + 1.0, -3.0); straaler.rotation.z = tid * .22 * dr; straaler.material.opacity = a * .62; if (Math.random() < dt * 3.5) pust(h.x + (Math.random() - .5) * h.b * .8, h.topp * .7, h.z + .2, 1, { hvit: true, r: .13, liv: 1.5, opp: 1.5, fart: .4 }); }
+    if (naer !== skjult) { skjult = naer; if (naer) for (let i = 0; i < 4; i++) k.lyskaster(i, null); else { k.lysshow(6, .8); for (const a of k.liste()) if (a.etter === 'jubel') a.sk.hoppOpp(6); } const mange = k.liste().length > 14; for (const a of k.liste()) a.visSkilt = !naer && !mange; }
+    // Kameraet: følger dørene litt, kryper inn mot den siste, og løfter blikket til haugen
+    const na = APNE.findLastIndex(a => t >= a - .25); if (t < SPENN) { if (t < APNE[2] + .9) kam({ x: na < 0 ? 0 : haugX(f.rekke[3 - na]) * .10, pz: -.4, treg: 2 }); else { const u = glatt(APNE[2] + .9, SPENN, t); kam({ x: doX(vinner) * .5 * u, pz: -.4 - 3.2 * u, ly: .35 * u, treg: 3 }); } } else { const h = H[vinner], e = t - SPENN; if (e < LAND) kam({ x: h.x * .6, pz: -1.2, ly: .8, treg: 5 }); else if (e < 5) kam({ x: h.x - 1.05, pz: -3.7 - .1 * e, py: -1, ly: .78, treg: 3.2 }); else kam({ pz: .7, ly: .82, treg: 1.7 }); }
+    const st = t < APNE[2] + 1.0 ? 'vanlig' : t < SPENN ? 'spenn' : 'fest'; if (st !== sist) { sist = st; k.stemning(st); if (st === 'spenn') { k.lyskaster(0, verden(doX(vinner), .2, DZ + 1.2), { farge: '#ffd98a', bredde: 1.7, styrke: .6 }); k.lyskaster(1, verden(doX(vinner), .2, DZ + 1.2), { farge: '#ff9a7a', bredde: 1.7, styrke: .6 }); } }
+  }
+
+  k.fokus(verden(0, 1.2, .3), { bredde: 4.4 });
+  return {
+    lys: { himmel: .20, mane: 1.15, front: .40, varm: 140, kant: 2.4 },
+    spor(S1, skifte) { plasser(); kam(); if (skifte) { for (const a of k.liste()) a.sk.modus = 'ro'; } },
+    ramme() { plasser(); },
+    fasit(S1) {
+      if (f) return; f = S1.fasit; plasser(); stt = storrelser(f.haug.map(h => h[2]), 3.5); H = f.haug.map((h, i) => mest || i === f.rett ? lagHaug(i, h, stt[i], i === f.rekke[0]) : null); skilt = f.haug.map((_, i) => lagSkilt(i === f.rekke[0])); premie(); kam(); for (const a of k.liste()) { a.sk.modus = 'spent'; a.etter = f.stemmer[f.rett].includes(a.p.pid) ? 'jubel' : 'trist'; if (a.sk.modus === 'spent') a.sk.modus = 'ro'; }
+    },
+    avslor() { k.stemning('fest'); k.blink('#fff2d0', .9); },
+    steg(dt, tid) {
+      const R_ = 2, t = k.faseTid < SPENN || !f ? k.faseTid : SPENN + (k.faseTid - SPENN) * R_; if (f && t > SPENN) dt *= R_; if (f) avslor(dt, tid, t); else spor(dt, tid, t);
+      for (const q of dyr) if (q.fig) { if (!f) q.fig.modus = 'ro'; q.fig.steg(tid, dt); } if (harKjae) { G.updateMatrixWorld(true); F.steg(dt, tid); } stegDotter(dt);
+      const J = f && t > SPENN && t < SPENN + .5; for (const a of k.liste()) if (J && !a.skvatt) { a.skvatt = true; a.sk.hoppOpp(5); }
+    },
+    rydd() { F.rydd(); for (const m of kast) m.dispose(); hviler.forEach((o, i) => { o.visible = /Reflector/.test(o.type) || o.isReflector ? k.kvalitet === 0 : foer[i]; }); for (const a of k.liste()) a.skvatt = false; },
+  };
+};

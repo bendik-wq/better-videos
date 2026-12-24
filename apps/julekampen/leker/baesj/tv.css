@@ -1,0 +1,5 @@
+.lek-baesj .fordi{text-wrap:balance;max-width:92%}
+body.tre .lek-baesj .boks small{font-size:1.12rem;font-weight:800;opacity:1}
+.lek-baesj .boks small{font-size:1.05rem;font-weight:800;animation:baesjopp .35s}
+@keyframes baesjopp{from{transform:translateY(.8rem) scale(.4);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.lek-baesj .boks small{animation:none}}
