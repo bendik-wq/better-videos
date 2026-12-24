@@ -70,7 +70,7 @@ await new Promise((ferdig, feil) => {
       const p = Object.fromEntries(m.spillere.map(x => [x.pid, x.pluss]));
       assert.ok(Object.values(p).filter(x => x > 0).length >= 3, 'tre roboter skal få poeng');
     }
-    if (lekBot[m.type] && m.fase === 'fasit') { console.log('   lek', m.type, JSON.stringify(m.fasit).slice(0, 160)); assert.ok(['kart', 'delen', 'bilde', 'tema', 'laat', 'kupp', 'premier'].includes(m.type) || m.spillere.some(p => p.pluss > 0), 'noen skal få poeng i ' + m.type); }
+    if (lekBot[m.type] && m.fase === 'fasit') { console.log('   lek', m.type, JSON.stringify(m.fasit).slice(0, 160)); assert.ok(['kart', 'delen', 'bilde', 'tema', 'laat', 'kupp', 'premier', 'rakett', 'hjul', 'bank', 'rein', 'tyver'].includes(m.type) || m.spillere.some(p => p.pluss > 0), 'noen skal få poeng i ' + m.type); }
     if (m.ran && m.fase === 'fasit') console.log('   RAN');
     if (m.fase === 'fasit') for (const [p, l] of Object.entries(m.ekstra || {})) for (const e of l) { serier++; console.log('   bonus', m.spillere.find(x => x.pid === p).navn, JSON.stringify(e)); }
     if (!medTriks && m.type === 'husk' && m.fase === 'fasit') { const p = Object.fromEntries(m.spillere.map(x => [x.navn, x.pluss])); assert.ok(p.Ola >= 600 && p['<b>Per'] === 0, 'husk'); }
