@@ -37,7 +37,7 @@ export function lagMarsvin({ S, lyd, regi }) {
   function lapp(v) { const p = hvem(v.pid); if (p) heng(brikke(p, '', `${esc(p.navn)} rømmer på mobilen …`)); }
   function utfall(v) {
     rydd(); const p = hvem(v.pid); if (!p) return; const fri = v.slutt === 'fri', min = nr; heng(brikke(p, fri ? 'fri' : 'tapt', fri ? `${esc(p.navn)} slapp fri! +${tall(v.n)}` : v.n ? `Marsvinet spiste ${tall(-v.n)} fra ${esc(p.navn)}` : `Marsvinet vant over ${esc(p.navn)}`)); rot.innerHTML = '<div class="tvsvin liten"></div>';
-    const e = rot.firstChild; let i = 0; const steg = () => { rute(e, 2, fri ? 6 : 3 + i++ % 2); if (!fri && nr === min) om(190, steg); }; steg();
+    const e = rot.firstChild, under = document.querySelector('#topp .rundenavn')?.getBoundingClientRect(); if (under?.width) { e.style.left = under.left + 'px'; e.style.top = under.bottom + 'px'; } let i = 0; const steg = () => { rute(e, 2, fri ? 6 : 3 + i++ % 2); if (!fri && nr === min) om(190, steg); }; steg();
     lyd[fri ? 'marsvin-fri' : 'marsvin-tapt']?.(); if (!fri) om(700, () => lyd['marsvin-gnag']?.()); regi.si(fri ? 'marsvin-fri' : 'marsvin-tapt', { etter: .5, hvil: 20 }); om(4300, () => { e.classList.add('ut'); document.querySelector('#topp .sekk')?.classList.add('ut'); }); om(4700, rydd);
   }
   return { motta, plasser };
