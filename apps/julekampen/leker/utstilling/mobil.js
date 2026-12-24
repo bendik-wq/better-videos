@@ -3,7 +3,8 @@ import { DYR, hode, kjeledyrnavn } from '../felles/dyr/dyr.js';
 import { dyrevelger } from '../felles/dyr/velg.js';
 import { tegnDyr } from '../felles/dyr/tegn2d.js';
 import { IKON, PYNTBILDE, bilde } from './ikoner.js';
-import { VASK, BORST, MAT, KOS, REDSKAP, BIT, PYNT, TALL, STELL, PYNTTID, fint, matverdi, poeng } from './regler.js';
+import { DRAKTBILDE, FAT, GLORIE, hjulbilde } from './ribbe.js';
+import { VASK, BORST, MAT, KOS, REDSKAP, BIT, PYNT, TALL, STELL, PYNTTID, KAST, VINNER, HJERTE, RIBBE, DRAKT, PLUSS, UTFALL, MAKS, fint, matverdi, poeng } from './regler.js';
 const { sin, cos, abs, min, max, PI, random } = Math, TAU = PI * 2, klem = (x, a = 0, b = 1) => min(b, max(a, x)), IK = ['vask', 'borst', 'mat', 'kos'];
 const lag = (b, h) => Object.assign(document.createElement('canvas'), { width: b, height: h });
 const STR = 512, NS = 20, NF = 16, FERDIG = ['Skinnende ren!', 'Silkemyk pels!', 'God og mett!', 'Kjempeglad!'];
@@ -28,8 +29,8 @@ function dyrebilder(d) {
 
 function stelle(rot, hj, m0) {
   const D = DYR[m0.d[0]], navn = kjeledyrnavn(m0.d), S = stempler(), B = dyrebilder(m0.d[0]);
-  rot.innerHTML = `<div class="topp"><h2>${hj.esc(navn)}</h2><button class="gj" aria-label="Kast gjørme">${IKON.gjorme}<b></b></button></div><div class="flate" style="--f:${D.farge};--l:${D.lys}"><canvas></canvas><b class="rop"></b><p class="tips"></p></div><div class="verk">${REDSKAP.map((r, i) => `<button data-i="${i}">${IKON[IK[i]]}<b>${r}</b><i class="mal"><i></i></i></button>`).join('')}</div>`;
-  const q = s => rot.querySelector(s), flate = q('.flate'), lerret = q('canvas'), c = lerret.getContext('2d'), P = lag(STR, STR), p = P.getContext('2d'), knapper = [...rot.querySelectorAll('.verk button')], tips = q('.tips'), rop = q('.rop');
+  rot.innerHTML = `<div class="topp"><h2>${hj.esc(navn)}</h2><button class="gj" aria-label="Kast gjørme">${IKON.gjorme}<b></b></button></div><div class="flate${m0.sp ? ' rd-spok' : ''}" style="--f:${D.farge};--l:${D.lys}">${m0.sp ? `<i class="rd-glorie">${GLORIE}</i>` : ''}<canvas></canvas><b class="utrop"></b><p class="tips"></p></div><div class="verk">${REDSKAP.map((r, i) => `<button data-i="${i}">${IKON[IK[i]]}<b>${r}</b><i class="mal"><i></i></i></button>`).join('')}</div>`;
+  const q = s => rot.querySelector(s), flate = q('.flate'), lerret = q('canvas'), c = lerret.getContext('2d'), P = lag(STR, STR), p = P.getContext('2d'), knapper = [...rot.querySelectorAll('.verk button')], tips = q('.tips'), rop = q('.utrop');
   let verktoy = VASK, m = m0, s = [...m0.s], raf = 0, sist = performance.now(), W = 1, H = 1, pr = 1, Z = 1, ox = 0, oy = 0, skitten = true, pen = m0.x && fint(m0.x) > .6 ? 1 : 0, penU = pen, vri = 0, vriV = 0, klemt = 0, klemV = 0, finger = null, fx = 0, fy = 0, fart = 0, sistFlytt = 0, sistMat = 0, tygg = 0, ferdig = [0, 0, 0, 0], alt = false, sprutet = 0, tipsTil = 0, velger = null, sistVib = 0, masse = null, gnidd = false, rorelse = 0;
   const biter = [], skitt = [], flok = [], fluer = [0, 1, 2].map(i => ({ f: i * 2.1 }));
   const anslag = i => { const d = max(0, s[i] - m.s[i]); return i === MAT ? min(160, m.x[2] + d * BIT) : klem(m.x[i] + d * (i === BORST && m.x[0] < 45 ? .4 : 1), 0, 100); }, naa = () => [0, 1, 2, 3].map(anslag);
@@ -145,25 +146,48 @@ function stelle(rot, hj, m0) {
 }
 
 function pynte(rot, hj, m0) {
-  rot.innerHTML = `<h2>Velg pynt!</h2><p class="hjelp">Dommerne liker best det <b>ingen andre</b> har.</p><div class="pynt">${PYNT.map(([id, n], i) => `<button data-i="${i}">${PYNTBILDE[id]}<b>${n}</b><small></small></button>`).join('')}</div>`;
-  const kn = [...rot.querySelectorAll('.pynt button')]; let trykt = -1; kn.forEach((b, i) => b.onpointerdown = e => { e.preventDefault(); trykt = i; hj.send({ py: i }); hj.vibrer(25); vis({ v: i, n: [] }); });
+  rot.innerHTML = `<h2>Velg pynt!</h2><p class="hjelp">Dommerne liker best det <b>ingen andre</b> har.</p><div class="pynt">${PYNT.map(([id, n], i) => `<button data-i="${i}">${PYNTBILDE[id]}<b>${n}</b><small></small></button>`).join('')}</div><button class="rd-knapp">${DRAKTBILDE}<span><b>Ribbedrakten</b>Koster ${DRAKT}. Så avgjør Skjebnehjulet!</span><em>Forbudt!</em></button>`;
+  const kn = [...rot.querySelectorAll('.pynt button')]; let trykt = -1, sporsmal = null, hjul = null; kn.forEach((b, i) => b.onpointerdown = e => { e.preventDefault(); trykt = i; hj.send({ py: i }); hj.vibrer(25); vis({ v: i, n: [] }); });
   const vis = m => kn.forEach((b, i) => { b.classList.toggle('valgt', i === m.v); if (m.n.length) { const n = m.n[i]; b.querySelector('small').textContent = i === m.v ? (n ? `${n} til har den` : 'Bare din!') : n ? `${n} har tatt den` : 'Ledig'; b.classList.toggle('alene', i === m.v && !n); } });
-  return { ramme(m) { if (m.v === trykt) trykt = -1; vis(trykt >= 0 ? { ...m, v: trykt } : m); }, slutt() {} };
+  const paa = snurret => { sporsmal?.remove(); sporsmal = null; hjul ||= skjebnehjul(rot, hj, snurret); };
+  rot.querySelector('.rd-knapp').onpointerdown = e => { // den forbudte drakta: ett trykk til, så er det ingen vei tilbake
+    e.preventDefault(); if (sporsmal || hjul) return; hj.vibrer([50, 40, 50]); sporsmal = document.createElement('div'); sporsmal.className = 'rd-advarsel';
+    sporsmal.innerHTML = `<h2>${hj.esc(kjeledyrnavn(m0.d))} lukter middag!</h2><div class="rd-bord"><i class="rd-damp"></i><i class="rd-damp"></i><i class="rd-damp"></i>${portrett(m0.d[0], m0.x)}${FAT}</div><p><b>Er du sikker?</b>Drakten kan ikke tas av igjen.</p><div class="rd-valg"><button data-ja="1">Ta den på!</button><button>Angre</button></div>`; rot.append(sporsmal); hentPortrett(sporsmal);
+    sporsmal.onpointerdown = e => { const b = e.target.closest('button'); e.preventDefault(); if (!b) return; if (b.dataset.ja) { hj.send({ py: RIBBE }); hj.vibrer([60, 40, 60, 40, 160]); paa(false); } else { hj.vibrer(15); sporsmal.remove(); sporsmal = null; } };
+  };
+  return { ramme(m) { if (m.v === RIBBE) return paa(!!m.snurr); if (m.v === trykt) trykt = -1; vis(trykt >= 0 ? { ...m, v: trykt } : m); }, slutt() { hjul?.slutt(); } };
+}
+
+// Skjebnehjulet: sveip eller trykk. Serveren trekker svaret i det samme, men det kommer først på catwalken, så her snurrer det bare videre
+function skjebnehjul(rot, hj, snurret) {
+  const e = document.createElement('div'), FELTV = TAU / 8; e.className = 'rd-skjebne'; e.innerHTML = `<h2>Skjebnehjulet</h2><div class="rd-hjul"><i class="rd-skive"></i><i class="rd-pil"></i></div><p class="rd-svar"></p><p class="hjelp">Jackpot gir <b>${PLUSS[0]}</b>. Slikket ren gir <b>${PLUSS[2]}</b>.<br>Blir dyret middag, får du ingenting!</p>`; rot.append(e);
+  const flate = e.querySelector('.rd-hjul'), skive = e.querySelector('.rd-skive'), pil = e.querySelector('.rd-pil'), svar = e.querySelector('.rd-svar'), vinkel = q => { const r = flate.getBoundingClientRect(); return Math.atan2(q.clientY - r.top - r.height / 2, q.clientX - r.left - r.width / 2); }; skive.append(hjulbilde(760));
+  let a = random() * TAU, w = snurret ? 9 : 0, finger = null, v0 = 0, tid = 0, sist = performance.now(), raf = 0, tagg = 0, slag = 0, sistVib = 0;
+  const si = () => { svar.textContent = snurret ? 'Svaret kommer på catwalken!' : 'Sveip eller trykk for å snurre!'; e.classList.toggle('snurrer', snurret); }; si();
+  flate.onpointerdown = q => { q.preventDefault(); if (finger !== null) return; finger = q.pointerId; try { flate.setPointerCapture(finger); } catch {} v0 = vinkel(q); w = 0; tid = performance.now(); };
+  flate.onpointermove = q => { if (q.pointerId !== finger) return; const v = vinkel(q), d = Math.atan2(sin(v - v0), cos(v - v0)), n = performance.now(); v0 = v; a += d; w += (d / max(.008, (n - tid) / 1000) - w) * .45; tid = n; };
+  flate.onpointerup = flate.onpointercancel = flate.onlostpointercapture = q => { if (q.pointerId !== finger) return; finger = null; w = (w < -.5 ? -1 : 1) * klem(abs(w) * 1.5, 20, 34); hj.vibrer([25, 30, 70]); if (!snurret) { snurret = true; hj.send({ hjul: 1 }); si(); } };
+  const steg = n => {
+    raf = requestAnimationFrame(steg); const dt = min(.05, (n - sist) / 1000); sist = n; if (finger === null) { if (snurret) { const mal = (w < 0 ? -1 : 1) * 7; w += (mal - w) * (1 - Math.exp(-dt * .9)); a += w * dt; } else a += sin(n / 420) * .22 * dt * 6; }
+    const t = Math.floor(a / FELTV + .5); if (t !== tagg) { slag = t > tagg ? 1 : -1; tagg = t; if (n - sistVib > 75) { sistVib = n; hj.vibrer(6); } } slag *= Math.exp(-dt * 13); skive.style.transform = `rotate(${a.toFixed(3)}rad)`; pil.style.transform = `rotate(${(-slag * 20).toFixed(1)}deg)`;
+  }; raf = requestAnimationFrame(steg);
+  return { slutt() { cancelAnimationFrame(raf); } };
 }
 
 // Hele dyret slik det ser ut nå: trist eller nydelig. Hodet vises til bildet er hentet, og blir stående hvis det mangler
-const portrett = (d, x) => `<i class="portrett" data-d="${d}" data-k="${x && fint(x) > .6 ? 1 : 0}">${hode(d)}</i>`, hentPortrett = rot => rot.querySelectorAll('.portrett').forEach(e => { const im = new Image(); im.alt = ''; im.onload = () => e.replaceChildren(im); im.src = `/dyr-${DYR[e.dataset.d].id}-${e.dataset.k}.webp`; });
+const portrett = (d, x, spok) => `<i class="portrett${spok ? ' rd-spok' : ''}" data-d="${d}" data-k="${x && fint(x) > .6 ? 1 : 0}">${hode(d)}</i>`, hentPortrett = rot => rot.querySelectorAll('.portrett').forEach(e => { const im = new Image(); im.alt = ''; im.onload = () => { e.replaceChildren(im); if (e.classList.contains('rd-spok')) e.insertAdjacentHTML('afterbegin', `<i class="rd-glorie">${GLORIE}</i>`); }; im.src = `/dyr-${DYR[e.dataset.d].id}-${e.dataset.k}.webp`; });
 
 function vise(rot, hj) {
-  let nokkel = ''; const dyr = p => hj.S.spor?.lek?.dyr?.[p], stelt = p => hj.S.spor?.lek?.x?.[p], navn = p => hj.esc(hj.spiller(p)?.navn || '');
-  const mitt = m => m.dom ? `<p class="min">Dommerne ga deg <b>${m.dom.join(', ')}</b></p>` : m.min > m.g ? `<p class="min">${m.min - m.g === 1 ? 'Du er neste! Gjør deg klar.' : `${m.min - m.g - 1} før deg på catwalken.`}</p>` : '';
+  let nokkel = ''; const dyr = p => hj.S.spor?.lek?.dyr?.[p], stelt = p => hj.S.spor?.lek?.x?.[p], navn = p => hj.esc(hj.spiller(p)?.navn || ''), spok = p => !!hj.S.spor?.lek?.sp?.includes(p); let sagt = false;
+  const skjebne = m => { const n = hj.esc(kjeledyrnavn(m.d)); return `<div class="rd-utfall u${m.ut}"><b>${UTFALL[m.ut]}</b>${[`${PLUSS[0]} poeng til deg!`, `Noen trodde ${n} var mat! Nå går den igjen.`, `Publikum slikket av drakten. ${PLUSS[2]} poeng til deg!`, `Kan ikke dø to ganger! ${PLUSS[3]} poeng til deg.`][m.ut]}</div>`; };
+  const mitt = m => m.ut >= 0 ? skjebne(m) : m.dom ? `<p class="min">Dommerne ga deg <b>${m.dom.join(', ')}</b></p>` : m.min > m.g ? `<p class="min">${m.min - m.g === 1 ? 'Du er neste! Gjør deg klar.' : `${m.min - m.g - 1} før deg på catwalken.`}</p>` : '';
   rot.addEventListener('pointerdown', e => { const b = e.target.closest('[data-k],[data-pos]'); if (!b || b.disabled) return; e.preventDefault(); if (b.dataset.pos) { hj.send({ pos: +b.dataset.pos }); hj.vibrer(30); } else { hj.send({ k: b.dataset.k, p: b.dataset.p }); hj.vibrer([15, 25, 45]); } b.classList.remove('na'); void b.offsetWidth; b.classList.add('na'); });
   return {
     ramme(m) {
-      const jeg = m.paa.includes(hj.meg), k = [m.g, jeg, m.har.join(), !!m.dom, m.kast?.join()].join('|'); if (k === nokkel) return; nokkel = k; rot.classList.toggle('scene', jeg);
-      if (!m.paa.length) rot.innerHTML = `<div class="midt"><div class="stort">${portrett(m.d[0], stelt(hj.meg))}</div><h2>${m.g < 0 ? 'Showet starter!' : 'Dommerne regner …'}</h2><p>Se på TV-en.</p>${mitt(m)}</div>`;
-      else if (jeg) { rot.innerHTML = `<h2>${hj.esc(kjeledyrnavn(m.d))} er på catwalken!</h2><p class="hjelp">Nå gjelder det. Trykk for å imponere:</p><div class="pos"><button data-pos="0">Snurr rundt</button><button data-pos="1">Blunk til dommerne</button><button data-pos="2">Slipp en promp</button></div>${m.dom ? mitt(m) : ''}`; if (!this.varslet) { this.varslet = 1; hj.vibrer([80, 50, 80, 50, 200]); } }
-      else rot.innerHTML = `<h2>${m.paa.length > 1 ? 'Hvem fortjener hva?' : 'Hva fortjener den?'}</h2><div class="kast n${m.paa.length}">${m.paa.filter(p => dyr(p) && hj.spiller(p)).map(p => `<div class="rad">${portrett(dyr(p)[0], stelt(p))}<span><b>${hj.esc(kjeledyrnavn(dyr(p)))}</b>${navn(p)}</span>${[['h', 'hjerte', 'Hjerte', 0], ['t', 'tomat', 'Råtten tomat', 1]].map(([a, i, t, j]) => `<button data-k="${a}" data-p="${hj.esc(p)}" ${m.har[j] ? '' : 'disabled'}>${IKON[i]}<b>${t}</b><em>${m.har[j]} igjen</em></button>`).join('')}</div>`).join('')}</div><p class="hjelp">Hjerte til vinneren gir deg 50 poeng.</p>${mitt(m)}`;
+      const jeg = m.paa.includes(hj.meg), k = [m.g, jeg, m.har.join(), !!m.dom, m.ut, m.kast?.join()].join('|'); if (m.ut >= 0 && !sagt) { sagt = true; if (m.ut === 1) hj.vibrer([260, 90, 60, 60, 60, 60, 400]); else { hj.regn(m.ut ? 30 : 80); hj.vibrer([60, 40, 60, 40, 60, 40, 260]); } } if (k === nokkel) return; nokkel = k; rot.classList.toggle('scene', jeg);
+      if (!m.paa.length) rot.innerHTML = `<div class="midt"><div class="stort">${portrett(m.d[0], stelt(hj.meg), m.sp || m.ut === 1)}</div><h2>${m.g < 0 ? 'Showet starter!' : 'Dommerne regner …'}</h2><p>Se på TV-en.</p>${mitt(m)}</div>`;
+      else if (jeg) { rot.innerHTML = `<h2>${hj.esc(kjeledyrnavn(m.d))} er på catwalken!</h2>${m.ut >= 0 ? skjebne(m) : `<p class="hjelp">${m.py === RIBBE ? '<b>Skjebnehjulet snurrer! Se på TV-en.</b>' : 'Nå gjelder det. Trykk for å imponere:'}</p>`}<div class="pos"><button data-pos="0">Snurr rundt</button><button data-pos="1">Blunk til dommerne</button><button data-pos="2">Slipp en promp</button></div>${m.dom && !(m.ut >= 0) ? mitt(m) : ''}`; if (!this.varslet) { this.varslet = 1; hj.vibrer([80, 50, 80, 50, 200]); } }
+      else rot.innerHTML = `<h2>${m.paa.length > 1 ? 'Hvem fortjener hva?' : 'Hva fortjener den?'}</h2><div class="kast n${m.paa.length}">${m.paa.filter(p => dyr(p) && hj.spiller(p)).map(p => `<div class="rad">${portrett(dyr(p)[0], stelt(p), spok(p))}<span><b${kjeledyrnavn(dyr(p)).length > 13 ? ' class="rd-lang"' : ''}>${hj.esc(kjeledyrnavn(dyr(p)))}</b>${navn(p)}</span>${[['h', 'hjerte', 'Hjerte', 0], ['t', 'tomat', 'Råtten tomat', 1]].map(([a, i, t, j]) => `<button data-k="${a}" data-p="${hj.esc(p)}" ${m.har[j] ? '' : 'disabled'}>${IKON[i]}<b>${t}</b><em>${m.har[j]} igjen</em></button>`).join('')}</div>`).join('')}</div><p class="hjelp">Hjerte til vinneren gir deg 50 poeng.</p>${mitt(m)}`;
       hentPortrett(rot);
     },
     fikk(h) { if (h.fikk == null) return; const e = document.createElement('div'); e.className = 'melding ' + (h.fikk ? 'tomat' : 'hjerte'); e.innerHTML = `${IKON[h.fikk ? 'tomat' : 'hjerte']}<span>${h.fikk ? 'Tomat fra' : 'Hjerte fra'} <b>${navn(h.av)}</b></span>`; rot.append(e); setTimeout(() => e.remove(), 1700); hj.vibrer(h.fikk ? [100, 40, 60] : [20, 40, 20]); nokkel = ''; }, slutt() {},
@@ -186,6 +210,10 @@ export default {
   },
   resultat(S, hj) {
     const F = S.fasit, i = F.rekke.findIndex(r => r[0] === hj.meg), r = F.rekke[i]; if (!r) return {}; const n = hj.esc(kjeledyrnavn(F.dyr[hj.meg])), gj = F.gjettet.includes(hj.meg) ? ' Hjertet ditt gikk til vinneren!' : '';
+    if (r[6] >= 0) { // regnestykket for den som turte: dommerne, eventuelt seier og hjerte, hjulet og prisen for drakten
+      const dom = Math.max(0, r[1]), v = i === 0 && r[6] !== 1 ? VINNER : 0, h = F.gjettet.includes(hj.meg) ? HJERTE : 0, alt = dom + v + h + PLUSS[r[6]] - DRAKT, ledd = [r[6] !== 1 && `${dom} fra dommerne`, v && `${v} for seieren`, h && `${h} for hjertet`, PLUSS[r[6]] && `${PLUSS[r[6]]} fra hjulet`].filter(Boolean);
+      return { tittel: [`Jackpot for ${n}!`, `${n} ble middag!`, `${n} ble slikket ren!`, 'Kan ikke dø to ganger!'][r[6]], under: `${ledd.length ? `Du fikk ${ledd.join(', ').replace(/, ([^,]+)$/, ' og $1')}. ` : ''}Ribbedrakten kostet ${DRAKT}.${alt > MAKS ? ` Mer enn ${MAKS} får ingen!` : ''}${r[6] === 1 ? ' Nå spøker den resten av kvelden.' : ''}` };
+    }
     return { tittel: i === 0 ? 'Kveldens fineste dyr!' : r[2] >= 89 ? 'Supersexy!' : i < 3 ? 'På pallen!' : r[2] < 37 ? 'Æsj, den lukter!' : 'Godt stelt!', under: `Dommerne ga ${n} ${r[3].join(', ').replace(/, (\d+)$/, ' og $1')}.${gj}` };
   },
 };

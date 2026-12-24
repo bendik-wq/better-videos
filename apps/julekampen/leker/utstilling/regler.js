@@ -15,3 +15,7 @@ export const KAST = 40, KASTTAK = 160, HJERTE = 50, VINNER = 200; // et kast fly
 // Rekkefølgen på catwalken: b dyr i bredden, g puljer og per millisekunder til hver
 export function plan(n) { const b = n <= 8 ? 1 : n <= 16 ? 2 : n <= 27 ? 3 : 4, g = Math.max(1, Math.ceil(n / b)); return { b, g, per: Math.round(Math.min(6000, 34400 / g)) }; }
 export const TALL = .56; // så langt ut i turen løfter dommerne tavlene
+// Ribbedrakten og Skjebnehjulet. Drakta er pynt nummer 6 i L.py. FELT er feltene på hjulet, med klokka fra toppen: 0 jackpot, 1 middag, 2 slikket ren. 3 er et spøkelse som lander på middag.
+export const RIBBE = 6, DRAKT = 100, FELT = [0, 1, 0, 1, 0, 1, 2, 1], PLUSS = [1000, 0, 200, 300], UTFALL = ['JACKPOT!', 'MIDDAG!', 'SLIKKET REN!', 'UDØDELIG!'], MAKS = 1500;
+export const LAND = .5, LOKK = .55; // så langt ut i turen stopper hjulet, og så langt ut treffer sølvlokket løperen. Tavlene løftes ved TALL
+export const utfall = (felt, spok) => (FELT[felt] === 1 && spok ? 3 : FELT[felt] ?? -1);
