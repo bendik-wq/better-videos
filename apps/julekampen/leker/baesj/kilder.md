@@ -70,7 +70,11 @@ Slik er dyrene satt sammen i `bank.js`:
 | Pingvin: over en meter | (L) Tajima og Fujisawa 2020, arxiv.org/abs/2007.00926: 1,34 m, regnet ut for en pingvin på en to meter høy stein. Målt på reir: rundt 40 cm (S), Meyer-Rochow og Gal 2003 |
 | Blåhval: 200 liter | (S) hvalforsker Curt Jenner i ABC News, gjengitt på inkl.com, «Is this the world's biggest poo?». Fargen: (S) discovermagazine.com, «Whales have enormous and interesting poop» |
 | Flodhest: halen | (L) bornfree.org.uk/animals/hippos og ielc.libguides.com/sdzg/factsheets/hippopotamus/behavior. To meter: (S) natureworldnews.com, artikkel 49029 |
-| Kanin: spiser myke klatter rett fra rumpa, B- og K-vitaminer, hver dag | (L) vethelpdirect.com/?p=14757 |
+| Kanin: spiser myke klatter rett fra rumpa, og kan bli syk uten dem | (L) nationalzoo.si.edu/center-conservation-genomics/news/why-do-animals-eat-poop-and-why-it-might-be-good-thing (Smithsonian): kaniner kan bli syke hvis de ikke spiser noe av sin egen bæsj. Rett fra rumpa, B-vitaminer og aminosyrer: (L) rabbit.org/care/cecotropes og vethelpdirect.com/?p=14757 |
+| Hund: omtrent hver sjette er storspiser, og fôret har ikke noe å si | Hart m.fl. 2018 ved UC Davis, Veterinary Medicine and Science 4(2): 16 % var sett i å spise bæsj minst seks ganger, og det var ingen sammenheng med fôret (S) pmc.ncbi.nlm.nih.gov/articles/PMC5980124. Gjengitt i (L) scientificamerican.com/blog/dog-spies/okay-so-some-dogs-eat-poop og (L) sciencealert.com/we-might-finally-know-why-dogs-love-to-eat-poop |
+| Hund: vil ha den fersk, høyst to dager gammel | Samme studie. «Mer enn 80 prosent» (L) sciencealert.com, 85 % (L) scientificamerican.com |
+| Elefant: ungen spiser bæsjen til de voksne | (L) reconnectwithnature.org/News-Events/Big-Features/bottom-line-animals-eating-feces (naturforvaltningen i Will County, USA): elefantungen spiser moras bæsj når den går over til fast føde, og får slik de gode bakteriene i magen. Samme side sier at kaninen trenger sin egen for å overleve. (L) nationalgeographic.com/animals/article/coprophagy-animals-feces-nutrition: noen afrikanske elefantunger spiser bæsjen til de voksne |
+| Hest: føllene hadde spist moras bæsj innen de var en uke gamle | (L) Animals 2023, 13(17), 2718, mdpi.com/2076-2615/13/17/2718: første gang tre døgn etter fødselen, alle innen sju døgn, og moras bæsj gir fiber og levende mikrober. At det som regel er moras: (S) Crowell-Davis og Houpt 1985, madbarn.com/research/coprophagy-by-foals-effect-of-age-and-possible-functions |
 | Neshorn: møkkhaugen som oppslagstavle, Marneweck m.fl. 2017 | (S) pmc.ncbi.nlm.nih.gov/articles/PMC5247502 |
 | Bjørn: propp i tarmen | (S) bear.org/bears-mysterious-fecal-plug og nps.gov/katm/blogs/bear-hibernation.htm |
 | Panda: rundt 50 ganger i døgnet | (L) ielc.libguides.com/sdzg/factsheets/giantpanda/diet |
@@ -80,6 +84,10 @@ Slik er dyrene satt sammen i `bank.js`:
 | Sjiraff: små kuler, 1,6 cm, fra seks fots høyde | (L) a-z-animals.com/blog/giraffe-poop-everything-youve-ever-wanted-to-know og nautil.us/how-poop-could-save-the-giraffe-1270627 |
 | Ku: VM i kasting, 188 fot og 6 tommer, 57,5 m | (L) 929nin.com/congratulations-oklahoma-youre-the-cow-chip-throwing-capital-in-the-world og modernfarmer.com/2014/06/inside-world-championship-cow-chip-throwing-contest. Guinness har 81,1 m fra et annet stevne i 1981, derfor står det «rekorden der» |
 | Rev: bæsjer høyt og synlig | (L) snl.no/rødrev og woodlandtrust.org.uk/blog/2022/09/what-does-fox-poo-look-like |
+
+## Feilsvarene når noen spiser bæsj
+
+Feilsvarene i de fem spørsmålene er bare menneske, pingvin, blåhval, sjiraff, katt og ku. Kua er bare med der svaret må *trenge* det for å holde seg frisk. Sjiraffen er ikke med i spørsmålene om unger, for ungene til planteetere smaker ofte på bæsjen til mora (S) kariega.co.za/blog/video-why-do-herbivores-chew-on-old-bones. Kattunger drikker bare melk den første uka. Mange andre dyr spiser bæsj av og til, også elgen: Forskere så en elgku gjøre det i 2023 (S) pmc.ncbi.nlm.nih.gov/articles/PMC9852938. Reven spiser hundebæsj i Skottland (L) nationalgeographic.com/animals/article/coprophagy-animals-feces-nutrition. Lista over dyr som ikke kan være feilsvar, ligger i `test.js`.
 
 ## Minst sikkert
 

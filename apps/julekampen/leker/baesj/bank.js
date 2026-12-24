@@ -32,7 +32,8 @@ export const DYR = {
 // Riktig svar står alltid først. I mest-spørsmålene står resten i synkende rekkefølge.
 const mest = (valg, fordi) => ({ type: 'mest', valg, fordi });
 // skilt: en kort tekst som passer på skiltet når det riktige dyret slipper sin
-const hvem = (spm, valg, skilt, fordi) => ({ type: 'hvem', spm, valg, skilt, fordi });
+// spis: haugen blir spist opp i avsløringen. 1: dyret spiser den selv. 2: ungen spiser moras. Feilsvarene er dyr som helt sikkert ikke gjør det
+const hvem = (spm, valg, skilt, fordi, spis = 0) => ({ type: 'hvem', spm, valg, skilt, fordi, ...(spis && { spis }) });
 
 export const BANK = [
   // Elefanten vinner
@@ -77,6 +78,13 @@ export const BANK = [
   mest(['gaas', 'nisse', 'katt', 'mus'], 'En stor gås kan bæsje hvert tjuende minutt og lager fem ganger så mye som et menneske.'),
   mest(['gaas', 'hone', 'katt', 'mus'], 'På Svalbard spiser reinsdyrene gåsebæsj, og de velger den gjerne framfor plantene.'),
 
+  // De som spiser bæsj
+  hvem('Hvem spiser sin egen bæsj, og trenger det for å holde seg frisk?', ['kanin', 'katt', 'ku', 'sjiraff'], 'Mmm, frokost!', 'Kaninen spiser myke, vitaminrike klatter rett fra rumpa. Uten dem kan den bli syk.', 1),
+  hvem('Hvem spiser gjerne bæsj, selv om matskåla er full?', ['hund', 'sjiraff', 'nisse', 'pingvin'], 'Nam, nam, nam!', 'Omtrent hver sjette hund er storspiser av bæsj, uansett hva den får i matskåla.', 1),
+  hvem('Hvem spiser bæsj, men er kresen og vil ha den fersk?', ['hund', 'pingvin', 'blaahval', 'nisse'], 'Fersk er best!', 'Over 80 prosent av hundene som spiser bæsj, vil ha den fersk: høyst to dager gammel.', 1),
+  hvem('Hvem spiser moras bæsj når den er liten?', ['elefant', 'pingvin', 'blaahval', 'nisse'], 'Takk, mamma!', 'I bæsjen til de voksne finner ungen bakteriene den trenger for å fordøye planter.', 2),
+  hvem('Hvem smaker på moras bæsj allerede den første uka i livet?', ['hest', 'pingvin', 'blaahval', 'katt'], 'Varme pærer!', 'I en studie hadde alle føllene spist moras bæsj innen de var en uke gamle. Bra for magen!', 2),
+
   // Rart, men sant
   hvem('Hvem bæsjer terninger?', ['vombat', 'kanin', 'sjiraff', 'panda'], '100 terninger', 'Vombaten lager opptil 100 terninger i døgnet. Kantene blir formet inne i tarmen.'),
   hvem('Hvem bæsjer sand som blir til strender?', ['papegoyefisk', 'flodhest', 'pingvin', 'blaahval'], 'Strandsand', 'Papegøyefisken gnager på korallrev, og en stor en kan lage hundrevis av kilo sand i året.'),
@@ -84,7 +92,6 @@ export const BANK = [
   hvem('Hvem skyter bæsjen ut som en kanon?', ['pingvin', 'elefant', 'sau', 'dovendyr'], 'Over 1 meter', 'Pingvinen bæsjer ut av reiret. Forskere har regnet ut at skuddet kan gå over en meter.'),
   hvem('Hvem kan slippe ut 200 liter bæsj på én gang?', ['blaahval', 'elefant', 'flodhest', 'neshorn'], '200 liter', 'Blåhvalen lever av krill, så bæsjen blir en rødoransje sky i havet.'),
   hvem('Hvem bruker halen som propell når den bæsjer?', ['flodhest', 'elefant', 'hest', 'gris'], 'Propell!', 'Flodhesten vifter så fort med halen at møkka spruter et par meter til alle kanter.'),
-  hvem('Hvem spiser litt av sin egen bæsj hver dag?', ['kanin', 'katt', 'ku', 'elg'], 'Mmm, frokost!', 'Kaninen lager også myke klatter som den spiser rett fra rumpa. De er fulle av vitaminer.'),
   hvem('Hvem bruker møkkhaugen som oppslagstavle?', ['neshorn', 'ku', 'sjiraff', 'gris'], 'Siste nytt', 'Neshorn lukter på hverandres bæsj og får vite alder, kjønn og hvem som er sjefen.'),
   hvem('Hvem kan la være å bæsje hele vinteren?', ['bjorn', 'elg', 'rev', 'sau'], 'Endelig vår!', 'Bjørnen i hi får en propp av gammel bæsj i tarmen. Den kommer først ut om våren.'),
   hvem('Hvem bæsjer 40 til 50 ganger i døgnet?', ['panda', 'ku', 'hund', 'nisse'], '50 ganger', 'Pandaen spiser nesten hele dagen, og det meste av bambusen går rett gjennom.'),

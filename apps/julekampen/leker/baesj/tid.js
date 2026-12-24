@@ -4,6 +4,9 @@ export const INNE = 1.05;             // alle dyrene har kommet seg inn og døra
 export const APNE = [2.0, 3.3, 4.6];  // dørene går opp, fra den minste til den nest største
 export const TELL = .8;               // så lenge skiltet teller opp
 export const LAND = .62;              // den store haugen lander så lenge etter smellet
+// Når dyret spiser opp haugen, i sekunder etter smellet: snuser, fire bitt, slikker seg rundt munnen, raper, og så går kameraet ut igjen.
+export const SPIS = { snus: 2.0, bitt: [3.3, 4.65, 6.0, 7.35], slikk: 8.4, rap: 9.6, slutt: 10.9 };
+export const REST = [1, .72, .46, .2, 0]; // så mye er igjen av haugen etter hvert bitt
 export const PRUTT = [5200, 9600, 13800]; // ms ut i spørsmålet: noen klarer ikke å holde seg
 // Hvor stor haugen er på skjermen: den største fyller doen, og den minste er alltid synlig. Rekkefølgen og forskjellene er ekte, men presset sammen.
 export function storrelser(kg, maks) {
