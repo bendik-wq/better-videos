@@ -19,7 +19,7 @@ from scipy.signal import resample_poly
 from likhet import ren, avstand
 os.environ.setdefault('OMP_WAIT_POLICY', 'PASSIVE'); TR = int(os.environ.get('TR', '1')); torch.set_num_threads(TR)  # tråder til hver av de to delene. På en travel maskin går én tråd tre ganger så fort som to som venter på hverandre
 ARB = Path(os.environ.get('LYD_ARB', '/tmp/claude-0/s/197411097675/scratchpad/runde4/lyd')); UT = ARB / 'tale'; BIT = UT / 'biter'; BIT.mkdir(parents=True, exist_ok=True)
-REPF = Path(os.environ.get('REPLIKKER', Path(__file__).parent.parent / 'replikker.json')); BF16 = 'avx512_bf16' in open('/proc/cpuinfo').read(); FORSOK = int(os.environ.get('FORSOK', '8')); BOLK = int(os.environ.get('BOLK', '8')); SANG = int(os.environ.get('SANG', '4')); STEG = int(os.environ.get('STEG', '10')); LUFT = 1.  # replikker på én gang i de to delene, steg i bølgeformen, og sekunder stille mellom opptakene når talegjenkjenningen hører flere på én gang
+REPF = Path(os.environ.get('REPLIKKER', Path(__file__).parent.parent / 'replikker.json')); BF16 = 'avx512_bf16' in open('/proc/cpuinfo').read(); FORSOK = int(os.environ.get('FORSOK', '8')); HOER = float(os.environ.get('HOER', '28')); BOLK = int(os.environ.get('BOLK', '8')); SANG = int(os.environ.get('SANG', '4')); STEG = int(os.environ.get('STEG', '10')); LUFT = 1.  # replikker på én gang i de to delene, steg i bølgeformen, og sekunder stille mellom opptakene når talegjenkjenningen hører flere på én gang
 
 class Vakt(AlignmentStreamAnalyzer):
     """Modellens egen vakt mot gjentak og prat etter slutten, men én for hver replikk i bolken."""
@@ -61,8 +61,8 @@ def syng_ut(m, bolk, fro):
 
 def uttale(s):
     """Hjelp til modellen: bindestrek i sammensatte ord, trykkstrek der den ellers gjetter feil, og en liten pust mellom ord som flyter sammen."""
-    s = re.sub(r'\b(Skrot|super|vakt|dyre|søppel|Jule|Prompe|Lava|Snø|Oppussings|Skrolle|Kort)(?=(?:krefter|dyr|utstillingen|kasse|marsvinet|raketten|huset|krigen|festen|kongen|veggen)\b)|\bSkrot(?=[a-zæøå])', lambda m: m[0] + '-', s)
-    for a, b in (('Smakspanelet', 'Smakspanélet'), ('stjele og tisse', 'stjele, og tisse'), ('Fri igjen', 'Fri, igjen')): s = s.replace(a, b)
+    s = re.sub(r'\b(Skrot|super|vakt|dyre|søppel|Jule|Oppussings|Prompe)(?=(?:krefter|dyr|utstillingen|kasse|marsvinet|festen|raketten)\b)|\bSkrot(?=[a-zæøå])', lambda m: m[0] + '-', s)
+    for a, b in (('Smakspanelet', 'Smakspanélet'), ('stjele og tisse', 'stjele, og tisse'), ('Fri igjen', 'Fri, igjen'), ('spretterten', 'sprettærten')): s = s.replace(a, b)
     return s
 def puss(w, sr):
     """Kutter stillhet i endene, men lar pusten og etterklangen være."""
@@ -111,7 +111,7 @@ if __name__ == '__main__':
             print(g['id'], 'OK' if g['feil'] == 0 else f"feil {g['feil']}", g['logp'], f"{g['lengde']} s på {g['tid']} + {t / len(d):.0f} s", '' if g['feil'] == 0 else hort, flush=True)
         frigjor(); minne()
     def legg(g, w):
-        with laas: fullt = sum(len(x) for _, x in bolk) / m.sr + LUFT * len(bolk) + len(w) / m.sr > 28
+        with laas: fullt = sum(len(x) for _, x in bolk) / m.sr + LUFT * len(bolk) + len(w) / m.sr > HOER
         if fullt: sjekk()
         with laas: bolk.append((g, w))
     def arbeider():  # to slike: bølgeform og kontroll

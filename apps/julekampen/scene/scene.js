@@ -165,18 +165,18 @@ export function lagScene(vert, { former, fjern, giOpp, kvalitet, firek }) {
   const skive = (r1, h) => new T.CylinderGeometry(r1, r1, h, 40).rotateX(Math.PI / 2), kantring = z => del(new T.TorusGeometry(.375, .05, 8, 40), '#ffdf7a', [0, 0, z]);
   deler.mynt ||= smelt([del(skive(.42, .11), '#ffc93c'), kantring(.055), kantring(-.055), del(stjerneGeo, '#ffe28a', [0, 0, .05], .21), del(stjerneGeo, '#ffe28a', [0, 0, -.05], .21)]);
   ['#e8455a', '#2f6fd6', '#1d8a5b', '#8a4bc4', '#1c1430', '#e0a010'].forEach((f, i) => { deler['sjetong' + i] ||= smelt([del(new T.CylinderGeometry(.5, .5, .15, 40), f), ...Array.from({ length: 8 }, (_, j) => del(new T.BoxGeometry(.13, .156, .17), '#fff8ea', [Math.sin(j * Math.PI / 4) * .44, 0, Math.cos(j * Math.PI / 4) * .44], 1, [0, j * Math.PI / 4, 0])), del(new T.CylinderGeometry(.3, .3, .17, 32), '#fff8ea'), del(stjerneGeo, f, [0, .07, 0], .2, [-Math.PI / 2, 0, 0])]); });
-  const MN = 180, myntM = new T.InstancedMesh(deler.mynt, mat, MN), MY = Array.from({ length: MN }, () => null), MO = new T.Object3D(); let myntNr = 0, myntI = false; myntM.castShadow = true; myntM.frustumCulled = false; myntM.visible = false; scene.add(myntM);
+  const MN = 180, myntM = new T.InstancedMesh(deler.mynt, mat, MN), MY = Array.from({ length: MN }, () => null), MO = new T.Object3D(); let myntNr = 0; myntM.castShadow = true; myntM.frustumCulled = false; myntM.visible = false; scene.add(myntM);
   const sted = x => x.sk ? V3(x.sk.pos.x, x.sk.pos.y + 1.25 * (x.skala ?? 1), x.sk.pos.z + .2) : x;
   function mynter(fra, til, n = 14, { tid: varer = .85, spre = .8, hoyde: bue = 3, mellom = .045, str = .6 } = {}) {
     n = Math.min(n, 60); for (let i = 0; i < n; i++) MY[myntNr = (myntNr + 1) % MN] = { fra, til, t0: tid + i * mellom, v: varer * (.9 + Math.random() * .2), d: V3((Math.random() - .5) * spre, (Math.random() - .5) * spre, (Math.random() - .5) * spre), h: bue * (.7 + Math.random() * .6), s: str, r: Math.random() * 6 };
     return (n - 1) * mellom + varer;
   }
-  function stegMynter() {
-    let med = false; for (let i = 0; i < MN; i++) {
-      const q = MY[i]; MO.scale.setScalar(0); if (q) { const u = (tid - q.t0) / q.v; med = true; if (u >= 1) { const b = sted(q.til); MY[i] = null; if (q.til.sk) q.til.sk.trykk = Math.max(q.til.sk.trykk || 0, .4); sprut(b, 3, { farger: ['#ffc928', '#fff2c0'], fart: 2.6, opp: 2, liv: .5, str: .16, glod: 2.2 }); }
-        else if (u > 0) { const e = u * u * (3 - 2 * u), a = sted(q.fra), b = sted(q.til); MO.position.lerpVectors(a, b, e).addScaledVector(q.d, Math.sin(u * Math.PI) + (1 - u) * .5); MO.position.y += Math.sin(u * Math.PI) * q.h; MO.rotation.set(tid * 7 + q.r, tid * 9 + q.r, 0); MO.scale.setScalar(q.s * Math.min(1, u * 8)); } }
-      MO.updateMatrix(); myntM.setMatrixAt(i, MO.matrix); }
-    if (med || myntI) myntM.instanceMatrix.needsUpdate = true; myntM.visible = myntI = med;
+  function stegMynter() { // bare myntene som er i lufta, tegnes. Alle 180 på én gang var tyngre enn hele landsbyen
+    let n = 0; for (let i = 0; i < MN; i++) {
+      const q = MY[i]; if (!q) continue; const u = (tid - q.t0) / q.v;
+      if (u >= 1) { const b = sted(q.til); MY[i] = null; if (q.til.sk) q.til.sk.trykk = Math.max(q.til.sk.trykk || 0, .4); sprut(b, 3, { farger: ['#ffc928', '#fff2c0'], fart: 2.6, opp: 2, liv: .5, str: .16, glod: 2.2 }); }
+      else if (u > 0) { const e = u * u * (3 - 2 * u), a = sted(q.fra), b = sted(q.til); MO.position.lerpVectors(a, b, e).addScaledVector(q.d, Math.sin(u * Math.PI) + (1 - u) * .5); MO.position.y += Math.sin(u * Math.PI) * q.h; MO.rotation.set(tid * 7 + q.r, tid * 9 + q.r, 0); MO.scale.setScalar(q.s * Math.min(1, u * 8)); MO.updateMatrix(); myntM.setMatrixAt(n++, MO.matrix); } }
+    myntM.count = n; myntM.visible = n > 0; if (n) myntM.instanceMatrix.needsUpdate = true;
   }
   // Fire lyskastere fra riggen. Kjegla er synlig i lufta, og det faller en lyssirkel på gulvet.
   const kastere = [[-10, 16, 9], [10, 16, 9], [-8, 17, -7], [8, 17, -7]].map(p => {

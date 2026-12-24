@@ -156,6 +156,15 @@ const GEST = {
     await ned(x, q.y0 + q.h * .7); for (let j = 0; j < 26; j++) { const v = await y(); if (v !== null) { minne.y = minne.y ? minne.y + (v - minne.y) * .35 : v; await til(x, q.y0 + q.h * minne.y); } await vent(90); } await mob.screenshot({ path: `${ut}/m-promp-fly.png` }); await opp();
     if (!minne.promp && await mob.$('.stink:not([hidden]):not([disabled])')) await trykk('.stink'); return vent(150);
   },
+  lava: async () => { // bygg et hus, si ferdig, send bomba, og pump
+    if (await mob.$('.pumpe')) { for (let i = 0; i < 6; i++) { await trykk('.pumpe'); await vent(60); } if (!minne.pump) { minne.pump = 1; await mob.screenshot({ path: `${ut}/m-lava-pump.png` }); } return; }
+    if (await mob.$('.folk button')) { await mob.screenshot({ path: `${ut}/m-lava-${await mob.$('.folk.heie') ? 'hei' : 'bombe'}.png` }); await trykk('.folk button', 1); return vent(700); }
+    if (await mob.$('.hylle button')) {
+      const q = await boks('.tomt'), i = n++; if (!q) return; if (i === 8) { await mob.screenshot({ path: `${ut}/m-lava-bygg.png` }); await trykk('.ferdig'); return vent(600); }
+      await trykk('.hylle button', [5, 5, 2, 2, 0, 0, 1, 6][i % 8]); await vent(120); for (const x of [.3, .5, .7]) { await ned(q.x0 + q.w * x, q.y0 + 30); await vent(40); await opp(); await vent(160); } return vent(120);
+    }
+    return vent(300);
+  },
   premier: async () => { const q = await boks('.lek button') || await boks('.lek'); if (q) { await ned(q.x, q.y); await vent(40); await opp(); } await vent(500); },
 };
 for (const l of ['delen', 'bilde', 'laat', 'baesj']) GEST[l] = GEST.kviss; for (const l of ['skihopp', 'flaate']) GEST[l] = GEST.skrot;
