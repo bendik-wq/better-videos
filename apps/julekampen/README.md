@@ -43,6 +43,17 @@ så stjeler man én del fra en annen, skrur om og prøver igjen. Det beste fors�
 - Serveren, TV-en og mobilen regner ut nøyaktig den samme turen hver for seg fra ett frø. Endres fysikken, må alle tre legges ut samtidig.
 - 3D-delene bygges med `python modeller/lek.py skrot`. Delene på mobilen er tegnet av de samme modellene: `leker/skrot/atlas.py` lager `modeller/ut/skrotdeler.webp`. Skihoppet og flåten låner modellene, så bygg dem alltid sammen med `skrot`.
 
+
+## Kjæledyrene
+
+Alle adopterer et dyr med hver sin superkraft, og dyret følger spilleren hele kvelden: hund, katt, rev, pinnsvin, skunk, elg, gris og kanin.
+
+- `leker/dyr` (Adopter et dyr): tre runder der dyret i smug angriper, tisser på noen eller passer på matskåla. Angrip slår tiss, tiss slår pass på, pass på slår angrip. Reglene ligger i `regler.js` som rene funksjoner, så balansen kan regnes ut.
+- `leker/tog` (Dyretoget), `leker/utstilling` (Dyreutstillingen) og `leker/baesj` (Hvem har størst bæsj?) bruker de samme dyrene eller den samme stilen.
+- Felles kode ligger i `leker/felles/dyr/`: `dyr.js` (dyrene, navnene og adopsjonen), `flokk.js` (riggen i 3D), `maal.js` (leddene, skrives av modellen), `velg.js` (velgeren på mobilen) og `tegn2d.js`.
+- Dyret ligger i `k.show.dyr`, minnet som varer hele kvelden. `fin` går fra -100 (vanstelt) til 100 (nystelt) og endres med `stell(k, pid, endring)`: et dyr som blir tisset på i ett spill, ser verre ut på utstillingen.
+- Modellene bygges med `python modeller/lek.py dyr`. Leker som låner dem, må bygges sammen med `dyr`.
+
 ## Musikk, effekter og Nissen som programleder
 
 Alt er laget for Julekampen: musikken er egne arrangementer av frie melodier, og Nissen har en kunstig stemme som ikke ligner på noen. Kilder og lisenser står i `lyd/kilder.md`.

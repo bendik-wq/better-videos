@@ -21,15 +21,15 @@ def bygg(L):
         if os.environ.get('DYR_FIN'):
             for o in ut: o.name = 'x' + o.name
             fine, _ = lag_alt(L, 3, lager and lager + '-fin')
-        tegn(L, fine, MAAL, os.environ['DYR_BILDE'])
+        tegn(L, fine, MAAL, os.environ['DYR_BILDE'], lager)
         if fine is not ut:
             for o in fine: L.D.objects.remove(o)
             for o in ut: o.name = o.data.name = o.name[1:]
-        for o in ut: o.hide_render = False
+        for o in ut: o.hide_render = False; o.data.materials.clear(); o.data.materials.append(L.D.materials.get('m') or L.D.materials.new('m'))
     return ut
 
-def lag_alt(L, fin, lager):
-    lin = L.lin; ut = []; MAAL = {}; bare = [b for b in os.environ.get('DYR_BARE', '').split(',') if b]; tett = 1 + (fin > 1)
+def lag_alt(L, fin, lager, humor=0):  # humor: -1 trist, 0 som i spillet, 1 stolt (bare til bildene)
+    lin = L.lin; ut = []; MAAL = {}; bare = [b for b in os.environ.get('DYR_BARE_STOR', os.environ.get('DYR_BARE', '')).split(',') if b]; tett = 1 + (fin > 1)
     # ---------------------------------------------------------------- Verktøy
     def lerp(a, b, u): return a + (b - a) * u
     def trinn(a, b, x): x = min(1, max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x)
@@ -75,8 +75,8 @@ def lag_alt(L, fin, lager):
         return o
     def tynn(o, polys): polys *= fin; L.endre(o, ('DECIMATE', dict(ratio=min(1, polys / max(1, len(o.data.polygons) * 2))))); o.data.polygons.foreach_set('use_smooth', [True] * len(o.data.polygons)); return o
     def myk(obs, polys, f, vox=.028, glatt=6, buler=0, frek=14): return pels(tynn(hud(obs, vox, glatt, buler, frek), polys), f if callable(f) else (lambda p, n, c=lin(f): c))
-    def kappe(M, R, t0, t1, n, ringer, farge, glod=1):  # et stykke av en kule rundt aksen z i M
-        pol = t0 <= 0; j0 = 1 if pol else 0; ve = [M @ V((math.sin(t) * math.cos(k / n * math.tau) * R, math.sin(t) * math.sin(k / n * math.tau) * R, math.cos(t) * R)) for j in range(j0, ringer + 1) for t in [lerp(t0, t1, j / ringer)] for k in range(n)]; r = ringer - j0
+    def kappe(M, R, t0, t1, n, ringer, farge, glod=1, el=(1, 1)):  # et stykke av en kule rundt aksen z i M. el: smalere eller høyere enn en sirkel
+        pol = t0 <= 0; j0 = 1 if pol else 0; ve = [M @ V((math.sin(t) * math.cos(w) * R, math.sin(t) * math.sin(w) * R, math.cos(t) * R)) for j in range(j0, ringer + 1) for k in range(n) for ex, ey in [(math.cos(k / n * math.tau) * el[0], math.sin(k / n * math.tau) * el[1])] for t in [lerp(t0, t1, j / ringer) * math.hypot(ex, ey)] for w in [math.atan2(ey, ex)]]; r = ringer - j0
         fa = [(j * n + k, (j + 1) * n + k, (j + 1) * n + (k + 1) % n, j * n + (k + 1) % n) for j in range(r) for k in range(n)]
         if pol: ve.append(M @ V((0, 0, R))); fa += [(len(ve) - 1, k, (k + 1) % n) for k in range(n)]
         return L.objekt('kp', ve, fa, farge, glod)
@@ -108,11 +108,13 @@ def lag_alt(L, fin, lager):
     # ---------------------------------------------------------------- Ansiktet
     def oye(tre, s, y, z, R, iris, hudf, lokk=0, skjev=0, se=(0, 0), pup=(.62, .62), ut_=.42, hoy=1.14, dyp=.40, vipper=0):
         """Et øye på siden s: hvitt, iris, blank pupill, glimt og et øyelokk som er lokk (0 til 1) lukket. Gir (det som sitter på hodet, det lukkede lokket, midten)."""
+        if humor < 0: lokk = max(lokk, .40) + .10; skjev = .55; se = (se[0], -.20)
+        elif humor > 0: lokk *= .5; se = (se[0], .06)
         h = tre.ray_cast(V((3, s * y, z)), V((-1, 0, 0)), 5)[0] or V((.4, s * y, z)); d = V((1, s * ut_, .10)).normalized(); c = h - d * R * dyp; M = ramme(c, d) @ Matrix.Diagonal((1, hoy, 1, 1)); x, op = V(M.col[0][:3]).normalized(), V(M.col[1][:3]).normalized()
         b = (d + x * se[0] + op * se[1]).normalized(); B = ramme(c, b) @ Matrix.Diagonal((1, hoy, 1, 1)); fi = lin(iris); D = [kappe(M, R, .62, 1.70, 12 * tett, 2 * tett, HVIT, 1.08)]
         ni = 13 * tett; ir = kappe(B, R * 1.018, .44, .92, ni, 2, iris, 1.08); a = ir.data.color_attributes['Col'].data
         for q in range(len(a)): u = (q // ni) / 2; f = bland([min(1, w * 1.7) for w in fi], [w * .34 for w in fi], trinn(.5, 1, u)); a[q].color = (*f, a[q].color[3])
-        D += [ir, snu(kappe(Matrix(), R * 1.036, 0, .60, 11 * tett, 2, SVART), B @ Matrix.Diagonal((pup[0] / .60, pup[1] / .60, 1, 1)))]
+        D += [ir, kappe(B, R * 1.036, 0, 1, 12 * tett, 2 * tett, SVART, el=pup)]
         def glimt(v, r, n, g): v = v.normalized(); return kappe(ramme(c + V(((v.x), (v.y), (v.z))) * R * 1.045 + op * v.dot(op) * R * (hoy - 1), v) @ Matrix.Diagonal((1, 1, .40, 1)), R * r, 0, 1.5, n * tett, 2 if r > .15 else 1, '#ffffff', g)
         gx = .45 + .55 * pup[0] / .62; D += [glimt(b + op * .42 - x * .32 * gx, .22 * (.35 + .65 * gx), 7, 1.5), glimt(b - op * .38 + x * .34 * gx, .11, 5, 1.35)]
         def lo(l, r, n=10 * tett):
@@ -122,13 +124,17 @@ def lag_alt(L, fin, lager):
         if lokk > 0: D.append(lo(lokk, 1.10))
         rl = 1.17; L_ = [kappe(M, R * rl, 0, 1.70, 11 * tett, 2 * tett, hudf)]; bue = [c + (M.to_3x3() @ (V((math.sin(w) * .90, -.10 - .42 * math.cos(w), 0)) + V((0, 0, 1)) * max(0, (rl + .015) ** 2 - (math.sin(w) * .90) ** 2 - (.10 + .42 * math.cos(w)) ** 2) ** .5)) * R for w in [lerp(-1.3, 1.3, k / 6) for k in range(7)]]
         L_.append(tur(bue, R * .11, '#2c1826', n=3 if tett < 2 else 4)); return D, L_, c
-    def bryn(tre, s, P, r, farge, loft=.004):  # øyenbryn: P er (y, z) sett forfra, fra midten og ut
-        Pt = []
-        for y, z in [(q.x, q.y) for q in kurv([(p[0], p[1], 0) for p in P], 3)]:
-            h = tre.ray_cast(V((3, s * y, z)), V((-1, 0, 0)), 5); Pt.append((h[0] + h[1] * loft) if h[0] else V((.3, s * y, z)))
-        return tur(Pt, r, farge, n=5, sp=.45)
+    def bryn(tre, s, y, z, R, r, farge, loft=0, vri=0, ut_=.42, dyp=.40, lang=.80, opp=1.30):  # øyenbrynet følger øyet, så det aldri svever. loft: høyere, vri: over 0 løfter den ytre enden, under 0 den indre
+        if humor < 0: vri, loft = -.42, loft * .3 + .05
+        elif humor > 0: loft += .16; vri = vri * .5 + .04
+        h = tre.ray_cast(V((3, s * y, z)), V((-1, 0, 0)), 5)[0] or V((.4, s * y, z)); d = V((1, s * ut_, .10)).normalized(); c = h - d * R * dyp; M = ramme(c, d); x, op = V(M.col[0][:3]).normalized() * s, V(M.col[1][:3]).normalized()
+        return tur([c + (x * math.sin(w) * 1.02 + op * (math.cos(w) * opp + loft + vri * math.sin(w)) + d * (.34 - .10 * abs(w))) * R for w in [lerp(-lang, lang, k / 5) for k in range(6)]], lambda u: r * (1.15 - .5 * u), farge, n=5, sp=.42)
+    def slapp(obs, rot, s, ut_, bak=0):  # bildene av triste dyr: ørene henger. ut_: vinkel ut til siden, bak: vinkel bakover
+        if humor < 0: M = Matrix.Translation(rot) @ Matrix.Rotation(-s * ut_, 4, 'X') @ Matrix.Rotation(-bak, 4, 'Y') @ Matrix.Translation(-V(rot)); [snu(o, M) for o in obs]
     def hode(kl, polys, f, cx, zf, A=1.75, loft=.06, dyp=.10, p=2.2, vox=.027, glatt=7, buler=.004, kjevef=None, tunge=True, leppe=.013, vidde=.985, skjev=0, bak=.5):
         """Hodet smeltes av kuler, og munnen skjæres ut rundt (cx, 0): munnlinja har høyden zf foran og løftes med loft i munnvikene. Gir (hode, tre, kjevedelene, hengselet, munnlinja)."""
+        if humor < 0: zf += loft * .45; loft *= -.55; p = 1.8; skjev = 0
+        elif humor > 0: loft *= 1.12
         o = hud(kl, vox, glatt, buler, 16); tre = treet(o)
         def zm(a): return zf + loft * min(1.2, abs(a) / A) ** p + skjev * a
         def kant(a): d = V((math.cos(a), math.sin(a), 0)); h = tre.ray_cast(V((cx, 0, zm(a))) + d * 1.5, -d, 3); return h[0] or V((cx, 0, zm(a))) + d * .2
@@ -175,14 +181,15 @@ def lag_alt(L, fin, lager):
     egne = {}
     for id in IDER:
         fil = lager and f'{lager}/{id}.blend'
-        if bare and id not in bare and fil and os.path.exists(fil):
+        if bare and id not in bare and not humor and fil and os.path.exists(fil):
             with L.D.libraries.load(fil) as (fra, til): til.objects = [n for n in fra.objects if n.startswith(f'dyr_{id}_')]
             for o in til.objects: L.C.scene.collection.objects.link(o); ut.append(o)
             MAAL[id] = json.load(open(f'{lager}/{id}.json')); continue
-        if bare and id not in bare and not fil: continue
+        if bare and id not in bare: continue
         deler, maal = globals()['lag_' + id](G); mine = [ferdig(id, n, obs) for n, obs in deler.items()]; MAAL[id] = maal; egne[id] = mine
     ting = 'ting'; fil = lager and f'{lager}/{ting}.blend'
-    if bare and ting not in bare and fil and os.path.exists(fil):
+    if humor: pass
+    elif bare and ting not in bare and fil and os.path.exists(fil):
         with L.D.libraries.load(fil) as (fra, til): til.objects = [n for n in fra.objects if n.startswith('dyr_')]
         for o in til.objects: L.C.scene.collection.objects.link(o); ut.append(o)
     else: egne[ting] = [ferdig2(L, o, n, ut) for n, o in lag_ting(G).items()]
@@ -223,13 +230,13 @@ def lag_hund(G):
     kr = G.myk(kl, 640, fk, buler=.004); kt = G.treet(kr)
     K_ = [kr, G.lapp(kt, (-.22, .03, .92), (0, .12, 1), .27, .27, '#6f4427', n=18, form=lambda a: 1 + .10 * math.sin(a * 3 + 1) + .07 * math.sin(a * 5)), G.lapp(kt, (-.44, -.30, .74), (-.35, -1, .25), .13, .11, '#6f4427', n=12, form=lambda a: 1 + .10 * math.sin(a * 2 + 1), ringer=(.6, 1))]
     fh = lambda p, n: bl(f, l, max(tr(.31, .36, p.x - .35 * max(0, p.z - .2) + .012 * n9(p * 9)), tr(.02, -.06, p.z)))
-    ho, tre, kj, K, sm, mu = G.hode([Q((0, 0, 0), .2), Q((.12, 0, .30), .36, (1, 1.07, .97)), Q((.43, 0, .15), .20, (1.22, 1.22, .92)), Q((.27, .165, .13), .17), Q((.27, -.165, .13), .17)], 900, fh, cx=.37, zf=.050, loft=.105, p=2.5, dyp=.115, A=1.58, kjevef=lambda p, n: l)
+    ho, tre, kj, K, sm, mu = G.hode([Q((0, 0, 0), .2), Q((.12, 0, .30), .36, (1, 1.07, .97)), Q((.43, 0, .15), .20, (1.22, 1.22, .92)), Q((.27, .165, .13), .17), Q((.27, -.165, .13), .17)], 900, fh, cx=.37, zf=.048, loft=.110, p=2.2, dyp=.115, A=1.58, kjevef=lambda p, n: l)
     D, lo = [ho, sm, G.baand(tre, G.kurv([(.52, 0, .33), (.44, 0, .44), (.36, 0, .56), (.22, 0, .645), (.08, 0, .67)], 2), lambda u: .046 * (1 - .75 * u) + .012, '#fdeacd'), G.lapp(tre, (.40, .17, .375), (1, .62, .22), .175, .200, '#6f4427', n=18, form=lambda a: 1 + .06 * math.sin(a * 3 + .5))], []
     for s in (1, -1):
         a, b_, c = G.oye(tre, s, .160, .365, .120, '#7a4a22', '#6f4427' if s > 0 else '#cf8f58', se=(0, .03)); D += a; lo += b_
-        ore = G.kurv([(.03, s * .22, .57), (.045, s * .40, .60), (.07, s * .50, .42), (.10, s * .49, .20), (.11, s * .44, .02)], 3); D.append(G.pels(G.blad(ore, lambda u: G.ende(u, .10 + .105 * u, .22), lambda u: G.ende(u, .048, .3), '#ffffff', side=(1, 0, .1), n=9), lambda p, n: m))
+        ore = G.kurv([(.03, s * .22, .57), (.045, s * .40, .60), (.07, s * .50, .42), (.10, s * .49, .20), (.11, s * .44, .02)], 3); D.append(G.pels(G.blad(ore, lambda u: G.ende(u, .10 + .105 * u, .22), lambda u: G.ende(u, .048, .3), '#ffffff', side=(1, 0, .1), n=9), lambda p, n: m)); G.slapp(D[-1:], (.05, s * .30, .58), s, -.16)
         D.append(G.lapp(tre, (.36, s * .27, .17), (.6, s, .05), .055, .042, '#f29a80', n=9, ringer=(.6, 1)))
-    D += [G.bryn(tre, 1, [(.075, .515), (.155, .555), (.235, .525)], .024, '#3f2414'), G.bryn(tre, -1, [(.075, .530), (.155, .585), (.24, .575)], .024, '#6f4427')]
+    D += [G.bryn(tre, 1, 0.16, 0.365, 0.12, 0.026, '#3f2414', loft=0.02, vri=0.0), G.bryn(tre, -1, 0.16, 0.365, 0.12, 0.026, '#6f4427', loft=0.2, vri=0.1)]
     D += [Q((.672, 0, .255), .092, (.78, 1.32, .88), farge=SVART, seg=12), G.kappe(G.ramme((.728, -.034, .300), (.75, -.2, .6)) @ Matrix.Diagonal((1.6, .8, .4, 1)), .022, 0, 1.5, 7, 1, '#ffffff', 1.4), G.tur([(.698, 0, .195), (.698, 0, .13), (.692, 0, .058)], .010, '#3a1620', n=4)]
     kx = mu['cx'] + mu['R0']; kj.append(G.blad([V(p) - K for p in [(kx - .16, -.05, .060), (kx - .03, -.06, .070), (kx + .028, -.068, .035), (kx + .042, -.072, -.035), (kx + .036, -.072, -.125)]], lambda u: G.ende(u, .070, .3), lambda u: .017, TUNGE, side=(0, 1, 0), n=8, glod=1.07))
     D += [G.blad([(kx - .045, s * .085, .07), (kx - .04, s * .087, .015)], lambda u: .022 * (1 - .8 * u), lambda u: .020 * (1 - .8 * u), '#ffffff', n=5) for s in (1, -1)]
@@ -250,10 +257,11 @@ def lag_katt(G):
     for y in (-.085, 0, .085): D.append(G.baand(tre, [(.40 - .30 * u * (1 + .2 * (y != 0)), y * (1 + .55 * u), .50 + .155 * u - .02 * (y != 0)) for u in (0, .33, .66, 1)], lambda u: .026 * (1 - u) + .007, '#454b6b', n=2))
     for s in (1, -1):
         a, b_, c = G.oye(tre, s, .178, .345, .130, '#8fc43f', '#7f87ae', se=(0, .02), pup=(.44, .68), lokk=.06, skjev=-.25); D += a; lo += b_
-        ro, sp = V((.05, s * .235, .50)), V((.03, s * .355, .94)); P = [ro.lerp(sp, u) for u in (0, .2, .45, .7, .88, 1)]; D.append(G.pels(G.blad(P, lambda u: .172 * (1 - u) ** .85 + .018, lambda u: .055 * (1 - u) + .014, '#ffffff', side=(0, 1, .25 * s), n=9), lambda p, n: bl(f, m, tr(.76, .86, p.z))))
-        D.append(G.blad([p + V((.040 * (1 - u) + .012, 0, .0)) for p, u in zip([ro.lerp(sp, u) for u in (.08, .3, .55, .8)], (.08, .3, .55, .8))], lambda u: .116 * (1 - u) + .008, lambda u: .022 * (1 - u) + .004, '#f3a6b4', side=(0, 1, .25 * s), n=7))
+        ro, sp = V((.05, s * .215, .46)), V((.03, s * .355, .94)); P = [ro.lerp(sp, u) for u in (0, .14, .28, .5, .74, .9, 1)]; D.append(G.pels(G.blad(P, lambda u: (.182 * (1 - u) ** .85) * (1 - .50 * max(0, 1 - u / .26) ** 1.5) + .018, lambda u: .055 * (1 - u) + .014, '#ffffff', side=(0, 1, .25 * s), n=9), lambda p, n: bl(f, m, tr(.76, .86, p.z))))
+        D.append(G.blad([p + V((.040 * (1 - u) + .012, 0, .0)) for p, u in zip([ro.lerp(sp, u) for u in (.17, .36, .58, .8)], (.17, .36, .58, .8))], lambda u: .112 * (1 - u) + .008, lambda u: .022 * (1 - u) + .004, '#f3a6b4', side=(0, 1, .25 * s), n=7)); G.slapp(D[-2:], (.05, s * .24, .52), s, .95, .35)
         for dz, ln in ((.055, .34), (.0, .38), (-.055, .33)): D.append(G.blad([(.47, s * .115, .15 + dz * .45), (.46, s * (.115 + ln * .5), .170 + dz * 1.3), (.42, s * (.115 + ln), .165 + dz * 2.1)], lambda u: .0115 * (1 - .75 * u), lambda u: .0115 * (1 - .75 * u), '#fffaf0', n=4))
         for z, ln in ((.27, .12), (.20, .10)): D.append(G.baand(tre, [(.10 - .02 * k, s * .42, z + .012 * k) for k in (3.5, 1.2, -1.2)], lambda u: .020 * (1 - u) + .005, '#454b6b', n=2, midt=(.1, 0, .2)))
+    D += [G.bryn(tre, 1, .178, .345, .130, .018, '#454b6b', loft=.12, vri=.10), G.bryn(tre, -1, .178, .345, .130, .018, '#454b6b', loft=.02, vri=.02)]
     D += [Q((.548, 0, .228), .054, (.7, 1.25, .8), farge='#ee7f94', seg=10, glod=1.08), G.kappe(G.ramme((.580, -.018, .252), (.8, -.2, .6)) @ Matrix.Diagonal((1.5, .8, .4, 1)), .013, 0, 1.5, 6, 1, '#ffffff', 1.35), G.tur([(.565, 0, .19), (.558, 0, .13), (.545, 0, .062)], .010, '#3a1620', n=4)]
     kx = mu['cx'] + mu['R0']; D += [G.blad([(kx - .035, s * .062, .072), (kx - .03, s * .064, .008)], lambda u: .020 * (1 - .85 * u), lambda u: .018 * (1 - .85 * u), '#ffffff', n=5) for s in (1, -1)]
     P = G.kurv([(.06, 0, -.05), (-.08, 0, -.02), (-.24, 0, .04), (-.35, 0, .22), (-.30, 0, .44), (-.20, 0, .60), (-.26, 0, .78), (-.38, 0, .82)], 4); mm = len(P); n_ = 9
@@ -273,9 +281,9 @@ def lag_rev(G):
     D, lo = [ho, sm], []
     for s in (1, -1):
         a, b_, c = G.oye(tre, s, .155, .345, .112, '#c9862a', '#d8621c', lokk=.27 if s > 0 else .18, skjev=-.42, se=(-.05, .0), hoy=1.10); D += a; lo += b_
-        ro, sp = V((.02, s * .215, .47)), V((-.01, s * .31, .97)); P = [ro.lerp(sp, u) for u in (0, .2, .45, .7, .72, .88, 1)]; D.append(G.pels(G.blad(P, lambda u: .162 * (1 - u) ** .8 + .016, lambda u: .055 * (1 - u) + .014, '#ffffff', side=(0, 1, .15 * s), n=9), lambda p, n: m if p.z > .825 else f))
-        D.append(G.blad([p + V((.040 * (1 - u) + .012, 0, .0)) for p, u in zip([ro.lerp(sp, u) for u in (.08, .3, .55, .78)], (.08, .3, .55, .78))], lambda u: .106 * (1 - u) + .008, lambda u: .022 * (1 - u) + .004, '#ffe6cc', side=(0, 1, .15 * s), n=7))
-    D += [G.bryn(tre, 1, [(.070, .480), (.150, .525), (.235, .535)], .024, '#5a2a18'), G.bryn(tre, -1, [(.070, .505), (.150, .580), (.235, .590)], .024, '#5a2a18')]
+        ro, sp = V((.02, s * .200, .43)), V((-.01, s * .31, .97)); P = [ro.lerp(sp, u) for u in (0, .14, .28, .5, .72, .74, .9, 1)]; D.append(G.pels(G.blad(P, lambda u: (.172 * (1 - u) ** .8) * (1 - .50 * max(0, 1 - u / .26) ** 1.5) + .016, lambda u: .055 * (1 - u) + .014, '#ffffff', side=(0, 1, .15 * s), n=9), lambda p, n: m if p.z > .825 else f))
+        D.append(G.blad([p + V((.040 * (1 - u) + .012, 0, .0)) for p, u in zip([ro.lerp(sp, u) for u in (.17, .36, .56, .76)], (.17, .36, .56, .76))], lambda u: .102 * (1 - u) + .008, lambda u: .022 * (1 - u) + .004, '#ffe6cc', side=(0, 1, .15 * s), n=7)); G.slapp(D[-2:], (.02, s * .22, .50), s, 1.0, .40)
+    D += [G.bryn(tre, 1, 0.155, 0.345, 0.112, 0.027, '#5a2a18', loft=-0.06, vri=0.22), G.bryn(tre, -1, 0.155, 0.345, 0.112, 0.027, '#5a2a18', loft=0.24, vri=0.14)]
     D += [Q((.695, 0, .178), .066, (.85, 1.2, .9), farge=SVART, seg=11), G.kappe(G.ramme((.735, -.024, .210), (.75, -.2, .6)) @ Matrix.Diagonal((1.5, .8, .4, 1)), .017, 0, 1.5, 6, 1, '#ffffff', 1.4)]
     kx = mu['cx'] + mu['R0']; D += [G.blad([(kx - .06, s * .055, .078), (kx - .052, s * .058, .012)], lambda u: .020 * (1 - .85 * u), lambda u: .018 * (1 - .85 * u), '#ffffff', n=5) for s in (1, -1)]
     P = G.kurv([(.06, 0, -.04), (-.12, 0, -.02), (-.34, 0, .06), (-.54, 0, .26), (-.62, 0, .54), (-.54, 0, .80), (-.40, 0, .96)], 3); R = [.075, .08, .09, .105, .125, .15, .175, .20, .22, .235, .245, .25, .245, .23, .205, .175, .14, .095, .04]
@@ -306,7 +314,7 @@ def lag_pinnsvin(G):
     for s in (1, -1):
         a, b_, c = G.oye(tre, s, .138, .208, .112, '#6a4326', '#cfa67c', se=(0, .03)); D += a; lo += b_
         D += [Q((.02, s * .285, .335), .090, (.5, 1, 1), farge='#b98a62', seg=9), Q((.050, s * .287, .335), .058, (.4, 1, 1), farge='#f0a79a', seg=7), G.lapp(tre, (.30, s * .225, .085), (.55, s, .05), .058, .045, '#ee8f86', n=9, ringer=(.6, 1))]
-    D += [G.bryn(tre, 1, [(.065, .345), (.14, .385), (.215, .36)], .020, '#5a3a28'), G.bryn(tre, -1, [(.065, .34), (.14, .37), (.215, .335)], .020, '#5a3a28')]
+    D += [G.bryn(tre, 1, 0.138, 0.208, 0.112, 0.022, '#5a3a28', loft=0.14, vri=0.06), G.bryn(tre, -1, 0.138, 0.208, 0.112, 0.022, '#5a3a28', loft=0.02, vri=0.0)]
     hc = V((.02, 0, .12)); M_ = 78
     for k in range(M_):  # panneluggen
         z = 1 - 2 * (k + .5) / M_; a = k * 2.399963; d = V((math.cos(a) * (1 - z * z) ** .5, math.sin(a) * (1 - z * z) ** .5, z))
@@ -330,7 +338,7 @@ def lag_skunk(G):
         a, b_, c = G.oye(tre, s, .172, .335, .124, '#9a5fd0', '#77709a', lokk=.20, skjev=.10, se=(0, .03)); D += a; lo += b_
         D += [Q((.0, s * .285, .53), .110, (.55, 1, 1), farge='#3f3859', seg=10), Q((.036, s * .288, .53), .070, (.45, 1, 1), farge='#f3a6b4', seg=8), G.lapp(tre, (.36, s * .245, .16), (.6, s, .1), .058, .044, '#c9688a', n=9, ringer=(.6, 1))]
         for w in (.45, .85, 1.25): D.append(G.blad([c + V((.080, s * .126 * math.sin(w), .137 * math.cos(w))), c + V((.092, s * .165 * math.sin(w + .04), .172 * math.cos(w + .04))), c + V((.105, s * .195 * math.sin(w - .06), .215 * math.cos(w - .06)))], lambda u: .017 * (1 - .8 * u), lambda u: .013 * (1 - .8 * u), '#2a2238', n=4))
-    D += [G.bryn(tre, 1, [(.115, .515), (.185, .555), (.255, .525)], .018, '#a79fc6'), G.bryn(tre, -1, [(.115, .505), (.185, .53), (.25, .49)], .018, '#a79fc6')]
+    D += [G.bryn(tre, 1, 0.172, 0.335, 0.124, 0.02, '#a79fc6', loft=0.16, vri=0.1), G.bryn(tre, -1, 0.172, 0.335, 0.124, 0.02, '#a79fc6', loft=0.04, vri=0.04)]
     D += [Q((.632, 0, .185), .068, (.85, 1.2, .9), farge='#f27f98', seg=11, glod=1.08), G.kappe(G.ramme((.674, -.025, .219), (.75, -.2, .6)) @ Matrix.Diagonal((1.5, .8, .4, 1)), .017, 0, 1.5, 6, 1, '#ffffff', 1.35)]
     P = G.kurv([(.08, 0, -.05), (-.08, 0, .02), (-.24, 0, .20), (-.33, 0, .46), (-.27, 0, .74), (-.08, 0, .92), (.12, 0, .90)], 3); R = [.09, .10, .13, .17, .21, .245, .27, .285, .295, .30, .30, .295, .285, .265, .235, .20, .16, .11, .06]
     hale = [G.myk([Q(P[i], R[i], (1, .95, 1), seg=12) for i in range(len(P))], 380, lambda p, n: f, vox=.034, glatt=4, buler=.018, frek=9), G.myk([Q(P[i] + (P[i] - V((.05, 0, .55))).normalized() * .040, R[i] * 1.01, (1, .56, 1), seg=12) for i in range(3, len(P))] + [Q(P[-1] + V((.01, 0, 0)), .12)], 330, lambda p, n: l, vox=.030, glatt=4, buler=.014, frek=10)]
@@ -342,18 +350,18 @@ def lag_elg(G):
     kl = [Q((.18, 0, .98), .33, (1, .98, 1.05)), Q((.06, 0, 1.16), .23, (1.2, .8, 1)), Q((-.12, 0, .95), .30, (1.25, 1, 1)), Q((-.38, 0, .97), .29, (1, 1.02, 1)), Q((.31, 0, 1.12), .235), Q(N, .2)]
     kr = G.myk(kl, 680, lambda p, n: bl(bl(f, l, tr(.80, .70, p.z + .03 * n9(p * 8)) * .55), m, tr(1.16, 1.28, p.z + .04 * n9(p * 7)) * .8), buler=.006, frek=15)
     fh = lambda p, n: bl(bl(f, l, tr(.37, .47, p.x + .015 * n9(p * 10))), m, tr(.40, .48, p.z) * .5)
-    ho, tre, kj, K, sm, mu = G.hode([Q((0, 0, 0), .2), Q((.08, 0, .24), .275, (1, 1.06, 1)), Q((.28, 0, .17), .225, (1.2, 1, 1)), Q((.55, 0, .09), .235, (1.05, 1.16, .98)), Q((.62, 0, .16), .19, (.9, 1.1, .95)), Q((.24, .10, .05), .15), Q((.24, -.10, .05), .15)], 680, fh, cx=.42, zf=-.065, loft=.120, p=2.4, dyp=.095, A=1.62, kjevef=lambda p, n: l, vidde=.93)
+    ho, tre, kj, K, sm, mu = G.hode([Q((0, 0, 0), .2), Q((.08, 0, .24), .275, (1, 1.06, 1)), Q((.28, 0, .17), .225, (1.2, 1, 1)), Q((.55, 0, .09), .235, (1.05, 1.16, .98)), Q((.62, 0, .16), .19, (.9, 1.1, .95)), Q((.24, .10, .05), .15), Q((.24, -.10, .05), .15)], 680, fh, cx=.42, zf=-.075, loft=.150, p=1.6, dyp=.095, A=1.62, kjevef=lambda p, n: l, vidde=.93)
     D, lo = [ho, sm], []
     for s in (1, -1):
         a, b_, c = G.oye(tre, s, .168, .378, .132, '#6a4426', '#75492a', lokk=.08, skjev=.10, se=(0, .02), ut_=.42, dyp=.18); D += a; lo += b_
         D.append(Q((.757, s * .100, .185), .042, (.6, .8, 1.15), farge='#3a1f16', seg=7)); D.append(G.lapp(tre, (.40, s * .24, .06), (.4, s, .05), .060, .046, '#d9795f', n=9, ringer=(.6, 1)))
-        ore = [(-.03, s * .20, .40), (-.05, s * .32, .43), (-.07, s * .44, .42), (-.08, s * .53, .38)]; D.append(G.pels(G.blad(ore, lambda u: G.ende(u, .095, .45), lambda u: G.ende(u, .036, .4), '#ffffff', side=(.35, 0, 1), n=8), lambda p, n: f)); D.append(G.blad([V(p) + V((.026, 0, 0)) for p in ore[:3]] + [V((-.045, s * .49, .395))], lambda u: G.ende(u, .060, .45), lambda u: G.ende(u, .016, .4), '#e8ae96', side=(.35, 0, 1), n=7))
+        ore = [(-.03, s * .20, .40), (-.05, s * .32, .43), (-.07, s * .44, .42), (-.08, s * .53, .38)]; D.append(G.pels(G.blad(ore, lambda u: G.ende(u, .095, .45), lambda u: G.ende(u, .036, .4), '#ffffff', side=(.35, 0, 1), n=8), lambda p, n: f)); D.append(G.blad([V(p) + V((.026, 0, 0)) for p in ore[:3]] + [V((-.045, s * .49, .395))], lambda u: G.ende(u, .060, .45), lambda u: G.ende(u, .016, .4), '#e8ae96', side=(.35, 0, 1), n=7)); G.slapp(D[-2:], (-.03, s * .22, .41), s, .85)
         gv = '#e2c08e'; D.append(G.tur(G.kurv([(.03, s * .10, .44), (.02, s * .22, .52), (.01, s * .36, .57)], 3), lambda u: .052, gv, n=7, sp=.05))
         # skovlen: en flate med fem tagger, avfaset så den ser skåret ut av tre
         om = [(.30, .50), (.42, .475), (.56, .50), (.70, .57), (.86, .70), (.80, .715), (.745, .70), (.775, .86), (.715, .865), (.655, .755), (.62, .955), (.555, .955), (.53, .775), (.45, .93), (.39, .915), (.41, .73), (.33, .64)]
         ve = [(.03 - .35 * (y - .3) * .35 + dx, s * y, z) for dx in (-.034, .034) for y, z in om]; n = len(om); fa = [tuple(range(n)), tuple(range(2 * n - 1, n - 1, -1))] + [(k, n + k, n + (k + 1) % n, (k + 1) % n) for k in range(n)]
         sk = G.L.objekt('sk', ve, fa, gv); bm = bmesh.new(); bm.from_mesh(sk.data); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(sk.data); bm.free(); G.L.endre(sk, ('BEVEL', dict(width=.026, segments=1, limit_method='ANGLE'))); sk.data.polygons.foreach_set('use_smooth', [True] * len(sk.data.polygons)); D.append(G.pels(sk, lambda p, n: bl(lin('#b98a55'), lin('#f6e2ba'), tr(.5, .9, p.z)), k=.6))
-    D += [G.tur([(.24, .075, .535), (.235, .15, .570), (.19, .235, .535)], .024, '#3a2114', n=5, sp=.45), G.tur([(.24, -.075, .540), (.23, -.15, .590), (.19, -.235, .570)], .024, '#3a2114', n=5, sp=.45)]
+    D += [G.bryn(tre, 1, 0.168, 0.378, 0.132, 0.027, '#3a2114', loft=0.0, vri=0.0, ut_=0.42, dyp=0.18), G.bryn(tre, -1, 0.168, 0.378, 0.132, 0.027, '#3a2114', loft=0.16, vri=0.08, ut_=0.42, dyp=0.18)]
     D.append(G.myk([Q((.27, 0, -.10), .10), Q((.28, 0, -.22), .085, (1, .8, 1.3)), Q((.29, 0, -.34), .050, (1, .8, 1.5))], 130, lambda p, n: m, vox=.024, glatt=3, buler=.008, frek=20))
     kj += [G.L.kasse(V((mu['cx'] + mu['R0'] * .86, y, -.045)) - K, (.030, .046, .05), '#fff6e0', fas=.010) for y in (-.05, 0, .05)]
     hale = [G.myk([Q((0, 0, 0), .075), Q((-.05, 0, -.07), .07, (.8, .9, 1.3)), Q((-.07, 0, -.16), .045, (.8, .9, 1.4))], 110, lambda p, n: bl(m, l, tr(-.12, -.18, p.z) * .7), vox=.022, glatt=3)]
@@ -366,16 +374,16 @@ def lag_gris(G):
     kl = [Q((.16, 0, .68), .37, (1, 1.02, 1)), Q((-.12, 0, .66), .41, (1.12, 1.02, .98)), Q((-.36, 0, .69), .34, (1, 1.05, 1)), Q((.32, 0, .80), .26), Q(N, .22)]
     kr = G.myk(kl, 600, lambda p, n: bl(f, l, tr(.50, .36, p.z + .03 * n9(p * 7))), buler=.002, vox=.032); kt = G.treet(kr); kladd = lambda fro: (lambda a: 1 + .16 * math.sin(a * 3 + fro) + .12 * math.sin(a * 5 + fro * 2) + .07 * math.sin(a * 8 + fro))
     K_ = [kr] + [G.lapp(kt, c, d, rx, ry, GJ, n=18, form=kladd(k), loft=.012) for k, (c, d, rx, ry) in enumerate((((-.34, -.36, .56), (-.3, -1, -.1), .15, .13), ((.06, .38, .48), (.1, 1, -.35), .16, .11), ((-.50, .10, .92), (-.75, .25, .7), .10, .09), ((.10, -.40, .60), (.1, -1, -.1), .055, .05)))]
-    ho, tre, kj, K, sm, mu = G.hode([Q((0, 0, 0), .21), Q((.12, 0, .28), .365, (.97, 1.12, .97)), Q((.25, .19, .15), .19), Q((.25, -.19, .15), .19), Q((.38, 0, .22), .19, (1.1, 1.05, 1)), Q((.36, 0, .08), .16, (1.05, 1.3, .9))], 940, lambda p, n: bl(f, l, tr(.12, .02, p.z) * .8), cx=.26, zf=.044, loft=.115, p=2.4, dyp=.100, A=1.42, kjevef=lambda p, n: bl(f, l, .6))
+    ho, tre, kj, K, sm, mu = G.hode([Q((0, 0, 0), .21), Q((.12, 0, .28), .365, (.97, 1.12, .97)), Q((.25, .19, .15), .19), Q((.25, -.19, .15), .19), Q((.38, 0, .22), .19, (1.1, 1.05, 1)), Q((.36, 0, .08), .16, (1.05, 1.3, .9))], 940, lambda p, n: bl(f, l, tr(.12, .02, p.z) * .8), cx=.26, zf=.040, loft=.120, p=1.9, dyp=.100, A=1.42, kjevef=lambda p, n: bl(f, l, .6))
     D, lo = [ho, sm], []
     # Trynet: en tykk, rund skive med to nesebor
     tm = G.ramme((.46, 0, .255), (1, 0, .10)) @ Matrix.Diagonal((1.12, .92, 1, 1)); D.append(G.snu(G.drei([(.150, -.06), (.160, .06), (.160, .115), (.150, .145), (.128, .155), (.10, .148), (.001, .140)], '#ffb6c3', 18), tm))
     for s in (1, -1):
         D.append(G.snu(Q((0, 0, 0), 1, (.030, .048, .020), seg=8, farge='#8e3046'), tm @ Matrix.Translation((s * .056, 0, .142))))
         a, b_, c = G.oye(tre, s, .182, .392, .116, '#4f86c4', '#e58295', lokk=0, se=(0, .02)); D += a; lo += b_
-        ro = [(.05, s * .20, .57), (.10, s * .27, .67), (.20, s * .325, .66), (.29, s * .350, .56), (.34, s * .355, .45)]; P = G.kurv(ro, 2); D.append(G.pels(G.blad(P, lambda u: .155 * (1 - u) ** .7 + .022, lambda u: G.ende(u, .036, .3), '#ffffff', side=(.25, s, .10), n=8), lambda p, n: bl(f, m, tr(.52, .44, p.z) * .4)))
+        ro = [(.05, s * .20, .57), (.10, s * .27, .67), (.20, s * .325, .66), (.29, s * .350, .56), (.34, s * .355, .45)]; P = G.kurv(ro, 2); D.append(G.pels(G.blad(P, lambda u: .155 * (1 - u) ** .7 + .022, lambda u: G.ende(u, .036, .3), '#ffffff', side=(.25, s, .10), n=8), lambda p, n: bl(f, m, tr(.52, .44, p.z) * .4))); G.slapp(D[-1:], (.08, s * .24, .60), s, .45)
         D.append(G.lapp(tre, (.34, s * .285, .20), (.6, s, .05), .066, .052, '#f26a80', n=10, ringer=(.6, 1)))
-    D += [G.lapp(tre, (.10, .06, .63), (.1, .1, 1), .100, .085, GJ, n=14, form=kladd(2), ringer=(.6, 1), loft=.012), G.bryn(tre, 1, [(.095, .535), (.175, .575), (.25, .55)], .020, '#a84457'), G.bryn(tre, -1, [(.095, .53), (.175, .555), (.25, .52)], .020, '#a84457')]
+    D += [G.lapp(tre, (.10, .06, .63), (.1, .1, 1), .100, .085, GJ, n=14, form=kladd(2), ringer=(.6, 1), loft=.012), G.bryn(tre, 1, 0.182, 0.392, 0.116, 0.022, '#a84457', loft=0.14, vri=0.06), G.bryn(tre, -1, 0.182, 0.392, 0.116, 0.022, '#a84457', loft=0.02, vri=0.0)]
     P = [(.03 - .02 * k, math.sin(k * .62) * (.090 if k > 1 else .03 * k), .02 + math.cos(k * .62) * -.090 * (1 if k > 1 else .4 * k) + .055) for k in range(17)]; hale = [G.tur(P, lambda u: G.lerp(.046, .028, u), '#f28fa0', n=6, sp=.08)]
     pf = lambda h: (lambda p, n: bl(bl(f, gj, tr(-h + .17, -h + .13, p.z + .06 * n9(p * 10))), lin('#4a2c22'), tr(-h + .085, -h + .075, p.z)))
     fb = [G.bein(.40, .105, (.15, .13, .16), .112, pf(.40), pr=1.05)] + G.taer(.40, .112, '#2f1620', pr=1.05, n=1, r=.016); bb = [G.bein(.40, .110, (.18, .15, .18), .115, pf(.40), pr=1.05)] + G.taer(.40, .115, '#2f1620', pr=1.05, n=1, r=.016)
@@ -392,10 +400,10 @@ def lag_kanin(G):
         a, b_, c = G.oye(tre, s, .168, .350, .125, '#8a5a34', '#c4ab8c', se=(0, .02)); D += a; lo += b_
         P = [(.03, s * .10, .52), (.02, s * .135, .70), (-.01, s * .17, .89), (-.04, s * .20, 1.05), (-.07, s * .215, 1.17)] if s < 0 else [(.03, s * .10, .52), (.02, s * .15, .70), (-.01, s * .21, .88), (.04, s * .31, .98), (.10, s * .43, .93), (.13, s * .49, .82)]
         P = G.kurv(P, 3 if s < 0 else 2); sd = (0, 1, -.15 * s) if s < 0 else (.25, 1, .9); D.append(G.pels(G.blad(P, lambda u: G.ende(u, .095 + .038 * math.sin(min(1, u * 1.2) * math.pi), .30), lambda u: G.ende(u, .042, .3), '#ffffff', flat=(1, 0, 0) if s < 0 else (1, .0, .35), n=9), lambda p, n: bl(f, m, tr(.95, 1.15, p.z) * .4)))
-        P2 = [q + V((.032, 0, 0)) + (V((0, s * .004, .012)) if s > 0 and i > 5 else V()) for i, q in enumerate(P[1:-1])]; D.append(G.blad(P2, lambda u: G.ende(u, .056 + .034 * math.sin(min(1, u * 1.2) * math.pi), .3), lambda u: G.ende(u, .018, .3), '#f3a6ac', flat=(1, 0, 0) if s < 0 else (1, .0, .35), n=7))
+        P2 = [q + V((.032, 0, 0)) + (V((0, s * .004, .012)) if s > 0 and i > 5 else V()) for i, q in enumerate(P[1:-1])]; D.append(G.blad(P2, lambda u: G.ende(u, .056 + .034 * math.sin(min(1, u * 1.2) * math.pi), .3), lambda u: G.ende(u, .018, .3), '#f3a6ac', flat=(1, 0, 0) if s < 0 else (1, .0, .35), n=7)); G.slapp(D[-2:], (.02, s * .11, .54), s, 1.15 if s < 0 else .55, .45)
         D.append(G.lapp(tre, (.33, s * .26, .16), (.6, s, .05), .062, .048, '#f2a093', n=9, ringer=(.6, 1)))
         for dz, ln in ((.03, .25), (-.03, .25)): D.append(G.blad([(.47, s * .12, .15 + dz * .6), (.45, s * (.12 + ln * .5), .170 + dz * 1.6), (.41, s * (.12 + ln), .160 + dz * 2.6)], lambda u: .0105 * (1 - .7 * u), lambda u: .0105 * (1 - .7 * u), '#8f7a62', n=4))
-    D += [G.bryn(tre, 1, [(.095, .525), (.17, .565), (.24, .535)], .019, '#8f7a62'), G.bryn(tre, -1, [(.095, .52), (.17, .545), (.235, .505)], .019, '#8f7a62')]
+    D += [G.bryn(tre, 1, 0.168, 0.35, 0.125, 0.021, '#8f7a62', loft=0.14, vri=0.06), G.bryn(tre, -1, 0.168, 0.35, 0.125, 0.021, '#8f7a62', loft=0.02, vri=0.0)]
     D += [Q((.535, 0, .235), .050, (.75, 1.25, .85), farge='#ee7f94', seg=10, glod=1.08), G.kappe(G.ramme((.567, -.018, .258), (.8, -.2, .6)) @ Matrix.Diagonal((1.5, .8, .4, 1)), .012, 0, 1.5, 6, 1, '#ffffff', 1.35), G.tur([(.548, 0, .20), (.545, 0, .13), (.535, 0, .06)], .010, '#5a2630', n=4)]
     kx = mu['cx'] + mu['R0']; tenner = [G.L.endre(G.L.kasse((kx - .010, y, -.012), (.034, .070, .145), '#fffdf4', fas=0), ('BEVEL', dict(width=.014, segments=1))) for y in (-.038, .038)]; [o.data.polygons.foreach_set('use_smooth', [True] * len(o.data.polygons)) for o in tenner]; D += tenner
     hale = [G.myk([Q((-.06, 0, 0), .14)] + [Q((-.06 + math.cos(a) * math.cos(b) * .092, math.sin(a) * math.cos(b) * .092, math.sin(b) * .092), .070, seg=8) for a, b in [(k * 2.4, math.asin(1 - 2 * (k + .5) / 14)) for k in range(14)]], 260, lambda p, n: l, vox=.024, glatt=2, buler=.012, frek=16)]
@@ -455,7 +463,7 @@ def lag_ting(G):
     T['trone'] = tq; return T
 
 # ================================================================ Bilder: prøveark, portretter og de store bildene til mobilen. Materialet leser hjørnefargene, som i spillet
-def tegn(L, ut, MAAL, mappe):
+def tegn(L, ut, MAAL, mappe, lager=None):
     bpy, D, C = L.bpy, L.D, L.C; s = C.scene; os.makedirs(mappe, exist_ok=True); alle = {o.name[4:]: o for o in ut}; hva = os.environ.get('DYR_HVA', 'ark').split(','); hvem = [d for d in os.environ.get('DYR_HVEM', os.environ.get('DYR_BARE', '')).split(',') if d in IDER] or IDER; prove = int(os.environ.get('DYR_PROVER', '10')); px = int(os.environ.get('DYR_PX', '300'))
     m = D.materials.new('vis'); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']; a = nt.nodes.new('ShaderNodeVertexColor'); a.layer_name = 'Col'; nt.links.new(a.outputs['Color'], b.inputs['Base Color'])
     sep = nt.nodes.new('ShaderNodeSeparateColor'); nt.links.new(a.outputs['Color'], sep.inputs[0])
@@ -464,7 +472,9 @@ def tegn(L, ut, MAAL, mappe):
     mork = matte('LESS_THAN', matte('MAXIMUM', sep.outputs[0], matte('MAXIMUM', sep.outputs[1], sep.outputs[2])), .028); nt.links.new(matte('SUBTRACT', .74, matte('MULTIPLY', matte('MAXIMUM', gull, mork), .58)), b.inputs['Roughness']); b.inputs['Sheen Weight'].default_value = .35; b.inputs['Sheen Roughness'].default_value = .4
     lysl = matte('SUBTRACT', 1, a.outputs['Alpha']); nt.links.new(a.outputs['Color'], b.inputs['Emission Color']); nt.links.new(matte('MULTIPLY', lysl, 3.0), b.inputs['Emission Strength'])
     if os.environ.get('DYR_BAK'): g = nt.nodes.new('ShaderNodeNewGeometry'); mx = nt.nodes.new('ShaderNodeMixShader'); em = nt.nodes.new('ShaderNodeEmission'); em.inputs[0].default_value = (1, 0, 1, 1); nt.links.new(g.outputs['Backfacing'], mx.inputs[0]); nt.links.new(b.outputs[0], mx.inputs[1]); nt.links.new(em.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], nt.nodes['Material Output'].inputs[0])
-    for o in ut: o.data.materials.clear(); o.data.materials.append(m); o.hide_render = True
+    def kle(obs):
+        for o in obs: o.data.materials.clear(); o.data.materials.append(m); o.hide_render = True
+    kle(ut)
     s.render.engine = 'CYCLES'; s.cycles.samples = prove; s.cycles.use_denoising = True; s.view_settings.view_transform = 'AgX'; s.view_settings.look = 'AgX - Medium High Contrast'; s.render.film_transparent = True; s.render.image_settings.file_format = 'PNG'; s.render.image_settings.color_mode = 'RGBA'; s.render.threads_mode = 'FIXED'; s.render.threads = 3
     w = s.world; w.use_nodes = True; bg = w.node_tree.nodes['Background']; bg.inputs[0].default_value = (.30, .34, .52, 1); bg.inputs[1].default_value = .9
     def lampe(p, e, f, r, mot=(.2, 0, .9)): l = D.lights.new('l', 'AREA'); l.energy = e; l.color = f; l.size = r; o = D.objects.new('l', l); o.location = p; o.rotation_euler = (V(mot) - V(p)).to_track_quat('-Z', 'Y').to_euler(); s.collection.objects.link(o); return o
@@ -510,11 +520,23 @@ def tegn(L, ut, MAAL, mappe):
             pk = [o.matrix_world @ v.co for o in pos if o.data.name.split('.')[0] in (f'dyr_{id}_hode', f'dyr_{id}_kjeve') for v in o.data.vertices]; hx, hy = [p.dot(x) for p in pk], [p.dot(y) for p in pk]; ko, ks = kw.get('kutt', (0, 0)); x0, x1, y0, y1 = min(hx) + ks, max(hx) - ks * kw.get('hoyre', 1), min(hy) - kw.get('bryst', .13), max(hy) - ko
             sd = max(x1 - x0, y1 - y0) * 1.03; mx, my = (x0 + x1) / 2, (y0 + y1) / 2 if y1 - y0 >= x1 - x0 else y1 * 1.0 - sd / 2 + (sd - (y1 - y0)) * .25; c = x * mx + y * my + d.normalized() * V((q['nakke'][0], 0, q['nakke'][1])).dot(d.normalized()); bilde(f'portrett-{id}', c + d.normalized() * 6, c, 36 / (2 * math.atan(sd / 2 / 6)) * 1.0, 256, 256); rydd()
         ark('modeller/ut/dyr.webp', [f'{mappe}/portrett-{id}.png' for id in IDER], 4, 88e3)
-    if 'stor' in hva:
+    if 'stor' in hva:  # hele dyret i 640 x 640, trist (0) og stolt (1) fra nøyaktig samme kamera. Utsnittet regnes ut fra begge stillingene
+        std = {0: dict(nikk=-.46, hale=-.9, vipp=-.04, kjeve=.02), 1: dict(nikk=.16, kjeve=.36, hale=.18, vipp=.09, bein=(-.09, -.09, -.09, -.09))}
+        for o in ut: o.name = 'y' + o.name
         for id in hvem:
-            q = MAAL[id]; st = STOR.get(id, {}); h = st.get('h', q['topp'] / 2 + .02); d = V((5.0, -4.3, 1.1)) * st.get('r', 1.0); c = V((st.get('x', -.02), 0, h))
-            for k in (0, 1): dyr(id, **{**(dict(nikk=-.52, hale=-.75, lokk=0, vipp=-.05) if k == 0 else dict(nikk=.20, kjeve=.34, hale=.22, vipp=.10)), **st.get(k, {})}); bilde(f'dyr-{id}-{k}', c + d, c, 62, 640, 640); rydd()
-PORTRETT, STOR = dict(kanin=dict(kutt=(.30, 0)), elg=dict(kutt=(.0, .17)), skunk=dict(bryst=.10), pinnsvin=dict(kutt=(.04, 0)), katt=dict(kutt=(.03, .10))), {}
+            par_ = []
+            for k in (0, 1):
+                os.environ['DYR_BARE_STOR'] = id; obs, mm = lag_alt(L, 3, lager and f'{lager}-stor{k}', (-1, 1)[k]); kle(obs); alle.clear(); alle.update({o.name[4:]: o for o in obs}); MAAL[id] = mm[id]; dyr(id, **{**std[k], **STOR.get(id, {}).get(k, {})}); par_.append((list(pos), obs)); pos.clear()
+            C.view_layer.update(); d = V((5.0, -4.1, 1.15)).normalized(); x = V((0, 0, 1)).cross(d).normalized(); y = d.cross(x); pk = [o.matrix_world @ v.co for vis, _ in par_ for o in vis for v in o.data.vertices[::3]]; hx, hy = [p.dot(x) for p in pk], [p.dot(y) for p in pk]
+            sd = max(max(hx) - min(hx), max(hy) - min(hy)) * 1.06; c = x * (max(hx) + min(hx)) / 2 + y * (min(hy) - .02 * sd + sd / 2)
+            for k in (0, 1):
+                for j, (vis, _) in enumerate(par_): [setattr(o, 'hide_render', j != k) for o in vis]
+                bilde(f'dyr-{id}-{k}', c + d * 9, c, 36 / (2 * math.atan(sd / 2 / 9)), 640, 640); ark(f'modeller/ut/dyr-{id}-{k}.webp', [f'{mappe}/dyr-{id}-{k}.png'], 1, 45e3)
+            for vis, obs in par_: [D.objects.remove(o) for o in vis]; [D.objects.remove(o) for o in obs]
+        os.environ.pop('DYR_BARE_STOR', None); alle.clear()
+        for o in ut: o.name = o.name[1:]; alle[o.name[4:]] = o
+STOR = dict(hund={0: dict(hale=-1.5)}, katt={0: dict(hale=-1.6)}, rev={0: dict(hale=-1.45)}, pinnsvin={0: dict(nikk=-.34, hale=-.3)}, skunk={0: dict(hale=-2.0)}, elg={0: dict(nikk=-.40, hale=0), 1: dict(nikk=.10)}, gris={0: dict(hale=-.6, nikk=-.40)}, kanin={0: dict(hale=-.2)})
+PORTRETT = dict(kanin=dict(kutt=(.30, 0)), elg=dict(kutt=(.0, .17)), skunk=dict(bryst=.10), pinnsvin=dict(kutt=(.04, 0)), katt=dict(kutt=(.03, .10)))
 def ark(fil, bilder, kol, maks):
     """Setter bildene sammen til ett ark i webp, så skarpt som størrelsen tillater. Pillow ligger ikke i Blender, så det gjøres utenfor."""
     if not all(os.path.exists(b) for b in bilder): return print('lek-ark mangler bilder')
