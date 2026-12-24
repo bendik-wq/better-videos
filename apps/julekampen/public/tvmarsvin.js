@@ -9,7 +9,7 @@ export function lagMarsvin({ S, lyd, regi }) {
   const om = (ms, f) => tider.push(setTimeout(f, ms)), hvem = pid => S().spillere.find(p => p.pid === pid);
   const rydd = () => { nr++; tider.forEach(clearTimeout); tider = []; lop?.kutt?.(); lop = null; rot.replaceChildren(); heng(''); };
   function motta() {
-    const v = S().marsvin; if (!v || S().fase === 'lobby') { if (rot.firstChild || skilt) rydd(); if (S().fase === 'lobby') sett = 0; return; } plasser();
+    const v = S().marsvin; if (!v || S().fase === 'lobby') { if (rot.firstChild || skilt) rydd(); if (S().fase === 'lobby') sett = 0; return; }
     if (v.id !== sett) { sett = v.id; ferdig = !!v.slutt; rydd(); if (!v.slutt && hvem(v.pid)) v.gikk < 2500 ? tatt(v) : lapp(v); }
     if (v.slutt && !ferdig) { ferdig = true; utfall(v); }
   }
@@ -40,5 +40,5 @@ export function lagMarsvin({ S, lyd, regi }) {
     const e = rot.firstChild; let i = 0; const steg = () => { rute(e, 2, fri ? 6 : 3 + i++ % 2); if (!fri && nr === min) om(190, steg); }; steg();
     lyd[fri ? 'marsvin-fri' : 'marsvin-tapt']?.(); if (!fri) om(700, () => lyd['marsvin-gnag']?.()); regi.si(fri ? 'marsvin-fri' : 'marsvin-tapt', { etter: .5, hvil: 20 }); om(4300, () => { e.classList.add('ut'); document.querySelector('#topp .sekk')?.classList.add('ut'); }); om(4700, rydd);
   }
-  return { motta };
+  return { motta, plasser };
 }

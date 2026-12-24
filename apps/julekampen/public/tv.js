@@ -235,7 +235,7 @@ function oppdater() {
   if (S.runde === 1 && fase === 'intro') { forRang = lagForst = null; rekker = {}; }
   if (skifte && fase === 'spor') { lekSist = null; lekMinne = {}; }
   sisteTikk = 0; const stilt = fase === 'stilling' ? lagDrama() || drama([...S.spillere].sort((a, b) => b.poeng - a.poeng)) : null; regi.fase(S, stilt?.slag);
-  topp.innerHTML = `<span class="rundenavn">${fase === 'slutt' ? '<i>★</i>Julekampen' : `<i>${S.runde}/${S.runder}</i>${S.navn}${S.antall > 1 && spor ? `, ${S.q} av ${S.antall}` : ''}`}</span><span class="fyll"></span>${S.pott && fase !== 'slutt' ? triks.strek(S) : ''}<span class="kode">${esc(location.host)} <b>${S.kode}</b></span>${ber ? '<span id="klokke"></span>' : ''}`;
+  topp.innerHTML = `<span class="rundenavn">${fase === 'slutt' ? '<i>★</i>Julekampen' : `<i>${S.runde}/${S.runder}</i>${S.navn}${S.antall > 1 && spor ? `, ${S.q} av ${S.antall}` : ''}`}</span><span class="fyll"></span>${S.pott && fase !== 'slutt' ? triks.strek(S) : ''}<span class="kode">${esc(location.host)} <b>${S.kode}</b></span>${ber ? '<span id="klokke"></span>' : ''}`; marsvin.plasser();
   if (fase === 'apning') apning();
   else if (fase === 'intro') {
     app.innerHTML = `<div class="intro"><div class="vertnisse">${figur(0)}</div><h2>Runde ${S.runde} av ${S.runder}</h2><h1>${S.navn}</h1><p>${S.regel}</p></div>`;
