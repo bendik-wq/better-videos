@@ -64,16 +64,35 @@ const GEST = {
   tema: async () => { if (await mob.$('.lek [data-v]')) { await trykk('.lek [data-v]', n++ % 2); return vent(700); } await GEST.kviss(); },
   kart: async () => { const q = await boks('.flate'); if (!q) return GEST.kviss(); if (await mob.$('.las[disabled]') && minne.satt) return vent(400); minne.satt = 1; await ned(q.x, q.y); await vent(40); await opp(); await vent(700); await dra([q.x + 60, q.y - 60], [q.x + 20, q.y - 20], 5); await opp(); await vent(400); await mob.screenshot({ path: `${ut}/m-kart-naal.png` }); await trykk('.las'); await vent(600); },
   kupp: async () => { if (await mob.$('.lek button:not([disabled])')) await trykk('.lek button:not([disabled])', n++ % 3); await vent(600); },
+  skrot: async () => { // verkstedet: dra, trykk, flytt, teip, ta av, grav, stjel og trykk i lufta. Hvert grep skal synes på skjermen
+    const G = minne.G ||= {}, ant = () => mob.$$eval('.sknett .skplass[data-nr]', l => l.length), bilde = async navn => { await mob.screenshot({ path: `${ut}/m-${lek}-${navn}.png` }); }, tekst = async () => (await mob.textContent('.sktips')) || '';
+    const maa = async (navn, f) => { for (let i = 0; i < 12; i++) { if (await f()) { if (!G[navn]) { G[navn] = 1; await bilde(navn); } return true; } await vent(80); } if (!G[navn]) minne.svikt = [...(minne.svikt || []), `${navn}: ${await tekst()}`]; return false; };
+    if (await mob.$('.skran:not([hidden])')) {
+      if (await mob.$('.skliste button')) { await trykk('.skliste button', 0); return vent(250); } const del = await mob.$$('.skoffer .skplass[data-nr]'); if (/Din tur om/.test(await mob.textContent('.skran p'))) return vent(300);
+      if (del.length) { const i = n++ % del.length, q = await del[i].boundingBox(); if (!q) return; await ned(q.x + q.width / 2, q.y + q.height / 2); await vent(40); await opp(); await vent(200); if (sendt.some(v => v.k)) { G.stjalet = 1; await bilde('stjalet'); } return; } await trykk('.skhopp'); return vent(200);
+    }
+    const t = await mob.$('.skturbo'); if (t) { if (await mob.$('.skturbo:not([disabled])')) { await trykk('.skturbo'); await maa('knappen', () => mob.$('.skturbo.trykt')); } return vent(120); }
+    const nett = await boks('.sknett'); if (!nett) return vent(150); const f = await ant(), haug = (await mob.$$('.skhaug button')).length, H = async i => { const q = await boks('.skhaug button', i); return q && [q.x, q.y]; }, N = async i => { const q = await boks('.sknett .skplass[data-nr]', i); return q && [q.x, q.y]; };
+    if (!G.dratt && haug) { const q = await H(0); if (!q) return; await dra(q, [nett.x, nett.y0 + nett.h * .3 + 34], 10); await bilde('drar'); await opp(); return void await maa('dratt', async () => await ant() > f); }
+    if (!G.trykket && haug) { const q = await H(1); if (!q) return; await ned(...q); await vent(40); await opp(); return void await maa('trykket', async () => await ant() > f); }
+    if (!G.flyttet && f) { const q = await N(0); if (!q) return; const foer = JSON.stringify(q); await dra(q, [nett.x0 + nett.w * .2, nett.y0 + nett.h * .75 + 34], 10); await opp(); await maa('flyttet', async () => JSON.stringify(await N(await ant() - 1)) !== foer); G.flyttet = 1; return; }
+    if (!G.teipet && f) { await trykk('.skrull'); await vent(120); const q = await N(0); if (!q) return; await ned(...q); await vent(40); await opp(); return void await maa('teipet', () => mob.$('.sknett .skteip')); }
+    if (!G.gravd && await mob.$('.skgrav:not([disabled])')) { const foer = await mob.textContent('.skgrav'); await trykk('.skgrav'); await maa('gravd', async () => await mob.textContent('.skgrav') !== foer); G.gravd = 1; return vent(900); }
+    if (!G.fjernet && f > 1) { const q = await N(f - 1); if (!q) return; await ned(...q); await vent(40); await opp(); return void await maa('fjernet', async () => await ant() < f); }
+    if (f < 7 && haug && (minne.legg = (minne.legg || 0) + 1) < 14) { const q = await H(n++ % haug); if (!q) return; await ned(...q); await vent(40); await opp(); return vent(350); }
+    if (!await mob.$('.skklar.paa')) { await trykk('.skklar'); await maa('klar', () => mob.$('.skklar.paa')); } await vent(400);
+  },
   premier: async () => { const q = await boks('.lek button') || await boks('.lek'); if (q) { await ned(q.x, q.y); await vent(40); await opp(); } await vent(500); },
 };
-for (const l of ['delen', 'bilde', 'laat']) GEST[l] = GEST.kviss;
+for (const l of ['delen', 'bilde', 'laat']) GEST[l] = GEST.kviss; for (const l of ['skihopp', 'flaate']) GEST[l] = GEST.skrot;
 assert.ok(GEST[lek], 'mangler fingerbevegelse for ' + lek);
-let bilde = 0, sist = 0, fasit = 0; const slutt = Date.now() + (+process.env.TID || 60e3);
+let bilde = 0, sist = 0, fasit = 0; const slutt = Date.now() + (+process.env.TID || (GEST[lek] === GEST.skrot ? 150e3 : 60e3));
 while (Date.now() < slutt) {
   const f = await tv.evaluate(() => document.body.dataset.fase || ''); const iLek = !!(await mob.$('#app .lek, #app.lek, .lek'));
-  if (iLek) { await GEST[lek](); if (Date.now() - sist > 6000 && bilde < 7) { sist = Date.now(); await mob.screenshot({ path: `${ut}/m-${lek}-${bilde}.png` }); await tv.screenshot({ path: `${ut}/t-${lek}-${bilde++}.png` }); } }
+  if (iLek) { try { await GEST[lek](); } catch (e) { if (!/not attached|detached/.test(e.message)) throw e; } /* skjermen byttet mens fingeren var på vei */ if (Date.now() - sist > 6000 && bilde < 7) { sist = Date.now(); await mob.screenshot({ path: `${ut}/m-${lek}-${bilde}.png` }); await tv.screenshot({ path: `${ut}/t-${lek}-${bilde++}.png` }); } }
   else { await vent(250); if (sendt.length && !fasit && (!process.env.TEGNER || sendt.some(v => v.d))) { fasit = 1; await vent(1500); await mob.screenshot({ path: `${ut}/m-${lek}-fasit.png` }); await tv.screenshot({ path: `${ut}/t-${lek}-fasit.png` }); if (!process.env.HELE) break; } else if (process.env.TEGNER) { await tv.keyboard.press(' '); await vent(1100); } if ((process.env.HELE || process.env.TEGNER) && fasit) { await tv.keyboard.press(' '); await vent(500); } }
 }
+if (GEST[lek] === GEST.skrot) { console.log('grep som virket:', Object.keys(minne.G || {}).join(', ')); feil.push(...(minne.svikt || []).map(x => 'grepet virket ikke: ' + x), ...['dratt', 'trykket', 'flyttet', 'teipet', 'gravd', 'fjernet', 'klar', ...(lek === 'skihopp' ? [] : ['knappen'])].filter(g => !minne.G?.[g]).map(g => 'aldri prøvd: ' + g)); }
 const bredde = await mob.evaluate(() => [document.documentElement.scrollWidth, innerWidth, document.documentElement.scrollHeight, innerHeight]);
 console.log(lek, 'sendt', sendt.length, 'ulike', new Set(sendt.map(v => JSON.stringify(v))).size, 'eksempler', JSON.stringify([...new Map(sendt.map(v => [Object.keys(v || {}).filter(k => k !== 'nr').join(), v])).values()].slice(0, 9)), 'side', bredde.join('/'), 'poeng', (await mob.textContent('#app')).match(/[+−-]\s?\d[\d ]*/)?.[0] || '-', feil.length ? 'FEIL ' + [...new Set(feil)].slice(0, 4).join(' | ') : 'ingen feil');
 await b.close(); process.exit(feil.length || !sendt.length ? 1 : 0);
