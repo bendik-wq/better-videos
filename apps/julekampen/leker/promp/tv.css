@@ -1,0 +1,17 @@
+.lek-promp #prompord{white-space:nowrap}.lek-promp h2.gull,.lek-promp h2.rod{animation:sprett .4s}
+.lek-promp h2.gull,body.tre .lek-promp h2.gull{color:var(--blekk);background:var(--gul)}.lek-promp h2.rod,body.tre .lek-promp h2.rod{color:#fff;background:#d8203a}
+.lek-promp h2.brun,body.tre .lek-promp h2.brun{color:#fff;background:#7a4a1c;animation:promptv .5s}.lek-promp h2.gronn,body.tre .lek-promp h2.gronn{color:#1f3a08;background:#b4e84e;animation:promptv .5s}@keyframes promptv{0%{scale:.6;rotate:-5deg}45%{scale:1.12;rotate:2.5deg}75%{scale:.97;rotate:-1deg}}
+.lek-promp #prompord .dyrhode{display:inline-block;width:1.5em;height:1.5em;vertical-align:-.42em;margin:-.3em .22em -.2em 0;border-radius:50%;background-color:#2b3080;box-shadow:0 0 0 .13rem #fff}
+body:not(.tre) .lek-promp h2.brun,body:not(.tre) .lek-promp h2.gronn,body:not(.tre) .lek-promp h2.gull,body:not(.tre) .lek-promp h2.rod{border-radius:1.2rem;padding:.2rem 1.4rem}
+body.tre .lek-promp h2{font-size:2.3rem;padding:.5rem 1.7rem}body.tre .lek-promp h2.lang{font-size:1.75rem}
+.lek-promp .promprekke{display:flex;flex-wrap:wrap;justify-content:center;gap:.35rem;max-width:min(90vw,64rem);margin:0 auto;min-height:2.3rem}
+.lek-promp .promprekke>div{display:flex;align-items:center;gap:.35rem;padding:.06rem .6rem .06rem .12rem;border-radius:1.2rem;font-size:1rem;font-weight:800;line-height:1.1;background:#10143ce0;border:.17rem solid var(--c)}
+.lek-promp .promprekke .dyrhode{width:1.85rem;height:1.85rem;flex:none}.lek-promp .promprekke span{max-width:6.6em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lek-promp .promprekke b{font:400 1.05rem/1 var(--tittel);color:var(--gul);white-space:nowrap}.lek-promp .promprekke .full{background:#a3202c}.lek-promp .promprekke .leder{background:var(--gul);color:var(--blekk);border-color:#fff}.lek-promp .promprekke .leder b{color:#8d0f24}
+.lek-promp .promprekke em{font-style:normal;color:#ffe9b0;font-size:.95rem}.lek-promp .promprekke .leder em{color:#5a2a10}
+.lek-promp .prompmaal{position:fixed;right:1.1rem;top:23%;bottom:20%;width:8.6rem;opacity:0;transition:opacity .6s;pointer-events:none;text-align:left}.lek-promp .prompmaal.na{opacity:1}
+.lek-promp .prompmaal .stang{position:absolute;left:2.35rem;top:-.4rem;bottom:-.4rem;width:.75rem;border-radius:1rem;background:linear-gradient(0deg,#dfe9ff,#8fb8f0 26%,#3fd09a 42%,#3a3a9c 62%,#160e3c);box-shadow:0 0 0 .18rem #fff,0 .4rem 1rem #000a}
+.lek-promp .prompmaal .sted{position:absolute;left:0;translate:0 50%;width:2.2rem}.lek-promp .prompmaal .sted svg{width:2.1rem;height:2.1rem;filter:drop-shadow(0 .15rem .2rem #000a)}.lek-promp .prompmaal .sted span{display:none}
+.lek-promp .prompmaal .prikk{position:absolute;translate:-15% 50%;transition:bottom .3s linear}.lek-promp .prompmaal .dyrhode{width:2.35rem;height:2.35rem;border-radius:50%;background-color:var(--c);box-shadow:0 0 0 .16rem #fff,0 .2rem .5rem #0009}.lek-promp .prompmaal .stinker{filter:hue-rotate(70deg) saturate(2)}
+.lek-promp .promppris{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem}.lek-promp .promppris .pille{font-size:1.15rem!important;padding:.2rem 1rem!important}.lek-promp .promppris b{color:var(--gul)}
+.lek-promp .lapp{white-space:nowrap}.lek-promp .lapp em{font-style:normal;color:#ffd257}
+body:not(.tre) .lek-promp .prompmaal{top:39.5%;bottom:33.5%;right:3rem;width:7.6rem}

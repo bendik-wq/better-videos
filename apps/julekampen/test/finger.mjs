@@ -148,6 +148,14 @@ const GEST = {
     }
     const q = await boks('.flate'); if (!q) return vent(200); for (let j = 0; j < 4; j++) { const y = q.y0 + q.h * (.2 + j * .2); await dra([q.x0 + 20, y], [q.x0 + q.w - 20, y + 20], 8, 14); await opp(); } if (!minne.riv) { minne.riv = 1; await mob.screenshot({ path: `${ut}/m-oppuss-riv.png` }); }
   },
+  promp: async () => { // velg dyr, fôr med høyest tall, hold dyret i den grønne stripa, og promp på en annen
+    if (await mob.$('.hylle button')) { const i = await mob.$$eval('.hylle button', l => l.map(b => +b.children[1].textContent).reduce((b, x, i, a) => x > a[b] ? i : b, 0)); await trykk('.hylle button', i); if (n++ % 9 === 4) await mob.screenshot({ path: `${ut}/m-promp-for${n}.png` }); return vent(140); }
+    if (await mob.$('.liste:not([hidden]) button:not([disabled])')) { await mob.screenshot({ path: `${ut}/m-promp-liste.png` }); await trykk('.liste button:not([disabled])'); minne.promp = 1; return vent(300); }
+    const q = await boks('.flate'); if (!q) { if (!minne.dyr && await mob.$('.dyrkort button')) { minne.dyr = 1; await mob.screenshot({ path: `${ut}/m-promp-dyr.png` }); await trykk('.dyrkort button', 2); } return vent(500); }
+    const x = q.x0 + q.w / 2, y = async () => mob.evaluate(() => { const f = document.querySelector('.flate'), c = f?.querySelector('canvas'); if (!c) return null; const g = c.getContext('2d'), X = Math.round(c.width * .56), H = c.height; let s = 0, n = 0; const d = g.getImageData(Math.min(c.width - 1, Math.round(c.width * .86)), 0, 1, H).data; for (let i = 0; i < H; i++) if (d[i * 4 + 1] > d[i * 4] + 42 && d[i * 4 + 1] > d[i * 4 + 2] + 6) { s += i; n++; } return n > 8 ? s / n / H : null; });
+    await ned(x, q.y0 + q.h * .7); for (let j = 0; j < 26; j++) { const v = await y(); if (v !== null) { minne.y = minne.y ? minne.y + (v - minne.y) * .35 : v; await til(x, q.y0 + q.h * minne.y); } await vent(90); } await mob.screenshot({ path: `${ut}/m-promp-fly.png` }); await opp();
+    if (!minne.promp && await mob.$('.stink:not([hidden]):not([disabled])')) await trykk('.stink'); return vent(150);
+  },
   premier: async () => { const q = await boks('.lek button') || await boks('.lek'); if (q) { await ned(q.x, q.y); await vent(40); await opp(); } await vent(500); },
 };
 for (const l of ['delen', 'bilde', 'laat', 'baesj']) GEST[l] = GEST.kviss; for (const l of ['skihopp', 'flaate']) GEST[l] = GEST.skrot;

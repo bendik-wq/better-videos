@@ -67,7 +67,7 @@ async function logikk() {
 
 async function bilder() {
   const n = +(resten[0] || 7), tre = resten[1] !== '2d', tatt = [], prove = await last('test'), def = { ...await last('server'), prove: prove.rom }, ut = resten[2] || `/tmp/lek-benk/bilder/${id}`; mkdirSync(ut, { recursive: true });
-  const { bygg } = await import('../bygg.mjs'), filer = await bygg([id, ...(['skihopp', 'flaate'].includes(id) ? ['skrot'] : ['tog', 'baesj', 'utstilling'].includes(id) ? ['dyr'] : [])]); // leker som låner modeller av en annen
+  const { bygg } = await import('../bygg.mjs'), filer = await bygg([id, ...(['skihopp', 'flaate'].includes(id) ? ['skrot'] : ['tog', 'baesj', 'utstilling', 'promp'].includes(id) ? ['dyr'] : [])]); // leker som låner modeller av en annen
   const { chromium } = createRequire('/tmp/pw/package.json')('playwright-core'), feil = [];
   await plass(async () => {
     const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
