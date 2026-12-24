@@ -255,7 +255,7 @@ export class Rom extends DurableObject {
     if (til === 'neste' && !slutt) { if (['apning', 'stilling'].includes(S.fase)) return this.neste(); S.q = runde.sp.length - 1; S.fase = 'fasit'; return this.neste(); }
     clearTimeout(this.marsvinTid); S.marsvin = null;
     if (til === 'igjen' && !slutt) { S.q = 0; runde.sp = this.trekk(runde.type, runde.sp.length); return this.tilFase('intro'); }
-    S.plan = null; S.r = S.q = 0; T.nullstill(S); G.nyPause(S); for (const p of Object.values(S.spillere)) { p.poeng = p.pluss = p.rekke = 0; delete p.adj; }
+    S.plan = null; S.r = S.q = 0; H.levende(S); T.nullstill(S); G.nyPause(S); for (const p of Object.values(S.spillere)) { p.poeng = p.pluss = p.rekke = 0; delete p.adj; }
     return this.tilFase('lobby');
   }
 

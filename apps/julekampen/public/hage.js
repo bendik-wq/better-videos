@@ -5,7 +5,7 @@ import { DYR, hode } from '/dyr.js';
 import { FRO, EVNE, STEDER, plante, sted, draape } from '/hagetegn.js';
 if (!document.querySelector('link[href="/hage.css"]')) document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="/hage.css">');
 const $ = s => document.querySelector(s);
-const portrett = g => `<img src="/dyr-${DYR[g.d].id}-${g.fin < -35 ? 0 : 1}.webp" alt="" draggable="false">`, HVOR = { skog: 'i skogen', fjos: 'i fjøset', nabo: 'hos naboen' };
+const portrett = g => `<img ${g.sp ? 'class="spok" ' : ''}src="/dyr-${DYR[g.d].id}-${g.fin < -35 ? 0 : 1}.webp" alt="" draggable="false">`, HVOR = { skog: 'i skogen', fjos: 'i fjøset', nabo: 'hos naboen' };
 const RING = 2 * Math.PI * 27, BILDE = { spist: 'plante', nam: 'plante', bitt: 'au' };
 
 export function lagHage({ send, regn }) {

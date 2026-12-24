@@ -37,7 +37,8 @@ export function velg(S, pid, m, tilfeldig) {
   if (eier(m.fro) && H.v[pid]?.fro !== m.fro) { (H.v[pid] ||= nyPotte()).fro = m.fro; ny = true; }
   return ny;
 }
-export function start(S, tilfeldig) { const for_ = S.hage?.v || {}, id = S.hage?.id || 0; S.hage = { ...nyHage(), id }; for (const p of Object.keys(S.spillere)) S.hage.v[p] = nyPotte(for_[p]?.fro || for_[p]?.sist); sikre(S, tilfeldig); }
+export const levende = S => { for (const a of Object.values(S.show?.dyr || {})) delete a.sp; }; // nytt show, nytt liv
+export function start(S, tilfeldig) { levende(S); const for_ = S.hage?.v || {}, id = S.hage?.id || 0; S.hage = { ...nyHage(), id }; for (const p of Object.keys(S.spillere)) S.hage.v[p] = nyPotte(for_[p]?.fro || for_[p]?.sist); sikre(S, tilfeldig); }
 
 // Én tur for ett dyr. bitt: planter som alt er spist av i denne pausen, så ingen mister mer enn ett steg om gangen.
 function tur(S, pid, tilfeldig, bitt) {
@@ -100,11 +101,12 @@ export function slutt(S, tilfeldig = n => Math.floor(Math.random() * n)) {
 export function aapent(S) {
   const H = S.hage; if (!H && !S.show?.dyr || !['lobby', 'stilling'].includes(S.fase)) return undefined; const v = {};
   for (const p of Object.keys(S.spillere)) { const a = dyret(S, p), h = H?.v[p]; v[p] = [a?.d ?? -1, a?.n ?? 0, a?.fin ?? 0, h?.fro || '', h?.s || 0, ...(S.fase === 'stilling' ? [h?.ute ? 1 : 0, h?.av || ''] : [])]; }
-  return S.fase === 'lobby' ? { v } : { nr: H?.nr || 0, v, funn: H?.funn || [], hend: H?.hend || [] };
+  const sp = Object.keys(S.spillere).filter(p => dyret(S, p)?.sp), spok = sp.length ? { sp } : {}; // de som ble middag i Dyreutstillingen, går igjen
+  return S.fase === 'lobby' ? { v, ...spok } : { ...spok, nr: H?.nr || 0, v, funn: H?.funn || [], hend: H?.hend || [] };
 }
 // Det bare spilleren selv får vite.
 export function meg(S, pid) {
-  const a = dyret(S, pid), h = S.hage?.v?.[pid], d = a ? { d: a.d, n: a.n, fin: a.fin } : {};
+  const a = dyret(S, pid), h = S.hage?.v?.[pid], d = a ? { d: a.d, n: a.n, fin: a.fin, ...(a.sp && { sp: 1 }) } : {};
   if (S.fase === 'lobby') return { ...d, fro: h?.fro || '' }; if (!h) return undefined; if (S.fase === 'slutt') return { sum: h.tjent, siste: S.hage.siste?.[pid] || 0 };
   return PAUSE.includes(S.fase) ? { ...d, nr: S.hage.nr, fro: h.fro, s: h.s, v: h.vannet, ute: h.ute, nytt: h.nytt, ...(h.av && { av: 1 }) } : undefined;
 }
