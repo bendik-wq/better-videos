@@ -1,6 +1,6 @@
 // Byggefasen på serveren: haugene, farkostene, gravingen, teipen og tyveriet. Felles for alle byggelekene.
 // L.v[pid] = { h: haugen [[nr, id]], c: farkosten [[nr, id, x, y, teip]], g: ganger igjen å grave, t: teip igjen, kl: har stjålet, tapt: antall deler stjålet fra deg, ok: ferdig, rort: har rørt noe }
-import { DELER, IDER, KODE, MAKS, passer, sitter, lurPlass, pakk } from './deler.js';
+import { DELER, IDER, KODE, MAKS, sitter, fastAv, settPaa, lurPlass, pakk } from './deler.js';
 const av = (...s) => IDER.filter(i => s.includes(DELER[i].slag)), helt = x => Number.isInteger(x) && x >= 0 && x < 1e6;
 export const HAUG = 8, GRAV = 3;
 export const nett = c => c.map(q => q.slice(1)); // uten numrene, slik fysikken vil ha den
@@ -18,8 +18,8 @@ export function byggInn(k, L, R, pid, v, { stjele = false, sort, ventStjel = 0 }
   const s = L.v[pid]; if (!s || !v || typeof v !== 'object') return null;
   if (helt(v.s)) {
     const i = s.h.findIndex(q => q[0] === v.s), j = s.c.findIndex(q => q[0] === v.s); if (i < 0 && j < 0) return null; const id = (i < 0 ? s.c[j] : s.h[i])[1], rest = j < 0 ? s.c : s.c.filter((_, n) => n !== j);
-    if (i >= 0 && s.c.length >= MAKS) return null; const p = helt(v.x) && helt(v.y) ? [v.x, v.y] : lurPlass(R, nett(rest), id); if (!p || !passer(R, nett(rest), id, p[0], p[1])) return null;
-    const ny = [v.s, id, p[0], p[1], j < 0 ? 0 : s.c[j][4]]; s.c = [...rest, ny]; if (i >= 0) s.h.splice(i, 1); losne(R, s); s.rort = 1; s.ok = 0; return { t: 'satt', id };
+    if (i >= 0 && s.c.length >= MAKS) return null; const p = helt(v.x) && helt(v.y) ? [v.x, v.y] : lurPlass(R, nett(fastAv(R, rest)), id), ny = p && settPaa(R, rest, [v.s, id, p[0], p[1], j < 0 ? 0 : s.c[j][4]]); if (!ny) return null;
+    s.c = ny.c; if (i >= 0) s.h.splice(i, 1); for (const q of ny.falt) { iHaug(s, q); if (q[4]) s.t = 1; } s.rort = 1; s.ok = 0; return { t: 'satt', id };
   }
   if (helt(v.b)) { const j = s.c.findIndex(q => q[0] === v.b); if (j < 0) return null; const [q] = s.c.splice(j, 1); if (q[4]) s.t = 1; iHaug(s, q); losne(R, s); s.rort = 1; s.ok = 0; return { t: 'av', id: q[1] }; }
   if (v.g === 1) { if (!s.g) return null; s.g--; s.h = nyHaug(k, L, sort); s.rort = 1; s.ok = 0; return { t: 'rot' }; }

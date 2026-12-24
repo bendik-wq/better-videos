@@ -34,7 +34,7 @@ export default (k, S) => {
     fasit(S) {
       settIs(S.fasit.is); const v = S.fasit.vinnere; slutt = true; for (const [id, q] of Object.entries(S.fasit.sp)) { const b = minne.get(id) || {}; b.til = q; b.fall = 0; minne.set(id, b); }
       k.liste().forEach(a => { const b = minne.get(a.p.pid); if (!v.includes(a.p.pid)) { if (!b?.fall) a.skjul = true; } else { a.sk.modus = 'jubel'; a.skjul = false; } });
-      const q = S.fasit.sp[v[0]]; if (q && v.length === 1) { k.kamera([X0 + q[0] * .8, 3.4, Z0 + q[1] + 9], [X0 + q[0], .1, Z0 + q[1]], 38, 1.6); k.konfetti(V3(X0 + q[0], 1.2, Z0 + q[1]), 220); } else kam(); k.fest(1);
+      const q = S.fasit.sp[v[0]]; if (q && v.length === 1) { k.kamera([X0 + q[0] * .8, 3.9, Z0 + q[1] + 9.6], [X0 + q[0], 1.05, Z0 + q[1]], 38, 1.6); k.konfetti(V3(X0 + q[0], 1.2, Z0 + q[1]), 220); } else kam(); k.fest(1);
     },
     steg(dt, tid) {
       st.forEach((f, i) => {

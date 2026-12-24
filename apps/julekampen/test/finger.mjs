@@ -66,7 +66,7 @@ const GEST = {
   kupp: async () => { if (await mob.$('.lek button:not([disabled])')) await trykk('.lek button:not([disabled])', n++ % 3); await vent(600); },
   skrot: async () => { // verkstedet: dra, trykk, flytt, teip, ta av, grav, stjel og trykk i lufta. Hvert grep skal synes på skjermen
     const G = minne.G ||= {}, ant = () => mob.$$eval('.sknett .skplass[data-nr]', l => l.length), bilde = async navn => { await mob.screenshot({ path: `${ut}/m-${lek}-${navn}.png` }); }, tekst = async () => (await mob.textContent('.sktips')) || '';
-    const maa = async (navn, f) => { for (let i = 0; i < 12; i++) { if (await f()) { if (!G[navn]) { G[navn] = 1; await bilde(navn); } return true; } await vent(80); } if (!G[navn]) minne.svikt = [...(minne.svikt || []), `${navn}: ${await tekst()}`]; return false; };
+    const maa = async (navn, f) => { for (let i = 0; i < 12; i++) { if (await f()) { if (!G[navn]) { G[navn] = 1; await bilde(navn); } return true; } if (navn !== 'knappen' && !await mob.$('.sknett')) return false; /* runden gikk videre */ await vent(80); } if (!G[navn]) minne.svikt = [...(minne.svikt || []), `${navn}: ${await tekst()}`]; return false; };
     if (await mob.$('.skran:not([hidden])')) {
       if (await mob.$('.skliste button')) { await trykk('.skliste button', 0); return vent(250); } const del = await mob.$$('.skoffer .skplass[data-nr]'); if (/Din tur om/.test(await mob.textContent('.skran p'))) return vent(300);
       if (del.length) { const i = n++ % del.length, q = await del[i].boundingBox(); if (!q) return; await ned(q.x + q.width / 2, q.y + q.height / 2); await vent(40); await opp(); await vent(200); if (sendt.some(v => v.k)) { G.stjalet = 1; await bilde('stjalet'); } return; } await trykk('.skhopp'); return vent(200);

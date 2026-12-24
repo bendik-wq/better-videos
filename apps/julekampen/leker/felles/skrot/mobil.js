@@ -1,5 +1,5 @@
 // Skrotverkstedet på mobilen: haugen, byggetegningen, teipen og tyveriet. Felles for byggelekene.
-import { DELER, ID, KODE, MAKS, maal, passer, lurPlass, sitter } from './deler.js';
+import { DELER, ID, KODE, MAKS, maal, passer, lurPlass, sitter, fastAv, settPaa } from './deler.js';
 import { lesBygg } from './lese.js';
 import atlas from './atlas.js';
 const PX = 112, KANT = 12, nett = c => c.map(q => q.slice(1));
@@ -18,15 +18,15 @@ export function verksted(rot, S, hj, { R, kjor, meter, dom, over = 'Bygg!' }) {
   let m = null, hg = [], c = [], ventTil = 0, drag = null, teip = false, r = 40, sisteC = null, sisteH = null, sisteSk = null, ranNr = '', valgt = null, slattAv = false, tipsT = 0, slutt = false;
   const si = (t, rod) => { tips.textContent = t; tips.classList.toggle('rod', !!rod); clearTimeout(tipsT); tipsT = setTimeout(() => { tips.textContent = over; tips.classList.remove('rod'); }, 2600); };
   const lokal = () => { ventTil = performance.now() + 650; tegn(); };
-  const losne = () => { const inne = sitter(R, nett(c)); c = c.filter((q, i) => inne.has(i) || (hg.push([q[0], q[1]]), false)); };
+  const losne = () => { const inne = sitter(R, nett(c)), n = c.length; c = c.filter((q, i) => inne.has(i) || (hg.push([q[0], q[1]]), false)); return n - c.length; }, falt = n => si(n === 1 ? 'Én del til løsnet og falt i haugen' : `${n} deler til løsnet og falt i haugen`, 1);
   function sett(nr, x, y) {
     const j = c.findIndex(q => q[0] === nr), i = hg.findIndex(q => q[0] === nr); if (i < 0 && j < 0) return false; const gml = j < 0 ? null : c[j], id = gml ? gml[1] : hg[i][1], rest = c.filter(q => q[0] !== nr);
-    if (i >= 0 && c.length >= MAKS) { si(`Bare plass til ${MAKS} deler`, 1); return false; } const p = x == null ? lurPlass(R, nett(rest), id) : [x, y]; if (!p || !passer(R, nett(rest), id, ...p)) { si('Der er det ikke plass', 1); return false; }
-    c = [...rest, [nr, id, ...p, gml ? gml[4] : 0]]; if (i >= 0) hg.splice(i, 1); losne(); hj.vibrer(18); si(`${DELER[id].n}: ${DELER[id].si}`); hj.send({ s: nr, x: p[0], y: p[1] }); lokal(); return true;
+    if (i >= 0 && c.length >= MAKS) { si(`Bare plass til ${MAKS} deler`, 1); return false; } const p = x == null ? lurPlass(R, nett(fastAv(R, rest)), id) : [x, y], ny = p && settPaa(R, rest, [nr, id, ...p, gml ? gml[4] : 0]); if (!ny) { si('Der er det ikke plass', 1); return false; }
+    c = ny.c; if (i >= 0) hg.splice(i, 1); ny.falt.forEach(q => hg.push([q[0], q[1]])); hj.vibrer(18); if (ny.falt.length) falt(ny.falt.length); else si(`${DELER[id].n}: ${DELER[id].si}`); hj.send({ s: nr, x: p[0], y: p[1] }); lokal(); return true;
   }
-  function taAv(nr) { const j = c.findIndex(q => q[0] === nr); if (j < 0) return; const [q] = c.splice(j, 1); hg.push([q[0], q[1]]); losne(); hj.vibrer(10); hj.send({ b: nr }); lokal(); }
+  function taAv(nr) { const j = c.findIndex(q => q[0] === nr); if (j < 0) return; const [q] = c.splice(j, 1); hg.push([q[0], q[1]]); const n = losne(); if (n) falt(n); hj.vibrer(10); hj.send({ b: nr }); lokal(); }
   function teipFast(nr) { const q = c.find(q => q[0] === nr); teip = false; if (q && !q[4]) { c.forEach(x => { x[4] = 0; }); q[4] = 1; hj.send({ t: nr }); hj.vibrer([12, 30, 12]); si('Teipet: sitter bedre og kan ikke stjeles'); lokal(); } else tegn(); }
-  const ledig = (id, nr, x, y) => { const rest = nett(c.filter(q => q[0] !== nr)); let b = null, bd = 1.5; const [w, h] = maal(id, R.fram); for (let i = 0; i <= R.B - w; i++) for (let j = 0; j <= R.H - h; j++) { const d = Math.hypot(i - x, j - y); if (d < bd && passer(R, rest, id, i, j)) { bd = d; b = [i, j]; } } return b; }; // nærmeste ledige plass, som en magnet
+  const ledig = (id, nr, x, y) => { const rest = nett(fastAv(R, c.filter(q => q[0] !== nr))); let b = null, bd = 1.5; const [w, h] = maal(id, R.fram); for (let i = 0; i <= R.B - w; i++) for (let j = 0; j <= R.H - h; j++) { const d = Math.hypot(i - x, j - y); if (d < bd && passer(R, rest, id, i, j)) { bd = d; b = [i, j]; } } return b; }; // nærmeste plass der delen faktisk blir sittende, som en magnet
 
   // --- Dra og trykk ---
   const rotEl = $('.skrot');
@@ -39,7 +39,7 @@ export function verksted(rot, S, hj, { R, kjor, meter, dom, over = 'Bygg!' }) {
     const o = rotEl.getBoundingClientRect(), n = nettEl.getBoundingClientRect(), [w, h] = maal(d.id, R.fram), fx = e.clientX, fy = e.clientY - 34; d.i.style.transform = `translate(${fx - o.left - w * r * .56}px,${fy - o.top - h * r * .56}px)`; // delen ligger litt over fingeren, så man ser den
     const gx = (fx - n.left) / r - w / 2, gy = R.H - (fy - n.top) / r - h / 2; d.til = ledig(d.id, d.nr, gx, gy); d.ned = e.clientY > n.bottom + 10; d.g.hidden = !d.til; if (d.til) Object.assign(d.g.style, { left: d.til[0] * r + 'px', top: (R.H - d.til[1] - h) * r + 'px', width: w * r + 'px', height: h * r + 'px' });
   });
-  const slipp = e => { const d = drag; if (!d || e.pointerId !== d.p) return; drag = null; d.i?.remove(); d.g?.remove(); d.el.style.opacity = ''; if (e.type === 'pointercancel') return tegn(true); if (!d.i) return d.fraBygg ? taAv(d.nr) : sett(d.nr); if (d.til) sett(d.nr, ...d.til); else if (d.fraBygg && d.ned) taAv(d.nr); tegn(true); };
+  const slipp = e => { const d = drag; if (!d || e.pointerId !== d.p) return; drag = null; d.i?.remove(); d.g?.remove(); d.el.style.opacity = ''; if (e.type === 'pointercancel') return tegn(true); if (!d.i) return d.fraBygg ? taAv(d.nr) : sett(d.nr); if (d.til) sett(d.nr, ...d.til); else if (d.fraBygg && d.ned) taAv(d.nr); else if (!d.ned) si('Den må stå inntil noe som sitter fast', 1); tegn(true); };
   rotEl.addEventListener('pointerup', slipp); rotEl.addEventListener('pointercancel', slipp);
   grav.onclick = () => { if (!m?.g) return; hj.send({ g: 1 }); hj.vibrer([10, 20, 10, 20, 10]); haugEl.classList.remove('rot'); void haugEl.offsetWidth; haugEl.classList.add('rot'); };
   klar.onclick = () => { if (!c.length) return si('Sett på minst én del først', 1); hj.send({ f: m?.ok ? 0 : 1 }); hj.vibrer(30); };

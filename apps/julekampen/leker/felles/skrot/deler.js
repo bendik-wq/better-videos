@@ -61,6 +61,14 @@ export function sitter(R, f) {
   while (ny) { ny = false; f.forEach((q, i) => { if (inne.has(i)) return; const l = ruter(q[0], q[1], q[2], R.fram); if (l.some(c => nabo(c).some(n => fast.has(n)))) { inne.add(i); l.forEach(c => fast.add(c)); ny = true; } }); }
   return inne;
 }
+// Deler skrives [nr, id, x, y, teip] på tegnebrettet. fastAv: de som henger på setet. settPaa: farkosten etter at en del er satt på (null hvis den ikke får plass).
+// Delen må stå inntil noe som sitter fast uten den, ellers faller begge. Løse deler som er i veien eller blir hengende i lufta, faller av.
+const uten = c => c.map(q => q.slice(1));
+export const fastAv = (R, c) => { const inne = sitter(R, uten(c)); return c.filter((_, i) => inne.has(i)); };
+export function settPaa(R, c, ny) {
+  const fast = fastAv(R, c); if (!passer(R, uten(fast), ny[1], ny[2], ny[3])) return null; const tatt = new Set(ruter(ny[1], ny[2], ny[3], R.fram));
+  const etter = fastAv(R, [...c.filter(q => fast.includes(q) || !ruter(q[1], q[2], q[3], R.fram).some(r => tatt.has(r))), ny]); return { c: etter, falt: c.filter(q => !etter.includes(q)) };
+}
 // Hvor er det lurt å sette delen? Brukes når man bare trykker på den i haugen. Motorer bakerst, spisser foran, vinger på hver sin side.
 export function lurPlass(R, f, id) {
   const opt = opptatt(R, f), [b, h] = maal(id, R.fram), opp = R.fram === 'opp', s = DELER[id].slag, kx = R.kj[0] + .5, ky = R.kj[1] + 1; let best = null, beste = -1e9;
