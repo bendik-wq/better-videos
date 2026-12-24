@@ -130,7 +130,7 @@ export function stemme(id, { etter = 0 } = {}) {
 export const stemmeAv = v => { if (v !== undefined) { taus = !!v; husk('jk-stemme-av', taus ? '1' : ''); if (taus) { sisteTale?.kutt(.1); if (bus) senk(bus.M2, na(), 0, 1, .2); } } return taus; };
 
 // --- Byggeklosser for lekene ---
-const hz = n => 440 * 2 ** ((n - 69) / 12);
+const hz = n => 440 * 2 ** ((Math.min(n, 135) - 69) / 12); // notenummer, ikke hertz
 function klokke(n, t = 0, lengde = .9, styrke = .22, type = 'sine') {
   if (!kjor()) return;
   const T = TONER[type], b = T?.length && lyder[samlet[0]], s = na() + t; // ekte klokkespill og pizzicato når fila er hentet

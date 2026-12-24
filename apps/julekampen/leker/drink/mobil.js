@@ -60,7 +60,7 @@ export default {
     const skjerm = () => {
       const m = M; if (!m) return; const mine = m.d ? 'd' : m.i === m.min ? 'na' : '', nk = [m.f, m.r, X.kl, m.f === 'smak' ? m.p + mine : '', !!gift, spill().r].join('|'); if (nk === nokkel) return; const forrige = nokkel; nokkel = nk;
       const mikser = m.f === 'miks' && !X.kl; for (const s of ['.ordre', '.benk', '.under']) q(s).hidden = !mikser; meld.hidden = mikser; const o = spill().bestilling;
-      if (spill().r === m.r) { q('.ordre b').textContent = o ? o.setning : 'Finn på din egen drink!'; q('.ordre span').textContent = o ? `${o.antall} skal i. ${o.ord}` : 'Bland det du tror blir best. Klassikere gir bonus.'; if (hylleNr !== m.r) tegnHylle(); }
+      if (spill().r === m.r) { q('.ordre b').textContent = o ? o.setning : 'Finn på din egen drink!'; q('.ordre span').textContent = o ? `${o.antall} skal i. ${o.ord}` : 'Klassikere gir bonus.'; if (hylleNr !== m.r) tegnHylle(); }
       if (mikser) { flate.prepend(c); if (!forrige.startsWith('miks')) hj.vibrer([40, 60, 120]); return vis(); } lukk();
       let h = '', glass = false; const figur = (p) => { const s = hj.spiller(p); return s ? `<div class="hvem">${hj.figur(s.fig)}</div>` : ''; };
       if (m.f === 'bestill') h = m.r ? '<h2>Nå er du sjefen!</h2><p>Finn på din egen drink. Nissen smaker på alt, også det du ikke burde ha oppi.</p>' : `<p class="sitat">Gjesten vil ha</p><h2>${hj.esc(o?.setning || '')}</h2><p>${hj.esc(o?.ord || '')}</p>`;
@@ -78,7 +78,7 @@ export default {
     const mal = (n) => {
       if (stopp) return; bilde = requestAnimationFrame(mal); const W = c.clientWidth, H = c.clientHeight; if (!W || !H || !c.isConnected) return; const pr = Math.min(2.5, devicePixelRatio || 1); if (c.width !== Math.round(W * pr) || c.height !== Math.round(H * pr)) { c.width = Math.round(W * pr); c.height = Math.round(H * pr); }
       const dt = Math.min(.05, (n - (sist || n)) / 1000); sist = n; const t = (n - tid0) / 1000, vil = mengde(X.a); nivaa += (vil - nivaa) * (1 - Math.exp(-dt * 7)); skv *= Math.exp(-dt * 2.2); cx.setTransform(pr, 0, 0, pr, 0, 0); cx.clearRect(0, 0, W, H);
-      const h = Math.min(H * .98, W * 1.42), x = W / 2 - (X.gl > 3 ? h * .04 : 0), y = H * .975, varm = !X.is && X.a.some(([id]) => VARE[id].varm), boble = X.a.some(([id], i) => VARE[id].smak.boble > .3 && !(X.mk === 1 && i < X.mx)) ? 1 : 0, felles = { x, y, h, glass: X.gl, pynt: X.py, is: X.is, boble, varm, t, skvulp: hj.rolig ? 0 : skv, nivaa };
+      const h = Math.min(H * .97, (W - 16) * (X.gl ? 1.42 : 1.3)), x = W / 2 - (X.gl > 3 ? h * .04 : 0) - (W < 200 ? 5 : 0), y = H * .975, varm = !X.is && X.a.some(([id]) => VARE[id].varm), boble = X.a.some(([id], i) => VARE[id].smak.boble > .3 && !(X.mk === 1 && i < X.mx)) ? 1 : 0, felles = { x, y, h, glass: X.gl, pynt: X.py, is: X.is, boble, varm, t, skvulp: hj.rolig ? 0 : skv, nivaa };
       const u = gjor ? (n - gjor.t) / 1000 : 9; if (u > 1.05) { if (gjor) { gjor = null; gammel = null; skv = 1; } }
       if (gjor?.hva === 1) return tegnShaker(cx, W / 2 + (hj.rolig ? 0 : Math.sin(u * 34) * 5), y - H * .04 - (hj.rolig ? 0 : Math.abs(Math.sin(u * 17)) * H * .1), h * .92, hj.rolig ? 0 : Math.sin(u * 25) * .16);
       let r; if (gjor && gammel) { r = tegnGlass(cx, { ...felles, lag: gammel, skvulp: 1 }); cx.save(); cx.globalAlpha = Math.min(1, u * 1.1); tegnGlass(cx, { ...felles, lag: lagene(), skvulp: 1 }); cx.restore(); tegnSkje(cx, x, r.bunn, h * .8, u * 14); } else r = tegnGlass(cx, { ...felles, lag: lagene() });
@@ -93,7 +93,7 @@ export default {
         M = m; if (m.f === 'miks') { const n = Math.ceil(m.ig / 1000), i = q('.ordre i'); if (i.textContent !== '' + n) { i.textContent = n; i.className = n <= 8 ? 'snart' : ''; if (n <= 3 && n > 0 && !X.kl) hj.vibrer(35); } }
         if (m.gift && !gift) gift = m.gift; if (m.a) { if (forst || m.nr >= nr || performance.now() - sendt > 1600) { const ny = JSON.stringify([m.a, m.is, m.mk, m.mx, m.gl, m.py, m.kl]), gml = JSON.stringify([X.a, X.is, X.mk, X.mx, X.gl, X.py, X.kl]); nr = forst ? m.nr : Math.max(m.nr, performance.now() - sendt > 1600 ? 0 : nr); if (ny !== gml) { X = { a: m.a.map((x) => [...x]), is: m.is, mk: m.mk, mx: m.mx, gl: m.gl, py: m.py, kl: m.kl }; vis(); } forst = false; } }
         if (hylleNr !== spill().r && spill().r === m.r) { hylleNr = spill().r; tegnHylle(); nokkel = ''; } skjerm();
-        if (m.tips && m.tips.length > tips && !X.kl) { tips = m.tips.length; const id = m.tips[tips - 1], b = hylla.querySelector(`[data-i="${(spill().hylle || []).indexOf(id)}"]`); if (b) { b.classList.add('tips'); setTimeout(() => b.classList.remove('tips'), 4500); } si(`Nissen hvisker: ${VARE[id].navn.toLowerCase()} skal i`); hj.vibrer([15, 40, 15]); }
+        if (m.tips && m.tips.length > tips && !X.kl) { const nye = m.r ? m.tips : m.tips.slice(-1), ord = nye.map((id) => VARE[id].navn.toLowerCase()).join(' og '); for (const id of nye) { const b = hylla.querySelector(`[data-i="${(spill().hylle || []).indexOf(id)}"]`); if (b) { b.classList.add('tips'); setTimeout(() => b.classList.remove('tips'), 4500); } } si(`Nissen hvisker: ${ord} ${m.r ? 'er bestevenner' : 'skal i'}`); hj.vibrer([15, 40, 15]); } if (m.f === 'miks') tips = m.tips?.length || 0;
       },
       slutt() { stopp = true; cancelAnimationFrame(bilde); },
     };

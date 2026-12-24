@@ -2,9 +2,9 @@
 // Serveren avgjør alt. Hva de andre har i glasset er hemmelig til smakingen: TV-en får bare farger og mengder.
 import { VARER, VARE, MAKS, medAlkohol } from './varer.js';
 import { OPPSKRIFTER, OPPSKRIFT, BESTILLES, midt } from './oppskrifter.js';
-import { smakspoeng, bestillingspoeng, drypp, lag, likhet } from './smak.js';
+import { smakspoeng, bestillingspoeng, drypp, lag, likhet, passer } from './smak.js';
 
-export const TID = { bestill: 3500, miks: [32000, 34000], tips: [11000, 20000], server: 1300, mellom: 2500, hale: 700 };
+export const TID = { bestill: 3500, miks: [32000, 34000], tips: [11000, 20000], venner: 12000, server: 1300, mellom: 2500, hale: 700 };
 const PRIS = [500, 700], BONUS = 200, TYV = 200; // det meste man kan få i hver omgang, kveldens beste drink, og det meste en tyv kan få av ett drypp
 export const verdi = (r, smak) => PRIS[r] * (Math.max(0, smak) / 100) ** 1.6; // de beste drinkene er verdt mye mer enn de middels gode
 const MOTIV = ['Motiv: ren misunnelse', 'Motiv: ville se Nissen grine', 'Motiv: syntes det gikk for bra', 'Motiv: «det var et uhell»', 'Motiv: lang barndom med tran', 'Motiv: det klødde i fingrene', 'Motiv: juleknask til alle, ikke til deg', 'Motiv: trodde det var pynt', 'Motiv: har ventet på dette i hele år', 'Motiv: ingen, bare rampestreker'];
@@ -33,6 +33,8 @@ function hylleFri(k) { // egen oppfinnelse: minst to klassikere uten alkohol og 
   for (const x of k.stokk(RARE).slice(0, 3)) ut.add(x);
   return k.stokk([...ut]);
 }
+// To ting på hylla som er bestevenner: hjelpen Nissen hvisker i den andre omgangen. Helst noe uten alkohol
+function venner(k, hylle) { const l = []; for (const a of hylle) for (const b of hylle) if (a < b && !medAlkohol(a) && !medAlkohol(b)) l.push([passer(a, b) + k.rnd() * .12, a, b]); l.sort((x, y) => y[0] - x[0]); return l[0] ? l[0].slice(1) : []; }
 export const mulige = (hylle) => OPPSKRIFTER.filter((r) => r.del.every(([id]) => id.split('|').some((x) => hylle.includes(x))));
 export { hylleFri, hylleTil };
 
@@ -47,6 +49,8 @@ const valgene = (b, frø = 0) => ({ is: b.is, miks: b.mk, mx: b.mx, glass: b.gl,
 const antall = (b) => b.a.reduce((s, x) => s + x[1], 0);
 const faseTil = (L, t, f, ms) => { L.f = f; L.t0 = Math.round(t); L.til = Math.round(t + ms); };
 
+const innhold = (a) => { const t = {}; for (const [id, n] of a) t[id] = (t[id] || 0) + n; return Object.entries(t).sort((x, y) => y[1] - x[1]).map(([id]) => VARE[id].navn.toLowerCase()); };
+const tipsNaa = (L, t) => (L.r ? (t - L.t0 >= TID.venner ? L.venner : []) : L.tips.filter((_, i) => t - L.t0 >= TID.tips[i]));
 // Dømmer alle glassene i omgangen, trekker for drypp og setter dem i rekkefølge
 function smakAlle(k, L) {
   const navn = new Set(), D = [];
@@ -57,7 +61,7 @@ function smakAlle(k, L) {
     for (const [av, [, hva]] of inn) { const x = drypp(b.a, hva), f = naa; naa = Math.max(1, Math.min(100, naa + x.n)); if (rent - naa > 40) naa = rent - 40; sab.push([av, hva]); if (x.n > 0) { ord = x.grunn; continue; } const tap = Math.min(TYV, Math.round(verdi(L.r, f) - verdi(L.r, naa))); if (tap > 0) L.tyv[av] = (L.tyv[av] || 0) + tap; reak = { tran: 'aesj', salt: 'sur', chili: 'sterk' }[hva]; }
     L.p[L.r][p] = naa; const mot = sab.length ? MOTIV[k.tilfeldig(MOTIV.length)] : '';
     const rein = lag(b.a, valgene(b)), bob = b.a.some(([id], i) => VARE[id].smak.boble > .3 && !(b.mk === 1 && i < b.mx)) ? 1 : 0;
-    D.push({ p, navn: d.navn, poeng: naa, grunn: ord, lag: rein, glass: b.gl, pynt: b.py, is: b.is, boble: bob, varm: b.a.some(([id]) => VARE[id].varm) && !b.is ? 1 : 0, sabotasje: sab, mot, tapt: Math.max(0, rent - naa), reaksjon: naa >= 84 ? 'himmelsk' : reak, kjent: d.kjent ? 1 : 0, _: k.rnd() });
+    D.push({ p, navn: d.navn, poeng: naa, grunn: ord, lag: rein, glass: b.gl, pynt: b.py, is: b.is, boble: bob, varm: b.a.some(([id]) => VARE[id].varm) && !b.is ? 1 : 0, sabotasje: sab, mot, inn: innhold(b.a), tapt: Math.max(0, rent - naa), reaksjon: naa >= 84 ? 'himmelsk' : reak, kjent: d.kjent ? 1 : 0, _: k.rnd() });
   }
   D.sort((a, b) => a.poeng - b.poeng || a._ - b._).forEach((d) => { delete d._; });
   return D;
@@ -69,7 +73,7 @@ export default {
   fasitTid: 11, spenn: 0, antall: 1, minSpillere: 1, hz: 10, mobilHver: 2,
   start(k) {
     const r = velgBestilling(k), n = r.del.length, tips = k.stokk(r.del.map(([id]) => id.split('|')[0])).slice(0, n > 3 ? 2 : 1);
-    const L = { r: 0, f: 'bestill', t0: 0, til: TID.bestill, best: r.id, tips, hylle: [hylleTil(k, r), hylleFri(k)], best_: { navn: r.navn, setning: `Én ${midt(r)}, takk!`, ord: r.ord, antall: ANTALL[n] || `${n} ting`, alk: r.alk ? 1 : 0 }, b: {}, gift: {}, tyv: {}, p: [{}, {}], topp: [], D: [], i: 0 };
+    const fri = hylleFri(k), L = { r: 0, f: 'bestill', t0: 0, til: TID.bestill, best: r.id, tips, hylle: [hylleTil(k, r), fri], venner: venner(k, fri), best_: { navn: r.navn, setning: `Én ${midt(r)}, takk!`, ord: r.ord, antall: ANTALL[n] || `${n} ting`, alk: r.alk ? 1 : 0 }, b: {}, gift: {}, tyv: {}, p: [{}, {}], topp: [], D: [], i: 0 };
     for (const p of k.pids) L.b[p] = nyttGlass(0); return L;
   },
   apent: (L) => ({ hylle: L.hylle[L.r], bestilling: L.r ? null : L.best_, r: L.r }),
@@ -94,7 +98,7 @@ export default {
     if (t < L.til) return false;
     if (L.f === 'bestill') return faseTil(L, L.til, 'miks', TID.miks[L.r]), false;
     if (L.f === 'miks') {
-      L.D = smakAlle(k, L); L.len = lengder(L.D.length); L.i = 0; L.i0 = L.til; L.dom = 0; for (const d of L.D) L.topp.push({ p: d.p, poeng: d.poeng, r: L.r, navn: d.navn, lag: d.lag, glass: d.glass, pynt: d.pynt, is: d.is, boble: d.boble, varm: d.varm });
+      L.D = smakAlle(k, L); L.len = lengder(L.D.length); L.i = 0; L.i0 = L.til; L.dom = 0; for (const d of L.D) L.topp.push({ p: d.p, poeng: d.poeng, r: L.r, navn: d.navn, lag: d.lag, glass: d.glass, pynt: d.pynt, is: d.is, boble: d.boble, varm: d.varm, inn: d.inn });
       if (L.D.length) { k.hendelse({ t: 'smak', p: L.D[0].p }); return faseTil(L, L.til, 'smak', L.len.reduce((a, b) => a + b, 0)), false; }
       L.f = 'smak'; // ingen har helt noe i glasset: rett videre
     }
@@ -105,26 +109,26 @@ export default {
   },
   tv(k, L, t) {
     const m = { f: L.f === 'slutt' ? 'smak' : L.f, r: L.r, ig: Math.max(0, Math.round(L.til - t)) }, med = k.pids.filter((p) => L.b[p]);
-    if (L.f === 'miks') { m.g = {}; m.gl = {}; m.kl = []; m.is = []; m.py = {}; for (const p of med) { const b = L.b[p]; m.g[p] = lag(b.a, valgene(b)); m.gl[p] = b.gl; if (b.kl) m.kl.push(p); if (b.is) m.is.push(p); if (b.py >= 0) m.py[p] = b.py; } if (!L.r) m.tips = L.tips.filter((_, i) => t - L.t0 >= TID.tips[i]).map((id) => VARE[id].navn); }
+    if (L.f === 'miks') { m.g = {}; m.gl = {}; m.kl = []; m.is = []; m.py = {}; for (const p of med) { const b = L.b[p]; m.g[p] = lag(b.a, valgene(b)); m.gl[p] = b.gl; if (b.kl) m.kl.push(p); if (b.is) m.is.push(p); if (b.py >= 0) m.py[p] = b.py; } m.tips = tipsNaa(L, t).map((id) => VARE[id].navn); }
     if (L.f === 'smak' || L.f === 'slutt') { const d = L.D[L.i]; m.i = L.i; m.n = L.D.length; m.u = Math.max(0, Math.round(t - L.i0)); m.D = L.len[L.i] || 1; if (d) m.d = d; m.far = Object.fromEntries(L.D.slice(0, L.i).map((x) => [x.p, x.poeng])); }
     return m;
   },
   mobil(k, L, pid, t) {
     const b = L.b[pid] || nyttGlass(L.r), m = { f: L.f === 'slutt' ? 'smak' : L.f, r: L.r, ig: Math.max(0, Math.round(L.til - t)) };
     if (L.f === 'bestill' || L.f === 'miks') Object.assign(m, { a: b.a, is: b.is, mk: b.mk, mx: b.mx, gl: b.gl, py: b.py, kl: b.kl, nr: b.nr });
-    if (L.f === 'miks' && !L.r) m.tips = L.tips.filter((_, i) => t - L.t0 >= TID.tips[i]);
+    if (L.f === 'miks') m.tips = tipsNaa(L, t);
     if (L.gift[pid]) m.gift = L.gift[pid].slice(0, 2);
     if (L.f === 'smak' || L.f === 'slutt') { const i = L.D.findIndex((d) => d.p === pid), vist = i >= 0 && (i < L.i || (i === L.i && t - L.i0 >= L.len[i] * .5)); m.i = L.i; m.n = L.D.length; m.min = i; if (L.D[L.i]) m.p = L.D[L.i].p; if (vist) { const d = L.D[i]; m.d = { navn: d.navn, poeng: d.poeng, grunn: d.grunn, sab: d.sabotasje, tapt: d.tapt }; } }
     return m;
   },
   fasit(k, L) {
     const gi = {}, rekke = [], her = new Set(k.pids); let topp = null;
-    if (!L.ferdig && ['miks'].includes(L.f) && k.pids.some((p) => L.b[p]?.a.length)) { L.D = smakAlle(k, L); for (const d of L.D) L.topp.push({ p: d.p, poeng: d.poeng, r: L.r, navn: d.navn, lag: d.lag, glass: d.glass, pynt: d.pynt, is: d.is, boble: d.boble, varm: d.varm }); } // fristen gikk ut midt i miksingen
+    if (!L.ferdig && ['miks'].includes(L.f) && k.pids.some((p) => L.b[p]?.a.length)) { L.D = smakAlle(k, L); for (const d of L.D) L.topp.push({ p: d.p, poeng: d.poeng, r: L.r, navn: d.navn, lag: d.lag, glass: d.glass, pynt: d.pynt, is: d.is, boble: d.boble, varm: d.varm, inn: d.inn }); } // fristen gikk ut midt i miksingen
     const sum = (p) => [0, 1].map((r) => { const x = L.p[r][p]; return x === undefined ? 0 : Math.max(40, Math.round(verdi(r, x) / 10) * 10); });
     for (const x of L.topp) if (her.has(x.p) && (!topp || x.poeng > topp.poeng || (x.poeng === topp.poeng && (x.r > topp.r || (x.r === topp.r && k.spiller(x.p).poeng < k.spiller(topp.p).poeng))))) topp = x;
     for (const p of k.pids) { const [a, b] = sum(p), s = a + b + (L.tyv[p] ? Math.round(L.tyv[p] / 10) * 10 : 0) + (topp?.p === p ? BONUS : 0); gi[p] = Math.min(1500, s); rekke.push([p, a, b, gi[p]]); }
     rekke.sort((x, y) => y[3] - x[3]); const r = OPPSKRIFT[L.best];
-    return { gi, rekke, tyv: Object.fromEntries(Object.entries(L.tyv).filter(([p, n]) => her.has(p) && n > 0).map(([p, n]) => [p, Math.round(n / 10) * 10])), best: topp && { p: topp.p, navn: topp.navn, lag: topp.lag, glass: topp.glass, pynt: topp.pynt, is: topp.is, boble: topp.boble, varm: topp.varm, poeng: topp.poeng }, oppskrift: { navn: r.navn, linjer: r.linjer, metode: r.metode } };
+    return { gi, rekke, tyv: Object.fromEntries(Object.entries(L.tyv).filter(([p, n]) => her.has(p) && n > 0).map(([p, n]) => [p, Math.round(n / 10) * 10])), best: topp && { p: topp.p, navn: topp.navn, lag: topp.lag, glass: topp.glass, pynt: topp.pynt, is: topp.is, boble: topp.boble, varm: topp.varm, poeng: topp.poeng, inn: topp.inn }, oppskrift: { navn: r.navn, linjer: r.linjer, metode: r.metode } };
   },
 };
 export { likhet };

@@ -61,6 +61,42 @@ Opptakene er fra BigSoundBank, tatt opp av Joseph SARDIN der ikke noe annet stå
 | skrot-krasj | Explosion #2 · Broken Plate #1 | https://bigsoundbank.com/broken-plate-1-s1643.html |
 | skrot-boing | Large spring | https://bigsoundbank.com/large-spring-s0206.html |
 | skrot-plask | Splash, Big #1 · Splash, Big #3 | https://bigsoundbank.com/splash-big-1-s1519.html · https://bigsoundbank.com/splash-big-3-s1521.html |
+| dyr-hund | Barking of a Spitz | https://bigsoundbank.com/barking-of-a-spitz-s0682.html |
+| dyr-katt | Meow Cat #13 · Cat roar #1 · Two Cats Fighting | https://bigsoundbank.com/meow-cat-13-s1901.html · https://bigsoundbank.com/cat-roar-1-s1881.html · https://bigsoundbank.com/two-cats-fighting-s0817.html |
+| dyr-rev | Barking of a Spitz · Red Fox (offentlig eie, se under) | https://bigsoundbank.com/barking-of-a-spitz-s0682.html |
+| dyr-pinnsvin | Man sniffing · Sniff · Grumpy pig, with the mouth #1 · Hedgehog cry | https://bigsoundbank.com/man-sniffing-s1095.html · https://bigsoundbank.com/sniff-s0784.html · https://bigsoundbank.com/grumpy-pig-1-s1658.html · https://bigsoundbank.com/cry-of-a-young-hedgehog-s0941.html |
+| dyr-skunk | Long spray | https://bigsoundbank.com/long-spray-s0043.html |
+| dyr-elg | Cow moos #2 (en ku, spilt av saktere) | https://bigsoundbank.com/cow-moos-2-s2382.html |
+| dyr-gris | Grumpy pig, with the mouth #1 (en mann som lager griselyd) | https://bigsoundbank.com/grumpy-pig-1-s1658.html |
+| dyr-kanin | Wine Stopper #3 · Large spring | https://bigsoundbank.com/wine-stopper-3-s1719.html · https://bigsoundbank.com/large-spring-s0206.html |
+| dyr-bitt | Apple crunched #2 · se også «metall og tre» over | https://bigsoundbank.com/apple-crunched-2-s1114.html |
+| dyr-tiss | Man urinating #2 | https://bigsoundbank.com/man-urinating-2-s1717.html |
+| dyr-rist | Coins #2 | https://bigsoundbank.com/coins-2-s0194.html |
+| dyr-slaas | Punch #3 · Punch #5 · Slaps · Meow cat #7 · Barking of a Spitz · Grumpy pig, with the mouth #1 · se også «metall og tre» over | https://bigsoundbank.com/punches-3-s0806.html · https://bigsoundbank.com/punch-5-s2460.html · https://bigsoundbank.com/slaps-s0597.html · https://bigsoundbank.com/meow-cat-7-s1895.html · https://bigsoundbank.com/barking-of-a-spitz-s0682.html · https://bigsoundbank.com/grumpy-pig-1-s1658.html |
+| dyr-snork | Man Snoring | https://bigsoundbank.com/man-snoring-s0170.html |
+| tog-floyte | Train whistle, foley #1 | https://bigsoundbank.com/train-whistle-foley-1-s3315.html |
+| tog-tuff | Steam Locomotive, Passage · Hiss of steam train #1 (GlaneurDeSons) | https://bigsoundbank.com/steam-locomotive-passage-s3009.html · https://bigsoundbank.com/hiss-of-steam-train-1-s0227.html |
+| tog-knirk | Creaking Door #8 · Creaking Door #4 · Long creaking door (Denis Chardonnet) · Broken twigs #1 | https://bigsoundbank.com/creaking-door-8-s3211.html · https://bigsoundbank.com/creaking-door-4-s3207.html · https://bigsoundbank.com/long-creaking-door-s0306.html · https://bigsoundbank.com/broken-twigs-1-s1299.html |
+| tog-brak | Chainsaw and falling tree · Broken twigs #1 · Broken twigs #2 · Creaking Door #8 | https://bigsoundbank.com/chainsaw-and-falling-tree-s2750.html · https://bigsoundbank.com/broken-twigs-1-s1299.html · https://bigsoundbank.com/broken-twigs-2-s1300.html · https://bigsoundbank.com/creaking-door-8-s3211.html |
+| tog-plask | Splash, big #2 · Splash, Big #3 · Hiss of steam train #1 (GlaneurDeSons) | https://bigsoundbank.com/splash-big-2-s1520.html · https://bigsoundbank.com/splash-big-3-s1521.html · https://bigsoundbank.com/hiss-of-steam-train-1-s0227.html |
+| baesj-press | Wine Stopper #3 · Flatulence #4 | https://bigsoundbank.com/wine-stopper-3-s1719.html · https://bigsoundbank.com/flatulence-4-s1031.html |
+| baesj-promp-1, -2, -3, -4 | Flatulence #4 · Flatulence #3 (Denis Chardonnet) | https://bigsoundbank.com/flatulence-4-s1031.html · https://bigsoundbank.com/flatulence-3-s0241.html |
+| baesj-plopp | Bubbles Burst · Splash, Small #1 | https://bigsoundbank.com/bubbles-burst-s1074.html · https://bigsoundbank.com/splash-small-1-s1529.html |
+| baesj-klask, utst-tomat | Slaps · Steps in the Mud · Straw, end of glass | https://bigsoundbank.com/slaps-s0597.html · https://bigsoundbank.com/steps-in-the-mud-s0495.html · https://bigsoundbank.com/straw-end-of-glass-s0508.html |
+| baesj-dor | Creaking door #3 · Barn lock, unlocking | https://bigsoundbank.com/creaking-door-3-s3206.html · https://bigsoundbank.com/barn-lock-unlocking-s1539.html |
+| baesj-bom | Broken twigs #1 · Broken twigs #2 · Gavel, 1 blow · se også eksplosjon, baesj-klask og baesj-plopp | https://bigsoundbank.com/broken-twigs-1-s1299.html · https://bigsoundbank.com/broken-twigs-2-s1300.html · https://bigsoundbank.com/gavel-1-blow-s1588.html |
+| utst-skrubb | Horsehair brush · Sponge and foam · Bubbles Burst | https://bigsoundbank.com/horsehair-brush-s1856.html · https://bigsoundbank.com/sponge-and-foam-s0778.html · https://bigsoundbank.com/bubbles-burst-s1074.html |
+| utst-borst | Brushing a horse #1 · Brushing a horse #2 | https://bigsoundbank.com/brushing-a-horse-1-s1857.html · https://bigsoundbank.com/brushing-a-horse-2-s1858.html |
+| utst-fon | Vacuum - on and off · Hair-dryer (Pierre Sibanarco) | https://bigsoundbank.com/vacuum-on-and-off-s0721.html · https://bigsoundbank.com/hair-dryer-s2680.html |
+| utst-wow | Shouts and Applauses of Teens #1 (Denis Chardonnet) | https://bigsoundbank.com/shouts-and-applauses-of-teens-1-s0236.html |
+| utst-blits | Paparazzi #2 · Instamatic, Triggering #1 | https://bigsoundbank.com/paparazzi-2-s2390.html · https://bigsoundbank.com/instamatic-triggering-1-s2821.html |
+| drink-hell | Serving Wine #1 · Glass of water, filling #1 | https://bigsoundbank.com/serving-wine-1-s1721.html · https://bigsoundbank.com/glass-of-water-filling-1-s1242.html |
+| drink-is, drink-rist | Ice cubes in a glass #1 · Ice cubes in a glass #2 · Ice cubes in a glass #3 · Ice cubes in a glass #4 · Ice cubes in a glass #5 · Ice cubes in a glass #6 · Small maraca (musical instrument) | https://bigsoundbank.com/ice-cubes-in-a-glass-1-s2123.html · https://bigsoundbank.com/ice-cubes-in-a-glass-2-s2124.html · https://bigsoundbank.com/ice-cubes-in-a-glass-3-s2125.html · https://bigsoundbank.com/ice-cubes-in-a-glass-4-s2126.html · https://bigsoundbank.com/ice-cubes-in-a-glass-5-s2127.html · https://bigsoundbank.com/ice-cubes-in-a-glass-6-s2128.html · https://bigsoundbank.com/small-maraca-musical-instrument-s0197.html |
+| drink-slurk | Straw, end of glass · Bubbles Burst · Drink from the gourd #1 | https://bigsoundbank.com/straw-end-of-glass-s0508.html · https://bigsoundbank.com/bubbles-burst-s1074.html · https://bigsoundbank.com/drink-from-the-gourd-1-s3247.html |
+| drink-rap | Eructation · Burp #3 | https://bigsoundbank.com/eructation-s1338.html · https://bigsoundbank.com/burp-3-s1709.html |
+
+Den hesteste delen av revehylet i `dyr-rev` er fra National Park Service, Yellowstone: «Red Fox», tatt opp av NPS / Shan Burson i 2008. Offentlig eie: «The files available here were recorded in the park and are in the public domain. They may be downloaded and used without limitation; however, please credit the 'National Park Service' where appropriate.» (https://www.nps.gov/yell/learn/photosmultimedia/soundlibrary.htm). Selve lyden: https://www.nps.gov/yell/learn/photosmultimedia/sounds-redfox.htm
+Prompene er satt sammen av enkeltslag fra ekte opptak, så lengden og melodien er vår. Boingen i `dyr-kanin`, plystringen i `dyr-snork` og `utst-wow`, stemmene som presser i `baesj-press` og sukker i `drink-slurk`, blafringen i `dyr-rist` og alle drypp er regnet ut.
 
 `skrot-hvin` er bare regnet ut. Latteren til Kullnissen, «oi» og buingen er regnet ut (stemmebånd og munnhule som formler), ikke tatt opp.
 

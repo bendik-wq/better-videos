@@ -59,7 +59,7 @@ def syng_ut(m, bolk, fro):
     w, _ = m.s3gen.inference(speech_tokens=torch.cat(alt), ref_dict=m.conds.gen, n_cfm_timesteps=STEG); w = w.squeeze(0).numpy()
     return [m.watermarker.apply_watermark(w[a * 960:(a + len(b) + PAUSE - 2) * 960], sample_rate=m.sr) for a, b in zip(start, bolk)]
 
-def uttale(s): return re.sub(r'\bSkrot(?=[a-zæøå])', 'Skrot-', s)  # modellen leser sammensatte ord bedre med bindestrek
+def uttale(s): return re.sub(r'\b(Skrot|super|[Ss]maks|vakt|dyre|søppel)(?=(?:[a-zæøå]*(?:panelet|krefter|dyr|utstillingen|kasse)\b))|\bSkrot(?=[a-zæøå])', lambda m: m[0] + '-', s).replace('stjele og tisse', 'stjele, og tisse')  # modellen leser sammensatte ord bedre med bindestrek, og en liten pust skiller ord som flyter sammen
 def puss(w, sr):
     """Kutter stillhet i endene, men lar pusten og etterklangen være."""
     e = np.sqrt(np.convolve(w ** 2, np.ones(480) / 480, 'same')); i = np.where(e > max(.004, e.max() * .02))[0]
@@ -98,7 +98,8 @@ if __name__ == '__main__':
     def sjekk():
         with laas: d = bolk[:]; bolk.clear()
         if not d: return
-        with tunge: t = time.time(); svar = hor(oere, [w for _, w in d], m.sr); t = time.time() - t
+        with tunge:
+            t = time.time(); svar = hor(oere, [w for _, w in d], m.sr); svar = [s if s[0] else hor(oere, [np.concatenate([np.zeros(m.sr // 2, 'float32'), w])], m.sr)[0] for s, (_, w) in zip(svar, d)]; t = time.time() - t  # det hender at en hel slenge ikke blir hørt. Da høres de én og én
         for (g, w), (hort, p) in zip(d, svar):
             g.update(hort=hort, feil=avstand(ren(g['mal']), ren(hort)), logp=p)
             with laas: gjort.append(g); paa_vei.remove(g)

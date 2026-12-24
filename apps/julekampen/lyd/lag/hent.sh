@@ -10,9 +10,12 @@ if [ ! -f sf2/usr/share/sounds/sf2/MuseScore_General_Full.sf2 ]; then
   curl -sSf -o ned/sf.deb "$P/$N"; (cd ned && ar x sf.deb && tar -C ../sf2 -xf data.tar.*)
 fi
 # 2. Lydeffektene fra BigSoundBank (CC0), én om gangen
-for i in 0019 0021 0155 0194 0203 0206 0237 0246 0247 0248 0249 0359 0378 0581 0775 0792 0796 1023 1137 1266 1299 1306 1483 1500 1519 1521 1539 1588 1643 1771 1776 1797 1799 1807 1808 2213 2531 2844 2890 2955; do
+for i in 0019 0021 0043 0155 0170 0194 0197 0203 0206 0227 0236 0237 0241 0246 0247 0248 0249 0306 0359 0378 0495 0508 0581 0597 0682 0721 0775 0778 0784 0792 0796 0806 0817 0941 1023 1031 1074 1095 1114 1137 1242 1266 1299 1300 1306 1338 1483 1500 1519 1520 1521 1529 1539 1588 1643 1658 1709 1717 1719 1721 1771 1776 1797 1799 1807 1808 1856 1857 1858 1881 1895 1901 2123 2124 2125 2126 2127 2128 2213 2382 2390 2460 2531 2680 2750 2821 2844 2890 2955 3009 3206 3207 3211 3247 3315; do
   [ -s ned/bsb/$i.ogg ] || { curl -sSf -A lyd-kilder/1.0 -o ned/bsb/$i.ogg "https://bigsoundbank.com/UPLOAD/ogg/$i.ogg"; sleep 1; }
 done
+# Reven: National Park Service, Yellowstone (offentlig eie)
+mkdir -p ned/nps; N=https://www.nps.gov/nps-audiovideo/legacy/mp3/imr/avElement/yell-YELLMJ23200837redfox.mp3
+[ -s ned/bsb/rev-nps.ogg ] || { curl -sSf -A lyd-kilder/1.0 -o ned/nps/redfox.mp3 "$N"; ffmpeg -v error -y -i ned/nps/redfox.mp3 -ar 48000 -c:a libvorbis -q:a 7 ned/bsb/rev-nps.ogg; }
 # 3. Python for musikk og effekter
 [ -d venv ] || { uv venv venv; uv pip install --python venv/bin/python numpy scipy soundfile pyloudnorm pedalboard mido librosa; }
 # 4. Stemmen: Chatterbox Multilingual v3 (MIT) og norsk talegjenkjenning til kontroll (nb-whisper-medium, Apache 2.0)

@@ -11,7 +11,14 @@ RASK = os.environ.get('RASK')  # RASK=1: uten skygger, bare for å se formene
 def bygg(L):
     b = L.b; rnd = random.Random(7); ut = []; SNO = L.SNO
     def boks(w, h, d, f, p, vri=0, glod=1, fas=.03, akse='z'):  # vri om z er i brua sitt plan, om y er sett ovenfra
-        return L.kasse(b(p), (w, d, h), f, -vri if akse == 'z' else vri, glod, fas, 'Y' if akse == 'z' else 'Z')
+        o = L.kasse(b(p), (w, d, h), f, -vri if akse == 'z' else vri, glod, fas, 'Y' if akse == 'z' else 'Z')
+        if fas:  # normalene følger de store flatene, så kanten ser rund ut og kassa trenger bare 24 hjørner
+            m = o.data; N = [None] * len(m.vertices); A = [0] * len(N); m.polygons.foreach_set('use_smooth', [True] * len(m.polygons))
+            for q in m.polygons:
+                for i in q.vertices:
+                    if q.area > A[i]: A[i] = q.area; N[i] = q.normal.copy()
+            m.normals_split_custom_set_from_vertices(N)
+        return o
     def stang(p0, p1, r0, f, n=8, r1=None, glod=1, ringer=1): return L.ror(b(p0), b(p1), r0, r0 if r1 is None else r1, f, n, glod, ringer)
     def kule(p, r, f, s=(1, 1, 1), glod=1, seg=12): return L.kule(b(p), r, f, glod, seg, (s[0], s[2], s[1]))
     def dreid(P, f, p, n=16, glod=1): return L.dreid(P, f, n, b(p), glod)
@@ -19,13 +26,13 @@ def bygg(L):
         o = L.ring((0, 0, 0), R, r, f, 'Z', n, k, glod); o.data.transform(Matrix.Translation(b(p)) @ Matrix.Rotation(PI / 2, 4, 'Y')); return o
     def runding(o, w=.04, seg=2): L.endre(o, ('BEVEL', dict(width=w, segments=seg, limit_method='ANGLE', angle_limit=.6))); o.data.polygons.foreach_set('use_smooth', [True] * len(o.data.polygons)); return o
     def glatt(o): o.data.polygons.foreach_set('use_smooth', [True] * len(o.data.polygons)); return o
-    def ferdig(obs, navn, skygge=.5, styrke=.85, samples=24, sky=(.30, .20, .42)):
+    def ferdig(obs, navn, skygge=.5, styrke=.85, samples=14, sky=(.30, .20, .42)):
         o = L.slaa(obs, 'tog_' + navn)
         if not RASK: L.ao([o], skygge, styrke, sky, samples)
         ut.append(o); return o
     def par(A, B, navnA, navnB, skygge=.5, styrke=.85, sky=(.30, .20, .42)):  # to deler som står inntil hverandre og skygger for hverandre
         a = L.slaa(A, 'tog_' + navnA); c = L.slaa(B, 'tog_' + navnB)
-        if not RASK: L.ao([a, c], skygge, styrke, sky, 24)
+        if not RASK: L.ao([a, c], skygge, styrke, sky, 18)
         ut.extend([a, c])
     PLOMME, GULL, ROD, KREM = '#4a3b78', '#ffc93c', '#e3203a', '#fff3dc'
 
@@ -41,19 +48,19 @@ def bygg(L):
     fast, farge = [], []
     fast += [boks(2.06, .13, .74, PLOMME, (.02, .40, 0), fas=.03), boks(2.16, .05, .90, GULL, (.02, .485, 0), fas=.015)]
     kjele = dreid([(.0, 0), (.36, 0), (.405, .05), (.405, 1.0), (.36, 1.06), (0, 1.06)], '#ffffff', (0, 0, 0), 24); L.endre(kjele, ('EDGE_SPLIT', dict(split_angle=.7))); glatt(kjele); kjele.data.transform(Matrix.Translation(b((.02, .90, 0))) @ Matrix.Rotation(PI / 2, 4, 'Y')); farge.append(kjele)
-    for x in (.18, .56, .94): fast.append(ringx((x, .90, 0), .41, .034, GULL))
+    for x in (.18, .56, .94): fast.append(ringx((x, .90, 0), .41, .034, GULL, 20, 4))
     front = dreid([(0, 0), (.33, 0), (.33, .05), (.27, .10), (0, .13)], '#6a55a8', (0, 0, 0), 24); L.endre(front, ('EDGE_SPLIT', dict(split_angle=.8))); glatt(front); front.data.transform(Matrix.Translation(b((1.07, .90, 0))) @ Matrix.Rotation(PI / 2, 4, 'Y')); fast.append(front)
-    fast += [ringx((1.09, .90, 0), .33, .045, GULL), kule((1.22, .90, 0), .075, GULL, (.7, 1, 1)), stang((1.0, 1.26, 0), (1.12, 1.26, 0), .17, GULL, 16), kule((1.13, 1.26, 0), .135, '#fff3c0', (.55, 1, 1), 1.75, 14)]
-    fast.append(glatt(dreid([(.135, 0), (.115, .10), (.115, .34), (.21, .46), (.235, .50), (.235, .57), (.17, .57), (.15, .50)], GULL, (.70, 1.24, 0), 20)))
+    fast += [ringx((1.09, .90, 0), .33, .045, GULL, 20, 5), kule((1.22, .90, 0), .075, GULL, (.7, 1, 1)), stang((1.0, 1.26, 0), (1.12, 1.26, 0), .17, GULL, 16), kule((1.13, 1.26, 0), .135, '#fff3c0', (.55, 1, 1), 1.75, 14)]
+    fast.append(glatt(dreid([(.135, 0), (.115, .10), (.115, .34), (.21, .46), (.235, .50), (.235, .57), (.17, .57), (.15, .50)], GULL, (.70, 1.24, 0), 14)))
     fast.append(ringx((.70, 1.30, 0), .001, .001, GULL, 4, 3)); fast.pop()
-    fast += [glatt(dreid([(.17, 0), (.17, .10), (.14, .18), (.07, .235), (0, .25)], GULL, (.34, 1.27, 0), 18)), stang((.34, 1.50, 0), (.34, 1.58, 0), .03, ROD, 8), kule((.34, 1.60, 0), .055, ROD)]
+    fast += [glatt(dreid([(.17, 0), (.17, .10), (.14, .18), (.07, .235), (0, .25)], GULL, (.34, 1.27, 0), 14)), stang((.34, 1.50, 0), (.34, 1.58, 0), .03, ROD, 8), kule((.34, 1.60, 0), .055, ROD)]
     farge.append(rundkasse(1.10, .70, 1.02, .22, (-.52, .50, 0), '#ffffff', .085)); fast.append(rundkasse(.95, .03, .87, .17, (-.52, .60, 0), '#7a1830'))
-    P = [b((-.52 + sx * (.55 - .22) + math.cos(a) * .185, 1.205, sz * (.51 - .22) + math.sin(a) * .185)) for sx, sz, a0 in ((1, 1, 0), (-1, 1, PI / 2), (-1, -1, PI), (1, -1, 3 * PI / 2)) for a in [a0 + i / 6 * PI / 2 for i in range(7)]]; fast.append(L.snor(P, .055, GULL, 8, 1, True))
+    P = [b((-.52 + sx * (.55 - .22) + math.cos(a) * .185, 1.205, sz * (.51 - .22) + math.sin(a) * .185)) for sx, sz, a0 in ((1, 1, 0), (-1, 1, PI / 2), (-1, -1, PI), (1, -1, 3 * PI / 2)) for a in [a0 + i / 6 * PI / 2 for i in range(7)]]; fast.append(L.snor(P, .055, GULL, 6, 1, True))
     for z in (-.515, .515):  # stjerne på siden av karet
         V = [b((-.52 + math.cos(PI / 2 + i * PI / 5) * (.19 if i % 2 == 0 else .085), .85 + math.sin(PI / 2 + i * PI / 5) * (.19 if i % 2 == 0 else .085), z)) for i in range(10)] + [b((-.52, .85, z + math.copysign(.05, z)))]; Fa = [((i, (i + 1) % 10, 10) if z > 0 else ((i + 1) % 10, i, 10)) for i in range(10)]; fast.append(L.objekt('st', V, Fa, GULL, 1.05, False))
         fast += [boks(.36, .17, .15, ROD, (.74, .60, z * .92), fas=.05), stang((.92, .60, z * .92), (1.0, .60, z * .92), .055, GULL, 10)]
     for i in range(5):  # snøplogen foran
-        z = (i - 2) * .19; fast.append(L.objekt('p', [b(q) for q in ((1.04, .50, z - .085), (1.04, .50, z + .085), (1.04, .12, z - .085), (1.04, .12, z + .085), (1.40 - abs(z) * .5, .12, z - .085), (1.40 - abs(z) * .5, .12, z + .085))], [(0, 1, 5, 4), (0, 4, 2), (1, 3, 5), (2, 4, 5, 3), (0, 2, 3, 1)], ROD if i % 2 == 0 else KREM, 1, False)); runding(fast[-1], .02, 1)
+        z = (i - 2) * .19; fast.append(L.objekt('p', [b(q) for q in ((1.04, .50, z - .085), (1.04, .50, z + .085), (1.04, .12, z - .085), (1.04, .12, z + .085), (1.40 - abs(z) * .5, .12, z - .085), (1.40 - abs(z) * .5, .12, z + .085))], [(0, 1, 5, 4), (0, 4, 2), (1, 3, 5), (2, 4, 5, 3), (0, 2, 3, 1)], ROD if i % 2 == 0 else KREM, 1, False)); None
     fast += [boks(.10, .15, .98, ROD, (1.05, .50, 0), fas=.04), kule((-1.12, .42, 0), .07, GULL), stang((-1.05, .42, 0), (-1.22, .42, 0), .035, PLOMME)]
     fast.append(L.smelt([kule((-.93, 1.24, .30), .13, SNO, (1.1, .5, 1)), kule((-.98, 1.23, .08), .12, SNO, (.9, .45, 1.3)), kule((-.90, 1.24, -.30), .11, SNO, (1.2, .45, 1))], .035, 3)); L.tynn(fast[-1], 180)
     for o in fast + farge: pass
@@ -62,7 +69,7 @@ def bygg(L):
     # ------------------------------------------------------------ vogna med gaver
     fast, farge = [], []
     fast += [boks(1.46, .13, .74, PLOMME, (0, .40, 0)), boks(1.56, .05, .92, GULL, (0, .485, 0), fas=.015), kule((.80, .42, 0), .06, GULL), kule((-.80, .42, 0), .06, GULL)]
-    farge.append(rundkasse(1.46, .40, .90, .14, (0, .50, 0), '#ffffff', .075)); P = [b((sx * (.73 - .14) + math.cos(a) * .105, .905, sz * (.45 - .14) + math.sin(a) * .105)) for sx, sz, a0 in ((1, 1, 0), (-1, 1, PI / 2), (-1, -1, PI), (1, -1, 3 * PI / 2)) for a in [a0 + i / 5 * PI / 2 for i in range(6)]]; fast.append(L.snor(P, .045, GULL, 7, 1, True))
+    farge.append(rundkasse(1.46, .40, .90, .14, (0, .50, 0), '#ffffff', .075)); P = [b((sx * (.73 - .14) + math.cos(a) * .105, .905, sz * (.45 - .14) + math.sin(a) * .105)) for sx, sz, a0 in ((1, 1, 0), (-1, 1, PI / 2), (-1, -1, PI), (1, -1, 3 * PI / 2)) for a in [a0 + i / 5 * PI / 2 for i in range(6)]]; fast.append(L.snor(P, .045, GULL, 5, 1, True))
     def gave(p, s, f, band, vri):
         w, h, d = s; o = [boks(w, h, d, f, (0, h / 2, 0), fas=.045), boks(w + .02, h + .02, .10, band, (0, h / 2, 0), fas=.01), boks(.10, h + .02, d + .02, band, (0, h / 2, 0), fas=.01)]
         for sg in (-1, 1): o.append(L.snor([b((math.cos(a) * .10 * sg + .10 * sg, h + .06 + math.sin(a) * .075, math.sin(a) * .03)) for a in [i / 8 * 2 * PI for i in range(8)]], .032, band, 6, 1, True))
@@ -74,16 +81,16 @@ def bygg(L):
     # ------------------------------------------------------------ hjulene, ett par på en aksel
     H = [stang((0, 0, -.5), (0, 0, .5), .05, PLOMME, 8)]
     for s in (-1, 1):
-        dekk = L.ring((0, 0, 0), .235, .052, GULL, 'Y', 22, 7); dekk.data.transform(Matrix.Translation((0, -s * .47, 0))); H.append(dekk); skive = L.dreid([(0, -.03), (.20, -.03), (.20, .03), (0, .03)], ROD, 18); skive.data.transform(Matrix.Translation((0, -s * .47, 0)) @ Matrix.Rotation(PI / 2, 4, 'X')); L.endre(skive, ('EDGE_SPLIT', dict(split_angle=.8))); H.append(skive)
-        for i in range(3): a = i / 3 * PI; H.append(boks(.40, .055, .05, KREM, (0, 0, s * .505), a, fas=.015))
-        H.append(kule((0, 0, s * .52), .065, GULL, (1, 1, .7), 1, 10))
+        dekk = L.ring((0, 0, 0), .235, .052, GULL, 'Y', 16, 5); dekk.data.transform(Matrix.Translation((0, -s * .47, 0))); H.append(dekk); skive = L.dreid([(0, -.03), (.20, -.03), (.20, .03), (0, .03)], ROD, 14); skive.data.transform(Matrix.Translation((0, -s * .47, 0)) @ Matrix.Rotation(PI / 2, 4, 'X')); L.endre(skive, ('EDGE_SPLIT', dict(split_angle=.8))); H.append(skive)
+        for i in range(3): a = i / 3 * PI; H.append(boks(.40, .055, .05, KREM, (0, 0, s * .505), a, fas=0))
+        H.append(kule((0, 0, s * .52), .065, GULL, (1, 1, .7), 1, 7))
     ferdig(H, 'hjul', .2, .6)
 
     # ------------------------------------------------------------ trebrua: kjørebanen har toppen på y = 0
     B = 15.2
     def skinner(f, sv=None, n=8):
         o = []
-        for z in (-1.10, -.50, .50, 1.10):
+        for z in (-1.22, -.38, .38, 1.22):
             for i in range(n): o.append(boks(B / n - .025, .10, .085, f, (-B / 2 + B / n * (i + .5), .055, z), fas=0))
         return o
     O = []; brun = ['#c98a4b', '#b87a3e', '#d9a162', '#a96d35']
@@ -101,10 +108,10 @@ def bygg(L):
     ferdig(O + skinner('#99a2c6'), 'tre', .9, .9)
 
     # ------------------------------------------------------------ gullbrua: høy bue bak, lav bue foran, kuler med lys
-    O = []; h = lambda x: 3.05 * (1 - (x / 7.5) ** 2); n = 14
+    O = []; h = lambda x: 2.45 * (1 - (x / 7.5) ** 2); n = 14
     for i in range(12): x = -B / 2 + B / 12 * (i + .5); O += [boks(B / 12 - .03, .24, 3.5, ('#ffc93c', '#ffd96a')[i % 2], (x, -.13, 0), fas=.05), boks(B / 12 - .18, .05, 2.9, '#a8172c', (x, .005, 0), fas=.02), boks(B / 12 - .05, .30, .20, '#ffb81f', (x, -.36, 1.62), fas=.06), boks(B / 12 - .05, .30, .20, '#ffb81f', (x, -.36, -1.62), fas=.06)]
     for z in (-1.72, 1.72):
-        m = .30 if z > 0 else 1
+        m = .34 if z > 0 else 1
         for i in range(n):
             a = -7.5 + 15 / n * i; c = a + 15 / n; O.append(stang((a, h(a) * m + .06, z), (c, h(c) * m + .06, z), .17 if z < 0 else .12, '#ffd24a', 12))
             if i: O.append(stang((a, 0, z), (a, h(a) * m, z), .05, '#ffe9a0', 8))
@@ -155,6 +162,17 @@ def bygg(L):
         m = len(rader[0]); V = [b(q) for r in rader for q in r]; Fa = [(j * m + i, j * m + i + 1, (j + 1) * m + i + 1, (j + 1) * m + i) for j in range(len(Y) - 1) for i in range(m - 1)]
         if s < 0: Fa = [f[::-1] for f in Fa]
         o = L.objekt('side', V, Fa, '#ffffff'); G.append(o)
+    for s in (-1, 1):
+        for i in range(3):
+            z0 = sz(i) - 2.55; X = np.arange(0, 31.1, .62); H_ = [-.25, .12, .55, 1.0, 1.45, 1.9, 2.3, 2.62, 2.86, 2.92, 2.8]; V = []; m = len(X)
+            for j, h in enumerate(H_):
+                for x in X:
+                    n1 = noise.noise(Vector((x * .42 * s, h * .55, 11.3 + i * 3 + s))); n2 = noise.noise(Vector((x * 1.1 * s, h * 1.3, 4.3 + i))); inn = .10 + .42 * n1 + .16 * n2 + .16 * math.sin(h * 3.4 + n1 * 3)
+                    if j >= 9: inn = -(j - 8) * .55
+                    V.append(b((s * (HALV - .05 + x), sy(i) + h + (.10 * n1 if 4 < j < 10 else 0), z0 + inn * min(1, x / .8 + .25) - .12 * h * (j < 9))))
+            Fa = [(j * m + k, j * m + k + 1, (j + 1) * m + k + 1, (j + 1) * m + k) for j in range(len(H_) - 1) for k in range(m - 1)]
+            if s < 0: Fa = [f[::-1] for f in Fa]
+            G.append(L.objekt('trinn', V, Fa, '#ffffff'))
     # Midtpartiet bak fossen, og fjellet over tunnelen
     X = np.arange(-9.0, 9.01, .6); V = []; Hh = np.concatenate([np.arange(-13.6, 8.0, .8), [8.05, 8.35]]); m = len(X)
     for y in Hh:
@@ -166,7 +184,7 @@ def bygg(L):
             nd = noise.noise(Vector((x * .11, u * 2.2, 1.7))); kam = 5.2 + 6.2 * abs(noise.noise(Vector((x * .062 + 3, 0, 2.2)))) * 2 + 3.2 * abs(noise.noise(Vector((x * .17, 0, 8.1)))) * 2 - 2.6 * math.exp(-(x / 9) ** 2); y = 8.3 + kam * min(1, u * 1.25) ** .8; z = -20.4 - 13 * u ** 1.3 + 2.4 * nd * u + (.8 * math.sin(y * 1.6 + nd * 3)) * min(1, u * 4); V.append(b((x, y, z)))
     Fa = [(j * m + i, j * m + i + 1, (j + 1) * m + i + 1, (j + 1) * m + i) for j in range(len(Z) - 1) for i in range(m - 1)]; G.append(L.objekt('fjell', V, Fa, '#ffffff'))
     o = L.slaa(G, 'tog_juv'); L.farg(o, stein)
-    if not RASK: L.ao([o], 3.2, .8, (.16, .20, .52), 20)
+    if not RASK: L.ao([o], 2.6, .85, (.16, .20, .52), 14)
     ut.append(o)
 
     # ------------------------------------------------------------ tunnelen: en vegg av stein med fem buer, og varmt lys innenfor
@@ -182,14 +200,14 @@ def bygg(L):
         T_ += [boks(.30, 1.72, .34, '#9aa5da', (x - 1.46, 9.35, -13.98), fas=.05), boks(.30, 1.72, .34, '#9aa5da', (x + 1.46, 9.35, -13.98), fas=.05), kule((x, 11.35, -16.6), .17, '#ffdf9a', glod=1.9, seg=10), stang((x, 11.45, -16.6), (x, 12.2, -16.6), .025, PLOMME, 5)]
     vegg = L.objekt('vegg', [b(q) for q in ((-9.2, 8.3, -18.8), (9.2, 8.3, -18.8), (9.2, 13.6, -18.8), (-9.2, 13.6, -18.8))], [(0, 1, 2, 3)], '#ff9a3d', 1.12, False); L.endre(vegg, ('SUBSURF', dict(levels=5, render_levels=5, subdivision_type='SIMPLE')))
     L.farg(vegg, lambda p, nn, c: np.array(L.lin('#ffb257')) * (.10 + .95 * max(math.exp(-(((p.x - (-6.7 + i * 3.35)) / 1.0) ** 2 + ((p.z - 10.9) / 1.2) ** 2)) for i in range(5)))); T_.append(vegg)
-    ferdig(T_, 'tunnel', 1.2, .8, 20, (.20, .20, .50))
+    ferdig(T_, 'tunnel', 1.2, .8, 14, (.20, .20, .50))
 
     # ------------------------------------------------------------ den frosne fossen under tunnelen
     F = []
     for i in range(34):
-        u = i / 33; x = -3.1 + 6.2 * u + (rnd.random() - .5) * .3; bunn = VANN - .3 + rnd.random() * (2.5 if abs(u - .5) > .3 else .4); topp = 8.1 - abs(u - .5) * 2.4 - rnd.random() * .5; r = .30 + rnd.random() * .26; zz = -13.6 + .5 * math.cos((u - .5) * PI) + rnd.random() * .3; F.append(L.ror(b((x * 1.18, bunn, zz + .55)), b((x * .86, topp, zz)), r * 1.5, r * .8, '#fff', 7))
+        u = i / 33; x = -3.1 + 6.2 * u + (rnd.random() - .5) * .3; bunn = VANN - .3 + rnd.random() * (2.5 if abs(u - .5) > .3 else .4); topp = 8.1 - abs(u - .5) * 2.4 - rnd.random() * .5; r = .30 + rnd.random() * .26; zz = -14.25 + .5 * math.cos((u - .5) * PI) + rnd.random() * .3; F.append(L.ror(b((x * 1.18, bunn, zz + .55)), b((x * .86, topp, zz)), r * 1.5, r * .8, '#fff', 7))
         if i % 3 == 0: F.append(kule((x, 8.0 - abs(u - .5) * 2, zz - .2), .6, '#fff', (1.2, .7, 1.1), seg=8))
-    for i in range(12): F.append(kule((-4.6 + i * .84, VANN + .1, -12.6 + rnd.random() * .7), .7 + rnd.random() * .5, '#fff', (1.1, .7, 1), seg=8))
+    for i in range(12): F.append(kule((-4.6 + i * .84, VANN + .1, -13.0 + rnd.random() * .7), .7 + rnd.random() * .5, '#fff', (1.1, .7, 1), seg=8))
     f = L.smelt(F, .17, 3, '#9fe4ff', .5, .07, 1.6); I0, I1, I2 = (np.array(L.lin(q)) for q in ('#2f9fe0', '#a8ecff', '#f4fbff'))
     def isf(p, nn, c): u = max(0, min(1, (p.z + 12) / 20)); r = .5 + .5 * noise.noise(Vector((p.x * 2.6, p.y * 2, p.z * .35))); f_ = I0 * (1 - r) + I1 * r; f_ = f_ * (.55 + .55 * u); t = max(0, min(1, (nn.z - .55) / .2)); return f_ * (1 - t) + I2 * t
     L.farg(f, isf); L.tynn(f, 4600); L.mal(f, np.array([[*v.color[:3]] for v in f.data.color_attributes['Col'].data], np.float32), 1.14)
@@ -213,7 +231,7 @@ def bygg(L):
     for s in (-1, 1): O.append(boks(1.35, .14, 1.0, '#51406e', (s * .55, 4.52, .55), -s * .55, fas=.03)); 
     q = L.smelt([kule((-.55, 4.68, .55), .62, SNO, (1.05, .42, .9)), kule((.55, 4.68, .55), .62, SNO, (1.05, .42, .9)), kule((0, 4.95, .55), .5, SNO, (1, .45, 1.1))], .09, 4); L.tynn(q, 420); O.append(q)
     O += [boks(.62, 1.5, .62, '#8d5a4a', (2.2, 4.0, -.7), fas=.05), kule((2.2, 4.80, -.7), .42, SNO, (1, .4, 1), seg=10), boks(1.5, .10, .46, '#9a5b2a', (-1.9, .62, 1.35), fas=.03), boks(1.5, .46, .08, '#9a5b2a', (-1.9, .92, 1.14), .0, fas=.03), boks(.08, .40, .40, PLOMME, (-2.5, .38, 1.35), fas=.02), boks(.08, .40, .40, PLOMME, (-1.3, .38, 1.35), fas=.02)]
-    ferdig(O, 'stasjon', .9, .9, 24)
+    ferdig(O, 'stasjon', .9, .9, 14)
 
     # ------------------------------------------------------------ skiltet, lykta, flaket og røyken
     O = [boks(5.94, .30, .30, '#a8642c', (0, 1.56, -.17), fas=.07), boks(5.94, .30, .30, '#a8642c', (0, -1.56, -.17), fas=.07), boks(.30, 3.2, .30, '#a8642c', (-2.84, 0, -.17), fas=.07), boks(.30, 3.2, .30, '#a8642c', (2.84, 0, -.17), fas=.07), boks(5.6, 3.0, .10, '#5a3216', (0, 0, -.22), fas=.02)]

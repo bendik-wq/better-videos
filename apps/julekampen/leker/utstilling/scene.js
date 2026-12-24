@@ -66,7 +66,7 @@ export default (k, S) => {
     const rad = Math.ceil(n / (per * 2)); for (let r = 0; r < rad; r++) for (const side of [-1, 1]) { const y = side < 0 ? r * .55 * s : .9 + r * .55 * s, z = side < 0 ? -.1 - r * 1.35 * s : -4.9 - r * 1.35 * s, br = (per + .6) * dx; if (y > .1) paa(trapper, side * (bw + 1.9 + br / 2 - .5 * dx), y / 2 - .02, z - .1, 0, vc.set(br, y, 1.34 * s).clone()); } ferdig(trapper);
   }
   function plasser(paaScenen, brått) { // eierne til dem på løperen står ved siden av den når det er plass, de andre sitter i publikum
-    const n = paaScenen.length; for (const p of pl.values()) { const a = p.a, j = paaScenen.indexOf(p.pid); if (j >= 0 && n <= 2) { a.sk.mal.copy(W(j ? bw + .95 : -(bw + .95), 0, 1.7)); a.sk.vend = j ? -.5 : .5; a.skala = 1.05; a.visSkilt = true; a.sk.fart = 9; p.sete = null; } else { const q = seter[p.nr % seter.length]; a.sk.mal.copy(W(q[0], q[1], q[2])); a.sk.vend = q[3]; a.skala = SETE; a.visSkilt = N <= 9; p.sete = q; } if (brått) a.sk.pos.copy(a.sk.mal); }
+    const n = paaScenen.length; for (const p of pl.values()) { const a = p.a, j = paaScenen.indexOf(p.pid); if (j >= 0 && n <= 2) { a.sk.mal.copy(W(j ? bw + .95 : -(bw + .95), 0, 1.7)); a.sk.vend = j ? -.5 : .5; a.skala = 1.05; a.visSkilt = true; a.sk.fart = 9; p.sete = null; } else { const q = seter[p.nr % seter.length]; a.sk.mal.copy(W(q[0], q[1], q[2])); a.sk.vend = q[3]; a.skala = SETE; a.visSkilt = N <= 4; p.sete = q; } if (brått) a.sk.pos.copy(a.sk.mal); }
   }
   const kamHall = (treg = 2) => k.kamera([X0 + .2, 2.9 + B_ * .12, Z0 + 12.0 + B_ * .75], [X0 + .5, 3.35, Z0 - .5], 36, treg);
 
@@ -137,6 +137,7 @@ export default (k, S) => {
       else if (q === 2) { d.modus = 'stolt'; vend += .7 * sin((v - FRAM) * 13); }
       else if (q === 1) { d.modus = 'staa'; vend += .25 * sin((v - FRAM) * 8); }
       else if (v > .4) { d.modus = 'trist'; vend += .35; }
+      if (G.blunkT > t || (q === 3 && v > FRAM + .33 && v < FRAM + .41)) d.blunk = flokkT + .06;
       if (G.snurr) { const w = (t - G.snurr) / .8; if (w < 1) { vend += TAU * glatt(0, 1, w); y += sin(w * PI) * .5; } }
       d.vis = fart || null; d.vend = d.hvil = vend; d.x = X0 + x; d.y = y; d.z = Z0 + z; d.mal = null;
       if (q === 0) { en('fall', .11, () => { d.gjor('fall', { varer: per * .23 / 1000 }); k.rist(.25); k.sprut(W(x, .7, z), 12, { farger: ['#6b4220', '#4b2d14'], fart: 3, opp: 2.5, liv: .7, tyngde: 9, str: .16, glod: 1 }); }); en('rist', .50, () => { d.gjor('rist', { varer: min(1.1, per * .22 / 1000) }); k.sprut(d.punkt('rygg').clone(), 34, { farger: ['#6b4220', '#4b2d14', '#8a5a30'], fart: 6, opp: 4, liv: 1, tyngde: 11, str: .2, glod: 1 }); }); }
@@ -163,7 +164,7 @@ export default (k, S) => {
   }
   const tomSmaa = () => { for (const s of smaa.splice(0)) { k.gruppe.remove(s); s.material.map?.dispose(); s.material.dispose(); } };
   function visOrd(tr, l) { // dommen med store bokstaver
-    if (B_ === 1) { ordet = tr; const o = ord(tr), h = [1.0, .86, .95, 1.0][tr], p = l[0]; o.userData.t0 = k.tid; o.visible = true; o.scale.setScalar(min(5.6 / o.userData.w, h)); o.position.copy(W(0, .78, 4.95)); } else l.forEach(p => { const q = tr_(p), s = k.skilt([DOM[q]], q === 3); s.userData.b = s.scale.clone().multiplyScalar([1, 1.1, .95, .82][B_ - 1]); s.userData.p = p; s.userData.t = k.tid; k.gruppe.add(s); smaa.push(s); });
+    if (B_ === 1) { ordet = tr; const o = ord(tr), h = [1.0, .86, .95, 1.0][tr], p = l[0]; o.userData.t0 = k.tid; o.visible = true; o.scale.setScalar(min(5.6 / o.userData.w, h)); o.position.copy(W(0, tr === 3 ? .50 : .70, 4.95)); } else l.forEach(p => { const q = tr_(p), s = k.skilt([DOM[q]], q === 3); s.userData.b = s.scale.clone().multiplyScalar([1, 1.1, .95, .82][B_ - 1]); s.userData.p = p; s.userData.t = k.tid; k.gruppe.add(s); smaa.push(s); });
     if (tr === 3) { k.blink('#ffe0f0', .35); k.slag(.5); for (let i = 0; i < 9; i++) glimt.push({ p: KP[i % KP.length], t: -i * .06 }); }
   }
   function publikum(tr) { for (const p of pl.values()) { if (!p.sete) continue; const r = til(); p.a.sk.modus = tr === 3 ? (r < .5 ? 'jubel' : r < .8 ? 'dans' : 'klapp') : tr === 2 ? (r < .7 ? 'klapp' : 'jubel') : tr === 1 ? (r < .5 ? 'klapp' : 'prat') : r < .5 ? 'skrem' : r < .8 ? 'sint' : 'ler'; if (tr === 3) p.a.sk.hoppOpp(3 + til() * 3); p.a.klype = tr === 0 ? k.tid + til() * .5 : 0; } dommer.forEach(d => { d.klype = tr === 0 ? k.tid + til() * .4 : 0; }); }
@@ -207,7 +208,7 @@ export default (k, S) => {
       if (m.f === 'vis') { gjettU = m.g + m.u; gjettT = k.tid; for (const [pid, d] of Object.entries(m.dom || {})) { const p = pl.get(pid); if (p) p.dom = d; } }
       for (const x of m.h || []) {
         if (x.t === 'gjorme') { const a = pl.get(x.p), p = pl.get(x.til); if (a && p?.d) { flyr.push({ gj: 1, i: 1, s: stasj, p, fra: a.a.sk.pos.clone().add(V3(0, 1.6 * stasj, .3)), t: 0, l: .5 }); a.a.sk.modus = 'ler'; a.jub = k.tid + 1.4; } } if (x.t === 'kast') kast(x);
-        if (x.t === 'pos') { const p = pl.get(x.p), d = p?.d; if (!d?.synlig) continue; if (x.i === 0) p.gjort.snurr = k.tid; else if (x.i === 1) { d.blunk = k.tid; d.gjor('hopp', { hoyde: .4 }); const n = d.punkt('nese').clone(); k.sprut(n, 14, { farger: ['#fff3c4', '#ff9ad0'], fart: 3, opp: 2.4, liv: .8, tyngde: 2, str: .2, glod: 1.9 }); for (let i = 0; i < 3; i++) hjerte(n, { s: .4 }); } else { d.gjor('hopp', { hoyde: .5 }); const q = d.punkt('midt').clone(); k.sprut(V3(q.x - .6, q.y, q.z - .7), 40, { farger: ['#b8dc6a', '#dff0a0', '#8fb840'], fart: 3.2, opp: 1.4, liv: 1.3, tyngde: -1, str: .42, glod: 1.04, brems: .94 }); k.rist(.2); for (const o of pl.values()) if (o.sete) o.a.sk.modus = 'ler'; } }
+        if (x.t === 'pos') { const p = pl.get(x.p), d = p?.d; if (!d?.synlig) continue; if (x.i === 0) p.gjort.snurr = k.tid; else if (x.i === 1) { p.gjort.blunkT = k.tid + .45; d.gjor('hopp', { hoyde: .4 }); const n = d.punkt('nese').clone(); k.sprut(n, 14, { farger: ['#fff3c4', '#ff9ad0'], fart: 3, opp: 2.4, liv: .8, tyngde: 2, str: .2, glod: 1.9 }); for (let i = 0; i < 3; i++) hjerte(n, { s: .4 }); } else { d.gjor('hopp', { hoyde: .5 }); const q = d.punkt('midt').clone(); k.sprut(V3(q.x - .6, q.y, q.z - .7), 40, { farger: ['#b8dc6a', '#dff0a0', '#8fb840'], fart: 3.2, opp: 1.4, liv: 1.3, tyngde: -1, str: .42, glod: 1.04, brems: .94 }); k.rist(.2); for (const o of pl.values()) if (o.sete) o.a.sk.modus = 'ler'; } }
       }
     },
     steg(dt, t, S_) {

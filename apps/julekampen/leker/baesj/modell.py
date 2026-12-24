@@ -502,6 +502,7 @@ def sand():
 # ---------------------------------------------------------------- bygging
 LAGE = {**{n: globals()[n] for n in DYR}, 'do': do_, 'dor': dor_, 'planke': planke, 'rull': rull_, 'gullrull': lambda: rull_(True), 'kule': kule_, **{n: globals()[n] for n in 'ruke perle terning klatt polse sprut krill sand'.split()}}
 BLANKE = {'ruke', 'kule', 'perle', 'terning', 'klatt', 'polse', 'krill'}
+SKALA = dict(hest=.88, ku=.94, sau=.92, panda=.89, hone=.90, gaas=.92, sjiraff=1.05, mus=.95)  # høydene er karikaturer, men rekkefølgen stemmer: mus .9, gås 1.5, ku 2.1, elefant 2.9, sjiraff 3.4
 def bygg(L_):
     global L; L = L_; os.makedirs(LAGER, exist_ok=True); bare = [b for b in os.environ.get('BAESJ_BARE', '').split(',') if b]; ut = []
     for n in DYR + TING:
@@ -509,7 +510,7 @@ def bygg(L_):
         if bare and n not in bare and os.path.exists(fil):
             with bpy.data.libraries.load(fil) as (a, b): b.objects = list(a.objects)
             o = b.objects[0]; bpy.context.scene.collection.objects.link(o); o.name = 'baesj_' + n; o.hide_render = True; ut.append(o); continue
-        random.seed(1); o = ferdig(LAGE[n](), n, *((.7, .85) if n in DYR else (.8, .9) if n == 'do' else (.25, .8)), etter=blank if n in BLANKE else None); bpy.data.libraries.write(fil, {o}); ut.append(o); print('laget', n, sum(len(p.vertices) - 2 for p in o.data.polygons), 'trekanter', [round(x, 2) for x in o.dimensions], flush=True)
+        random.seed(1); o = ferdig(LAGE[n](), n, *((.7, .85) if n in DYR else (.8, .9) if n == 'do' else (.25, .8)), etter=blank if n in BLANKE else (lambda q, k=SKALA[n]: flytt(q, s=k)) if n in SKALA else None); bpy.data.libraries.write(fil, {o}); ut.append(o); print('laget', n, sum(len(p.vertices) - 2 for p in o.data.polygons), 'trekanter', [round(x, 2) for x in o.dimensions], flush=True)
     if os.environ.get('BAESJ_BILDE'): tegn({o.name[6:]: o for o in ut}, os.environ['BAESJ_BILDE'])
     return ut
 

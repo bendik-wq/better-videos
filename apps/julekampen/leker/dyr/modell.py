@@ -108,7 +108,7 @@ def lag_alt(L, fin, lager, humor=0):  # humor: -1 trist, 0 som i spillet, 1 stol
     # ---------------------------------------------------------------- Ansiktet
     def oye(tre, s, y, z, R, iris, hudf, lokk=0, skjev=0, se=(0, 0), pup=(.62, .62), ut_=.42, hoy=1.14, dyp=.40, vipper=0):
         """Et øye på siden s: hvitt, iris, blank pupill, glimt og et øyelokk som er lokk (0 til 1) lukket. Gir (det som sitter på hodet, det lukkede lokket, midten)."""
-        if humor < 0: lokk = max(lokk, .40) + .10; skjev = .55; se = (se[0], -.20)
+        if humor < 0: lokk = max(lokk, .30) + .05; skjev = .50; se = (se[0], -.16)
         elif humor > 0: lokk *= .5; se = (se[0], .06)
         h = tre.ray_cast(V((3, s * y, z)), V((-1, 0, 0)), 5)[0] or V((.4, s * y, z)); d = V((1, s * ut_, .10)).normalized(); c = h - d * R * dyp; M = ramme(c, d) @ Matrix.Diagonal((1, hoy, 1, 1)); x, op = V(M.col[0][:3]).normalized(), V(M.col[1][:3]).normalized()
         b = (d + x * se[0] + op * se[1]).normalized(); B = ramme(c, b) @ Matrix.Diagonal((1, hoy, 1, 1)); fi = lin(iris); D = [kappe(M, R, .62, 1.70, 12 * tett, 2 * tett, HVIT, 1.08)]
@@ -116,7 +116,7 @@ def lag_alt(L, fin, lager, humor=0):  # humor: -1 trist, 0 som i spillet, 1 stol
         for q in range(len(a)): u = (q // ni) / 2; f = bland([min(1, w * 1.7) for w in fi], [w * .34 for w in fi], trinn(.5, 1, u)); a[q].color = (*f, a[q].color[3])
         D += [ir, kappe(B, R * 1.036, 0, 1, 12 * tett, 2 * tett, SVART, el=pup)]
         def glimt(v, r, n, g): v = v.normalized(); return kappe(ramme(c + V(((v.x), (v.y), (v.z))) * R * 1.045 + op * v.dot(op) * R * (hoy - 1), v) @ Matrix.Diagonal((1, 1, .40, 1)), R * r, 0, 1.5, n * tett, 2 if r > .15 else 1, '#ffffff', g)
-        gx = .45 + .55 * pup[0] / .62; D += [glimt(b + op * .42 - x * .32 * gx, .22 * (.35 + .65 * gx), 7, 1.5), glimt(b - op * .38 + x * .34 * gx, .11, 5, 1.35)]
+        gx = .45 + .55 * pup[0] / .62; D += [glimt(b + op * .06 - x * .24 * gx, .15 * (.35 + .65 * gx), 7, 1.4), glimt(b - op * .40 + x * .28 * gx, .09, 5, 1.3)] if humor < 0 else [glimt(b + op * .42 - x * .32 * gx, .22 * (.35 + .65 * gx), 7, 1.5), glimt(b - op * .38 + x * .34 * gx, .11, 5, 1.35)]  # triste øyne: glimtet må ligge under lokket
         def lo(l, r, n=10 * tett):
             ak = (op - d * .42 + V((0, s * skjev, 0))).normalized(); rg = 4 * tett; o = kappe(Matrix.Translation(c) @ ak.to_track_quat('Z', 'Y').to_matrix().to_4x4() @ Matrix.Diagonal((1, 1, hoy, 1)), R * r, 0, lerp(1.05, 2.45, l), n, rg, hudf); a = o.data.color_attributes['Col'].data; f = lin(hudf)
             for q in range(len(a)): a[q].color = (*[w * (.60 if (rg - 1) * n <= q < rg * n else 1) for w in f], 1)
@@ -527,11 +527,13 @@ def tegn(L, ut, MAAL, mappe, lager=None):
             par_ = []
             for k in (0, 1):
                 os.environ['DYR_BARE_STOR'] = id; obs, mm = lag_alt(L, 3, lager and f'{lager}-stor{k}', (-1, 1)[k]); kle(obs); alle.clear(); alle.update({o.name[4:]: o for o in obs}); MAAL[id] = mm[id]; dyr(id, **{**std[k], **STOR.get(id, {}).get(k, {})}); par_.append((list(pos), obs)); pos.clear()
+                for o in obs: o.name = f'z{k}' + o.name  # ellers får den neste utgaven navn med .001
             C.view_layer.update(); d = V((5.0, -4.1, 1.15)).normalized(); x = V((0, 0, 1)).cross(d).normalized(); y = d.cross(x); pk = [o.matrix_world @ v.co for vis, _ in par_ for o in vis for v in o.data.vertices]; hx, hy = [p.dot(x) for p in pk], [p.dot(y) for p in pk]
-            sd = max(max(hx) - min(hx), max(hy) - min(hy)) * 1.06; c = x * (max(hx) + min(hx)) / 2 + y * (min(hy) - .02 * sd + sd / 2)
+            sd = max(max(hx) - min(hx), max(hy) - min(hy)) * 1.10; c = x * (max(hx) + min(hx)) / 2 + y * (min(hy) - .055 * sd + sd / 2)
             for k in (0, 1):
                 for j, (vis, _) in enumerate(par_): [setattr(o, 'hide_render', j != k) for o in vis]
-                bilde(f'dyr-{id}-{k}', c + d * 9, c, 36 / (2 * math.atan(sd / 2 / 9)), 640, 640); ark(f'modeller/ut/dyr-{id}-{k}.webp', [f'{mappe}/dyr-{id}-{k}.png'], 1, 45e3)
+                bilde(f'dyr-{id}-{k}', c + d * 9, c, 36 / (2 * math.atan(sd / 2 / 9)), 640, 640); ark(f'{mappe}/dyr-{id}-{k}.webp', [f'{mappe}/dyr-{id}-{k}.png'], 1, 45e3)  # legges i modeller/ut for hånd når bildet er sett og godkjent
+                kj = next(o for o in par_[k][0] if '_kjeve' in o.data.name); vk = sorted((v.co for v in kj.data.vertices), key=lambda q: -q.x)[:30]; pm = kj.matrix_world @ (sum(vk, V()) / len(vk)); from bpy_extras.object_utils import world_to_camera_view as wc; pv = wc(s, kam, pm); print('lek-munn', id, k, [round(pv.x, 3), round(1 - pv.y, 3)])
             for vis, obs in par_: [D.objects.remove(o) for o in vis]; [D.objects.remove(o) for o in obs]
         os.environ.pop('DYR_BARE_STOR', None); alle.clear()
         for o in ut: o.name = o.name[1:]; alle[o.name[4:]] = o
@@ -540,11 +542,16 @@ PORTRETT = dict(kanin=dict(kutt=(.30, 0)), elg=dict(kutt=(.0, .17)), skunk=dict(
 def ark(fil, bilder, kol, maks):
     """Setter bildene sammen til ett ark i webp, så skarpt som størrelsen tillater. Pillow ligger ikke i Blender, så det gjøres utenfor."""
     if not all(os.path.exists(b) for b in bilder): return print('lek-ark mangler bilder')
-    import subprocess; print('lek-ark', subprocess.check_output(['python3', '-c', """import io, sys
+    import subprocess
+    try: print('lek-ark', subprocess.check_output(['python3', '-c', """import io, sys
 from PIL import Image
 fil, kol, maks, *b = sys.argv[1:]; kol = int(kol); im = [Image.open(x).convert('RGBA') for x in b]; w, h = im[0].size; a = Image.new('RGBA', (w * kol, h * -(-len(im) // kol)))
-for k, i in enumerate(im): a.paste(i, (k % kol * w, k // kol * h))
+for k, i in enumerate(im):
+    n = sum(i.getchannel('A').histogram()[128:]) / (w * h)
+    if n < .12: sys.exit(f'TOMT BILDE {b[k]}: bare {n:.1%} synlige punkter, skriver ikke')
+    a.paste(i, (k % kol * w, k // kol * h))
 for q in range(94, 20, -3):
     f = io.BytesIO(); a.save(f, 'webp', quality=q, alpha_quality=85, method=6)
     if f.tell() <= float(maks): break
-open(fil, 'wb').write(f.getvalue()); print(fil, a.size, 'kvalitet', q, f.tell(), 'byte')""", fil, str(kol), str(maks), *bilder], text=True, env={k: v for k, v in os.environ.items() if not k.startswith('PYTHON')}).strip())
+import os; open(fil + '.ny', 'wb').write(f.getvalue()); os.replace(fil + '.ny', fil); print(fil, a.size, 'kvalitet', q, f.tell(), 'byte')""", fil, str(kol), str(maks), *bilder], text=True, env={k: v for k, v in os.environ.items() if not k.startswith('PYTHON')}).strip())
+    except subprocess.CalledProcessError: print('lek-ark FEIL', fil)

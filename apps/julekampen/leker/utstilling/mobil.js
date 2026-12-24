@@ -6,7 +6,7 @@ import { IKON, PYNTBILDE, bilde } from './ikoner.js';
 import { VASK, BORST, MAT, KOS, REDSKAP, BIT, PYNT, TALL, STELL, PYNTTID, fint, matverdi, poeng } from './regler.js';
 const { sin, cos, abs, min, max, PI, random } = Math, TAU = PI * 2, klem = (x, a = 0, b = 1) => min(b, max(a, x)), IK = ['vask', 'borst', 'mat', 'kos'];
 const lag = (b, h) => Object.assign(document.createElement('canvas'), { width: b, height: h });
-const STR = 512, NS = 21, NF = 18, FERDIG = ['Skinnende ren!', 'Silkemyk pels!', 'God og mett!', 'Kjempeglad!'];
+const STR = 512, NS = 20, NF = 16, FERDIG = ['Skinnende ren!', 'Silkemyk pels!', 'God og mett!', 'Kjempeglad!'];
 const MUNN = { hund: [.70, .44], katt: [.68, .44], rev: [.70, .45], pinnsvin: [.72, .55], skunk: [.68, .46], elg: [.74, .40], gris: [.70, .48], kanin: [.68, .50] };
 
 // Bilder som tegnes én gang: gjørmeklatter, skum, stjerner og hjerter
@@ -22,7 +22,8 @@ let stempel = null; function stempler() {
 
 // De to store bildene av dyret: 0 er vanstelt og 1 er nydelig. Mangler de, brukes den vesle tegningen fra 2D-utgaven.
 function dyrebilder(d) {
-  return [0, 1].map(i => { const im = new Image(), q = { im, klar: false, lag: null }; im.onload = () => { q.klar = true; }; im.onerror = () => { const l = q.lag = lag(640, 640), c = l.getContext('2d'); let n = 0; const mal = () => { c.clearRect(0, 0, 640, 640); tegnDyr(c, d, 290, 590, 560, { t: 0, fin: 0 }); if (!i) { c.globalCompositeOperation = 'source-atop'; c.fillStyle = '#2a1c3c4d'; c.fillRect(0, 0, 640, 640); c.globalCompositeOperation = 'source-over'; } q.klar = true; q.ny = true; if (n++ < 8) setTimeout(mal, 250); }; mal(); }; im.src = `/dyr-${DYR[d].id}-${i}.webp`; return q; });
+  return [0, 1].map(i => { const im = new Image(), q = { im, klar: false, lag: null }; im.onload = () => { const c = lag(24, 24).getContext('2d'); let n = 0; c.drawImage(im, 0, 0, 24, 24); try { const a = c.getImageData(0, 0, 24, 24).data; for (let j = 3; j < a.length; j += 4) n += a[j] > 120; } catch { n = 99; } n > 60 ? q.klar = true : im.onerror(); }; // et tomt bilde teller som et som mangler
+     im.onerror = () => { const l = q.lag = lag(640, 640), c = l.getContext('2d'); let n = 0; const mal = () => { c.clearRect(0, 0, 640, 640); tegnDyr(c, d, 310, 592, 458, { t: 0, fin: 0 }); if (!i) { c.globalCompositeOperation = 'source-atop'; c.fillStyle = '#2a1c3c4d'; c.fillRect(0, 0, 640, 640); c.globalCompositeOperation = 'source-over'; } q.klar = true; q.ny = true; if (n++ < 8) setTimeout(mal, 250); }; mal(); }; im.src = `/dyr-${DYR[d].id}-${i}.webp`; return q; });
 }
 
 function stelle(rot, hj, m0) {
@@ -40,7 +41,7 @@ function stelle(rot, hj, m0) {
     const n = 48, l = lag(n, n), x = l.getContext('2d', { willReadFrequently: true }), b = B[pen].klar ? B[pen] : B[1 - pen]; x.drawImage(b.lag || b.im, 0, 0, n, n); let d; try { d = x.getImageData(0, 0, n, n).data; } catch { return; }
     const fast = (a, e) => a >= 0 && e >= 0 && a < n && e < n && d[(e * n + a) * 4 + 3] > 200, pkt = []; for (let y = 2; y < n - 2; y++) for (let a = 2; a < n - 2; a++) if (fast(a, y) && fast(a - 2, y) && fast(a + 2, y) && fast(a, y - 2) && fast(a, y + 2)) pkt.push([a / n, y / n]); if (pkt.length < 40) return;
     const trekk = (liste, antall, r0) => { const gml = liste.map(o => o.v); liste.length = 0; for (let i = 0; i < antall; i++) { let best = null, bd = -1; for (let j = 0; j < 14; j++) { const k = pkt[random() * pkt.length | 0], a = liste.reduce((u, o) => min(u, (o.x - k[0]) ** 2 + (o.y - k[1]) ** 2), 9); if (a > bd) { bd = a; best = k; } } liste.push({ x: best[0], y: best[1], r: r0 * (.8 + random() * .55), a: random() * TAU, n: i % 4, v: gml[i] ?? 1 }); } };
-    trekk(skitt, NS, .108); trekk(flok, NF, .105); masse = pkt; skitten = true;
+    trekk(skitt, NS, .092); trekk(flok, NF, .09); masse = pkt; skitten = true;
   }
   // Serveren har fasiten på hvor mye som er igjen. Stemmer det ikke med det som sitter på bildet, vokser eller krymper flekkene
   function avstem(liste, igjen, fort) {
@@ -169,7 +170,7 @@ export default {
     return {
       ramme(m) {
         if (m.h) return app?.fikk?.(m.h);
-        if (m.f === 'adopt') bytt('adopt', () => { const e = document.createElement('div'); e.className = 'adopt'; rot.append(e); const V = dyrevelger(e, hj, { felt: '', tittel: 'Adopter et dyr' }); e.firstElementChild?.classList.remove('kort'); return V; }); // .kort er opptatt av trikskortene
+        if (m.f === 'adopt') bytt('adopt', () => { const e = document.createElement('div'); e.className = 'adopt'; rot.append(e); return dyrevelger(e, hj, { felt: '', tittel: 'Adopter et dyr' }); });
         else if (!m.d) return bytt('vent', () => { rot.innerHTML = '<div class="midt"><h2>Vent litt …</h2></div>'; return {}; });
         else if (m.f === 'stell') bytt('stell', () => stelle(rot, hj, m)); else if (m.f === 'pynt') bytt('pynt', () => pynte(rot, hj, m)); else bytt('vis', () => vise(rot, hj));
         app?.ramme?.(m.f === 'adopt' ? m.d : m);

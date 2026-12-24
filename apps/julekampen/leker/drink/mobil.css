@@ -1,9 +1,9 @@
 .lek-drink{position:relative;gap:8px!important}
-.lek-drink .ordre{position:relative;padding-inline:50px!important;display:grid;gap:1px;text-align:center;background:linear-gradient(180deg,#fff8e8,#ffe9bf);color:#3a1804;border-radius:14px;padding:5px 12px 6px;box-shadow:0 3px 0 #a86a00,0 8px 16px #0005}
+.lek-drink .ordre{position:relative;display:grid;gap:1px;text-align:center;background:linear-gradient(180deg,#fff8e8,#ffe9bf);color:#3a1804;border-radius:14px;padding:5px 50px 6px 12px;box-shadow:0 3px 0 #a86a00,0 8px 16px #0005}
 .lek-drink .ordre i{position:absolute;right:7px;top:50%;translate:0 -50%;width:38px;height:38px;border-radius:50%;background:#232d6b;color:#fff;font:400 19px/38px var(--tittel);box-shadow:inset 0 0 0 2px var(--gul)}.lek-drink .ordre i.snart{background:#c0152e;animation:drinkpuls .5s infinite alternate}@keyframes drinkpuls{to{scale:1.12}}
 .lek-drink .ordre b{font:400 clamp(17px,5vw,22px)/1.12 var(--tittel)}
 .lek-drink .ordre span{font-size:clamp(12px,3.3vw,14px);line-height:1.2}
-.lek-drink .benk{flex:1 1 170px;min-height:158px;display:grid;grid-template-columns:minmax(0,38fr) minmax(0,62fr);gap:8px}
+.lek-drink .benk{flex:1 1 152px;min-height:144px;max-height:264px;display:grid;grid-template-columns:minmax(0,38fr) minmax(0,62fr);gap:8px}
 .lek-drink .flate{position:relative;min-height:0;border-radius:18px;background:radial-gradient(circle at 50% 34%,#fff3c455,#0000 62%),linear-gradient(180deg,#4a2a18,#2a150c 78%,#8a5228 79%,#5d3216);box-shadow:inset 0 0 0 2px #e6b03a,inset 0 6px 22px #0009;touch-action:none;overflow:hidden}
 .lek-drink .flate canvas{position:absolute;inset:0;width:100%;height:100%}
 .lek-drink .maalet{position:absolute;right:6px;top:8px;bottom:8px;display:flex;flex-direction:column-reverse;justify-content:center;gap:3px;pointer-events:none}
@@ -14,8 +14,8 @@
 .lek-drink .vk:active{transform:translateY(3px)}.lek-drink .vk.paa{background:linear-gradient(180deg,#ffe88f,#ffb81a);color:#3a1804;box-shadow:0 3px 0 #a86a00,inset 0 1px 0 #fff}
 .lek-drink .vk:disabled{opacity:.42}.lek-drink .vk.tom svg{opacity:.45;filter:grayscale(1)}
 .lek-drink .serv{grid-column:span 2;width:auto;min-height:44px;font-size:clamp(18px,5.6vw,23px);padding:0;border-radius:14px}
-.lek-drink .under{position:relative;flex:0 1 auto}
-.lek-drink .hylle{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:clamp(48px,9.6dvh,76px);gap:5px;padding:6px;border-radius:16px;background:linear-gradient(180deg,#6b3b1d,#3b1c0d);box-shadow:inset 0 0 0 2px #c98a45,inset 0 6px 18px #0008,0 5px 12px #0006}
+.lek-drink .under{position:relative;flex:1.4 1 calc(36dvh + 26px);min-height:198px;max-height:350px;display:grid}
+.lek-drink .hylle{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(44px,1fr));gap:5px;padding:6px;border-radius:16px;background:linear-gradient(180deg,#6b3b1d,#3b1c0d);box-shadow:inset 0 0 0 2px #c98a45,inset 0 6px 18px #0008,0 5px 12px #0006}
 .lek-drink .hylle button{position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;padding:2px 1px 3px;border-radius:11px;background:linear-gradient(180deg,#ffffff26,#ffffff0d);box-shadow:inset 0 -3px 0 #0003,inset 0 0 0 1px #ffffff26;touch-action:none;overflow:visible;min-height:44px}
 .lek-drink .hylle svg{width:100%;height:100%;min-height:0;filter:drop-shadow(0 2px 2px #0007)}
 .lek-drink .hylle span{font-size:clamp(10.5px,3vw,12.5px);font-weight:800;line-height:1;text-align:center;hyphens:manual;text-shadow:0 1px 2px #000b;max-width:100%}
