@@ -15,7 +15,7 @@ const iHaug = (s, q) => { if (s.h.length >= 16) s.h.shift(); s.h.push([q[0], q[1
 
 // Meldinger fra mobilen: { s: nr, x, y } sett (uten x, y velger vi plass) · { b: nr } ta av · { g: 1 } grav · { t: nr } teip fast · { k: [pid, nr] } stjel · { f: 0/1 } ferdig
 export function byggInn(k, L, R, pid, v, { stjele = false, sort, ventStjel = 0 } = {}) {
-  const s = L.v[pid]; if (!s || !v || typeof v !== 'object') return null;
+  const s = L.v[pid]; if (!s || !v || typeof v !== 'object') return null; if (helt(v.i)) s.i = v.i; // nummeret på grepet, så mobilen vet hvilke bilder som er eldre enn det den nettopp gjorde
   if (helt(v.s)) {
     const i = s.h.findIndex(q => q[0] === v.s), j = s.c.findIndex(q => q[0] === v.s); if (i < 0 && j < 0) return null; const id = (i < 0 ? s.c[j] : s.h[i])[1], rest = j < 0 ? s.c : s.c.filter((_, n) => n !== j);
     if (i >= 0 && s.c.length >= MAKS) return null; const p = helt(v.x) && helt(v.y) ? [v.x, v.y] : lurPlass(R, nett(fastAv(R, rest)), id), ny = p && settPaa(R, rest, [v.s, id, p[0], p[1], j < 0 ? 0 : s.c[j][4]]); if (!ny) return null;
@@ -34,7 +34,7 @@ export function byggInn(k, L, R, pid, v, { stjele = false, sort, ventStjel = 0 }
 export const taal = k => k.pids.length > 4 ? 2 : 1; // så mange deler kan én farkost miste til tyver
 // Den som ikke rekker noe, får hjelp av Nissen: den første motoren i haugen skrus på.
 export function nodhjelp(R, s) { if (s.c.length) return; const i = s.h.findIndex(q => DELER[q[1]].slag === 'motor'); if (i < 0) return; const [q] = s.h.splice(i, 1), p = lurPlass(R, [], q[1]); if (p) s.c.push([q[0], q[1], ...p, 0]); }
-export const tilMobil = s => ({ hg: s.h.map(q => q[0] + KODE[q[1]]).join(' '), c: s.c.map(q => [q[0], KODE[q[1]], q[2], q[3], q[4]].join(',')).join(' '), g: s.g, te: s.t, ok: s.ok });
+export const tilMobil = s => ({ hg: s.h.map(q => q[0] + KODE[q[1]]).join(' '), c: s.c.map(q => [q[0], KODE[q[1]], q[2], q[3], q[4]].join(',')).join(' '), g: s.g, te: s.t, ok: s.ok, i: s.i || 0 });
 // Hvem kan man stjele fra? Høyst ti, de beste først. liste: pid-er i rekkefølge.
 export const ofre = (k, L, pid, liste) => liste.filter(p => p !== pid && L.v[p]?.c.length && L.v[p].tapt < taal(k)).slice(0, 10).map(p => [p, L.v[p].c.map(q => [q[0], KODE[q[1]], q[2], q[3], q[4]].join(',')).join(' ')]);
 export const tilTv = s => pakk(nett(s.c));

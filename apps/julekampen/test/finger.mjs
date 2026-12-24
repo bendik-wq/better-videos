@@ -1,5 +1,5 @@
 // Spiller én lek med ekte berøring på en ekte mobilside, mot en kjørende server. Fire roboter er med.
-//   node test/finger.mjs <adresse> <lek> [mappe for bilder] [2d|3d]
+//   node test/finger.mjs <adresse> <lek> [mappe for bilder] [2d|3d]   (B, H: skjermen · TREGT: forsinkelse i ms hver vei · TID, BOTS)
 import assert from 'node:assert/strict'; import { mkdirSync } from 'node:fs'; import { createRequire } from 'node:module';
 const krev = createRequire(import.meta.url); let pw; try { pw = krev('playwright'); } catch { pw = createRequire('/tmp/pw/package.json')('playwright-core'); }
 const [, , base, lek, ut = '/tmp/lek-benk/finger', hva = '2d'] = process.argv; mkdirSync(ut, { recursive: true });
@@ -9,6 +9,7 @@ const feil = [], sendt = []; let sted = '';
 const tv = await (await b.newContext({ viewport: hva === '3d' ? { width: 960, height: 540 } : { width: 1280, height: 720 } })).newPage();
 const mc = await b.newContext({ viewport: { width: +process.env.B || 390, height: +process.env.H || 700 }, hasTouch: true, isMobile: true }), mob = await mc.newPage();
 for (const [n, p] of [['tv', tv], ['mobil', mob]]) { p.on('pageerror', e => feil.push(n + ': ' + e.message)); p.on('console', m => m.type() === 'error' && !/favicon/.test(m.text()) && feil.push(n + ': ' + m.text())); }
+if (process.env.TREGT) await mob.routeWebSocket(/\/ws/, ws => { const s = ws.connectToServer(), T = +process.env.TREGT; ws.onMessage(m => { try { const o = JSON.parse(m); if (o.t === 'lek') sendt.push(o.v); } catch {} setTimeout(() => s.send(m), T); }); s.onMessage(m => setTimeout(() => ws.send(m), T)); }); // TREGT=700: så mange millisekunder hver vei, som på et dårlig mobilnett
 mob.on('websocket', w => w.on('framesent', f => { try { const m = JSON.parse(f.payload); if (m.t === 'lek') sendt.push(m.v); } catch {} }));
 await tv.addInitScript(() => { const W = WebSocket; window.WebSocket = class extends W { constructor(...a) { super(...a); window.tvws = this; } }; });
 await tv.goto(base + '/tv' + (hva === '3d' ? '?3d=1' : '?3d=0')); await tv.waitForSelector('.rk'); const kode = (await tv.textContent('.rk')).trim();
