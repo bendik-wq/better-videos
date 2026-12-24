@@ -37,12 +37,13 @@ const bryt3d = () => { if (verden) { husk3d(true); verden.stopp(); treAv(); } el
 
 const sendLaater = () => !sending.sendt && nett?.send({ t: 'laater', l: titler() }); // vises showet på en annen skjerm, er det den som har låtene
 let rom = null;
+const brukt = o => { try { if (o) localStorage.setItem('jk-brukt', JSON.stringify(o)); return localStorage.getItem('jk-brukt') || ''; } catch { return ''; } }; // spørsmålene dere har fått, så ingen kommer igjen neste kveld
 async function start() {
   const h = new URLSearchParams(location.hash.slice(1)); // siden er sendt hit fra en annen skjerm og skal vise samme rom
   rom = h.get('rom') && h.get('nokkel') ? { kode: h.get('rom'), nokkel: h.get('nokkel') } : minne.les(); if (erSendt()) { document.body.classList.add('mottatt'); vekk(); lyttSomTv().catch(() => {}); }
   if (!rom) {
     try {
-      const r = await fetch('/api/rom', { method: 'POST' }); rom = await r.json();
+      const r = await fetch('/api/rom', { method: 'POST', body: brukt() }); rom = await r.json();
       if (!rom.kode) throw 0;
     } catch { app.innerHTML = '<div class="intro"><h2>Fikk ikke laget et rom</h2><button class="knapp" onclick="location.reload()">Prøv igjen</button></div>'; return; }
     minne.sett(rom);
@@ -50,7 +51,7 @@ async function start() {
   nett = kobleTil(`/api/rom/${rom.kode}/ws?rolle=tv&nokkel=${rom.nokkel}`, {
     nett: ok => $('#nett').hidden = ok,
     slutt: () => { minne.sett(null); history.replaceState(null, '', location.pathname + location.search); location.reload(); },
-    melding: m => { if (!S) sendLaater(); if (m.lys) { verden?.lys(m.lys); return lysTv(m.lys); } if (m.lek) { lekSist = m.lek; lekMott = performance.now(); verden?.lek(m.lek); return lekRamme(m.lek); } if (m.tapp) { tapp = m.tapp; verden?.tapp(tapp); return kjor(); } S = m; slutt = Date.now() + m.igjen; for (const p of S.spillere) p.rent = p.poeng; triks.motta(); poengNaa(); const f = S.fase + S.runde, ny = f !== faseSist && faseSist; faseSist = f; if (ny && VIPES.includes(S.fase) && !stilleVipe) vipe(tegn); else if (!vipeTimer) tegn(); },
+    melding: m => { if (!S) sendLaater(); if (m.lys) { verden?.lys(m.lys); return lysTv(m.lys); } if (m.lek) { lekSist = m.lek; lekMott = performance.now(); verden?.lek(m.lek); return lekRamme(m.lek); } if (m.tapp) { tapp = m.tapp; verden?.tapp(tapp); return kjor(); } S = m; slutt = Date.now() + m.igjen; if (m.brukt) brukt(m.brukt); for (const p of S.spillere) p.rent = p.poeng; triks.motta(); poengNaa(); const f = S.fase + S.runde, ny = f !== faseSist && faseSist; faseSist = f; if (ny && VIPES.includes(S.fase) && !stilleVipe) vipe(tegn); else if (!vipeTimer) tegn(); },
   });
 }
 // Sceneteppet: sukkerstenger og en stjerne feier over skjermen, og alt byttes ut mens de dekker den.

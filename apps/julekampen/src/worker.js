@@ -35,13 +35,22 @@ const likt = (gjett, fasit) => {
   return !!g && avstand(g, f) <= (f.length > 10 ? 2 : f.length > 5 ? 1 : 0);
 };
 
+// Spørsmål og leker familien har fått før. Hvert show får et nytt rom, så TV-en husker listen og sender den med når rommet lages.
+function lesBrukt(tekst) {
+  try {
+    const ok = ([k, l]) => /^[\wæøå:.+-]{1,40}$/i.test(k) && !k.startsWith('egne') && !(k in {}) && Array.isArray(l) && l.length < 1500 && l.every(x => k === 'leker' ? typeof x === 'string' && x.length < 20 : Number.isInteger(x) && x >= 0 && x < 1e4);
+    return tekst.length < 4e4 ? Object.fromEntries(Object.entries(JSON.parse(tekst)).filter(ok).slice(0, 120)) : {};
+  } catch { return {}; }
+}
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
     if (url.pathname === '/api/rom' && req.method === 'POST') {
+      const brukt = lesBrukt(await req.text().catch(() => ''));
       for (let i = 0; i < 8; i++) {
         const kode = Array.from({ length: 4 }, () => BOKSTAVER[tilfeldig(16)]).join('');
-        const nokkel = await env.ROM.get(env.ROM.idFromName(kode)).opprett(kode);
+        const nokkel = await env.ROM.get(env.ROM.idFromName(kode)).opprett(kode, brukt);
         if (nokkel) return Response.json({ kode, nokkel });
       }
       return Response.json({ feil: 'Fant ingen ledig romkode. Prøv igjen.' }, { status: 503 });
@@ -74,9 +83,9 @@ export class Rom extends DurableObject {
     S.plan.forEach((r, i) => { if (RUNDER[r.type] && BANK[r.type]) return; r.type = 'quiz'; r.sp = this.trekk('quiz', 3); if (i === S.r && !['lobby', 'apning', 'stilling', 'slutt'].includes(S.fase)) { S.fase = 'intro'; S.q = 0; S.lek = null; } });
   }
 
-  async opprett(kode) {
+  async opprett(kode, brukt = {}) {
     if (this.S) return null;
-    this.S = { kode, nokkel: crypto.randomUUID(), fase: 'lobby', spillere: {}, nr: 0, svar: {}, brukt: {}, pause: false };
+    this.S = { kode, nokkel: crypto.randomUUID(), fase: 'lobby', spillere: {}, nr: 0, svar: {}, brukt, pause: false };
     await this.lagre();
     return this.S.nokkel;
   }
@@ -169,7 +178,12 @@ export class Rom extends DurableObject {
     const bank = BANK[type], brukt = this.S.brukt[type] ||= [];
     let ledig = bank.map((_, i) => i).filter(i => !brukt.includes(i));
     if (ledig.length < antall) { brukt.length = 0; ledig = bank.map((_, i) => i); }
-    const valgt = stokk(ledig).slice(0, antall);
+    let valgt = stokk(ledig).slice(0, antall);
+    if (type === 'quiz') { // ett spørsmål om jul, ett for ungene, og resten fra hvert sitt felt
+      const felt = ['jul', 'barn', ...stokk([...new Set(bank.map(r => r[6]))].filter(e => e !== 'jul' && e !== 'barn'))], fri = stokk(ledig);
+      valgt = []; for (let i = 0; i < antall; i++) { const rest = fri.filter(j => !valgt.includes(j)); valgt.push(rest.find(j => bank[j][6] === felt[i % felt.length]) ?? rest[0]); }
+      valgt = stokk(valgt);
+    }
     brukt.push(...valgt);
     return valgt;
   }
@@ -234,7 +248,7 @@ export class Rom extends DurableObject {
     if (type === 'lykke' && S.q === 0) S.lykke = { pott: 0, inne: Object.keys(S.spillere) };
     if (type === 'lykke') S.valg = ['Ta en gave til!', 'Stikk av med potten'];
     for (const p of Object.values(S.spillere)) p.pluss = 0;
-    if (type === 'quiz' || type === 'finale') { S.valg = stokk(rad.slice(1)); S.riktig = S.valg.indexOf(rad[1]); }
+    if (type === 'quiz' || type === 'finale') { S.valg = stokk(rad.slice(1, 5)); S.riktig = S.valg.indexOf(rad[1]); }
     if (type === 'flertall') S.valg = rad.slice(1);
     if (type === 'sant') { S.valg = ['Sant', 'Tull']; S.riktig = rad[1] ? 0 : 1; }
     S.lek = S.lekMed = null; this.motor?.stopp(); this.motor = null;
@@ -428,10 +442,10 @@ export class Rom extends DurableObject {
       fasit = { kull, ut, igjen, tapt: kull ? pott : 0, pott: L.pott, over: kull || siste || !igjen.length };
     } else if (type === 'quiz' || type === 'sant') {
       for (const [p, s] of svar) if (s.v === S.riktig) gi[p] = 500 + fart(s);
-      fasit = { riktig: S.riktig, fordi: type === 'sant' ? rad[2] : '' };
+      fasit = { riktig: S.riktig, fordi: (type === 'sant' ? rad[2] : rad[5]) || '' };
     } else if (type === 'finale') {
       for (const p of alle) { const inn = S.innsats[p] ?? 0; gi[p] = S.svar[p]?.v === S.riktig ? inn : -Math.min(inn, S.spillere[p].poeng); }
-      fasit = { riktig: S.riktig };
+      fasit = { riktig: S.riktig, fordi: rad[5] || '' };
     } else if (type === 'flertall') {
       const antall = S.valg.map((_, i) => svar.filter(([, s]) => s.v === i).length), topp = Math.max(...antall);
       for (const [p, s] of svar) if (antall[s.v] === topp) gi[p] = 600;
@@ -499,6 +513,7 @@ export class Rom extends DurableObject {
   }
   medMeg(f, a) {
     if (a.tv && f.fase === 'lobby') return { ...f, leker: Object.entries(this.finnes()).filter(([, r]) => !r.skjult).map(([id, r]) => ({ id, navn: r.navn, regel: r.regel, min: r.minSpillere || 1, g: Math.max(0, GRUPPER.findIndex(g => g[1].includes(id))) })), grupper: GRUPPER.map(g => g[0]) };
+    if (a.tv && ['stilling', 'slutt'].includes(this.S.fase)) return { ...f, brukt: this.S.brukt }; // TV-en husker dem til neste kveld
     if (a.tv) return this.type === 'husk' && this.S.fase === 'spor' ? { ...f, monster: this.S.monster } : f; // bare TV-en får se mønsteret
     const S = this.S, p = a.pid && S.spillere[a.pid];
     if (!p) return { ...f, meg: null };

@@ -1,46 +1,6 @@
+import { QUIZ } from './spm/quiz.js';
+import * as MER from './spm/mer.js';
 // Alt innhold i showet. I QUIZ og FINALE står riktig svar først; serveren stokker.
-
-export const QUIZ = [
-  ['Hvilken by får hvert år et stort juletre i gave fra Oslo?', 'London', 'Paris', 'København', 'Berlin'],
-  ['Hva heter jenta som leter etter stjernen i «Reisen til julestjernen»?', 'Sonja', 'Solveig', 'Marianne', 'Stine'],
-  ['Hva heter hovmesteren i «Grevinnen og hovmesteren»?', 'James', 'Charles', 'Edward', 'Alfred'],
-  ['Hvem er IKKE en av gjestene i «Grevinnen og hovmesteren»?', 'Lord Pemberton', 'Sir Toby', 'Admiral von Schneider', 'Mr. Winterbottom'],
-  ['Hvem leser alle rollene på norsk i «Tre nøtter til Askepott»?', 'Knut Risan', 'Rolv Wesenlund', 'Erik Bye', 'Henki Kolstad'],
-  ['Hvem skrev historien om gjerrigknarken Scrooge?', 'Charles Dickens', 'Mark Twain', 'H.C. Andersen', 'Oscar Wilde'],
-  ['Hva betyr ordet «advent»?', 'Ankomst', 'Ventetid', 'Lys', 'Fred'],
-  ['Hvilket treslag er tradisjonelt under pinnekjøttet i gryta?', 'Bjørk', 'Gran', 'Eik', 'Furu'],
-  ['Hva er lutefisk vanligvis laget av?', 'Tørrfisk', 'Røkt laks', 'Saltsild', 'Rakfisk'],
-  ['Hvem er IKKE et av julenissens reinsdyr?', 'Buster', 'Dasher', 'Vixen', 'Comet'],
-  ['I hvilket land er KFC blitt en populær julemiddag?', 'Japan', 'Brasil', 'Canada', 'Italia'],
-  ['Hvor er familien på vei når Kevin blir glemt i den første «Hjemme alene»?', 'Paris', 'London', 'Florida', 'Roma'],
-  ['Hva heter de to innbruddstyvene i «Hjemme alene»?', 'Harry og Marv', 'Larry og Carl', 'Barry og Stan', 'Joe og Frank'],
-  ['Hva er den berømte julebukken i Gävle laget av?', 'Halm', 'Is', 'Gran', 'Marsipan'],
-  ['Hvem skrev «På låven sitter nissen»?', 'Margrethe Munthe', 'Alf Prøysen', 'Thorbjørn Egner', 'Inger Hagerup'],
-  ['Hvem skrev «Musevisa»?', 'Alf Prøysen', 'Thorbjørn Egner', 'Margrethe Munthe', 'André Bjerke'],
-  ['Hva får du tradisjonelt hvis du finner mandelen i grøten?', 'Marsipangris', 'Sjokoladenisse', 'En appelsin', 'Oppvasken'],
-  ['Hvilken dato er Luciadagen?', '13. desember', '6. desember', '10. desember', '21. desember'],
-  ['I hvilket land ligger byen der den ekte St. Nikolas var biskop?', 'Tyrkia', 'Finland', 'Russland', 'Hellas'],
-  ['Hva heter hunden til Grinchen?', 'Max', 'Rex', 'Buddy', 'Snoopy'],
-  ['Hvilken sang regnes som verdens mest solgte fysiske singel?', '«White Christmas»', '«Last Christmas»', '«Jingle Bells»', '«Feliz Navidad»'],
-  ['Hvilket krydder gjør lussekattene gule?', 'Safran', 'Karri', 'Kardemomme', 'Ingefær'],
-  ['Hva var IKKE en av de tre vise menns gaver?', 'Sølv', 'Gull', 'Røkelse', 'Myrra'],
-  ['Hvem ser svenskene på TV klokka tre på julaften?', 'Kalle Anka', 'Pippi', 'Emil', 'Mummitrollet'],
-  ['Hvilket språk er «Buorit juovllat»?', 'Nordsamisk', 'Finsk', 'Islandsk', 'Estisk'],
-  ['Når er trettendedag jul?', '6. januar', '13. desember', '13. januar', '1. januar'],
-  ['Hva heter det når utkledde barn går fra dør til dør i romjula?', 'Å gå julebukk', 'Å gå kakemarsj', 'Å gå på nissejakt', 'Å gå rundt grøten'],
-  ['Hvilken av disse kakene kokes i smult?', 'Fattigmann', 'Krumkake', 'Sandkake', 'Pepperkake'],
-  ['Hvor mange slag kaker skal det tradisjonelt være til jul?', 'Sju', 'Fem', 'Ni', 'Tolv'],
-  ['Hva heter jenta i NRKs julekalender «Snøfall»?', 'Selma', 'Sonja', 'Ella', 'Turte'],
-  ['Hvilket språk blander nissene med norsk i «The Julekalender»?', 'Engelsk', 'Tysk', 'Svensk', 'Fransk'],
-  ['Hvem skrev musikken til «Nøtteknekkeren»?', 'Tsjajkovskij', 'Mozart', 'Grieg', 'Beethoven'],
-  ['Hva heter skyskraperen i «Die Hard»?', 'Nakatomi Plaza', 'Wayne Tower', 'Trump Tower', 'Stark Tower'],
-  ['Hvilket land kommer «Stille natt» fra?', 'Østerrike', 'Sveits', 'Danmark', 'Nederland'],
-  ['Hva betyr «Buon Natale»?', 'God jul på italiensk', 'God jul på spansk', 'Godt nyttår på portugisisk', 'Vel bekomme på latin'],
-  ['Hvilken ingrediens er marsipan laget av, sammen med sukker?', 'Mandler', 'Hasselnøtter', 'Kokos', 'Hvetemel'],
-  ['Hvor vokste Buddy opp i filmen «Elf»?', 'På Nordpolen', 'I New York', 'På Island', 'I en lekebutikk'],
-  ['Hvem er hovedpersonen i «The Nightmare Before Christmas»?', 'Jack Skellington', 'Edward Saksehånd', 'Beetlejuice', 'Victor Frankenstein'],
-];
-
 // [påstand, sant?, forklaring]
 export const SANT = [
   ['Jul var forbudt i England på 1600-tallet.', true, 'Puritanene i parlamentet avskaffet feiringen i 1647.'],
@@ -139,6 +99,6 @@ export const RUNDER = {
   finale: { navn: 'Alt på nissen', regel: 'Sats poengene dine før du ser det siste spørsmålet.', tid: 30 },
 };
 
-export const BANK = { quiz: QUIZ, sant: SANT, naermest: NAERMEST, flertall: FLERTALL, bloff: BLOFF, finale: FINALE, slede: [['']], lys: [['']], snoball: Array(6).fill(['Hvem får en snøball i trynet?']), husk: [4, 5, 6, 7].map(n => ['Husk rekkefølgen!', n]), lykke: Array(5).fill(['Tør du ta en gave til?']) };
+export const BANK = { quiz: QUIZ, sant: [...SANT, ...MER.SANT], naermest: [...NAERMEST, ...MER.NAERMEST], flertall: [...FLERTALL, ...MER.FLERTALL], bloff: [...BLOFF, ...MER.BLOFF], finale: [...FINALE, ...MER.FINALE], slede: [['']], lys: [['']], snoball: Array(6).fill(['Hvem får en snøball i trynet?']), husk: [4, 5, 6, 7].map(n => ['Husk rekkefølgen!', n]), lykke: Array(5).fill(['Tør du ta en gave til?']) };
 export const POTT = [100, 200, 300, 450, 700]; // det hver gave legger i potten
 export const FARE = [0, .18, .3, .42, .5]; // sjansen for at Kullnissen dukker opp

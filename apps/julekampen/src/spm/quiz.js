@@ -1,0 +1,430 @@
+// Spørsmålene til Julequizen, sortert etter emne: «spørsmål|riktig|feil|feil|feil|fordi», ett på hver linje.
+// Hver omgang tar ett fra jul, ett fra barn og resten fra andre emner, så alle i rommet får noe de kan. Nye spørsmål kan legges hvor som helst.
+const B = {
+  jul: `
+Hvilken by får hvert år et stort juletre i gave fra Oslo?|London|Paris|København|Berlin|Det er takk for hjelpen under andre verdenskrig.
+Hva heter jenta som leter etter stjernen i «Reisen til julestjernen»?|Sonja|Solveig|Marianne|Stine|Den første filmen kom i 1976.
+Hva heter hovmesteren i «Grevinnen og hovmesteren»?|James|Charles|Edward|Alfred|Han ble spilt av Freddie Frinton.
+Hvem er IKKE en av gjestene i «Grevinnen og hovmesteren»?|Lord Pemberton|Sir Toby|Admiral von Schneider|Mr. Winterbottom|Den fjerde gjesten heter Mr. Pommeroy.
+Hvem leser alle rollene på norsk i «Tre nøtter til Askepott»?|Knut Risan|Rolv Wesenlund|Erik Bye|Henki Kolstad|Én mann er prinsen, stemora og Askepott på en gang.
+Hvem skrev historien om gjerrigknarken Scrooge?|Charles Dickens|Mark Twain|H.C. Andersen|Oscar Wilde|Boka heter «Et juleeventyr».
+Hva betyr ordet «advent»?|Ankomst|Ventetid|Lys|Fred|Det kommer fra latin.
+Hvilket treslag er tradisjonelt under pinnekjøttet i gryta?|Bjørk|Gran|Eik|Furu|Pinnene holder kjøttet over vannet, så det damper.
+Hva er lutefisk vanligvis laget av?|Tørrfisk|Røkt laks|Saltsild|Rakfisk|Fisken legges i lut til den svulmer opp.
+Hvem er IKKE et av julenissens reinsdyr?|Buster|Dasher|Vixen|Comet|Navnene kommer fra et amerikansk dikt.
+I hvilket land er KFC blitt en populær julemiddag?|Japan|Brasil|Canada|Italia|Mange bestiller julebøtta flere uker i forveien.
+Hvor er familien på vei når Kevin blir glemt i den første «Hjemme alene»?|Paris|London|Florida|Roma|Moren oppdager det først når flyet er i lufta.
+Hva heter de to innbruddstyvene i «Hjemme alene»?|Harry og Marv|Larry og Carl|Barry og Stan|Joe og Frank|De kaller seg «The Wet Bandits».
+Hva er den berømte julebukken i Gävle laget av?|Halm|Is|Gran|Marsipan|Den er blitt tent på svært mange ganger.
+Hvem skrev «På låven sitter nissen»?|Margrethe Munthe|Alf Prøysen|Thorbjørn Egner|Inger Hagerup|Hun skrev også «Å, jeg vet en seter».
+Hvem skrev «Musevisa»?|Alf Prøysen|Thorbjørn Egner|Margrethe Munthe|André Bjerke|Musefella skal alle passe seg for.
+Hva får du tradisjonelt hvis du finner mandelen i grøten?|Marsipangris|Sjokoladenisse|En appelsin|Oppvasken|Det gjelder å gjemme mandelen i kinnet lengst mulig.
+Hvilken dato er Luciadagen?|13. desember|6. desember|10. desember|21. desember|Lucia kommer med lys når det er på det mørkeste.
+I hvilket land ligger byen der den ekte St. Nikolas var biskop?|Tyrkia|Finland|Russland|Hellas|Byen het Myra og ligger sør i landet.
+Hva heter hunden til Grinchen?|Max|Rex|Buddy|Snoopy|Han må late som han er reinsdyr.
+Hvilken sang regnes som verdens mest solgte fysiske singel?|«White Christmas»|«Last Christmas»|«Jingle Bells»|«Feliz Navidad»|Bing Crosby sang den inn i 1942.
+Hvilket krydder gjør lussekattene gule?|Safran|Karri|Kardemomme|Ingefær|Det kommer fra en krokus og er svært dyrt.
+Hva var IKKE en av de tre vise menns gaver?|Sølv|Gull|Røkelse|Myrra|Bibelen sier ikke at de var tre, bare at det var tre gaver.
+Hvem ser svenskene på TV klokka tre på julaften?|Kalle Anka|Pippi|Emil|Mummitrollet|Programmet har gått hver jul siden 1960.
+Hvilket språk er «Buorit juovllat»?|Nordsamisk|Finsk|Islandsk|Estisk|Det betyr god jul.
+Når er trettendedag jul?|6. januar|13. desember|13. januar|1. januar|Da kom ifølge tradisjonen de vise menn fram.
+Hva heter det når utkledde barn går fra dør til dør i romjula?|Å gå julebukk|Å gå kakemarsj|Å gå på nissejakt|Å gå rundt grøten|De synger og får godteri.
+Hvilken av disse kakene kokes i smult?|Fattigmann|Krumkake|Sandkake|Pepperkake|Navnet passer dårlig, for deigen har både egg og fløte.
+Hvor mange slag kaker skal det tradisjonelt være til jul?|Sju|Fem|Ni|Tolv|Ingen er helt enige om hvilke sju.
+Hva heter jenta i NRKs julekalender «Snøfall»?|Selma|Sonja|Ella|Turte|Hun leter etter en familie å feire jul med.
+Hvilket språk blander nissene med norsk i «The Julekalender»?|Engelsk|Tysk|Svensk|Fransk|It's hard to be a nissemann.
+Hvem skrev musikken til «Nøtteknekkeren»?|Tsjajkovskij|Mozart|Grieg|Beethoven|Balletten hadde premiere i 1892.
+Hva heter skyskraperen i «Die Hard»?|Nakatomi Plaza|Wayne Tower|Trump Tower|Stark Tower|John McClane er på julebord der. Uten sko.
+Hvilket land kommer «Stille natt» fra?|Østerrike|Sveits|Danmark|Nederland|Den ble sunget første gang i landsbyen Oberndorf.
+Hva betyr «Buon Natale»?|God jul på italiensk|God jul på spansk|Godt nyttår på portugisisk|Vel bekomme på latin|På spansk heter det «Feliz Navidad».
+Hvilken ingrediens er marsipan laget av, sammen med sukker?|Mandler|Hasselnøtter|Kokos|Hvetemel|Jo mer mandel, desto finere marsipan.
+Hvor vokste Buddy opp i filmen «Elf»?|På Nordpolen|I New York|På Island|I en lekebutikk|Han var ganske mye høyere enn de andre alvene.
+Hvem er hovedpersonen i «The Nightmare Before Christmas»?|Jack Skellington|Edward Saksehånd|Beetlejuice|Victor Frankenstein|Han er gresskarkongen i Halloween-byen.
+Hvilken farge har adventslysene tradisjonelt i norske kirker?|Lilla|Rød|Gul|Blå|Lilla er kirkens farge i adventstida.
+Hvilket land kommer den elektriske adventsstaken fra?|Sverige|Tyskland|Danmark|Finland|Den ble laget på 1930-tallet.
+Hva slags kjøtt er pinnekjøtt?|Lam eller sau|Svin|Okse|Elg|Kjøttet saltes og tørkes, og noen røyker det også.
+Hvilken dessert lages av kald risgrøt og pisket krem?|Riskrem|Pannacotta|Fløyelsgrøt|Karamellpudding|Rød saus hører med.
+I hvilket land spiser mange tolv druer ved midnatt på nyttårsaften?|Spania|Italia|Frankrike|Hellas|Én drue for hvert klokkeslag.
+Hva heter den høye italienske julekaka med rosiner i?|Panettone|Tiramisu|Cannoli|Focaccia|Den kommer fra Milano.
+Hva heter den tyske julekaka som er dekket av melis?|Stollen|Strudel|Sachertorte|Berliner|Den mest kjente kommer fra Dresden.
+Hva er det inni en engelsk «Christmas cracker»?|Papirkrone og vits|Kjeks og ost|Nøtter og rosiner|Sjokolade og penger|To stykker drar i hver sin ende til det smeller.
+Hva heter den russiske julenissen på norsk?|Bestefar Frost|Onkel Snø|Keiser Vinter|Isbjørn-Ivan|Han har med seg barnebarnet, Snøjenta.
+Hva heter onkel Skrue på engelsk?|Scrooge McDuck|Richie Duckson|Uncle Penny|Goldie Duck|Han er oppkalt etter gjerrigknarken til Dickens.
+Hvor mange reinsdyr har nissen i det gamle diktet, før Rudolf kom?|8|6|7|12|Diktet kom på trykk i 1823.
+Hva tennes det tusen av i julesangen?|Julelys|Stjerner|Fakler|Bål|Svenske Emmy Köhler skrev den i 1898.
+Hvilken farge hadde klærne til fjøsnissen i gamle dager?|Grå|Grønn|Hvit|Gul|Bare lua var rød.
+I hvilken by står juletreet ved Rockefeller Center?|New York|Chicago|Boston|Los Angeles|Arbeiderne på byggeplassen satte opp det første i 1931.
+I hvilket land ligger Rovaniemi, der nissen har kontor på Polarsirkelen?|Finland|Sverige|Island|Estland|Der kan du hilse på nissen hele året.
+I hvilken norsk by ligger Julehuset, der nissen har sitt eget postkontor?|Drøbak|Røros|Kongsberg|Risør|Det kommer brev dit fra hele verden.
+Hva heter skomakeren i «Jul i Skomakergata»?|Andersen|Hansen|Olsen|Pettersen|Han ble spilt av Henki Kolstad.
+Hva heter den modige nissejenta i «Jul i Blåfjell»?|Turte|Selma|Ronja|Lussi|Hun er blånisse.
+Hva heter den syke gutten i Dickens' juleeventyr?|Lille Tim|Oliver|Pip|David|Faren hans jobber for Scrooge.
+Hvor mange spøkelser besøker Scrooge, når vi teller med Marley?|4|3|2|7|Marley kommer først. Så kommer de tre juleåndene.
+Hva betyr «Feliz Navidad»?|God jul|Godt nyttår|Hjertelig hilsen|Takk for maten|José Feliciano ga ut sangen i 1970.
+Hvilken dag tenner vi det første lyset i adventskransen?|Første søndag i advent|1. desember|Luciadagen|Siste dag i november|Det er fjerde søndag før juledag.
+Hva er danskenes brunede poteter stekt i?|Sukker og smør|Brun saus|Øl|Sirup og sennep|De hører til anda og flesket på julaften.
+Hvilket dyr rir Maria på i julespillene, selv om det ikke står i Bibelen?|Et esel|En kamel|En hest|En okse|Juleevangeliet nevner ikke noe ridedyr.
+Hva betyr navnet Betlehem?|Brødhuset|Stjernebyen|Fredens by|Kongens stad|Det kommer fra hebraisk.
+Hva heter engelen som kom til Maria?|Gabriel|Mikael|Rafael|Uriel|Han er også med i islam, der han heter Jibril.
+Hvilken julekake stekes i jern og rulles til et kremmerhus?|Krumkake|Goro|Sandkake|Serinakake|Goro stekes også i jern, men er flat.
+Hva er det i den første nøtta i «Tre nøtter til Askepott»?|Jaktklær|Ballkjole|Brudekjole|Glassko|Så kommer ballkjolen, og til slutt brudekjolen.
+Hva snubler hovmesteren i gang på gang i «Grevinnen og hovmesteren»?|Et tigerskinn|En teppekant|En stol|En katt|Én gang går han faktisk utenom.
+Hvor mange år fyller grevinnen i «Grevinnen og hovmesteren»?|90|80|85|100|Alle gjestene hennes er døde for lenge siden.
+Hva heter jenta som får en nøtteknekker til jul i balletten?|Clara|Odette|Giselle|Aurora|De tre andre er med i andre berømte balletter.
+Hvem synger «All I Want for Christmas Is You»?|Mariah Carey|Whitney Houston|Céline Dion|Kylie Minogue|Den kom i 1994 og er tilbake på listene hver jul.
+Hvem sang «Last Christmas»?|Wham!|a-ha|Queen|Duran Duran|George Michael skrev den på gutterommet sitt.
+Hvem sang «Driving Home for Christmas»?|Chris Rea|Elton John|Rod Stewart|Phil Collins|Han skrev den mens han satt fast i trafikken.
+Hva heter snømannen som blir levende av en hatt, i den amerikanske julesangen?|Frosty|Olaf|Jack|Snowy|Sangen kom i 1950.
+Hvem legger godteri i skoene til tyske barn natt til 6. desember?|Sankt Nikolaus|Påskeharen|Tannfeen|Fjøsnissen|Skoene bør være nypusset.
+Hvem kommer med gaver til italienske barn natt til 6. januar?|Heksa Befana|Fjøsnissen|Sankt Nikolaus|Julebukken|Hun flyr på sopelime.
+Hvor kommer kalkunen opprinnelig fra?|Amerika|Tyrkia|India|Frankrike|Det engelske navnet «turkey» er en misforståelse.
+Hvilken farge har bærene på mistelteinen?|Hvite|Røde|Svarte|Blå|Det er kristtornen som har røde bær.
+Hva betyr navnene til reinsdyrene Donner og Blitzen?|Torden og lyn|Is og snø|Natt og dag|Gull og sølv|Det er nesten som på tysk.
+Når er jula helt slutt, etter gammel norsk skikk?|Tjuendedag jul|Nyttårsdagen|Trettendedag jul|Kyndelsmesse|Det er 13. januar.
+Hva slags juletre drysser minst nåler?|Edelgran|Vanlig gran|Lerk|Sitkagran|Nålene er myke og blir sittende lenge.
+Hvem skrev «O jul med din glede»?|Gustava Kielland|Margrethe Munthe|Elias Blix|Henrik Wergeland|Vi klapper, neier og svinger oss i ringen.
+`,
+  barn: `
+Hva heter reinsdyret med den røde nesa?|Rudolf|Ronny|Sven|Dasher|Nesa lyser vei for sleden.
+Hva heter snømannen i «Frost»?|Olaf|Sven|Hans|Kristoffer|Han elsker varme klemmer.
+Hva heter søsteren til Elsa i «Frost»?|Anna|Ariel|Rapunsel|Belle|De vokste opp på slottet i Arendelle.
+Hvor mange bein har en maur?|6|8|4|10|Alle insekter har seks bein.
+Hvor mange måneder har 31 dager?|7|6|5|8|Knyttnevetrikset hjelper deg å huske hvilke.
+Hva heter ungen til hesten?|Føll|Kalv|Kje|Valp|Den kan stå på egne bein etter en time eller to.
+Hvilket dyr bygger demninger i elva?|Beveren|Oteren|Grevlingen|Reven|Den feller trær med tennene.
+Hvilket dyr har lengst hals?|Sjiraffen|Kamelen|Strutsen|Elgen|Den har sju nakkevirvler, akkurat som deg.
+Hva heter hunden til Tintin?|Terry|Idefix|Pluto|Bamse|På fransk heter den Milou.
+Hvem falt oppi gryta med trylledrikk da han var liten?|Obelix|Asterix|Trubadurix|Majestix|Derfor får han aldri mer.
+Hva slags dyr er Herr Nilsson, vennen til Pippi?|En ape|En hest|En papegøye|En katt|Hesten bor på verandaen.
+Hva heter gården der Emil bor?|Kattholt|Saltkråkan|Bakkebygrenda|Villa Villekulla|Den ligger i Lønneberget i Småland.
+Hva lager Emil når han sitter i snekkerbua?|Trefigurer|Fuglekasser|Båter|Skjeer|Til slutt hadde han flere hundre på hylla.
+Hvem spiller munnspill og liker å vandre alene i Mummidalen?|Snusmumrikken|Sniff|Hemulen|Mummipappa|Han kommer alltid tilbake om våren.
+Hva heter røverdatteren til Astrid Lindgren?|Ronja|Lotta|Madicken|Annika|Bestevennen hennes heter Birk.
+Hva heter røverne i Kardemomme by?|Kasper, Jesper og Jonatan|Ole, Dole og Doffen|Per, Pål og Espen|Karius, Baktus og Jens|De bor sammen med en løve.
+Hvem hakker i tennene til Jens?|Karius og Baktus|Knoll og Tott|Tom og Jerry|Pompel og Pilt|Tannbørsten skyller dem ut til slutt.
+Hva heter reven i Hakkebakkeskogen?|Mikkel|Morten|Klatremus|Bamsefar|Han vil helst spise de andre, men får ikke lov.
+Ved hvor mange grader fryser vann til is?|0|10|100|32|Det koker ved 100.
+Hvilke to farger blander du for å få lilla?|Rød og blå|Gul og blå|Rød og gul|Grønn og rød|Mye rød gir varm lilla, og mye blå gir fiolett.
+Hva heter den gule pokémonen som lager strøm?|Pikachu|Bulbasaur|Squirtle|Jigglypuff|Den har røde kinn og en hale som et lyn.
+Hva heter broren til Super Mario?|Luigi|Wario|Toad|Yoshi|Luigi har grønn lue. Mario har rød.
+Hva bygger du med i Minecraft?|Blokker|Kort|Kuler|Tau|Du bør ha et hus klart før natta kommer.
+Hva heter det triste eselet i bøkene om Ole Brumm?|Tussi|Nasse Nøff|Sprett|Ugla|Halen er festet med en spiker.
+Hva svarte Ole Brumm da han kunne få honning eller melk på brødet?|Ja takk, begge deler|Nei takk, jeg er mett|Spør Nasse Nøff|Bare honning|Og så sa han at brødet kunne være det samme.
+Hvor mange tommelfingre har fire mennesker til sammen?|8|4|10|16|To hver, ganger fire.
+Hva slags dyr er en hingst?|En hest|En gris|En sau|En hund|Hunnen heter hoppe.
+Hvordan sover en flaggermus?|Hengende opp ned|På ryggen|Stående på ett bein|I et reir|Da er det bare å slippe taket når den vil fly.
+Hvilken årstid er det i Australia når vi har jul?|Sommer|Vinter|Høst|Vår|Der kan julaften feires på stranda.
+Hva heter pappaen til Simba i «Løvenes konge»?|Mufasa|Scar|Timon|Pumbaa|Scar er onkelen.
+Hva heter cowboyen i «Toy Story»?|Woody|Buzz|Rex|Andy|Han har en slange i støvelen.
+Hva slags fisk er Nemo?|En klovnefisk|En gullfisk|En hai|En laks|De bor blant giftige sjøanemoner uten å bli skadet.
+Hva slags hus bor Svampebob i?|En ananas|En kokosnøtt|Et skjell|En støvel|Bikkja hans er en snegl som sier mjau.
+Hva heter skolen til Harry Potter?|Galtvort|Hakkebakken|Kardemomme|Narnia|Toget dit går fra perrong ni og trekvart.
+Hvor mange bein har to katter og en høne til sammen?|10|8|12|6|To katter har åtte, og høna har to.
+Hvilken finger er «gullebrand»?|Ringfingeren|Pekefingeren|Tommelen|Lillefingeren|Tommeltott, slikkepott, langemann, gullebrand …
+Hvor mange melketenner har et barn når alle har kommet?|20|16|28|32|De første faller som regel ut i seksårsalderen.
+Hva slags dyr er en pingvin?|En fugl|En fisk|Et pattedyr|Et krypdyr|Den kan ikke fly, men svømmer som en torpedo.
+Hvilket land kommer LEGO fra?|Danmark|Sverige|Tyskland|USA|Navnet kommer av «leg godt», altså lek godt.
+Hvem får to par strømper i «Bæ, bæ, lille lam»?|Bitte lille bror|Far|Mor|Lammet|Far og mor får søndagsklær.
+Hva spiste opp hånda til Kaptein Krok?|En krokodille|En hai|En løve|En blekksprut|Den har slukt en klokke også, så den tikker.
+Hva skjer med Pinocchio når han lyver?|Nesa vokser|Han blir rød|Ørene faller av|Han blir usynlig|Han er skåret ut av et trestykke.
+Hvilket grisehus klarte ikke ulven å blåse ned?|Det av murstein|Det av halm|Det av kvister|Det av papp|Så prøvde han pipa, og det gikk ikke bra.
+Hva kjente prinsessen gjennom alle madrassene?|En ert|En stein|En mynt|En nøtt|Hun lå på tjue madrasser og tjue dyner.
+Hva blir løvetannen til når den er ferdig med å blomstre?|En hvit fnokkball|Et rødt bær|En kongle|En nøtt|Hvert frø har sin egen lille fallskjerm.
+Hvordan kan du se hvor gammelt et felt tre er?|Telle årringene|Telle greinene|Måle høyden|Lukte på barken|Treet lager én ring for hvert år.
+Hvilken planet kalles den røde planeten?|Mars|Venus|Jupiter|Merkur|Den er full av rust.
+Hvilken gass er det i ballonger som flyr til værs?|Helium|Oksygen|Nitrogen|Karbondioksid|Den er mye lettere enn luft.
+Hvilket land er formet som en støvel?|Italia|Spania|Hellas|Portugal|Støvelen ser ut til å sparke til Sicilia.
+Hva er det på flagget til Canada?|Et lønneblad|En bjørn|En elg|En bever|Beveren er landets nasjonaldyr.
+Hvilket instrument drar du ut og trykker sammen?|Trekkspill|Blokkfløyte|Harpe|Trommer|Lufta får små metalltunger til å synge.
+Hva heter gutten som vokste opp hos ulvene i «Jungelboken»?|Mowgli|Tarzan|Simba|Baloo|Baloo er bjørnen.
+Hva glemmer Dory i «Oppdrag Nemo»?|Nesten alt|Å spise|Å svømme|Nøklene sine|Hun husker bare noen sekunder om gangen.
+Hvor mange liv har katten, sier vi i Norge?|9|7|3|100|I Spania sier de sju.
+`,
+  norge: `
+Hva heter det høyeste fjellet i Norge?|Galdhøpiggen|Glittertind|Gaustatoppen|Snøhetta|2469 meter over havet.
+Hva heter den største innsjøen i Norge?|Mjøsa|Femunden|Randsfjorden|Tyrifjorden|Hjuldamperen Skibladner har gått der siden 1856.
+Hvilken elv er Norges lengste?|Glomma|Tana|Lågen|Otra|Den er over 600 kilometer lang.
+Hva heter Norges lengste fjord?|Sognefjorden|Hardangerfjorden|Trondheimsfjorden|Oslofjorden|Den går over 200 kilometer innover i landet.
+Hvilken by hadde vinter-OL i 1994?|Lillehammer|Oslo|Trondheim|Hamar|Skøyteløpene gikk i Vikingskipet på Hamar.
+Hvilket dyr er det på riksvåpenet til Norge?|En løve|En bjørn|En ørn|En elg|Den har krone på hodet og holder ei øks.
+Hva er det vi feirer 17. mai?|Grunnloven|Kongens bursdag|At krigen tok slutt|At vi gikk ut av unionen|Den ble skrevet på Eidsvoll i 1814.
+Hvilken by brant i 1904 og ble bygd opp i jugendstil?|Ålesund|Molde|Kristiansund|Florø|Rundt 10 000 mennesker mistet hjemmet på én natt.
+Hvilket land har Norge lengst grense mot?|Sverige|Finland|Russland|Danmark|Den er over 1600 kilometer.
+Hvilken fjord ser du ned på fra Preikestolen?|Lysefjorden|Geirangerfjorden|Hardangerfjorden|Nærøyfjorden|Det er 604 meter rett ned.
+Hva heter Norges største øy, når vi ikke teller Svalbard?|Hinnøya|Senja|Langøya|Karmøya|Harstad ligger på den.
+Hva er det bilde av på den norske hundrelappen?|Gokstadskipet|En torsk|Et fyr|En bølge|Torsken er på tohundrelappen.
+Hvor mange sitter på Stortinget?|169|150|185|200|De kommer fra 19 valgdistrikter.
+Hvilken gate går fra Oslo S opp til Slottet?|Karl Johans gate|Bogstadveien|Drammensveien|Storgata|Den er oppkalt etter kongen som bygde Slottet.
+Hvilken farge er det IKKE i det samiske flagget?|Svart|Rød|Blå|Grønn|Flagget har rødt, blått, grønt og gult.
+Hva har folket kåret til Norges nasjonalrett?|Fårikål|Kjøttkaker|Pinnekjøtt|Lutefisk|Den vant både i 1972 og i 2014.
+Hva slags fisk er skrei?|Torsk|Sei|Laks|Kveite|Den svømmer fra Barentshavet til Lofoten for å gyte.
+Hvilken togbane går bratt ned fra Myrdal til fjorden?|Flåmsbana|Raumabanen|Bergensbanen|Dovrebanen|Den faller over 860 meter på 20 kilometer.
+Hvilken fjellvei ved Åndalsnes har elleve hårnålssvinger?|Trollstigen|Atlanterhavsveien|Lysevegen|Sognefjellsvegen|Den åpnet i 1936.
+Hva heter Norges nasjonalfugl?|Fossekallen|Lunden|Spurven|Havørna|Den dykker i iskalde elver midt på vinteren.
+Hva betyr «Norge» opprinnelig?|Veien mot nord|Fjellenes land|Isens rike|Nordmennenes øy|Det kommer av ordet «Nordvegen».
+Når startet Hurtigruten?|1893|1850|1920|1945|Den første båten het «Vesteraalen».
+Hvilken by kalles Norges oljehovedstad?|Stavanger|Bergen|Kristiansund|Hammerfest|Før oljen levde byen av hermetiske sardiner.
+Hva kalles det når sola ikke går ned hele døgnet?|Midnattssol|Mørketid|Nordlys|Solverv|På Nordkapp varer den i over to måneder.
+Hvor i Norge er det forbudt å ha katt?|Longyearbyen|Lofoten|Røros|Nordkapp|Det er for å verne fuglene på Svalbard.
+Hva brukte Rjukan for å få vintersol ned på torget?|Store speil|En heis|Lyskastere|Hvite hustak|De sto ferdig i 2013, hundre år etter ideen.
+Hvilken norsk oppfinnelse holder ostebiten tynn?|Ostehøvelen|Ostekniven|Raspen|Kjevlen|Thor Bjørklund på Lillehammer fikk patent i 1925.
+Hvilken vei er lengst i Norge?|E6|E18|E39|E8|Den går helt opp til Kirkenes.
+Hva heter Norges østligste by?|Vardø|Kirkenes|Halden|Kongsvinger|Den ligger lenger øst enn Istanbul.
+Hvilken norsk hund ble brukt til å hente fugl i trange ganger på Værøy?|Lundehund|Buhund|Elghund|Dunker|Den har minst seks tær på hver fot.
+Hva heter den store katedralen i Trondheim?|Nidarosdomen|Ishavskatedralen|Mariakirken|Heddal stavkirke|Den er bygd over graven til Olav den hellige.
+`,
+  natur: `
+Hvilket dyr er det største som har levd, så vidt vi vet?|Blåhvalen|Mammuten|Elefanten|Tyrannosaurus rex|Den kan bli rundt 30 meter lang.
+Hvilket dyr løper raskest på land?|Geparden|Løven|Hesten|Mynden|Den kan komme opp i rundt 100 kilometer i timen.
+Hvilken fugl er raskest når den stuper?|Vandrefalken|Kongeørna|Svalen|Måken|Den er målt til over 300 kilometer i timen.
+Hvor mange rom er det i magen til ei ku?|4|2|3|7|Maten tygges to ganger, og det kalles å tygge drøv.
+Hvilket dyr har fingeravtrykk som ligner veldig på våre?|Koalaen|Katten|Pandaen|Pingvinen|Selv eksperter kan ta feil.
+Hvilket av disse dyrene sover hele vinteren?|Pinnsvinet|Reven|Elgen|Haren|Hjertet slår bare noen få ganger i minuttet.
+Hvilken farge har røyskatten om vinteren?|Hvit|Brun|Grå|Svart|Bare halespissen er svart hele året.
+Hvilket bartre mister alle nålene om høsten?|Lerka|Grana|Furua|Eineren|Først blir den helt gul.
+Hvilket bær kalles viddas gull?|Multer|Tyttebær|Blåbær|Krekling|I nord kan det være ulovlig å plukke på annen manns grunn.
+Hvor gammel kan en grønlandshai bli?|Over 250 år|Rundt 30 år|Rundt 70 år|Rundt 100 år|Den vokser bare omtrent én centimeter i året.
+Hva heter den eneste giftige slangen i Norge?|Hoggorm|Buorm|Slettsnok|Stålorm|Stålormen er egentlig en øgle uten bein.
+Hvilken fisk svømmer tilbake til elva der den ble født?|Laksen|Torsken|Makrellen|Hysa|Den finner fram ved hjelp av luktesansen.
+Hvor mange pingviner lever på Nordpolen?|Ingen|Rundt hundre|Rundt tusen|Over en million|Pingvinene holder til på den sørlige halvkula.
+Hva spiser koalaen nesten bare?|Eukalyptus|Bambus|Frukt|Maur|Bladene gir lite energi, så den sover det meste av døgnet.
+Hvilken farge har huden til isbjørnen under pelsen?|Svart|Hvit|Rosa|Grå|Og hårene er egentlig gjennomsiktige.
+Hva bruker katten værhårene til?|Å føle seg fram|Å lukte|Å høre bedre|Å holde varmen|De forteller om hodet får plass i hullet.
+Hva kalles en flokk med bier på flyttefot?|En sverm|En stim|Et kobbel|En buling|Den gamle dronninga tar med seg halve kuben.
+Hvilken fugl kalles også sjøpapegøye?|Lunden|Skarven|Ternen|Ærfuglen|Nebbet er bare fargerikt om sommeren.
+Hvilken del av rabarbraen må du ikke spise?|Bladene|Stilken|Skallet på stilken|Ingen, alt er trygt|Bladene er fulle av oksalsyre.
+Hvilken fugl er størst i verden?|Strutsen|Emuen|Kondoren|Albatrossen|Den kan ikke fly, men løper i rundt 70 kilometer i timen.
+Hvilket dyr har blått blod?|Blekkspruten|Frosken|Krokodillen|Slangen|Blodet har kobber der vårt har jern.
+Hva slags dyr kan lage perler?|Østers|Reker|Krabber|Sjøstjerner|Det starter med noe som gnager inni skallet.
+Hvorfor klikker det når reinsdyr går?|En sene smekker i foten|Klovene er løse|De tygger|De har stein i klovene|Lyden hjelper flokken å holde sammen i snøføyka.
+Hvilket dyr har bæsj som er formet som terninger?|Vombaten|Kenguruen|Dovendyret|Esel|Da triller den ikke vekk fra steinen.
+Hva gjør havotere noen ganger når de sover i vannet?|Holder hverandre i labben|Synger|Svømmer i ring|Blåser bobler|Da driver de ikke fra hverandre.
+Hvor sitter ørene til gresshoppa?|På magen|På beina|Under vingene|På hodet|Sirissen har dem på forbeina.
+Hvorfor trommer hakkespetten på trærne om våren?|For å få seg make|For å holde varmen|For å skremme reven|For å få ut vann|Trommingen er sangen dens.
+Hva skjer når en blekksprut mister en arm?|Det vokser ut en ny|Den må svømme i ring|Den dør|Den går i dvale|Den nye blir like god som den gamle.
+Hva er støvet du får på fingrene av en sommerfugl?|Skjell fra vingene|Pollen|Egg|Støv fra puppen|Skjellene gir vingene fargene sine.
+Hvilket dyr sover med bare halve hjernen om gangen?|Delfinen|Bjørnen|Flaggermusen|Ekornet|Den andre halvdelen passer på at den puster.
+`,
+  verden: `
+Hva er hovedstaden i Australia?|Canberra|Sydney|Melbourne|Perth|Sydney og Melbourne ble ikke enige, så de bygde en ny by.
+Hva er hovedstaden i Canada?|Ottawa|Toronto|Montréal|Vancouver|Der har de en av verdens lengste skøytebaner, på en kanal.
+Hvilket land har flest innbyggere?|India|Kina|USA|Indonesia|India gikk forbi Kina i 2023.
+Hvilket land er størst på kartet?|Russland|Canada|Kina|USA|Det strekker seg over elleve tidssoner.
+Hva heter verdens minste land?|Vatikanstaten|Monaco|San Marino|Liechtenstein|Det ligger midt inne i Roma.
+Hvilken elv renner gjennom Wien, Budapest og Beograd?|Donau|Rhinen|Elben|Volga|Den er innom ti land på veien til Svartehavet.
+Hva heter verdens største varme ørken?|Sahara|Gobi|Kalahari|Atacama|Den er omtrent like stor som USA.
+Hvilket hav er størst?|Stillehavet|Atlanterhavet|Indiahavet|Nordishavet|Det dekker rundt en tredel av jorda.
+I hvilket land ligger inkabyen Machu Picchu?|Peru|Mexico|Chile|Bolivia|Den ligger på en fjellrygg over 2400 meter over havet.
+Hvilket land ga Frihetsgudinnen til USA?|Frankrike|England|Italia|Spania|Hun kom med båt i 350 deler.
+Hvilket land har verdens eldste flagg som fortsatt er i bruk?|Danmark|Japan|Hellas|Sveits|Ifølge sagnet falt det ned fra himmelen i 1219.
+Hva heter pengene i Japan?|Yen|Yuan|Won|Dong|Ordet betyr «rund».
+Hvilket språk snakker de i Brasil?|Portugisisk|Spansk|Brasiliansk|Italiensk|Portugal styrte landet i over 300 år.
+Hvor mange stjerner er det i flagget til USA?|50|48|52|13|Én for hver delstat. De 13 stripene er de første koloniene.
+I hvilken by står den 828 meter høye skyskraperen Burj Khalifa?|Dubai|New York|Shanghai|Kuala Lumpur|Da den åpnet i 2010, ble den verdens høyeste bygning.
+Hvilken by ligger både i Europa og Asia?|Istanbul|Athen|Kairo|Moskva|Bosporosstredet deler byen i to.
+Hva står I og K for i IKEA?|Ingvar Kamprad|Inredning och kök|Ikon och kvalitet|Industri och kompani|E og A er gården Elmtaryd og bygda Agunnaryd.
+Hvilken øygruppe ligger mellom Island og Skottland og hører til Danmark?|Færøyene|Shetland|Orknøyene|Hebridene|Der bor det flere sauer enn folk.
+Hva heter verdens største øy?|Grønland|Madagaskar|Borneo|Ny-Guinea|Australia regnes som et eget kontinent.
+Hva heter verdens dypeste innsjø?|Bajkalsjøen|Mjøsa|Loch Ness|Victoriasjøen|Den ligger i Sibir og er over 1600 meter dyp.
+I hvilket land ligger Taj Mahal?|India|Iran|Pakistan|Tyrkia|Keiseren bygde det til minne om kona si.
+Hvilken kanal går fra Middelhavet til Rødehavet?|Suezkanalen|Panamakanalen|Kielkanalen|Korintkanalen|I 2021 sperret ett skip hele kanalen i seks dager.
+Hvilket land er kengurua fra?|Australia|Sør-Afrika|Brasil|New Zealand|Den kan ikke hoppe baklengs.
+Hvilken by er kjent for gondoler og har kanaler i stedet for gater?|Venezia|Roma|Napoli|Firenze|Den er bygd på over hundre små øyer.
+Hvor mange land har Danmark grense til på fastlandet?|1|2|3|0|Bare Tyskland. Til Sverige må du ta brua eller ferja.
+Hvilket land er kjent for tulipaner, tresko og vindmøller?|Nederland|Belgia|Danmark|Luxembourg|En stor del av landet ligger lavere enn havet.
+Hvilket fjell er høyest i Afrika?|Kilimanjaro|Mount Kenya|Atlas|Taffelfjellet|Det er en sovende vulkan nær ekvator, med is på toppen.
+Hvor finner du de store steinhodene som heter moai?|Påskeøya|Hawaii|Kreta|Sri Lanka|Det er rundt 1000 av dem, og mange har kroppen gjemt under jorda.
+Hva heter hovedstaden på Island?|Reykjavík|Akureyri|Nuuk|Tórshavn|Navnet betyr «røykbukta», etter dampen fra varme kilder.
+Hvilket land har form som et langt, tynt bånd langs vestkysten av Sør-Amerika?|Chile|Peru|Argentina|Ecuador|Det er over 4000 kilometer langt.
+`,
+  skjerm: `
+Hvem spilte Jack i «Titanic»?|Leonardo DiCaprio|Brad Pitt|Tom Cruise|Johnny Depp|Rose ble spilt av Kate Winslet.
+Hva slags dyr er den pratsomme vennen til Shrek?|Et esel|En katt|En geit|En ugle|Han blir gift med en drage.
+Hvem er faren til Luke Skywalker?|Darth Vader|Obi-Wan Kenobi|Han Solo|Yoda|Avsløringen kommer i filmen fra 1980.
+Hva er det Supermann ikke tåler?|Kryptonitt|Ild|Sølv|Hvitløk|Det er biter av planeten han kom fra.
+Hvem bor i Baker Street 221B?|Sherlock Holmes|James Bond|Hercule Poirot|Mary Poppins|I dag er det museum der.
+Hvilken bil er James Bond mest kjent for å kjøre?|Aston Martin|Ferrari|Porsche|Volvo|I «Goldfinger» kunne passasjersetet skytes ut gjennom taket.
+Hva sier Egon Olsen når han kommer ut av fengselet?|Jeg har en plan|Hvor er pengene?|Aldri mer|Nå skal vi hjem|Og så ender det med at han må inn igjen.
+Hva slags dyr er Ludvig i «Flåklypa»?|Et pinnsvin|En skjære|En grevling|En mus|Solan Gundersen er skjæra.
+Hvem får jobben med å ødelegge ringen i «Ringenes herre»?|Frodo|Gandalf|Aragorn|Legolas|Han har med seg Sam, som bærer kjelene.
+Hva heter landet bak klesskapet?|Narnia|Atlantis|Oz|Aldriland|Løven Aslan er den egentlige kongen der.
+Hva heter jenta som faller ned i kaninhullet?|Alice|Dorothy|Wendy|Heidi|Hun følger etter en hvit kanin med lommeur.
+I hvilken TV-serie kan bilen KITT snakke?|«Knight Rider»|«Baywatch»|«MacGyver»|«Miami Vice»|Den ble kjørt av Michael Knight.
+Hvilken tegnefilmfamilie er gul og bor i Springfield?|Simpson|Flintstone|Jetson|Addams|De har hatt sin egen TV-serie siden 1989.
+Hvem malte «Skrik»?|Edvard Munch|Christian Krohg|Harald Sohlberg|Odd Nerdrum|Han laget det i flere utgaver.
+Hvem malte «Mona Lisa»?|Leonardo da Vinci|Michelangelo|Rafael|Rembrandt|Bildet er mindre enn folk tror, under 80 centimeter høyt.
+Hvem malte «Solsikker» og «Stjernenatt»?|Vincent van Gogh|Pablo Picasso|Claude Monet|Salvador Dalí|Han laget rundt 860 malerier på litt over ti år.
+Hva het Helan og Halvan egentlig?|Laurel og Hardy|Abbott og Costello|Key og Peele|Martin og Lewis|Stan Laurel var fra England, og Oliver Hardy var fra USA.
+Hvilken nordmann fikk Nobelprisen i litteratur i 2023?|Jon Fosse|Karl Ove Knausgård|Dag Solstad|Per Petterson|Den forrige norske vinneren var Sigrid Undset i 1928.
+Hvem skrev «Sofies verden»?|Jostein Gaarder|Erlend Loe|Jo Nesbø|Lars Saabye Christensen|Boka er oversatt til rundt 60 språk.
+Hvem skriver bøkene om politimannen Harry Hole?|Jo Nesbø|Jørn Lier Horst|Anne Holt|Gunnar Staalesen|Han har også skrevet om Doktor Proktors prompepulver.
+Hvem skrev bøkene om Harry Potter?|J.K. Rowling|J.R.R. Tolkien|C.S. Lewis|Philip Pullman|Flere forlag sa nei før noen sa ja.
+Hvem skrev «Charlie og sjokoladefabrikken»?|Roald Dahl|Astrid Lindgren|Lewis Carroll|C.S. Lewis|Foreldrene hans var norske.
+Hva heter den norske filmen der et fjell raser ut ved Geiranger?|«Bølgen»|«Skjelvet»|«Tunnelen»|«Nordsjøen»|Fjellet heter Åkerneset og finnes på ordentlig.
+Hvilken TV-serie handler om Ross, Rachel, Monica, Chandler, Joey og Phoebe?|«Friends»|«Seinfeld»|«Cheers»|«Frasier»|Kafeen de sitter på, heter Central Perk.
+Hvilken farge har pillen Neo velger i «The Matrix»?|Rød|Blå|Grønn|Hvit|Med den blå kunne han ha sovet videre.
+Hva er Indiana Jones livredd for?|Slanger|Edderkopper|Høyder|Rotter|Selvfølgelig er det slanger overalt.
+Hva er livet, ifølge mammaen til Forrest Gump?|En eske konfekt|En lang løpetur|En fjær i vinden|En reise med buss|Du vet aldri hva du får.
+Hva spør dronninga speilet om i «Snøhvit»?|Hvem som er vakrest|Hvem som er rikest|Hvor Snøhvit er|Hva klokka er|Disney-filmen kom i 1937.
+Hva burde vært større, ifølge politisjefen i «Haisommer»?|Båten|Kroken|Stranda|Kikkerten|Han har nettopp sett hvor svær haien er.
+I hvilken film reiser en bil i tid når den kjører 88 miles i timen?|«Tilbake til fremtiden»|«Ghostbusters»|«E.T.»|«Top Gun»|Bilen er en DeLorean.
+Hva vil E.T. gjøre?|Ringe hjem|Lære å svømme|Gå på skolen|Bli konge|Elliott sykler over himmelen med ham i kurven.
+Hva heter makkeren til Pompel?|Pilt|Titten|Flode|Knoll|Mange barn var litt redde for det programmet.
+`,
+  mat: `
+Hva er det mest av i guacamole?|Avokado|Agurk|Erter|Grønn paprika|Avokadoen er egentlig et bær.
+Hva er en peanøtt egentlig?|En belgfrukt|En nøtt|En rot|Et korn|Den er i slekt med erter og bønner.
+Hvilken norsk ost er kjent for store hull?|Jarlsberg|Norvegia|Gamalost|Ridder|Hullene er gassbobler fra bakterier.
+Hva kaller engelskmenn wienerbrødet?|Danish|Swedish|Viennese|Norwegian|I Danmark heter det wienerbrød, som hos oss.
+Hvilken urt er det mest av i grønn pesto?|Basilikum|Persille|Mynte|Dill|Pestoen kommer fra Genova i Italia.
+Hva poppes til popkorn?|Mais|Ris|Hvete|Havre|Vannet inni koker, og så sprenges skallet.
+Hva heter den franske retten med hane i rødvin?|Coq au vin|Ratatouille|Bouillabaisse|Quiche|I dag bruker de fleste vanlig kylling i stedet for hane.
+Hva er det i lomper, i tillegg til mel?|Poteter|Gulrøtter|Ris|Erter|Pølse i lompe er noe turister må lære seg.
+Hva lages rakfisk av?|Ørret eller røye|Torsk|Sild|Laks og makrell|Fisken ligger i saltlake i flere måneder.
+Hva er verdens dyreste krydder?|Safran|Vanilje|Kardemomme|Kanel|Det må plukkes for hånd, tre arr fra hver blomst.
+Hva er den grønne wasabien på restaurant som regel laget av?|Pepperrot|Chili|Avokado|Erter|Ekte wasabi er dyrt og vanskelig å dyrke.
+Hva heter nuddelsuppa fra Vietnam?|Pho|Ramen|Pad thai|Tom yum|Den spises gjerne til frokost.
+Hva er kaviar?|Fiskeegg|Knuste reker|Tang|Skjell|Den dyreste kommer fra stør.
+Hvilken farge hadde mange av de første gulrøttene?|Lilla|Rosa|Blå|Grønn|De oransje slo igjennom i Nederland på 1600-tallet.
+Hvilke regler har Freia trykket på papiret til Kvikk Lunsj?|Fjellvettreglene|Sjøvettreglene|Trafikkreglene|Speiderloven|Det begynte i 1967. Senere har det også vært turtips der.
+Fra hvilket land har hamburgeren fått navnet sitt?|Tyskland|USA|Østerrike|Nederland|Navnet kommer av byen Hamburg.
+Hva slags kjøtt er det i ekte wienerschnitzel?|Kalv|Svin|Kylling|Lam|I Østerrike er det bestemt i loven.
+Hva gjør at sterk chili brenner i munnen?|Kapsaicin|Syre|Salt|Koffein|Melk hjelper bedre enn vann.
+Hva er det i vaniljekrem som gir små, svarte prikker?|Vaniljefrø|Pepper|Sjokolade|Valmuefrø|Én vaniljestang har tusenvis av dem.
+Hvilken liten, rund kål er vanlig til julemiddagen?|Rosenkål|Grønnkål|Brokkoli|Savoykål|Den smaker mildere når den har fått frost.
+`,
+  sport: `
+Hvor mange ringer er det i OL-flagget?|5|4|6|7|Én for hver verdensdel som var med.
+Hvor mange spillere har et håndballag på banen?|7|6|11|5|Seks utespillere og en keeper.
+Hvem har tatt flest OL-gull i vinter-OL?|Johannes Høsflot Klæbo|Marit Bjørgen|Ole Einar Bjørndalen|Bjørn Dæhlie|Han tok seks gull bare i 2026.
+Hvilken farge har ledertrøya i Tour de France?|Gul|Grønn|Rosa|Rutete|Avisa som startet rittet, ble trykt på gult papir.
+Hva er mest poeng du kan få med tre piler i dart?|180|150|200|300|Tre ganger trippel tjue.
+Hvilke to idretter er det i kombinert?|Hopp og langrenn|Langrenn og skyting|Slalåm og utfor|Hopp og skøyter|Den som ligger først etter hoppet, starter først i løypa.
+Hvem satte inn straffen da Norge slo Brasil i VM i 1998?|Kjetil Rekdal|Tore André Flo|Ole Gunnar Solskjær|Erik Mykland|Norge vant 2–1 etter to sene mål.
+Hvilken by kommer Rosenborg fra?|Trondheim|Oslo|Bergen|Tromsø|Hjemmebanen heter Lerkendal.
+Hvor gammel var Magnus Carlsen da han ble stormester?|13|10|16|18|Bare et par andre hadde vært yngre.
+Hvilken idrett driver Casper Ruud med?|Tennis|Golf|Fotball|Sykling|Faren hans var også proff.
+Hvilken øvelse er Karsten Warholm kjent for?|400 meter hekk|100 meter|Spydkast|Maraton|I 2021 løp han på 45,94. Det var verdensrekord.
+Hvor lenge varer en periode i ishockey?|20 minutter|15 minutter|30 minutter|45 minutter|En kamp har tre av dem.
+Hvor langt er det fra straffemerket til målet i fotball?|11 meter|9 meter|13 meter|16 meter|Sekstenmeteren er noe helt annet.
+Når bruker du klister under skiene?|Når snøen er våt eller isete|I kald nysnø|Bare i nedoverbakke|Når det er minus tjue|Og så sitter det på vottene resten av påska.
+Hvilken by hadde sommer-OL i 2024?|Paris|London|Tokyo|Los Angeles|Åpningen gikk med båter på Seinen.
+Hva heter den kjente hoppbakken i Oslo?|Holmenkollen|Vikersund|Granåsen|Lysgårdsbakken|Det første rennet der var i 1892.
+Hva heter det når en tennisspiller server så ingen når ballen?|Ess|Smash|Lobb|Netball|Da er poenget over på ett slag.
+Hvilken idrett bruker ordene «ippon» og «tatami»?|Judo|Tennis|Seiling|Roing|Tatami er matta de står på.
+Hvor mange kjegler er det i vanlig bowling?|10|9|12|7|I gamle dager var det ni.
+Hvor mange minutter er en fotballkamp, uten tilleggstid?|90|60|80|100|To omganger på 45 minutter.
+`,
+  musikk: `
+Hvilket band laget «Take On Me»?|a-ha|Europe|Roxette|Alphaville|Videoen med blyanttegningene er blitt en klassiker.
+Hvilket land kommer ABBA fra?|Sverige|Danmark|Norge|Finland|Anni-Frid, som er en av A-ene, ble født i Norge.
+Hvem vant Eurovision med «Fairytale»?|Alexander Rybak|Secret Garden|Bobbysocks|Wig Wam|Det var i Moskva i 2009.
+Hvilken sang vant Bobbysocks Eurovision med?|«La det swinge»|«Nocturne»|«Romeo»|«Mil etter mil»|Det var Norges første seier, i 1985.
+Hvem kalles popens konge?|Michael Jackson|Elvis Presley|Prince|David Bowie|Elvis er kongen av rock.
+Hvem var vokalist i Queen?|Freddie Mercury|Mick Jagger|David Bowie|Elton John|Han het egentlig Farrokh Bulsara.
+Hvilken by kommer The Beatles fra?|Liverpool|London|Manchester|Dublin|De spilte nesten 300 ganger på klubben The Cavern.
+Hvilket land kommer Lene, vokalisten i Aqua, fra?|Norge|Danmark|Sverige|Island|Lene Nystrøm er fra Tønsberg. Resten er dansker.
+Hvem skrev den norske teksten «Barn av regnbuen»?|Lillebjørn Nilsen|Finn Kalvik|Halvdan Sivertsen|Jan Eggum|Melodien er av amerikaneren Pete Seeger.
+Hva heter pinnen dirigenten vifter med?|Taktstokk|Trommestikke|Notepinne|Stemmegaffel|Noen dirigerer bare med hendene.
+Hvor mange strenger har en fiolin?|4|5|6|3|Buen har hår fra hestehaler.
+Hvilket instrument spiller du på med både hender og føtter?|Kirkeorgel|Trekkspill|Cembalo|Xylofon|De dypeste tonene ligger i pedalene.
+Hvilken norsk artist laget «Firestone»?|Kygo|Alan Walker|Matoma|Röyksopp|Han er fra Bergen og heter Kyrre.
+Hvem synger «Runaway» fra 2015?|Aurora|Sigrid|Susanne Sundfør|Astrid S|Billie Eilish har sagt at sangen inspirerte henne.
+Hvem lurte på hva reven sier?|Ylvis|Madcon|Nico & Vinz|Karpe|Videoen fra 2013 er sett over en milliard ganger.
+Hva betyr «a cappella»?|Sang uten instrumenter|Sang på latin|Veldig raskt|Bare trommer|Uttrykket betyr «som i kapellet».
+Hva betyr «piano» når det står på notearket?|Spill svakt|Spill sterkt|Spill fort|Ta pause|Instrumentet het først pianoforte: svakt og sterkt.
+Hvor mange får stå på scenen samtidig i Eurovision?|6|3|10|20|Levende dyr er heller ikke lov.
+`,
+  viten: `
+Hvor mange planeter er det i solsystemet?|8|9|7|10|Pluto ble gjort om til dvergplanet i 2006.
+Hva er det kjemiske tegnet for jern?|Fe|Je|Ir|J|Det kommer av det latinske ordet ferrum.
+Hva måler du med et barometer?|Lufttrykk|Temperatur|Vind|Regn|Når trykket faller, er det ofte uvær på vei.
+Hva er det hardeste stoffet i naturen?|Diamant|Stål|Granitt|Kvarts|Den er laget av karbon, akkurat som kull.
+Hvem fikk patent på telefonen i 1876?|Alexander Graham Bell|Thomas Edison|Nikola Tesla|Samuel Morse|Han ville at folk skulle svare «ahoy».
+Omtrent hvor fort går lyset?|300 000 km i sekundet|300 km i sekundet|3000 km i timen|30 000 km i timen|Det rekker sju ganger rundt jorda på ett sekund.
+Hvem oppdaget penicillinet?|Alexander Fleming|Louis Pasteur|Marie Curie|Isaac Newton|Han hadde glemt en skål på benken, og den mugnet.
+Hvilken blodtype kan gis til nesten alle?|0 negativ|AB positiv|A positiv|B negativ|Derfor er den gull verdt i en ambulanse.
+Hva er det som rykker når du hikker?|Mellomgulvet|Magesekken|Hjertet|Tunga|Det sitter rett under lungene.
+Hvor mange meter er en nautisk mil?|1852|1609|1000|2500|En engelsk mil er 1609 meter.
+Hva er kvadratroten av 144?|12|14|11|16|Tolv ganger tolv er 144.
+Hvor mange grader er en rett vinkel?|90|45|180|100|Fire av dem blir en hel runde.
+Hva kalles tallet 3,14?|Pi|Fi|Alfa|Omega|Det har uendelig mange desimaler.
+Hva kalles vitenskapen om stjernene?|Astronomi|Astrologi|Geologi|Meteorologi|Astrologi er horoskoper.
+Hva lager smellet i torden?|Luft som blir glovarm|Skyer som krasjer|Hagl som treffer hverandre|Vind mot fjellet|Lynet er varmere enn overflaten på sola.
+Det går tre sekunder fra lynet til smellet. Hvor langt unna er det?|Rundt én kilometer|Rundt 100 meter|Rundt ti kilometer|Rundt tre kilometer|Lyden bruker omtrent tre sekunder på en kilometer.
+Hvilken stjerne er nærmest jorda?|Sola|Nordstjernen|Sirius|Karlsvogna|Ja, sola er en stjerne.
+Omtrent hvor lang tid bruker månen rundt jorda?|En måned|Et døgn|En uke|Et år|Ordene måne og måned er i slekt.
+Hvilket organ renser blodet og lager tiss?|Nyrene|Leveren|Lungene|Milten|Du har to, men klarer deg med én.
+Hva veier mest?|De veier like mye|Et kilo bly|Et kilo fjær|Et kilo snø|Et kilo er et kilo.
+Hva het hunden som var først i bane rundt jorda?|Laika|Lassie|Snoopy|Belka|Hun ble skutt opp fra Sovjetunionen i 1957.
+Hva måler en seismograf?|Jordskjelv|Høyde|Puls|Lydstyrke|Norge har også små skjelv, flere hver uke.
+Hva står KI for?|Kunstig intelligens|Kjapp informasjon|Kablet internett|Kontrollert innhold|På engelsk heter det AI.
+Hvorfor er himmelen blå?|Blått lys spres mest|Havet speiler seg|Ozon er blått|Verdensrommet er blått|Ved solnedgang er det det røde som slipper igjennom.
+Hvilket indre organ er størst?|Leveren|Hjertet|Magesekken|Hjernen|Den veier rundt halvannet kilo.
+Hvem laget den berømte formelen E = mc²?|Albert Einstein|Isaac Newton|Niels Bohr|Stephen Hawking|Den sier at masse og energi er to sider av samme sak.
+Hvilket metall trekker en vanlig magnet til seg?|Jern|Gull|Kobber|Aluminium|Prøv på en brusboks. Den er av aluminium.
+Hva er det motsatte av å smelte?|Å størkne|Å fordampe|Å koke|Å løse seg opp|For vann sier vi at det fryser.
+`,
+  ord: `
+Fullfør ordtaket: Den som ler sist, …|ler best|ler høyest|ler alene|skjønte ikke vitsen|Ordtaket finnes på mange språk.
+Fullfør ordtaket: Ikke selg skinnet før …|bjørnen er skutt|prisen er god|vinteren er over|bamsen har sovet|Altså: ikke ta seieren på forskudd.
+Fullfør ordtaket: Når katten er borte, …|danser musene på bordet|sover hunden godt|spiser musa osten|er fisken trygg|Det gjelder også når læreren går ut.
+Fullfør ordtaket: Det finnes ikke dårlig vær, bare …|dårlige klær|dårlige unnskyldninger|dårlig humør|dårlige sko|Sagt til norske barn i alle år.
+Fullfør ordtaket: Morgenstund har …|gull i munn|sand i øyet|kaffe i kopp|søvn i sinn|Ikke alle tenåringer er enige.
+Fullfør ordtaket: Jo flere kokker, …|desto mer søl|desto bedre mat|desto mer oppvask|desto flere gjester|Det passer godt på julaften.
+Fullfør ordtaket: Man må smi mens …|jernet er varmt|smeden er våken|ilden brenner|hammeren er ny|Altså: grip sjansen når den er der.
+Fullfør ordtaket: Ingen røyk uten …|ild|pipe|ved|pølser|Med røykmaskin går det fint.
+Hva betyr det å «ha bein i nesa»?|Å være bestemt|Å være forkjølet|Å være stor i kjeften|Å være nysgjerrig|Den som har det, lar seg ikke herse med.
+Hva betyr det å «få kalde føtter»?|Å miste motet|Å fryse|Å bli syk|Å bli lei seg|Det skjer gjerne like før bryllupet.
+Hva betyr det å «snakke rett fra levra»?|Å si det som det er|Å rape|Å snakke fort|Å lyve godt|Før trodde folk at følelsene satt i levra.
+Hva betyr det å «være på bærtur»?|Å ta helt feil|Å ha fri|Å være heldig|Å være sulten|Man kan være på bærtur midt på vinteren.
+Hva betyr det å «gå agurk»?|Å bli helt vill|Å bli grønn av misunnelse|Å spise sunt|Å gå rett fram|Ingen vet helt hvorfor det er agurk.
+Hva mener nordmenn når noe er «helt Texas»?|Vilt og kaotisk|Veldig varmt|Kjempestort|Langt unna|I Texas lo de godt da de fikk høre det.
+Hva betyr det svenske ordet «rolig»?|Morsom|Stille|Trygg|Kjedelig|«Lugn» er svensk for rolig.
+Hvilket måltid er «frokost» i Danmark?|Lunsj|Frokost|Middag|Kveldsmat|Dagens første måltid heter «morgenmad».
+Hvor mye er «halvfjerds» på dansk?|70|50|90|45|Det betyr halvfjerde ganger tjue.
+Hva betyr det nynorske ordet «framifrå»?|Utmerket|Forfra|Langt unna|Først i køen|En framifrå idé er en kjempegod idé.
+Hva kalles et ord som er likt begge veier, som «Otto»?|Palindrom|Synonym|Akronym|Dialekt|Anna, Hannah og radar er det også.
+Hva betyr det japanske ordet «karaoke»?|Tomt orkester|Glad sang|Rød mikrofon|Sen kveld|Sangeren må fylle tomrommet selv.
+Hvilken bokstav bruker vi mest på norsk?|E|A|N|S|Q, W, X og Z brukes nesten aldri.
+Hvilket ord har engelsk lånt fra norsk?|Fjord|Sauna|Pizza|Robot|Sauna er finsk, og robot er tsjekkisk.
+Hva er «bl.a.» en forkortelse for?|Blant annet|Blant alle|Blir avtalt|Blad A|Det skal være punktum begge steder.
+Hva mener en trønder med «æ»?|Jeg|Du|Hva?|Nei|«Æ e trønder æ» betyr «jeg er trønder, jeg».
+Hvor mange vokaler er det i det norske alfabetet?|9|6|8|10|A, e, i, o, u, y, æ, ø og å.
+Hva får du når du får kaffe med «noe attåt»?|Noe godt å spise til|Mer kaffe|Melk og sukker|En stol|Attåt betyr ved siden av.
+Hva mener en nordlending som sier at du er «artig»?|Du er morsom|Du er snill|Du er rar|Du er kunstnerisk|Er det skikkelig gøy, er det «kjempeartig».
+`,
+  gammelt: `
+Når tok andre verdenskrig slutt i Norge?|8. mai 1945|17. mai 1945|9. april 1940|7. juni 1945|Det var tyskerne som ga opp, etter fem år.
+Når åpnet kong Olav fjernsynet i Norge?|1960|1950|1970|1975|Da var det én kanal, og den var svart-hvit.
+Hva het Oslo før 1925?|Kristiania|Nidaros|Bjørgvin|Akershus|Byen var oppkalt etter kong Christian 4.
+Hvem kom først til Sørpolen?|Roald Amundsen|Robert Scott|Fridtjof Nansen|Ernest Shackleton|Det var 14. desember 1911.
+Hva het skipet Nansen lot fryse fast i isen?|Fram|Gjøa|Maud|Norge|Du kan gå om bord på Bygdøy i Oslo.
+Hvem var Norges første kvinnelige statsminister?|Gro Harlem Brundtland|Erna Solberg|Anne Enger|Eva Kolstad|Hun ble det første gang i 1981.
+Hva måtte du ha med deg til den røde telefonkiosken?|Mynter|Frimerker|Nøkkel|Ladekabel|Noen av kioskene er små bokskap i dag.
+Hva gjorde du når båndet hang ut av kassetten?|Snurret det inn med blyant|Klippet det av|La den i fryseren|Vasket den|En sekskantet blyant passet perfekt.
+Hvor mange ganger går en LP-plate rundt i minuttet?|33|45|78|60|33 og en tredel, for å være nøyaktig.
+Hvilken vare trengte du tillatelse for å kjøpe helt til 1960?|Bil|Sykkel|Kaffe|Radio|Noen fikk ja fordi de var lege eller drosjesjåfør.
+Hvilken konge sa nei til tyskerne i 1940?|Haakon 7.|Olav 5.|Oscar 2.|Harald 5.|Det er laget film om det: «Kongens nei».
+Når ble det store oljefeltet Ekofisk funnet?|1969|1949|1979|1989|Beskjeden kom like før jul.
+Hva gjorde barna med et tønnebånd i gamle dager?|Trillet det med en pinne|Hoppet tau med det|Brukte det som drage|Spilte på det|Det gjaldt å holde det i gang så lenge som mulig.
+Hva er en sparkstøtting?|En spark|En krykke|En krakk|En ski|Den passer til både melkespann og bestemødre.
+Hvilken gud har hammeren Mjølner?|Tor|Odin|Loke|Balder|Når han slår, tordner det.
+Hva het hesten til Odin, den med åtte bein?|Sleipner|Grane|Fenris|Munin|Munin er en av ravnene hans.
+Hvilken ukedag er oppkalt etter Odin?|Onsdag|Torsdag|Fredag|Tirsdag|Torsdag er Tors dag.
+Hva betydde «lørdag» for vikingene?|Vaskedag|Hviledag|Markedsdag|Festdag|«Laug» betyr bad, og de badet hver uke.
+Hvem seilte til Amerika rundt år 1000?|Leiv Eiriksson|Eirik Raude|Harald Hardråde|Olav Tryggvason|Han kalte landet Vinland.
+Når falt Berlinmuren?|1989|1979|1985|1995|Den hadde stått siden 1961.
+Hvem ledet «Kvitt eller dobbelt» på NRK?|Rolf Kirkvaag|Erik Bye|Dan Børge Akerø|Odd Grythe|Gatene var tomme når programmet gikk på lufta.
+Hva het Rolv Wesenlunds figur i «Fleksnes Fataliteter»?|Marve|Harald|Egon|Arve|Det var Norges første store komiserie på TV.
+Hva var en Tempo Corvette?|En moped|En båt|En radio|En sportsbil|Den ble laget på Sandnes, der DBS-syklene kom fra.
+Hva sto i den tykke katalogen fra Televerket?|Navn og telefonnummer|Klær og sko|Togtider|Oppskrifter|Den lå gjerne ved siden av telefonen i gangen.
+Hva brukte de en bakstehelle til?|Lefser og flatbrød|Kaffe|Å tørke klær|Pannekaker til hesten|Mange bygder har egne lefser til jul.
+Hvem trykte bøker med løse bokstaver i Europa på 1400-tallet?|Johannes Gutenberg|Martin Luther|Leonardo da Vinci|Galileo Galilei|Den første store boka var Bibelen.
+Hvem var konge i Norge fra 1957 til 1991?|Olav 5.|Haakon 7.|Harald 5.|Oscar 2.|Under oljekrisa i 1973 tok han trikken på skitur.
+Hva er en «krambu»?|En gammeldags butikk|En fjøsgang|En hengekøye|En finstue|Der kunne du få kjøpt alt fra sirup til spiker.
+`,
+};
+export const EMNER = Object.keys(B);
+// [spørsmål, riktig, feil, feil, feil, fordi, emne]
+export const QUIZ = EMNER.flatMap(e => B[e].trim().split('\n').map(l => [...l.split('|'), e]));
