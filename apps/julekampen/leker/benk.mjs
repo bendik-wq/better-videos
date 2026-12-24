@@ -1,6 +1,6 @@
 // Prøvebenk for lekene. Kjøres fra apps/julekampen:
 //   node leker/benk.mjs logikk <id>                          roboter i hurtigtid med 2 til 40 spillere, juks og frakoblinger
-//   node leker/benk.mjs bilder <id> [spillere] [3d|2d] [ut]  spiller leken gjennom TV- og mobilsidene og tar bilder (KVALITET=0|1|2, FIREK=1)
+//   node leker/benk.mjs bilder <id> [spillere] [3d|2d] [ut]  spiller leken gjennom TV- og mobilsidene og tar bilder (KVALITET=0|1|2, FIREK=1, SPOK=1: annethvert kjæledyr er et spøkelse)
 //   node leker/benk.mjs modell <id>                          bygger leker/<id>/modell.py i Blender og pakker modell.glb
 import { mkdirSync, rmdirSync, statSync, utimesSync, existsSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -22,6 +22,7 @@ async function plass(f) {
 function lagRom(def, n, { q = 0, antall = def.antall || 1, poeng = i => [5200, 7900, 3100, 6400, 900, 7000, 4300][i % 7] + i * 10 } = {}) {
   let naa = 1e6; const borte = new Set(), rom = { tv: [], mobil: {}, storst: { tv: 0, mobil: 0 }, frem: ms => { naa += ms; }, borte, ferdig: false, oppdatert: 0 };
   const S = rom.S = { ...def.prove, fase: 'spor', q, svar: {}, frist: 0, varighet: 0, spillere: Object.fromEntries(Array.from({ length: n }, (_, i) => ['p' + i, { navn: NAVN[i % 12] + (i > 11 ? ' ' + (1 + i / 12 | 0) : ''), fig: (i + 1) % 12, poeng: poeng(i), pluss: 0 }])) };
+  if (process.env.SPOK) S.show = { dyr: Object.fromEntries(Object.keys(S.spillere).map((p, i) => [p, { d: i % 8, n: 0, fin: 20, ...(i % 2 ? {} : { sp: 1 }) }])) }; // annethvert kjæledyr går igjen
   rom.lytter = {}; // { tv, mobil, oppdater }
   rom.motor = new Motor(def, { S: () => S, klokke: () => naa, tilkoblet: () => new Set(Object.keys(S.spillere).filter(p => !borte.has(p))), oppdater: () => { rom.oppdatert++; rom.lytter.oppdater?.(); }, ferdig: () => { rom.ferdig = true; },
     lagre: () => { const t = JSON.stringify(S.lek); if (t.length > 1e5) throw Error(`S.lek er ${t.length} tegn`); S.lek = JSON.parse(t); }, // tåler tilstanden å bli lagret og hentet igjen?

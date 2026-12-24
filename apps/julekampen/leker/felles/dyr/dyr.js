@@ -19,8 +19,9 @@ export const hode = (d, klasse = '') => `<i class="dyrhode ${klasse}" style="bac
 // De ligger i k.show.dyr = { pid: { d, n, fin } } og lever så lenge rommet lever. d: hvilket dyr, n: nummeret i navnene, fin: -100 (vanstelt) til 100 (supersexy).
 export const kjeledyr = (k, pid) => (k.show.dyr ||= {})[pid] || null;
 export const kjeledyrnavn = v => DYR[v?.[0]]?.navnene[v[1]] || ''; // v er [d, n, fin] fra dyrene()
+// Et dyr som ble middag i Dyreutstillingen, har sp: 1 og går igjen resten av showet. Da er det et ettall til slutt: [d, n, fin, 1].
 // Det TV-en og mobilene får: { pid: [d, n, fin] }. Legg det i L og send det i apent(L), og kall k.apentEndret() når noen adopterer.
-export const dyrene = k => Object.fromEntries(k.pids.filter(p => kjeledyr(k, p)).map(p => { const v = kjeledyr(k, p); return [p, [v.d, v.n, v.fin]]; }));
+export const dyrene = k => Object.fromEntries(k.pids.filter(p => kjeledyr(k, p)).map(p => { const v = kjeledyr(k, p); return [p, [v.d, v.n, v.fin, ...(v.sp ? [1] : [])]]; }));
 export function adopter(k, pid, d) {
   if (!Number.isInteger(d) || !DYR[d]) return null; const alle = k.show.dyr ||= {}; if (alle[pid]?.d === d) return alle[pid];
   const tatt = Object.entries(alle).filter(([p, v]) => p !== pid && v.d === d).map(([, v]) => v.n), ledig = DYR[d].navnene.map((_, i) => i).filter(i => !tatt.includes(i)), l = ledig.length ? ledig : DYR[d].navnene.map((_, i) => i);

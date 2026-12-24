@@ -1,8 +1,12 @@
 // Dyrene i 2D-utgaven: hodene fra /dyr.webp på en liten kropp, så de kan gå, angripe og løfte på beinet.
 import { DYR } from './dyr.js';
-let ark = null; const TAU = Math.PI * 2;
+let ark = null, flate = null; const TAU = Math.PI * 2;
 // x, y er der føttene står, h er høyden i bildepunkter. mot: 1 ser mot høyre, -1 mot venstre. gaa: 0-1 hvor mye det går. bein: 0-1 løftet bakbein. fin og vaat som i flokk.js
-export function tegnDyr(c, d, x, y, h, { mot = 1, gaa = 0, bein = 0, fin = 0, vaat = 0, t = 0, vinkel = 0, halsband = '' } = {}) {
+export function tegnDyr(c, d, x, y, h, { mot = 1, gaa = 0, bein = 0, fin = 0, vaat = 0, t = 0, vinkel = 0, halsband = '', sp = 0 } = {}) {
+  if (sp) { // et spøkelse: tegnes på en egen flate, bleikes og legges på halvt gjennomsiktig, med glorie
+    flate ||= Object.assign(document.createElement('canvas'), { width: 360, height: 360 }); const q = flate.getContext('2d'), z = h / 200, gx = h * .26 * mot, gy = -h * (1.27 + .03 * Math.sin(t * 3)); q.globalCompositeOperation = 'source-over'; q.clearRect(0, 0, 360, 360); tegnDyr(q, d, 180, 310, 200, { mot, gaa, bein, t }); q.globalCompositeOperation = 'source-atop'; q.fillStyle = 'rgba(206,224,255,.66)'; q.fillRect(0, 0, 360, 360);
+    c.save(); c.translate(x, y); c.rotate(vinkel); c.globalAlpha *= .7; c.drawImage(flate, -180 * z, -310 * z, 360 * z, 360 * z); c.lineWidth = h * .04; c.strokeStyle = '#ffe98a'; c.beginPath(); c.ellipse(gx, gy, h * .21, h * .063, 0, 0, TAU); c.stroke(); c.restore(); return;
+  }
   ark ||= Object.assign(new Image(), { src: '/dyr.webp' }); const D = DYR[d]; if (!D) return; const s = h / 100, hopp = Math.abs(Math.sin(t * 9)) * 5 * gaa;
   c.save(); c.translate(x, y - hopp * s); c.scale(mot * s, s); c.rotate(vinkel); c.lineCap = 'round';
   c.fillStyle = 'rgba(8,4,24,.28)'; c.beginPath(); c.ellipse(0, hopp + 2, 44, 7, 0, 0, TAU); c.fill();

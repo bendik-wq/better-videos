@@ -1,6 +1,6 @@
 // Kjæledyrene i 3D. Hele flokken tegnes med én InstancedMesh per del, så 24 dyr koster like lite som 4.
 //   const F = lagFlokk(k, { maks: 24 });                                 én gang når scenen bygges
-//   const d = F.ny(nr, { x, y, z, vend, str, farge: '#e0322f' });        nr fra dyr.js, farge på halsbåndet (utelat den for å slippe halsbånd)
+//   const d = F.ny(nr, { x, y, z, vend, str, farge: '#e0322f' });        nr fra dyr.js, farge på halsbåndet (utelat den for å slippe halsbånd), sp: 1 gir et spøkelse
 //   d.til(x, z, fart, saa); d.se(punkt); d.modus = 'sitt'; d.gjor('bitt'); d.gjor('tiss', { til: V3 eller et annet dyr });
 //   F.steg(dt, tid);                                                     hvert bilde, etter at du har flyttet på dyrene
 // Dyret ser langs +x når vend er 0, og mot kameraet (+z) når vend er MOT_KAMERA.
@@ -10,6 +10,7 @@
 // d.fin: -1 skitten og med fluer, 0 vanlig, 1 nystelt og glitrende. d.vaat: 0-1. d.stil = 'catwalk' gir modellgange. d.feste: et Object3D dyret sitter fast i (x, y, z er da inni det).
 import { DYR } from './dyr.js';
 import { MAAL } from './maal.js';
+import { spokStoff } from './spok.js';
 const { sin, cos, abs, min, max, PI } = Math, TAU = PI * 2, klem = (x, a = 0, b = 1) => min(b, max(a, x)), glatt = (a, b, x) => { x = klem((x - a) / (b - a)); return x * x * (3 - 2 * x); }, bue = u => sin(klem(u) * PI);
 export const MOT_KAMERA = -PI / 2;
 const VARER = { bitt: .95, tiss: 2, rist: 1.1, hopp: .6, sjokk: .8, fall: 1.7, spis: 2.4, brol: 1.2, snus: 1.6 };
@@ -27,10 +28,10 @@ function reserve(k, id, d) {
 // En dam med ujevn kant og blank flate
 function damGeo(k) { const { T } = k, g = new T.CylinderGeometry(1, 1.05, .035, 40, 1), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), a = Math.atan2(z, x), r = .84 + .10 * sin(a * 3 + 1) + .08 * sin(a * 5 + 2) + .05 * sin(a * 8); p.setX(i, x * r); p.setZ(i, z * r); } g.computeVertexNormals(); return k.del(g, '#f3df4e', [0, 0, 0], 1, [0, 0, 0], 1); }
 export function lagFlokk(k, { maks = 26, foreldre = k.gruppe } = {}) {
-  const { T, mat, mot } = k, alle = [], sett = {}, ting = []; let tid = 0;
+  const { T, mat, mot } = k, alle = [], sett = {}, ting = []; let tid = 0, spokMat = null;
   const hent = (navn, lag) => k.deler[navn] ||= lag();
-  const inst = (g, n, skygge = true, farge = false) => { const m = new T.InstancedMesh(g, mat, n); m.count = 0; m.frustumCulled = false; m.castShadow = skygge; m.receiveShadow = skygge; m.instanceMatrix.setUsage(T.DynamicDrawUsage); if (farge) { m.instanceColor = new T.InstancedBufferAttribute(new Float32Array(n * 3).fill(1), 3); m.instanceColor.setUsage(T.DynamicDrawUsage); } foreldre.add(m); ting.push(m); return m; };
-  const settet = d => sett[d] ||= (id => Object.fromEntries(['kropp', 'hode', 'kjeve', 'hale', 'fram', 'bak', 'lokk'].map(n => [n, inst(hent(`dyr_${id}_${n}`, () => reserve(k, id, n)), n === 'fram' || n === 'bak' ? maks * 2 : maks, n !== 'lokk' && n !== 'kjeve', true)])))(DYR[d].id);
+  const inst = (g, n, skygge = true, farge = false, stoff = mat) => { const m = new T.InstancedMesh(g, stoff, n); m.count = 0; m.frustumCulled = false; m.castShadow = skygge; m.receiveShadow = skygge; m.instanceMatrix.setUsage(T.DynamicDrawUsage); if (farge) { m.instanceColor = new T.InstancedBufferAttribute(new Float32Array(n * 3).fill(1), 3); m.instanceColor.setUsage(T.DynamicDrawUsage); } foreldre.add(m); ting.push(m); return m; };
+  const settet = (d, sp = 0) => sett[d + (sp ? 100 : 0)] ||= (id => Object.fromEntries(['kropp', 'hode', 'kjeve', 'hale', 'fram', 'bak', 'lokk'].map(n => [n, inst(hent(`dyr_${id}_${n}`, () => reserve(k, id, n)), n === 'fram' || n === 'bak' ? maks * 2 : maks, !sp && n !== 'lokk' && n !== 'kjeve', true, sp ? spokMat ||= spokStoff(k) : mat)])))(DYR[d].id);
   const baand = inst(hent('dyr_halsband', () => k.del(new T.TorusGeometry(1, .16, 10, 28), '#ffffff', [0, 0, 0], 1, [0, PI / 2, 0])), maks, false, true);
   const DR = 620, draape = inst(hent('dyr_draape', () => k.del(new T.SphereGeometry(.085, 8, 6), '#fff06a', [0, 0, 0], 1, [0, 0, 0], 1.16)), DR, false), dammer = inst(hent('dyr_dam', () => damGeo(k)), 48, false);
   const fluer = inst(hent('dyr_flue', () => k.smelt([k.del(new T.SphereGeometry(.05, 7, 5), '#171226'), k.del(new T.SphereGeometry(.04, 6, 4), '#dfe8ff', [0, .05, .04], [1.2, .3, .8]), k.del(new T.SphereGeometry(.04, 6, 4), '#dfe8ff', [0, .05, -.04], [1.2, .3, .8])])), maks * 4, false);
@@ -40,9 +41,9 @@ export function lagFlokk(k, { maks = 26, foreldre = k.gruppe } = {}) {
   const ledd = (ut, fra, x, y, z, rx, ry, rz) => ut.copy(fra).multiply(R.makeRotationFromEuler(E.set(rx, ry, rz, 'YZX')).setPosition(x, y, z));
   const dammene = [], skyer = [];
 
-  function ny(d, { x = 0, y = 0, z = 0, vend = MOT_KAMERA, str = 1, farge = null } = {}) {
-    const M = MAAL[DYR[d].id], f = Math.random() * 6; settet(d);
-    const p = { d, id: DYR[d].id, x, y, z, vend, hvil: vend, str, farge: farge && new T.Color(farge), synlig: true, modus: 'staa', stil: '', fin: 0, vaat: 0, feste: null, akt: null, mal: null, fart: 0, hopp: 0, iver: 0, blikk: null, K: new T.Matrix4(), N: new T.Matrix4(), w: {}, f, fase: f, blunk: 1 + Math.random() * 4, nikk: 0, vri: 0, klem: 0,
+  function ny(d, { x = 0, y = 0, z = 0, vend = MOT_KAMERA, str = 1, farge = null, sp = 0 } = {}) { // sp: 1 gir et spøkelse, blekt og gjennomsiktig
+    const M = MAAL[DYR[d].id], f = Math.random() * 6; settet(d, sp);
+    const p = { d, sp, id: DYR[d].id, x, y, z, vend, hvil: vend, str, farge: farge && new T.Color(farge), synlig: true, modus: 'staa', stil: '', fin: 0, vaat: 0, feste: null, akt: null, mal: null, fart: 0, hopp: 0, iver: 0, blikk: null, K: new T.Matrix4(), N: new T.Matrix4(), w: {}, f, fase: f, blunk: 1 + Math.random() * 4, nikk: 0, vri: 0, klem: 0,
       til(tx, tz, fart = 5, saa) { p.mal = { x: tx, z: tz, fart, saa }; return p; },
       se(q) { p.hvil = Math.atan2(-((q.z ?? 0) - p.z), (q.x ?? 0) - p.x); return p; },
       gjor(navn, o = {}) { p.akt = { navn, t: tid, varer: VARER[navn] || 1, ...o }; return p; },
@@ -55,7 +56,7 @@ export function lagFlokk(k, { maks = 26, foreldre = k.gruppe } = {}) {
 
   // Regner ut holdningen til ett dyr og legger delene i tegnelista
   function regn(p, dt) {
-    const M = MAAL[p.id], G = settet(p.d), t = tid, w = p.w, s = p.str * (M.str || 1);
+    const M = MAAL[p.id], G = settet(p.d, p.sp), t = tid, w = p.w, s = p.str * (M.str || 1);
     if (p.mal) { const dx = p.mal.x - p.x, dz = p.mal.z - p.z, l = Math.hypot(dx, dz), st = p.fart * dt; if (l < .06 || st >= l) { p.x = p.mal.x; p.z = p.mal.z; const f = p.mal.saa; p.mal = null; f?.(p); } else { p.fart = mot(p.fart, min(p.mal.fart, 1.2 + l * 3.2), dt, 7); const v = Math.atan2(-dz, dx); p.vend = snu(p.vend, v, dt, 11); p.x += dx / l * min(l, p.fart * dt); p.z += dz / l * min(l, p.fart * dt); } }
     else { p.fart = mot(p.fart, 0, dt, 12); p.vend = snu(p.vend, p.hvil, dt, 7); }
     for (const m of ['sitt', 'ligg', 'sov', 'vakt', 'stolt', 'trist', 'glad']) w[m] = mot(w[m] || 0, p.modus === m ? 1 : 0, dt, 8);
@@ -114,7 +115,7 @@ export function lagFlokk(k, { maks = 26, foreldre = k.gruppe } = {}) {
     for (const m of ting) { m.visible = m.count > 0; if (m.count) { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; } }
   }
   return { alle, ny, steg,
-    rydd() { for (const m of ting) m.dispose(); }, // kall den fra rydd() i scenen
+    rydd() { for (const m of ting) m.dispose(); spokMat?.dispose(); }, // kall den fra rydd() i scenen
     fjern(p) { const i = alle.indexOf(p); if (i >= 0) alle.splice(i, 1); },
     dam(x, y, z, r = .9) { if (dammene.length > 46) dammene.shift(); dammene.push({ x, y, z, r, g: 0 }); }, tork() { dammene.length = 0; },
     sky(x, y, z, varer = 1.2, str = 1) { skyer.push({ x, y, z, varer, str, t: tid }); } }; // støvskya når to dyr slåss
