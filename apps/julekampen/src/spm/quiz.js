@@ -7,9 +7,9 @@ Hva heter jenta som leter etter stjernen i «Reisen til julestjernen»?|Sonja|So
 Hva heter hovmesteren i «Grevinnen og hovmesteren»?|James|Charles|Edward|Alfred|Han ble spilt av Freddie Frinton.
 Hvem er IKKE en av gjestene i «Grevinnen og hovmesteren»?|Lord Pemberton|Sir Toby|Admiral von Schneider|Mr. Winterbottom|Den fjerde gjesten heter Mr. Pommeroy.
 Hvem leser alle rollene på norsk i «Tre nøtter til Askepott»?|Knut Risan|Rolv Wesenlund|Erik Bye|Henki Kolstad|Én mann er prinsen, stemora og Askepott på en gang.
-Hvem skrev historien om gjerrigknarken Scrooge?|Charles Dickens|Mark Twain|H.C. Andersen|Oscar Wilde|Boka heter «Et juleeventyr».
+Hvem skrev historien om gjerrigknarken Scrooge?|Charles Dickens|Mark Twain|H.C. Andersen|Oscar Wilde|Boka heter «En julefortelling» på norsk.
 Hva betyr ordet «advent»?|Ankomst|Ventetid|Lys|Fred|Det kommer fra latin.
-Hvilket treslag er tradisjonelt under pinnekjøttet i gryta?|Bjørk|Gran|Eik|Furu|Pinnene holder kjøttet over vannet, så det damper.
+Hvilket treslag er tradisjonelt under pinnekjøttet i gryta?|Bjørk|Gran|Eik|Furu|Pinnene holder kjøttet over vannet, så det dampes.
 Hva er lutefisk vanligvis laget av?|Tørrfisk|Røkt laks|Saltsild|Rakfisk|Fisken legges i lut til den svulmer opp.
 Hvem er IKKE et av julenissens reinsdyr?|Buster|Dasher|Vixen|Comet|Navnene kommer fra et amerikansk dikt.
 I hvilket land er KFC blitt en populær julemiddag?|Japan|Brasil|Canada|Italia|Mange bestiller julebøtta flere uker i forveien.
@@ -17,7 +17,7 @@ Hvor er familien på vei når Kevin blir glemt i den første «Hjemme alene»?|P
 Hva heter de to innbruddstyvene i «Hjemme alene»?|Harry og Marv|Larry og Carl|Barry og Stan|Joe og Frank|De kaller seg «The Wet Bandits».
 Hva er den berømte julebukken i Gävle laget av?|Halm|Is|Gran|Marsipan|Den er blitt tent på svært mange ganger.
 Hvem skrev «På låven sitter nissen»?|Margrethe Munthe|Alf Prøysen|Thorbjørn Egner|Inger Hagerup|Hun skrev også «Å, jeg vet en seter».
-Hvem skrev «Musevisa»?|Alf Prøysen|Thorbjørn Egner|Margrethe Munthe|André Bjerke|Musefella skal alle passe seg for.
+Hvem skrev «Musevisa»?|Alf Prøysen|Thorbjørn Egner|Margrethe Munthe|André Bjerke|Musemor ber alle ungene passe seg for fella.
 Hva får du tradisjonelt hvis du finner mandelen i grøten?|Marsipangris|Sjokoladenisse|En appelsin|Oppvasken|Det gjelder å gjemme mandelen i kinnet lengst mulig.
 Hvilken dato er Luciadagen?|13. desember|6. desember|10. desember|21. desember|Lucia kommer med lys når det er på det mørkeste.
 I hvilket land ligger byen der den ekte St. Nikolas var biskop?|Tyrkia|Finland|Russland|Hellas|Byen het Myra og ligger sør i landet.
@@ -27,19 +27,62 @@ Hvilket krydder gjør lussekattene gule?|Safran|Karri|Kardemomme|Ingefær|Det ko
 Hva var IKKE en av de tre vise menns gaver?|Sølv|Gull|Røkelse|Myrra|Bibelen sier ikke at de var tre, bare at det var tre gaver.
 Hvem ser svenskene på TV klokka tre på julaften?|Kalle Anka|Pippi|Emil|Mummitrollet|Programmet har gått hver jul siden 1960.
 Hvilket språk er «Buorit juovllat»?|Nordsamisk|Finsk|Islandsk|Estisk|Det betyr god jul.
-Når er trettendedag jul?|6. januar|13. desember|13. januar|1. januar|Da kom ifølge tradisjonen de vise menn fram.
+Når er trettendedag jul?|6. januar|13. desember|13. januar|1. januar|Da skal de vise mennene ha kommet fram til Jesusbarnet.
 Hva heter det når utkledde barn går fra dør til dør i romjula?|Å gå julebukk|Å gå kakemarsj|Å gå på nissejakt|Å gå rundt grøten|De synger og får godteri.
 Hvilken av disse kakene kokes i smult?|Fattigmann|Krumkake|Sandkake|Pepperkake|Navnet passer dårlig, for deigen har både egg og fløte.
 Hvor mange slag kaker skal det tradisjonelt være til jul?|Sju|Fem|Ni|Tolv|Ingen er helt enige om hvilke sju.
-Hva heter jenta i NRKs julekalender «Snøfall»?|Selma|Sonja|Ella|Turte|Hun leter etter en familie å feire jul med.
+Hva heter jenta i NRKs julekalender «Snøfall»?|Selma|Sonja|Ella|Turte|Hun skriver brev til julenissen og ønsker seg en familie.
 Hvilket språk blander nissene med norsk i «The Julekalender»?|Engelsk|Tysk|Svensk|Fransk|It's hard to be a nissemann.
 Hvem skrev musikken til «Nøtteknekkeren»?|Tsjajkovskij|Mozart|Grieg|Beethoven|Balletten hadde premiere i 1892.
-Hva heter skyskraperen i «Die Hard»?|Nakatomi Plaza|Wayne Tower|Trump Tower|Stark Tower|John McClane er på julebord der. Uten sko.
+Hva heter skyskraperen i «Die Hard»?|Nakatomi Plaza|Wayne Tower|Oscorp Tower|Stark Tower|John McClane er på julebord der. Uten sko.
 Hvilket land kommer «Stille natt» fra?|Østerrike|Sveits|Danmark|Nederland|Den ble sunget første gang i landsbyen Oberndorf.
 Hva betyr «Buon Natale»?|God jul på italiensk|God jul på spansk|Godt nyttår på portugisisk|Vel bekomme på latin|På spansk heter det «Feliz Navidad».
 Hvilken ingrediens er marsipan laget av, sammen med sukker?|Mandler|Hasselnøtter|Kokos|Hvetemel|Jo mer mandel, desto finere marsipan.
 Hvor vokste Buddy opp i filmen «Elf»?|På Nordpolen|I New York|På Island|I en lekebutikk|Han var ganske mye høyere enn de andre alvene.
 Hvem er hovedpersonen i «The Nightmare Before Christmas»?|Jack Skellington|Edward Saksehånd|Beetlejuice|Victor Frankenstein|Han er gresskarkongen i Halloween-byen.
+Hvilken farge har adventslysene tradisjonelt i norske kirker?|Lilla|Rød|Gul|Grønn|Lilla er kirkens farge i adventstida.
+Hvilket land kommer den elektriske adventsstaken fra?|Sverige|Tyskland|Danmark|Finland|Den ble laget på 1930-tallet.
+Hva slags kjøtt er pinnekjøtt?|Lam eller sau|Svin|Okse|Elg|Kjøttet saltes og tørkes, og noen røyker det også.
+Hvilken dessert lages av kald risgrøt og pisket krem?|Riskrem|Pannacotta|Fløyelsgrøt|Karamellpudding|Rød saus hører med.
+I hvilket land spiser mange tolv druer ved midnatt på nyttårsaften?|Spania|Tyskland|Frankrike|Hellas|Én drue for hvert klokkeslag.
+Hva heter den høye italienske julekaka med rosiner i?|Panettone|Tiramisu|Cannoli|Focaccia|Den kommer fra Milano.
+Hva heter den tyske julekaka som er dekket av melis?|Stollen|Strudel|Sachertorte|Berliner|Den mest kjente kommer fra Dresden.
+Hva er det inni en engelsk «Christmas cracker»?|Papirkrone og vits|Kjeks og ost|Nøtter og rosiner|Sjokolade og penger|To stykker drar i hver sin ende til det smeller.
+Hva heter den russiske julenissen på norsk?|Fader Frost|Onkel Snø|Keiser Vinter|Isbjørn-Ivan|Han har med seg barnebarnet sitt, Snøpiken.
+Hva heter onkel Skrue på engelsk?|Scrooge McDuck|Richie Duckson|Uncle Penny|Goldie Duck|Han er oppkalt etter gjerrigknarken til Dickens.
+Hvor mange reinsdyr har nissen i det gamle diktet, før Rudolf kom?|8|6|7|12|Diktet kom på trykk i 1823.
+Hva tennes det tusen av i julesangen?|Julelys|Stjerner|Fakler|Bål|Svenske Emmy Köhler skrev den i 1898.
+Hvilken farge hadde klærne til fjøsnissen i gamle dager?|Grå|Grønn|Hvit|Gul|Bare lua var rød.
+I hvilken by står juletreet ved Rockefeller Center?|New York|Chicago|Boston|Los Angeles|Arbeiderne på byggeplassen satte opp det første i 1931.
+I hvilket land ligger Rovaniemi, der nissen har kontor på Polarsirkelen?|Finland|Sverige|Island|Estland|Der kan du hilse på nissen hele året.
+I hvilken norsk by ligger Julehuset, der nissen har sitt eget postkontor?|Drøbak|Røros|Kongsberg|Risør|Det kommer brev dit fra hele verden.
+Hva heter skomakeren i «Jul i Skomakergata»?|Andersen|Hansen|Olsen|Pettersen|Han ble spilt av Henki Kolstad.
+Hva heter den modige nissejenta i «Jul i Blåfjell»?|Turte|Selma|Ronja|Lussi|Hun er blånisse.
+Hva heter gutten med krykke i Dickens' julefortelling?|Lille Tim|Oliver|Pip|David|Faren hans jobber for Scrooge.
+Hvor mange spøkelser besøker Scrooge, når vi teller med Marley?|4|3|2|7|Marley kommer først. Så kommer de tre juleåndene.
+Hva betyr «Feliz Navidad»?|God jul|Godt nyttår|Hjertelig hilsen|Takk for maten|José Feliciano ga ut sangen i 1970.
+Hvilken dag tenner vi det første lyset i adventskransen?|Første søndag i advent|1. desember|Luciadagen|Siste dag i november|Det er fjerde søndag før juledag.
+Hva er danskenes brunede poteter stekt i?|Sukker og smør|Brun saus|Øl|Sirup og sennep|De hører til anda og svinesteken på julaften.
+Hvilket dyr rir Maria på i julespillene, selv om det ikke står i Bibelen?|Et esel|En kamel|En hest|En okse|Stallen er heller ikke nevnt, bare krybben.
+Hva betyr navnet Betlehem?|Brødhuset|Stjernebyen|Fredens by|Kongens stad|Det kommer fra hebraisk.
+Hva heter engelen som kom til Maria?|Gabriel|Mikael|Rafael|Uriel|Han er også med i islam, der han heter Jibril.
+Hvilken julekake stekes i jern og rulles til et kremmerhus?|Krumkake|Goro|Sandkake|Serinakake|Goro stekes også i jern, men er flat.
+Hva er det i den første nøtta i «Tre nøtter til Askepott»?|Jaktklær|Ballkjole|Brudekjole|Glassko|Så kommer ballkjolen, og til slutt brudekjolen.
+Hva snubler hovmesteren i gang på gang i «Grevinnen og hovmesteren»?|Et tigerskinn|En teppekant|En stol|En katt|Én gang går han faktisk utenom.
+Hvor mange år fyller grevinnen i «Grevinnen og hovmesteren»?|90|80|85|100|Alle gjestene hennes er døde for lenge siden.
+Hva heter jenta som får en nøtteknekker til jul i balletten?|Clara|Odette|Giselle|Aurora|De tre andre er med i andre berømte balletter.
+Hvem synger «All I Want for Christmas Is You»?|Mariah Carey|Whitney Houston|Céline Dion|Kylie Minogue|Den kom i 1994 og er tilbake på listene hver jul.
+Hvem sang «Last Christmas»?|Wham!|a-ha|Queen|Duran Duran|George Michael skrev den på gutterommet sitt.
+Hvem sang «Driving Home for Christmas»?|Chris Rea|Elton John|Rod Stewart|Phil Collins|Han skrev den mens han satt fast i trafikken.
+Hva heter snømannen som blir levende av en hatt, i den amerikanske julesangen?|Frosty|Olaf|Jack|Snowy|Sangen kom i 1950.
+Hvem legger godteri i skoene til tyske barn natt til 6. desember?|Sankt Nikolaus|Påskeharen|Tannfeen|Fjøsnissen|Skoene bør være nypusset.
+Hvem kommer med gaver til italienske barn natt til 6. januar?|Heksa Befana|Fjøsnissen|Sankt Nikolaus|Julebukken|Hun flyr på sopelime.
+Hvor kommer kalkunen opprinnelig fra?|Amerika|Tyrkia|India|Frankrike|Det engelske navnet «turkey» er en misforståelse.
+Hvilken farge har bærene på mistelteinen?|Hvite|Røde|Svarte|Blå|Det er kristtornen som har røde bær.
+Hva betyr navnene til reinsdyrene Donner og Blitzen?|Torden og lyn|Is og snø|Natt og dag|Gull og sølv|Det er nesten som på tysk.
+Hvilken dag skulle jula jages ut med sopelime i gamle dager?|Tjuendedag jul|Første nyttårsdag|Fjerde juledag|Skjærtorsdag|Det er 13. januar. «Tjuendedags-Knut jager jula ut», sa folk.
+Hva slags juletre drysser minst nåler?|Edelgran|Vanlig gran|Lerk|Sitkagran|Nålene er myke og blir sittende lenge.
+Hvem skrev «O jul med din glede»?|Gustava Kielland|Margrethe Munthe|Elias Blix|Henrik Wergeland|Vi klapper, neier og svinger oss i ringen.
 `,
   barn: `
 Hva heter reinsdyret med den røde nesa?|Rudolf|Ronny|Sven|Dasher|Nesa lyser vei for sleden.
