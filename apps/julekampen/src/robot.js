@@ -2,6 +2,7 @@
 // Hver robot er en helt vanlig spiller med sin egen tilkobling. Lekene spilles av robotene fra prøvebenken (leker/<id>/test.js).
 import BOT from 'leker:robot';
 import { BANK } from './innhold.js';
+import { robot as hagebot } from './hage.js';
 import ORD from '../leker/tegn/ord.js';
 import { STED, NAAL } from '../leker/kart/bank.js';
 import { BANK as DELER } from '../leker/delen/bank.js';
@@ -40,7 +41,7 @@ function robot({ hem, navn, fig, i }) {
     if (m.bom && r.S) return senere(900, () => svar(en(['en gammel sokk', 'brunost', 'lakris', 'gummistøvler', 'en nabo'])));
     if (m.feil || m.kortfeil || m.bom || m.lysmeg) return;
     if (!m.meg) return void send({ t: 'bli', navn, fig });
-    const k = [m.fase, m.runde, m.q].join(), ny = k !== r.k; r.S = m; r.k = k; r.t0 = Date.now() - (m.varighet - m.igjen); triks(m); const sv = m.marsvin; if (sv?.pid === m.meg.pid && !sv.slutt && r.sv !== sv.id) { r.sv = sv.id; setTimeout(() => ferdig || send({ t: 'marsvin', klar: sjanse(.45 + r.flink * .4), gull: ri(5) }), 15000 + ri(7000)); } const ut = m.meg.utstem; if (ut && !ut.stemt && r.ut !== m.runde) { const [paa, n] = Object.entries(ut.har).sort((a, b) => b[1] - a[1])[0] || []; if (n ? sjanse(.55) : ny && sjanse(.05)) { r.ut = m.runde; senere(1200 + ri(1800), () => send({ t: 'stemut', paa })); } else if (n) r.ut = m.runde; } if (!ny) return;
+    const k = [m.fase, m.runde, m.q].join(), ny = k !== r.k; r.S = m; r.k = k; r.t0 = Date.now() - (m.varighet - m.igjen); triks(m); if (!r.hv && hagebot(m, ri)) { r.hv = 1; setTimeout(() => { r.hv = 0; const h = !ferdig && hagebot(r.S, ri); if (h) send(h); }, 900 + ri(2600)); } const sv = m.marsvin; if (sv?.pid === m.meg.pid && !sv.slutt && r.sv !== sv.id) { r.sv = sv.id; setTimeout(() => ferdig || send({ t: 'marsvin', klar: sjanse(.45 + r.flink * .4), gull: ri(5) }), 15000 + ri(7000)); } const ut = m.meg.utstem; if (ut && !ut.stemt && r.ut !== m.runde) { const [paa, n] = Object.entries(ut.har).sort((a, b) => b[1] - a[1])[0] || []; if (n ? sjanse(.55) : ny && sjanse(.05)) { r.ut = m.runde; senere(1200 + ri(1800), () => send({ t: 'stemut', paa })); } else if (n) r.ut = m.runde; } if (!ny) return;
     clearInterval(r.iv); const { type, spor } = m, om = () => Math.min(1800 + ri(6500), Math.max(300, m.igjen - 2000)), flink = r.flink;
     if (m.fase === 'innsats') return senere(om(), () => svar(ri(4)));
     if (m.fase === 'stem') { const sann = BANK.bloff.find(q => q[0] === spor.tekst)?.[1], fri = spor.valg.map((_, i) => i).filter(i => i !== m.meg.min), rett = spor.valg.findIndex(v => lav(v) === lav(sann)); return senere(om(), () => svar(sjanse(flink * .6) && fri.includes(rett) ? rett : en(fri))); }

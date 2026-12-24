@@ -2,6 +2,7 @@ import { esc, tall, fullt, medAdj, figur, form, formSvg, strikk, kobleTil, spenn
 import * as LYD from '/lyd.js';
 import { lagTriks } from '/tvtriks.js';
 import { lagMarsvin } from '/tvmarsvin.js';
+import { lagTvHage } from '/tvhage.js';
 import { lagRegi } from '/tvlyd.js';
 import { lagGraf } from '/graf.js';
 import LEK from '/leker-tv.js';
@@ -211,10 +212,11 @@ function passInn() {
 // Spillvelgeren krymper knappene akkurat så mye at alle lekene får plass uten å rulle
 function passVelger() { const e = $('#egen'); if (!e || e.hidden) return; for (let k = 1; k > .6; k -= .03) { e.style.setProperty('--k', k); if (e.scrollHeight <= e.clientHeight + 1) break; } }
 addEventListener('resize', () => { passInn(); passVelger(); }); document.fonts?.ready.then(passInn);
-function tegn() { verden?.vis(S); oppdater(); passInn(); }
+function tegn() { verden?.vis(S); oppdater(); hage.vis(S); passInn(); }
 // Tavla viser poengene slik de var før de triksene som ennå ikke er vist.
 const triks = lagTriks({ S: () => S, lyd, regi, verden: () => verden, poeng: () => { poengNaa(); if (vipeTimer) return; verden?.vis(S); radPoeng(); } });
 const marsvin = lagMarsvin({ S: () => S, lyd, regi });
+const hage = lagTvHage({ lyd });
 const poengNaa = () => { for (const p of S.spillere) p.poeng = Math.max(0, p.rent - triks.uvist(p.pid)); };
 function radPoeng() { const lt = app.querySelector('.lagtavle'); if (lt) lt.outerHTML = lagTavle(); for (const p of S.spillere) { const b = app.querySelector(`.rad[data-p="${p.pid}"] b`); if (b) b.textContent = tall(p.poeng); } }
 function oppdater() {

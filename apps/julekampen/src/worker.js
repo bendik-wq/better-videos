@@ -9,6 +9,7 @@ import * as T from './triks.js';
 import { nyStat, tell, tellSvar, tellSatset, tellRunde, tilnavn } from './tilnavn.js';
 import * as M from './marsvin.js';
 import * as G from './lag.js';
+import * as H from './hage.js';
 
 const LEK = Object.fromEntries(LEKER.map(l => [l.id, l]));
 for (const l of LEKER) { RUNDER[l.id] = l; BANK[l.id] = Array.from({ length: l.antall || 1 }, () => ['']); }
@@ -122,6 +123,7 @@ export class Rom extends DurableObject {
     if (m.t === 'hold') return this.hold(a.pid, !!m.v);
     if (m.t === 'lek') return this.motor?.inn(a.pid, m.v);
     if (m.t === 'svar') return this.svar(ws, a.pid, m.v);
+    if (m.t === 'hage') { if (!this.S.pause && H.inn(this.S, a.pid, m, tilfeldig)) { await this.lagre(); this.sendAlle(); } return; }
     if (m.t === 'lag' && this.S.fase === 'lobby') { if (G.velgLag(this.S, a.pid, m.v)) { await this.lagre(); this.sendAlle(); } return; }
     if (m.t === 'stemut' && !this.S.pause) { const e = G.stem(this.S, a.pid, m.paa == null ? null : String(m.paa)); return e ? this.visTriks(e) : undefined; }
     if (m.t === 'marsvin') { if (M.rom(this.S, a.pid, m, Date.now())) { await this.lagre(); this.sendAlle(); } return; }
@@ -160,6 +162,7 @@ export class Rom extends DurableObject {
       S.plan = lagProgram(Array.isArray(m.leker) ? m.leker.slice(0, 40).map(String) : String(m.lengde), this.finnes(), Object.keys(S.spillere).length, S.brukt.leker ||= [], stokk).map(([type, antall]) => ({ type, sp: this.trekk(type, antall) }));
       for (const p of Object.values(S.spillere)) { p.poeng = p.pluss = p.rekke = 0; p.stat = nyStat(); delete p.adj; }
       S.logg = []; S.beste = null; S.nyeAdj = []; S.marsvin = null; S.sidenMarsvin = 0; T.nullstill(S); T.leggVedd(S.plan, Object.keys(S.spillere).length, lekAv);
+      H.start(S, tilfeldig);
       S.r = 0; S.q = 0; S.sidenGull = S.sidenRan = 0; S.gull = S.ran = false; S.ekstra = {}; S.pause = false;
       return this.tilFase('apning');
     }
@@ -238,8 +241,8 @@ export class Rom extends DurableObject {
         if (S.q + 1 < runde.sp.length && !(type === 'lykke' && S.fasit?.over)) { S.q++; return this.nyttSpor(); }
         for (const p of this.tilkoblet()) if (S.spillere[p]?.kastet === S.r || T.kanDoble(S, p, lekAv)) tell(S, p, 'sjanse');
         M.forSent(S); // runden er over før marsvinet slapp taket
-        if (S.r + 1 >= S.plan.length) { loggfor(S); this.giTilnavn(true); return this.tilFase('slutt'); }
-        { const e = T.gjorOpp(S); loggfor(S); this.giTilnavn(); if (T.vanlig(type, LEK[type])) T.ryddRunde(S); T.leggIPotten(S, 50); G.nyPause(S); await this.tilFase('stilling'); T.delUt(S, tilfeldig, lekAv); return this.visTriks(e); }
+        if (S.r + 1 >= S.plan.length) { H.slutt(S, tilfeldig); loggfor(S); this.giTilnavn(true); return this.tilFase('slutt'); }
+        { H.pause(S, tilfeldig); const e = T.gjorOpp(S); loggfor(S); this.giTilnavn(); if (T.vanlig(type, LEK[type])) T.ryddRunde(S); T.leggIPotten(S, 50); G.nyPause(S); await this.tilFase('stilling'); T.delUt(S, tilfeldig, lekAv); return this.visTriks(e); }
       case 'stilling': S.r++; S.q = 0; return this.tilFase('intro');
     }
   }
@@ -505,7 +508,7 @@ export class Rom extends DurableObject {
   felles(uten) {
     const S = this.S, type = this.type, til = this.tilkoblet(uten);
     const ut = {
-      kode: S.kode, fase: S.fase, pause: S.pause,
+      kode: S.kode, fase: S.fase, pause: S.pause, hage: H.aapent(S),
       igjen: S.frist ? (S.pause ? S.igjen : Math.max(0, S.frist - Date.now())) : 0, varighet: S.varighet || 0,
       spillere: Object.entries(S.spillere).map(([pid, p]) => ({ pid, navn: p.navn, fig: p.fig, poeng: p.poeng, pluss: p.pluss, rekke: p.rekke || 0, på: til.has(pid), svart: !!S.svar[pid], ...(p.adj && { adj: p.adj.ord }), ...(S.lagN && { lag: p.lag }), ...(p.dobbel && { x2: true }), ...(p.snylt && { snylt: p.snylt.av }) })),
     };
@@ -538,7 +541,7 @@ export class Rom extends DurableObject {
     if (a.tv) return this.type === 'husk' && this.S.fase === 'spor' ? { ...f, monster: this.S.monster } : f; // bare TV-en får se mønsteret
     const S = this.S, p = a.pid && S.spillere[a.pid];
     if (!p) return { ...f, meg: null };
-    const meg = { pid: a.pid, svar: S.svar[a.pid]?.v ?? null };
+    const meg = { pid: a.pid, svar: S.svar[a.pid]?.v ?? null, hage: H.meg(S, a.pid) };
     if (S.plan && S.fase !== 'lobby' && S.fase !== 'slutt') Object.assign(meg, { kort: p.kort || [], brukt: p.brukt === T.pauseNr(S) && T.pauseNr(S) > 0, skjold: !!p.skjold, ...(p.lodd && { lodd: p.lodd.v === 'pott' ? { pott: true, v: S.pott } : { v: p.lodd.v } }), ...(S.fase === 'spor' && S.storm?.includes(a.pid) && S.q === 0 && { storm: true }) });
     if (S.fase === 'slutt') Object.assign(meg, { stat: p.stat, pris: f.historie?.priser.find(x => x.p === a.pid) });
     if (p.adj && ['stilling', 'slutt'].includes(S.fase)) meg.adj = { ord: p.adj.ord, fordi: p.adj.fordi, ...(S.nyeAdj?.includes(a.pid) && { ny: true }) };

@@ -26,6 +26,7 @@ export async function bygg(leker = alleLeker()) {
   const ta = (sti, tekst, fast) => { filer[sti] = { type: type[['/', '/tv', '/her', '/kreditering'].includes(sti) ? 'html' : sti.split('.').pop()] + ';charset=utf-8', etag: merke(tekst), fast, tekst }; };
   const binaer = (sti, fil) => { const d = readFileSync(fil); filer[sti] = { type: type[sti.split('.').pop()], etag: merke(d), b64: d.toString('base64') }; };
   for (const f of readdirSync('public').sort()) ta({ 'index.html': '/', 'tv.html': '/tv', 'her.html': '/her' }[f] || '/' + f, readFileSync('public/' + f, 'utf8'));
+  ta('/dyr.js', readFileSync('leker/felles/dyr/dyr.js', 'utf8')); // kjæledyrene, til hagen på mobilen og TV-en
 
   // import ... from 'leker:tv' samler tv.js fra alle lekene, og tilsvarende for mobil og scene.
   const plugg = { name: 'leker', setup(b) {

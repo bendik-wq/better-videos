@@ -351,7 +351,7 @@ export function lagScene(vert, { former, fjern, giOpp, kvalitet, firek }) {
     } else if (fase === 'innsats') { sett3([0, 2.6, 17], [0, 6.2, -8], 46, 1.2); modus('ro'); rekker(L, { z: 1.5, bredde: 14, x: -2 }); L.forEach(a => a.sk.vend = Math.PI * .75); }
     else if (fase === 'stilling' || fase === 'slutt') {
       const s = sortert(), topp = Math.max(1, s[0]?.p.poeng), slutt = fase === 'slutt', n = Math.min(slutt ? 3 : 10, s.length), bunn = Math.min(0, s[n - 1]?.p.poeng || 0);
-      sett3(slutt ? [0, 3.6, 18] : [0, 5.4, 21], slutt ? [0, 4.1, 0] : [0, 4.6, 0], 38, slutt ? 1 : 1.3); if (skifte) { if (slutt) { kp.set(-10, 1.6, 15); kl.set(-1, 3, 0); } else { kp.set(9, 2.4, 13); kl.set(3, 1.6, 0); } fokusNy = true; }
+      sett3(slutt ? [0, 3.6, 18] : [0, 5.4, 21], slutt ? [0, 4.1, 0] : [0, 4.6, 0], 38, slutt ? 1 : 1.3); if (!slutt && S.hage) sett3([0, 4.1, 23.8], [0, 3.35, 0], 38, 1.3); if (skifte) { if (slutt) { kp.set(-10, 1.6, 15); kl.set(-1, 3, 0); } else { kp.set(9, 2.4, 13); kl.set(3, 1.6, 0); } fokusNy = true; }
       const d = slutt ? 3 : Math.min(2.6, halvB(0) * 1.75 / n);
       s.forEach((a, i) => {
         if (i >= n) return; const x = slutt ? [0, -1, 1][i] * d : (i - (n - 1) / 2) * d, h = slutt ? [3, 2.1, 1.4][i] : .35 + PALL * Math.max(0, a.p.poeng - bunn) / topp, h0 = slutt || !(a.p.pid in forP) ? 0 : .35 + PALL * Math.max(0, forP[a.p.pid] - bunn) / topp;
