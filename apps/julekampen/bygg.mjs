@@ -30,7 +30,10 @@ export async function bygg(leker = alleLeker()) {
   // import ... from 'leker:tv' samler tv.js fra alle lekene, og tilsvarende for mobil og scene.
   const plugg = { name: 'leker', setup(b) {
     b.onResolve({ filter: /^leker:/ }, a => ({ path: a.path.slice(6), namespace: 'leker' }));
+    b.onResolve({ filter: /^node:/ }, a => ({ path: a.path, namespace: 'tom' }));
+    b.onLoad({ filter: /.*/, namespace: 'tom' }, () => ({ contents: 'export const readFileSync = () => "", existsSync = () => true;' }));
     b.onLoad({ filter: /.*/, namespace: 'leker' }, a => {
+      if (a.path === 'robot') { const har = leker.filter(l => existsSync(`leker/${l}/test.js`)); return { contents: har.map((l, i) => `import l${i} from './leker/${l}/test.js';`).join('') + `export default {${har.map((l, i) => `${JSON.stringify(l)}:l${i}.bot`).join(',')}};`, resolveDir: process.cwd(), loader: 'js' }; }
       if (a.path === 'modeller') return { contents: `export default ${JSON.stringify(leker.filter(l => existsSync(`leker/${l}/modell.glb`)).map(l => `/lek-${l}.glb`))}`, loader: 'js' };
       const har = leker.filter(l => existsSync(`leker/${l}/${a.path}.js`));
       return { contents: har.map((l, i) => `import l${i} from './leker/${l}/${a.path}.js';`).join('') + `export default {${har.map((l, i) => `${JSON.stringify(l)}:l${i}`).join(',')}};`, resolveDir: process.cwd(), loader: 'js' };
@@ -41,7 +44,9 @@ export async function bygg(leker = alleLeker()) {
     build({ ...felles, entryPoints: ['scene/scene.js', 'scene/mobil3d.js'], splitting: true, outdir: '/', chunkNames: 'del-[hash]' }),
     build({ ...felles, entryPoints: { 'leker-tv': 'leker:tv', 'leker-mobil': 'leker:mobil' }, outdir: '/' }),
   ]);
-  for (const f of [...ut.outputFiles, ...klient.outputFiles]) { const sti = '/' + f.path.split('/').pop(); ta(sti, f.text, sti.startsWith('/del-')); }
+  // Robotvennene: robotene fra prøvebenken pakket for nettleseren. Bare bot() brukes, så alt som hører til testene, blir tomt.
+  const robot = await build({ ...felles, format: 'iife', external: [], entryPoints: ['src/robot.js'], outdir: '/', define: { 'process.env': '{}', 'process.argv': '[]', 'import.meta.url': '"http://x/"' } });
+  for (const f of [...ut.outputFiles, ...klient.outputFiles, ...robot.outputFiles]) { const sti = '/' + f.path.split('/').pop(); ta(sti, f.text, sti.startsWith('/del-')); }
   for (const d of ['tv', 'mobil']) ta(`/leker-${d}.css`, [...fellesCss(leker, d), ...leker.map(l => `leker/${l}/${d}.css`)].filter(existsSync).map(f => readFileSync(f, 'utf8')).join('\n'));
   // Modellene fra Blender ligger ferdig pakket, så byggingen trenger ikke Blender.
   for (const f of readdirSync('modeller/ut').sort()) binaer('/' + f, 'modeller/ut/' + f);

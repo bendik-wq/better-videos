@@ -51,7 +51,7 @@ async function start() {
   nett = kobleTil(`/api/rom/${rom.kode}/ws?rolle=tv&nokkel=${rom.nokkel}`, {
     nett: ok => $('#nett').hidden = ok,
     slutt: () => { minne.sett(null); history.replaceState(null, '', location.pathname + location.search); location.reload(); },
-    melding: m => { if (!S) sendLaater(); if (m.lys) { verden?.lys(m.lys); return lysTv(m.lys); } if (m.lek) { lekSist = m.lek; lekMott = performance.now(); verden?.lek(m.lek); return lekRamme(m.lek); } if (m.tapp) { tapp = m.tapp; verden?.tapp(tapp); return kjor(); } S = m; slutt = Date.now() + m.igjen; if (m.brukt) brukt(m.brukt); for (const p of S.spillere) p.rent = p.poeng; triks.motta(); poengNaa(); const f = S.fase + S.runde, ny = f !== faseSist && faseSist; faseSist = f; if (ny && VIPES.includes(S.fase) && !stilleVipe) vipe(tegn); else if (!vipeTimer) tegn(); },
+    melding: m => { if (!S) sendLaater(); if (m.lys) { if (robotTraad) robot({ lys: m.lys.s }); verden?.lys(m.lys); return lysTv(m.lys); } if (m.lek) { if (robotTraad) robot({ lek: m.lek }); lekSist = m.lek; lekMott = performance.now(); verden?.lek(m.lek); return lekRamme(m.lek); } if (m.tapp) { tapp = m.tapp; verden?.tapp(tapp); return kjor(); } S = m; slutt = Date.now() + m.igjen; if (m.brukt) brukt(m.brukt); if (roboter.length) robot(m.monster ? { monster: m.monster } : {}); for (const p of S.spillere) p.rent = p.poeng; triks.motta(); poengNaa(); const f = S.fase + S.runde, ny = f !== faseSist && faseSist; faseSist = f; if (ny && VIPES.includes(S.fase) && !stilleVipe) vipe(tegn); else if (!vipeTimer) tegn(); },
   });
 }
 // Sceneteppet: sukkerstenger og en stjerne feier over skjermen, og alt byttes ut mens de dekker den.
@@ -72,12 +72,24 @@ function lobby() {
   const qr = qrcode(0, 'M'); qr.addData(adr); qr.make();
   app.innerHTML = `${scene}<div class="lob"><div class="v"><h1>Julekampen</h1><p>Quiz, kupp, lykkehjul, rakett og over tretti andre leker. Ta opp mobilen og bli med!</p>
   <div class="start"><div class="bryter" role="group" aria-label="Lengde"><button data-l="kort">Kort<small>12 min</small></button><button data-l="full">Hele showet<small>25 min</small></button><button data-l="maraton">Maraton<small>45 min</small></button><button data-l="egen">Velg selv<small>egen miks</small></button></div><button class="knapp" id="go">Start showet</button><span id="hint"></span></div><div id="egen" hidden></div><div id="gjeng"></div></div>
-  <aside>${qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true })}<span>Skann koden, eller gå til <b>${esc(location.host)}</b> og skriv</span><span class="rk">${S.kode}</span></aside></div>`;
+  <aside>${qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true })}<span>Skann koden, eller gå til <b>${esc(location.host)}</b> og skriv</span><span class="rk">${S.kode}</span><button id="robot" type="button">+ Robot<small>når dere er for få</small></button></aside></div>`;
   const vis = () => app.querySelectorAll('[data-l]').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === lengde)); egne = () => { $('#egen').hidden = lengde !== 'egen'; app.classList.toggle('egen', lengde === 'egen'); $('#egen').innerHTML = (S.grupper || ['Leker']).map((g, i) => { const l = (S.leker || []).filter(l => (l.g || 0) === i); return l.length ? `<div class="gruppe g${i}"><button data-g="${i}">${g}</button>${l.map(l => `<button data-e="${l.id}" title="${esc(l.regel)}" aria-pressed="${egneLeker.includes(l.id)}" ${l.navn.length > 15 ? 'class="lang"' : ''}>${esc(l.navn)}${l.min > Math.max(1, S.spillere.length) ? `<i>${l.min}+</i>` : ''}</button>`).join('')}</div>` : ''; }).join('');
     $('#egen').querySelectorAll('[data-e]').forEach(b => b.onclick = () => { const i = egneLeker.indexOf(b.dataset.e); i < 0 ? egneLeker.push(b.dataset.e) : egneLeker.splice(i, 1); egne(); gjeng(); });
     $('#egen').querySelectorAll('[data-g]').forEach(b => b.onclick = () => { const l = S.leker.filter(l => (l.g || 0) === +b.dataset.g).map(l => l.id), alle = l.every(x => egneLeker.includes(x)); egneLeker = alle ? egneLeker.filter(x => !l.includes(x)) : [...new Set([...egneLeker, ...l])]; egne(); gjeng(); }); };
   app.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { lengde = b.dataset.l; vis(); egne(); gjeng(); }); vis(); egne();
-  $('#go').onclick = () => { if (!S.spillere.length) { husValg(); location.href = '/her' + location.search; return; } vekk(); startShow(); };
+  $('#robot').onclick = nyRobot;
+  $('#go').onclick = () => { if (!mennesker().length) { husValg(); location.href = '/her' + location.search; return; } vekk(); startShow(); };
+}
+// Robotvenner spiller mot den som er alene. De huskes så lenge fanen er åpen, og fjernes som andre spillere: trykk på figuren.
+const BOTNAVN = ['Bot-Hild', 'Bot-Olf', 'Ro-Berta', 'Roar-Bot', 'Ro-Bert']; let roboter = [], robotTraad = null; try { roboter = JSON.parse(sessionStorage.getItem('jk-roboter')) || []; } catch {}
+const husRobot = () => { try { sessionStorage.setItem('jk-roboter', JSON.stringify(roboter)); } catch {} }, mennesker = () => S.spillere.filter(p => !roboter.some(r => r.navn === p.navn));
+function robot(o) {
+  if (!robotTraad) { if (!roboter.length) return; robotTraad = new Worker('/robot.js'); robotTraad.onmessage = ({ data }) => { roboter = roboter.filter(r => r.hem !== data.borte); husRobot(); }; robotTraad.postMessage({ adr: `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/api/rom/${rom.kode}/ws` }); for (const r of roboter) robotTraad.postMessage({ legg: r }); }
+  robotTraad.postMessage(o);
+}
+function nyRobot() {
+  const i = [0, 1, 2, 3, 4].find(i => !roboter.some(r => r.i === i) && !S.spillere.some(p => p.navn === BOTNAVN[i])); if (i === undefined) return;
+  const r = { hem: 'robot' + crypto.randomUUID().replace(/-/g, ''), navn: BOTNAVN[i], fig: [3, 8, 5, 10, 1][i], i }; roboter.push(r); husRobot(); robot({ legg: r }); vekk();
 }
 let egneLeker = [], egne = () => {}, varMed = 0; const alene = window.parent === window;
 const husValg = () => { try { sessionStorage.setItem('jk-valg', JSON.stringify([lengde, egneLeker])); } catch {} }; // valgene følger med til /her
@@ -94,9 +106,9 @@ function gjeng() {
     b.style.opacity = p.på ? 1 : .4;
   }
   if (sp.length !== varMed) { varMed = sp.length; egne(); }
-  const mine = lengde === 'egen' ? (S.leker || []).filter(l => egneLeker.includes(l.id)).map(l => l.min || 1) : [1], tomt = !mine.length, trenger = Math.min(...mine), go = $('#go'), ingen = !sp.length;
+  const mine = lengde === 'egen' ? (S.leker || []).filter(l => egneLeker.includes(l.id)).map(l => l.min || 1) : [1], tomt = !mine.length, trenger = Math.min(...mine), go = $('#go'), ingen = !mennesker().length;
   go.disabled = tomt || (ingen ? !alene : trenger > sp.length); go.textContent = tomt ? 'Velg minst én lek' : ingen ? (alene ? 'Spill på denne skjermen' : 'Venter på spillere') : trenger > sp.length ? `Trenger ${trenger} spillere` : 'Start showet';
-  $('#hint').textContent = ingen || trenger > sp.length && !tomt ? `${ingen && alene ? 'eller skann' : 'Skann'} koden med mobilen for å bli med` : ''; app.classList.toggle('mangler', ingen || !tomt && trenger > sp.length);
+  $('#hint').textContent = ingen ? `${alene ? 'eller skann' : 'Skann'} koden med mobilen for å bli med` : trenger > sp.length && !tomt ? 'Skann koden, eller legg til en robot' : lengde === 'egen' ? 'Med: ' + sp.map(p => p.navn).join(', ') : ''; $('#robot').disabled = roboter.length >= 5; app.classList.toggle('mangler', ingen || !tomt && trenger > sp.length);
 }
 function boks(tekst, i, { klasse = '', hvem = [], under = '' } = {}) {
   return `<div class="boks ${klasse}" style="--f:var(--v${i % 4})">${form(i)}<span>${esc(tekst)}${under ? `<small>${under}</small>` : ''}</span><div class="hvem">${figs(hvem)}</div></div>`;

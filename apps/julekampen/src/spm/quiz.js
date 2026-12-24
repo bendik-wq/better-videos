@@ -25,7 +25,7 @@ Hva heter hunden til Grinchen?|Max|Rex|Buddy|Snoopy|Han må late som han er rein
 Hvilken sang regnes som verdens mest solgte fysiske singel?|«White Christmas»|«Last Christmas»|«Jingle Bells»|«Feliz Navidad»|Bing Crosby sang den inn i 1942.
 Hvilket krydder gjør lussekattene gule?|Safran|Karri|Kardemomme|Ingefær|Det kommer fra en krokus og er svært dyrt.
 Hva var IKKE en av de tre vise menns gaver?|Sølv|Gull|Røkelse|Myrra|Bibelen sier ikke at de var tre, bare at det var tre gaver.
-Hvem ser svenskene på TV klokka tre på julaften?|Kalle Anka|Pippi|Emil|Mummitrollet|Programmet har gått hver jul siden 1960.
+Hvem ser svenskene på TV klokka tre på julaften?|Kalle Anka|Pippi|Emil|Mummitrollet|Programmet har gått hver jul i over 60 år.
 Hvilket språk er «Buorit juovllat»?|Nordsamisk|Finsk|Islandsk|Estisk|Det betyr god jul.
 Når er trettendedag jul?|6. januar|13. desember|13. januar|1. januar|Da skal de vise mennene ha kommet fram til Jesusbarnet.
 Hva heter det når utkledde barn går fra dør til dør i romjula?|Å gå julebukk|Å gå kakemarsj|Å gå på nissejakt|Å gå rundt grøten|De synger og får godteri.
@@ -36,7 +36,7 @@ Hvilket språk blander nissene med norsk i «The Julekalender»?|Engelsk|Tysk|Sv
 Hvem skrev musikken til «Nøtteknekkeren»?|Tsjajkovskij|Mozart|Grieg|Beethoven|Balletten hadde premiere i 1892.
 Hva heter skyskraperen i «Die Hard»?|Nakatomi Plaza|Wayne Tower|Oscorp Tower|Stark Tower|John McClane er på julebord der. Uten sko.
 Hvilket land kommer «Stille natt» fra?|Østerrike|Sveits|Danmark|Nederland|Den ble sunget første gang i landsbyen Oberndorf.
-Hva betyr «Buon Natale»?|God jul på italiensk|God jul på spansk|Godt nyttår på portugisisk|Vel bekomme på latin|På spansk heter det «Feliz Navidad».
+Hva betyr «Buon Natale»?|God jul på italiensk|God jul på spansk|Godt nyttår på portugisisk|Vel bekomme på latin|Julenissen heter «Babbo Natale» i Italia.
 Hvilken ingrediens er marsipan laget av, sammen med sukker?|Mandler|Hasselnøtter|Kokos|Hvetemel|Jo mer mandel, desto finere marsipan.
 Hvor vokste Buddy opp i filmen «Elf»?|På Nordpolen|I New York|På Island|I en lekebutikk|Han var ganske mye høyere enn de andre alvene.
 Hvem er hovedpersonen i «The Nightmare Before Christmas»?|Jack Skellington|Edward Saksehånd|Beetlejuice|Victor Frankenstein|Han er gresskarkongen i Halloween-byen.
