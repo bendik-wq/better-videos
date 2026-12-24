@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 const [adr = 'http://localhost:8788', hva = 'kort', antall = 4] = process.argv.slice(2), leker = ['kort', 'full', 'maraton'].includes(hva) ? null : hva.split(',');
 const { kode, nokkel } = await (await fetch(adr + '/api/rom', { method: 'POST' })).json(), ws = adr.replace('http', 'ws') + `/api/rom/${kode}/ws`, feil = [];
-const traad = vm.createContext({ WebSocket, setTimeout, clearTimeout, setInterval, clearInterval, Date, Math, JSON, Map, postMessage: d => feil.push('kastet ut: ' + JSON.stringify(d)), console: { ...console, warn: (...a) => feil.push(a.map(x => x?.stack?.slice(0, 300) || x).join(' ')) }, crypto, structuredClone, performance });
-vm.runInContext(await (await fetch(adr + '/robot.js')).text(), traad); const send = d => traad.onmessage({ data: d }); send({ adr: ws });
+globalThis.postMessage = d => feil.push('kastet ut: ' + JSON.stringify(d)); console.warn = (...a) => feil.push(a.map(x => x?.stack?.slice(0, 300) || x).join(' '));
+vm.runInThisContext(await (await fetch(adr + '/robot.js')).text()); const send = d => globalThis.onmessage({ data: d }); send({ adr: ws });
 for (let i = 0; i < +antall; i++) send({ legg: { hem: 'robot' + i + kode, navn: ['Bot-Hild', 'Bot-Olf', 'Ro-Berta', 'Roar-Bot', 'Ro-Bert'][i], fig: i, i } });
 const tv = new WebSocket(ws + `?rolle=tv&nokkel=${nokkel}`), sett = {}; let forrige = '', startet = false, sist = Date.now();
 await new Promise((ferdig, brudd) => {

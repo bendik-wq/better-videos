@@ -45,7 +45,8 @@ export async function bygg(leker = alleLeker()) {
     build({ ...felles, entryPoints: { 'leker-tv': 'leker:tv', 'leker-mobil': 'leker:mobil' }, outdir: '/' }),
   ]);
   // Robotvennene: robotene fra prøvebenken pakket for nettleseren. Bare bot() brukes, så alt som hører til testene, blir tomt.
-  const robot = await build({ ...felles, format: 'iife', external: [], entryPoints: ['src/robot.js'], outdir: '/', define: { 'process.env': '{}', 'process.argv': '[]', 'import.meta.url': '"http://x/"' } });
+  const uten3d = { name: 'uten3d', setup(b) { b.onResolve({ filter: /^three(\/|$)/ }, a => ({ path: a.path, namespace: 'uten3d' })); b.onLoad({ filter: /.*/, namespace: 'uten3d' }, () => ({ contents: 'module.exports = {}' })); } };
+  const robot = await build({ ...felles, plugins: [uten3d, plugg], format: 'iife', external: [], entryPoints: ['src/robot.js'], outdir: '/', define: { 'process.env': '{}', 'process.argv': '[]', 'import.meta.url': '"http://x/"' } });
   for (const f of [...ut.outputFiles, ...klient.outputFiles, ...robot.outputFiles]) { const sti = '/' + f.path.split('/').pop(); ta(sti, f.text, sti.startsWith('/del-')); }
   for (const d of ['tv', 'mobil']) ta(`/leker-${d}.css`, [...fellesCss(leker, d), ...leker.map(l => `leker/${l}/${d}.css`)].filter(existsSync).map(f => readFileSync(f, 'utf8')).join('\n'));
   // Modellene fra Blender ligger ferdig pakket, så byggingen trenger ikke Blender.
