@@ -226,7 +226,7 @@ function oppdater() {
   } else if (fase === 'innsats') app.innerHTML = '<div class="intro"><h2>Siste spørsmål</h2><h1>Hvor mye tør du?</h1><p>Velg innsats på mobilen. Riktig svar gir deg den. Feil svar tar den.</p></div>';
   if (fase === 'spor' && S.gull) { stas('<span>Gullspørsmål!<b>Alt er verdt dobbelt</b></span><i>×2</i>', 'gave'); }
   if (fase === 'spor' && S.storm?.length) om(.5, () => fs(S.storm).slice(0, 3).forEach(p => stas(`${figur(p.fig)}<span>${esc(p.navn)}<b>er snødd ned!</b></span>`, 'treff')));
-  if (fase === 'stilling' && S.runde === 1) om(4.2, () => { stas('<span>Nye trikskort!<b>Spill dem fra mobilen</b></span>', 'gave'); lyd.kort?.(); regi.si('triks'); });
+  if (fase === 'stilling' && S.runde === 1) om(4.2, () => { stas('<span>Nye trikskort!<b>Spill dem fra mobilen</b></span>', 'gave trikskort'); lyd.kort?.(); regi.si('triks'); });
   if (fase === 'spor' && S.ran) { stas('<span>Ran!<b>Feil svar betaler riktig svar</b></span>', 'ran'); }
   if (['apning', 'intro', 'innsats', 'vedd'].includes(fase)) {}
   else if (fase === 'spor' && LEK[type]) { app.innerHTML = lekHtml(LEK[type].spor(S, hj)); LEK[type].klar?.(app.firstElementChild, S, hj); }
@@ -244,7 +244,8 @@ function oppdater() {
   else if (fase === 'fasit') avslor();
   else if (fase === 'stilling') {
     const alle = [...S.spillere].sort((a, b) => b.poeng - a.poeng), s = alle.slice(0, 14), to = s.length > 7, { linje } = stilt; if (linje) om(1.5, () => lyd.stas(3));
-    (S.tilnavn || []).slice(0, 4).forEach(([pid, fordi], i) => om(1.9 + i * 2.4, () => { const p = fs([pid])[0]; if (!p) return; $('#stas').replaceChildren(); stas(`${figur(p.fig)}<span>${esc(p.navn)} ${esc(fordi)}<b>${esc(p.adj)} ${esc(p.navn)}!</b></span>`, 'nyttnavn', 2350); lyd.stas(i + 1); })); // nye adjektiver ropes opp ett og ett: først grunnen, så ordet
+    const naar = S.runde === 1 ? [1.6, 7, 9.4] : [1.9, 4.3, 6.7, 9.1]; // etter første runde må «Nye trikskort!» få stå i fred fra 4,2 til 6,8
+    (S.tilnavn || []).slice(0, naar.length).forEach(([pid, fordi], i) => om(naar[i], () => { const p = fs([pid])[0]; if (!p) return; $('#stas').replaceChildren(); stas(`${figur(p.fig)}<span>${esc(p.navn)} ${esc(fordi)}<b>${esc(p.adj)} ${esc(p.navn)}!</b></span>`, 'nyttnavn', 2350); lyd.stas(i + 1); })); // nye adjektiver ropes opp ett og ett: først grunnen, så ordet
     app.innerHTML = `<div class="sporsmal" style="gap:1.2rem"><h2>Slik står det</h2><div class="tavle ${to ? 'to' : ''}" style="--rader:${Math.ceil(s.length / 2)}">${s.map((p, i) => `<div class="rad" data-p="${p.pid}" style="animation-delay:${(s.length - i) * .08}s"><span class="n">${1 + s.findIndex(x => x.poeng === p.poeng)}</span>${figur(p.fig)}<span>${p.adj ? `<em>${esc(p.adj)}</em> ` : ''}${esc(p.navn)}</span><b>${tall(p.poeng)}</b></div>`).join('')}</div>${linje ? `<p class="fordi drama">${linje}</p>` : '<p></p>'}</div>`;
   } else if (fase === 'slutt') {
     const s = [...S.spillere].sort((a, b) => b.poeng - a.poeng), plass = p => 1 + s.findIndex(x => x.poeng === p.poeng);
