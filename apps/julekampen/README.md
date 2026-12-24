@@ -14,6 +14,7 @@ med én Durable Object per rom.
 
 `src/robot.js` er en vanlig spiller med egen tilkobling, i en egen tråd på TV-siden, så bildet ikke hakker. Lekene i `leker/` spilles av `bot()` i lekens egen `test.js`,
 den samme som prøvebenken bruker. En ny lek får altså robotspillere av seg selv. `bygg.mjs` pakker dem til `/robot.js`, som bare hentes når noen legger til en robot.
+Kvisser sender aldri fasiten, så en ny kviss må også ha en linje i `VET` i `src/robot.js`. Ellers bare gjetter robotene.
 
     node test/robot.mjs <adresse> <lek,lek|kort|full> [antall]   # et helt show mot hverandre. Stopper ved feil eller hvis noe står stille
 
