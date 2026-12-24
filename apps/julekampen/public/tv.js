@@ -77,6 +77,7 @@ function lobby() {
   const vis = () => app.querySelectorAll('[data-l]').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === lengde)); egne = () => { $('#egen').hidden = lengde !== 'egen'; app.classList.toggle('egen', lengde === 'egen'); const gr = (S.grupper || ['Leker']).map((g, i) => { const l = (S.leker || []).filter(l => (l.g || 0) === i); return l.length && { i, n: l.length + 1, h: `<div class="gruppe g${i}"><button data-g="${i}">${g}</button>${l.map(l => `<button data-e="${l.id}" title="${esc(l.regel)}" aria-pressed="${egneLeker.includes(l.id)}" ${l.navn.length > 15 ? 'class="lang"' : ''}>${esc(l.navn)}${l.min > Math.max(1, S.spillere.length) ? `<i>${l.min}+</i>` : ''}</button>`).join('')}</div>` }; }).filter(Boolean), kol = [];
     [...gr].sort((a, b) => b.n - a.n || a.i - b.i).forEach(g => { const h = k => k.reduce((s, g) => s + g.n, 0); kol.length < 6 ? kol.push([g]) : kol.reduce((a, b) => h(b) < h(a) ? b : a).push(g); }); // de største gruppene først, så de små der det er mest plass: da får alt plass uten å rulle
     $('#egen').innerHTML = kol.map(k => k.sort((a, b) => a.i - b.i)).sort((a, b) => a[0].i - b[0].i).map(k => `<div class="kol">${k.map(g => g.h).join('')}</div>`).join('');
+    passVelger();
     $('#egen').querySelectorAll('[data-e]').forEach(b => b.onclick = () => { const i = egneLeker.indexOf(b.dataset.e); i < 0 ? egneLeker.push(b.dataset.e) : egneLeker.splice(i, 1); egne(); gjeng(); });
     $('#egen').querySelectorAll('[data-g]').forEach(b => b.onclick = () => { const l = S.leker.filter(l => (l.g || 0) === +b.dataset.g).map(l => l.id), alle = l.every(x => egneLeker.includes(x)); egneLeker = alle ? egneLeker.filter(x => !l.includes(x)) : [...new Set([...egneLeker, ...l])]; egne(); gjeng(); }); };
   app.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { lengde = b.dataset.l; vis(); egne(); gjeng(); }); vis(); egne();
@@ -207,7 +208,9 @@ function passInn() {
   for (let i = 0; i < 6 && hoyde() > 1; i++) { z *= Math.max(.6, plass / (plass + hoyde()) * .99); el.style.zoom = z; }
   app.style.alignContent = '';
 }
-addEventListener('resize', passInn); document.fonts?.ready.then(passInn);
+// Spillvelgeren krymper knappene akkurat så mye at alle lekene får plass uten å rulle
+function passVelger() { const e = $('#egen'); if (!e || e.hidden) return; for (let k = 1; k > .6; k -= .03) { e.style.setProperty('--k', k); if (e.scrollHeight <= e.clientHeight + 1) break; } }
+addEventListener('resize', () => { passInn(); passVelger(); }); document.fonts?.ready.then(passInn);
 function tegn() { verden?.vis(S); oppdater(); passInn(); }
 // Tavla viser poengene slik de var før de triksene som ennå ikke er vist.
 const triks = lagTriks({ S: () => S, lyd, regi, verden: () => verden, poeng: () => { poengNaa(); if (vipeTimer) return; verden?.vis(S); radPoeng(); } });

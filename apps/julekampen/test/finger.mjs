@@ -165,6 +165,13 @@ const GEST = {
     }
     return vent(300);
   },
+  tavla: async () => { // velg kort eller rop, svar, og kast bomben
+    for (const s of ['[data-m]', '[data-s]:not([disabled])', '.veggen.min [data-k]', '.veggen.andres [data-k]']) if (await mob.$(s)) {
+      const navn = s.replace(/[^a-z]/g, ''); if (minne.sist === navn && minne.igjen-- > 0) return vent(500); minne.sist = navn; minne.igjen = 6; const alle = (await mob.$$(s)).length; await vent(350);
+      await mob.screenshot({ path: `${ut}/m-tavla-${navn}.png` }); await trykk(s, n++ * 7 % alle); return vent(400);
+    }
+    return vent(300);
+  },
   premier: async () => { const q = await boks('.lek button') || await boks('.lek'); if (q) { await ned(q.x, q.y); await vent(40); await opp(); } await vent(500); },
 };
 for (const l of ['delen', 'bilde', 'laat', 'baesj']) GEST[l] = GEST.kviss; for (const l of ['skihopp', 'flaate']) GEST[l] = GEST.skrot;

@@ -1,0 +1,3 @@
+.lek-tavla .tid{width:26rem;height:1.1rem;padding:0;overflow:hidden;min-height:0}.lek-tavla .tid i{display:block;height:100%;background:var(--gul);transform-origin:left;transition:transform .12s linear}
+/* I 3D teller lyspærene rundt veggen ned, så linja ville bare skygget for skiltene */
+body.tre .lek-tavla .tid{display:none}

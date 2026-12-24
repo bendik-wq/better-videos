@@ -164,9 +164,9 @@ body:has(#historie) .kode{visibility:hidden}
 body.lobby #app.egen::before{content:"";position:absolute;inset:0;background:#080b26b8}#app.egen .lob h1{display:none}#app.egen .lob{padding:1.3rem 2.2rem 3.7rem;gap:1.4rem}
 #app.egen .start{flex:none;position:relative;z-index:3}#app.egen .start>.bryter,#app.egen .start>.knapp{flex:none}#app.egen .start .bryter button{padding:.45rem .65rem;font-size:.95rem}#app.egen .start .knapp{font-size:1.25rem;padding:.85rem 1.2rem}#app.egen #hint{font-size:.88rem;flex:1;min-width:0}#app.egen .lob aside{margin-top:1.4rem}
 #app.egen #egen:not([hidden]){grid-template-columns:repeat(6,minmax(0,1fr));min-height:0;overflow:auto;gap:.4rem;padding:.7rem}
-#egen .gruppe button{position:relative;height:2.42rem}#egen .gruppe [data-g]{height:1.9rem;font-size:.92rem;padding:0;overflow:visible}#egen .gruppe .lang{font-size:.82rem;line-height:1.02;white-space:normal}#egen .gruppe i{position:absolute;right:.4rem;top:.12rem;font-style:normal;font-size:.66rem;color:#ffd96a}#egen .gruppe button[aria-pressed=true] i{color:#7a3a00}
+#egen .gruppe button{position:relative;height:calc(2.42rem*var(--k,1))}#egen .gruppe [data-g]{height:calc(1.9rem*var(--k,1));font-size:.92rem;padding:0;overflow:visible}#egen .gruppe .lang{font-size:.82rem;line-height:1.02;white-space:normal}#egen .gruppe i{position:absolute;right:.4rem;top:.12rem;font-style:normal;font-size:.66rem;color:#ffd96a}#egen .gruppe button[aria-pressed=true] i{color:#7a3a00}
 .mangler .lob aside{animation:skann 1.6s ease-in-out infinite}@keyframes skann{50%{box-shadow:0 0 0 .5rem #ffd84f99,0 1.4rem 3.4rem #000b}}
-@media(max-aspect-ratio:13/10){#egen .gruppe button{height:2.9rem}}
+@media(max-aspect-ratio:13/10){#egen .gruppe button{height:calc(2.9rem*var(--k,1))}}
 body.lobby #styr button{white-space:nowrap}@media(max-width:820px){body.lobby #styr{left:1.4rem;right:1.4rem;gap:.25rem}#styr button{font-size:max(9px,.92rem);padding:.4rem .7rem}}
 /* merkene ved siden av svarene: fire i høyden uten å dekke for det riktige svaret */
 #stas:not(:has(.nyttnavn)){top:31%;gap:.32rem}.stas:not(.nyttnavn){padding:.26rem 1.3rem .26rem .4rem;font-size:.96rem}.stas:not(.nyttnavn) .fig{width:2.35rem}.stas:not(.nyttnavn) b{font-size:1.24rem}.stas:not(.nyttnavn) i{font-size:1.5rem}
