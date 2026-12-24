@@ -4,9 +4,26 @@ Julegameshow for hele stua. TV-en er scenen, mobilene er kontrollene. Kjører p�
 med én Durable Object per rom.
 
 - `/tv` lager et rom og viser showet. `/` er mobilsiden der spillerne blir med.
+- `/her` viser TV-en og en mobil side om side på samme skjerm. «Spill på denne skjermen» i lobbyen åpner den, så én person kan prøve alt uten telefon.
+- «+ Robot» i lobbyen gir opptil fem motspillere. Trykk på figuren for å ta en robot ut igjen.
 - Vertens snarveier: mellomrom = neste, P = pause, L = lyd, F = fullskjerm, 3 = 3D av/på, 4 = lås til 4K.
 - Lengder: kort, hele showet og maraton trekker leker tilfeldig (`src/program.js`). «Velg selv» lar verten plukke.
 - De tolv faste rundene ligger i `src/`. De andre lekene er egne mapper i `leker/`, og nye mapper blir med av seg selv.
+
+## Robotvennene
+
+`src/robot.js` er en vanlig spiller med egen tilkobling, i en egen tråd på TV-siden, så bildet ikke hakker. Lekene i `leker/` spilles av `bot()` i lekens egen `test.js`,
+den samme som prøvebenken bruker. En ny lek får altså robotspillere av seg selv. `bygg.mjs` pakker dem til `/robot.js`, som bare hentes når noen legger til en robot.
+
+    node test/robot.mjs <adresse> <lek,lek|kort|full> [antall]   # et helt show mot hverandre. Stopper ved feil eller hvis noe står stille
+
+## Spørsmålene
+
+- `src/spm/quiz.js` er julequizen, sortert i emner, med en forklaring til hvert svar. `src/spm/mer.js` er resten: Sant eller tull, Nærmest vinner, Flertallet, Julebløffen og finalen. Ett spørsmål per linje, feltene skilt med `|`.
+- `leker/tema/sporsmal.js`, `leker/hvem/sporsmal.js`, `leker/tegn/ord.js`, `leker/kart/bank.js`, `leker/delen/bank.js` og `leker/bilde/bank.js` hører til hver sin lek.
+- Hvert svar er slått opp av én og kontrollert av en annen før det legges inn. Nye spørsmål må tåle at onkel protesterer: bare ett svar kan være riktig.
+- `node test/bank.mjs` sjekker formen: like spørsmål, for lange linjer, og om det riktige svaret røper seg ved å være lengst.
+- TV-en husker hvilke spørsmål som er brukt (`jk-brukt` i nettleseren), så de ikke kommer igjen neste kveld før alt er brukt opp.
 
 ## Quiz med bilder, kupp og låter
 
@@ -25,13 +42,32 @@ så stjeler man én del fra en annen, skrur om og prøver igjen. Det beste fors�
 - Serveren, TV-en og mobilen regner ut nøyaktig den samme turen hver for seg fra ett frø. Endres fysikken, må alle tre legges ut samtidig.
 - 3D-delene bygges med `python modeller/lek.py skrot`. Delene på mobilen er tegnet av de samme modellene: `leker/skrot/atlas.py` lager `modeller/ut/skrotdeler.webp`. Skihoppet og flåten låner modellene, så bygg dem alltid sammen med `skrot`.
 
+## Musikk, effekter og Nissen som programleder
+
+Alt er laget for Julekampen: musikken er egne arrangementer av frie melodier, og Nissen har en kunstig stemme som ikke ligner på noen. Kilder og lisenser står i `lyd/kilder.md`.
+`public/lyd.js` spiller lydene, og `public/tvlyd.js` bestemmer hvilken musikk og hvilken replikk som hører til hvert øyeblikk. «Nissen snakker» i lobbyen slår stemmen av og på.
+
+- Replikkene står i `lyd/replikker.json`. En replikk som mangler, er bare stille, så en dårlig en kan trygt slettes.
+- `node test/lyd.mjs` hører etter at alt faktisk spiller, og tar noen minutter. `lyd.js` må være under 20 000 byte, og alle lydfilene til sammen under 9 MB.
+- Lydene lages på nytt fra `apps/julekampen`. Det trengs bare når noe skal endres, og tar rundt 12 GB plass:
+
+        export LYD_ARB=/sti/til/arbeidsmappe
+        bash lyd/lag/hent.sh                                 # opptak, instrumenter og modeller
+        $LYD_ARB/venv/bin/python lyd/lag/musikk.py           # så stikk.py og effekter.py på samme måte
+        $LYD_ARB/tts/venv/bin/python lyd/lag/stemme.py 2     # legg til navn på replikker for å lage bare dem
+        $LYD_ARB/tts/venv/bin/python lyd/lag/kryssjekk.py
+        $LYD_ARB/venv/bin/python lyd/lag/velg_stemme.py      # plukker det beste opptaket av hver replikk
+        $LYD_ARB/venv/bin/python lyd/lag/pakk.py             # skriver mp3-filene, lyd.json og lista i lyd.js
+
 ## Stjele og satse
 
 - `src/triks.js` er alt som skjer mellom rundene: trikskort, veddemål, dobbelt eller kvitt og Julepotten. Kortene står i `public/kort.js`, og bildene på dem lages av `modeller/kort.py`.
 - Leker der man stjeler: `tyver`, `pakke`, `delstjel`, `duell`, `kupp` og `tema`. Leker der man satser: `hjul`, `rein`, `rakett`, `bank` og `auksjon`. Sjetongene er felles (`leker/felles/innsats.js`).
 
 ## Adjektivene
+
 Etter hver runde får alle et adjektiv foran navnet, som «Grådige Kari» eller «Skråsikre Ola», ut fra hvordan de faktisk spiller. Serveren teller riktige og gale svar, fart, glemte svar, tyveri, satsing, stygge kort og plasseringer, og sammenligner med de andre i rommet. Den som vinner en runde, får ofte ordet som hører til leken: «Oppfinnsomme» for Skrotraketten, «Musikalske» for Gjett låta.
+
 - Reglene og ordene ligger i `src/tilnavn.js`. En ny lek får sitt ord i `MESTER`, og `node test/tilnavn.mjs` sier fra hvis det mangler.
 - Ordene skal tåle å stå på både femåringer og besteforeldre. Grunnen skal passe etter både «Kari» og «Du», altså uten «seg» og «sin».
 - `node test/tilnavn.mjs 300 vis` spiller 300 kvelder med sju ulike typer spillere, og viser én av dem runde for runde.

@@ -1,6 +1,7 @@
 """Effektene: opptak med CC0 (BigSoundBank, VSCO 2) lagt sammen med det vi regner ut selv.
 
   python effekter.py [navn …]     lager ut/fx-<navn>.wav
+  python effekter.py finn <id>    viser hvor det er lyd i et opptak
 """
 import sys
 from musikk import *
@@ -56,11 +57,18 @@ def folkemengde(l, midt, glid, vokal, antall=34, spredt=.12, seed=5, lo=95, hi=3
         for F, B, A in vokal: x += sosfilt(butter(1, [F * g - B / 2, F * g + B / 2], 'band', fs=SR, output='sos'), kilde) * A
         e = np.interp(u, [0, .08 + Q.uniform(0, .06), .45, .8, 1], [0, 1, .85, .35 * Q.uniform(.5, 1), 0]); x *= e * Q.uniform(.5, 1); v = (Q.uniform(-.8, .8) + 1) * np.pi / 4; y[s:s + n, 0] += x[:len(y) - s] * np.cos(v); y[s:s + n, 1] += x[:len(y) - s] * np.sin(v)
     return (y / np.abs(y).max()).astype('float32')
+def klapp(l, folk, seed):
+    """De som sitter nærmest: hver klapper i sin egen takt, med sine egne hender."""
+    Q = np.random.default_rng(seed); y = np.zeros((n_(l + .2), 2), 'float32')
+    for i in range(folk):
+        fr, takt, p, v = Q.uniform(750, 2100), Q.uniform(3.3, 4.7), Q.uniform(-.8, .8), Q.uniform(.35, 1); t = Q.uniform(0, .3)
+        while t < l: n = n_(.07); u = np.arange(n) / SR; g = fr * Q.uniform(.93, 1.07); x = _baand(Q.normal(0, 1, (n, 1)), g * .6, g * 1.7)[:, 0] * (np.exp(-u * Q.uniform(90, 150)) + .5 * (u > .006) * np.exp(-np.maximum(0, u - .006) * 110)); y[n_(t):n_(t) + n] += st(x, p) * v * Q.uniform(.6, 1); t += Q.normal(1, .06) / takt
+    return y / np.abs(y).max()
 A_, O_, U_ = [(700, 130, 1.), (1100, 160, .7), (2600, 260, .25)], [(430, 110, 1.), (780, 130, .7), (2500, 260, .14)], [(320, 90, 1.), (700, 120, .5), (2300, 250, .07)]
 PIT = [[0, 2, 4, 7, 9][i % 5] + 12 * (i // 5) for i in range(20)]
 FX = {}
-def fx(lufs=-17., **k):
-    def f(g): FX[g.__name__.rstrip('_')] = (g, lufs, k); return g
+def fx(lufs=-17., navn=None, **k):
+    def f(g): FX[navn or g.__name__.rstrip('_')] = (g, lufs, k); return g
     return f
 
 # ---- penger og kasino
@@ -86,18 +94,18 @@ def sus2(): x = sveipstoy(.7, [(0, 3400), (.4, 1500), (1, 240)], 1.1); return su
 @fx(-22)
 def kast(): x = sveipstoy(.34, [(0, 420), (.6, 2100), (1, 1300)], 1.6, .3); return x * env(len(x), [(0, 0), (.45, 1), (1, 0)])
 @fx(-17)
-def splatt(): x = stoy(.4, 200, 2600) * env(n_(.4), [(0, 1), (.08, .5), (.3, .15), (1, 0)]); return sum_((0, x, -3), (0, sinus(.16, [(0, 170), (1, 60)], 16), -2), (.015, stoy(.22, 2600, 9000) * env(n_(.22), [(0, .7), (.12, .3), (1, 0)]), -10), *[(float(R.uniform(.05, .3)), stoy(.03, 900, 5000) * env(n_(.03), [(0, 1), (1, 0)]), -14, float(R.uniform(-.7, .7))) for _ in range(12)])
-@fx(-16)
+def splatt(): x = stoy(.4, 200, 2600) * env(n_(.4), [(0, 1), (.08, .5), (.3, .15), (1, 0)]); return sum_((0, x, -3), (0, sinus(.16, [(0, 190), (1, 80)], 18), -8), (.015, stoy(.22, 2600, 9000) * env(n_(.22), [(0, .7), (.12, .3), (1, 0)]), -10), *[(float(R.uniform(.05, .3)), stoy(.03, 900, 5000) * env(n_(.03), [(0, 1), (1, 0)]), -14, float(R.uniform(-.7, .7))) for _ in range(12)])
+@fx(-16, bass=True)
 def dunk(): return sum_((0, spill('sf:8:116', [(0, 1, 36, .95)], .9), -3), (0, sinus(.5, [(0, 120), (.25, 58), (1, 42)], 7), -3), (0, stoy(.03, 700, 4000) * env(n_(.03), [(0, 1), (1, 0)]), -12), (0, modal(.2, [190, 340, 515], [1, .5, .3], [24, 34, 44]), -9))[:n_(.8)]
 @fx(-14, tak=-1.)
-def eksplosjon(): x = stoy(2.1, 30, 900) * env(n_(2.1), [(0, 1), (.08, .55), (.35, .16), (1, 0)]); return sum_((0, ut('1807', .0, 1.2, .001, .5), -2), (.02, ut('1808', .0, 1.2, .001, .5), -5, .3), (0, x, 0), (.03, ut('1023', .0, 2.2, .02, 1.), -5), (0, sinus(.9, [(0, 105), (.2, 52), (1, 34)], 3.6), 1), (.05, stoy(1.8, 1200, 7000) * env(n_(1.8), [(0, .5), (.1, .18), (.5, .05), (1, 0)]), -10))
+def eksplosjon(): x = stoy(2.1, 70, 900) * env(n_(2.1), [(0, 1), (.08, .55), (.35, .16), (1, 0)]); return sum_((0, ut('1807', .0, 1.2, .001, .5), 0), (.02, ut('1808', .0, 1.2, .001, .5), -2, .3), (0, x, -2), (.03, ut('1023', .0, 2.2, .02, 1.), -2), (0, stoy(.9, 60, 320) * env(n_(.9), [(0, 1), (.12, .6), (.5, .15), (1, 0)]), 2), (0, sinus(.4, [(0, 140), (.2, 70), (1, 48)], 9), -7), (.05, stoy(1.8, 1200, 7000) * env(n_(1.8), [(0, .5), (.1, .18), (.5, .05), (1, 0)]), -9))
 @fx(-17)
 def rakett(): a = sveipstoy(2.2, [(0, 220), (.3, 700), (.75, 2300), (1, 4200)], .8); return sum_((0, a * env(len(a), [(0, 0), (.04, .5), (.55, .9), (.8, .8), (1, 0)]), 0), (0, stoy(2.2, 35, 180) * env(n_(2.2), [(0, 0), (.05, 1), (.5, .7), (1, 0)]), 2), (0, ut('1306', .5, 1.8, .02, .5), -12), (.1, sinus(2., [(0, 170), (.4, 420), (1, 1500)], .2, 'sag') * env(n_(2.), [(0, 0), (.2, .5), (.7, .5), (1, 0)]), -24))
 @fx(-17)
-def skrell(): return sum_((0, ut('1137', KINA[0], .9, .001, .4), 0), (0, sinus(.35, [(0, 160), (.3, 70), (1, 45)], 9), -3), (0, stoy(.5, 400, 6000) * env(n_(.5), [(0, 1), (.05, .3), (1, 0)]), -9), (.01, spill(SLAG, [(0, 1, 49, .9)], 1., slipp=.6), -14))
+def skrell(): return sum_((0, ut('1137', KINA[0], .9, .001, .4), 0), (0, sinus(.25, [(0, 190), (.3, 95), (1, 70)], 14), -9), (0, stoy(.5, 400, 6000) * env(n_(.5), [(0, 1), (.05, .3), (1, 0)]), -9), (.01, spill(SLAG, [(0, 1, 49, .9)], 1., slipp=.6), -14))
 # ---- publikum
 @fx(-19, lengst=4.6)
-def applaus(): return sum_((0, ut('0019', 1.2, 4.6, .12, 1.2), 0), (0, ut('0021', 3., 4.6, .2, 1.4), -5))
+def applaus(): return sum_((0, ut('0019', 1.2, 4.6, .12, 1.2), 0), (0, ut('0021', 3., 4.6, .2, 1.4), -7), (0, hylster(klapp(4.6, 16, 3), .25, 1.4), -1))
 @fx(-17)
 def jubel(): return sum_((0, ut('0237', JUB[0], 2.6, .02, .9), 0), (.05, ut('0021', 3., 2.6, .1, 1.1), -5), (0, folkemengde(1.7, 0, [(0, 0), (.2, 5), (1, 2)], A_, 26, .1, 8, 120, 420), -10))
 @fx(-18)
@@ -113,7 +121,7 @@ def _ho(f0, l):
     x = sum(sosfilt(butter(1, [F - B / 2, F + B / 2], 'band', fs=SR, output='sos'), y) * A for F, B, A in [(400, 100, 1.), (740, 120, .8), (2200, 300, .16), (3000, 400, .1)]); h = _baand(R.normal(0, 1, n), 500, 2500) * np.exp(-t * 40) * .5
     return st(np.tanh((x / np.abs(x).max() * np.interp(u, [0, .08, .5, 1], [0, 1, .8, 0]) + h) * 1.6))
 # ---- spenning
-@fx(-17)
+@fx(-17, bass=True)
 def hjerte(): x = lambda f, l: sinus(l, [(0, f * 1.6), (.2, f), (1, f * .7)], 11); return sum_((0, x(62, .22), 0), (0, x(124, .16), -7), (0, x(190, .1), -13), (.21, x(54, .24), -3), (.21, x(110, .16), -10), (0, stoy(.05, 60, 300) * env(n_(.05), [(0, 0), (.2, 1), (1, 0)]), -8))
 @fx(-17, lengst=3.2)
 def gong(): return ut('1483', GNG, 3.2, .001, 1.8)
@@ -156,10 +164,70 @@ def kull(): return rommet(sum_(*[(t, ut('0581', TERN[0], .3, .001, .1, .33), g, 
 def stopp(): t = np.arange(n_(.42)) / SR; f = 2650 + 90 * np.sin(2 * np.pi * 34 * t); x = np.sin(2 * np.pi * np.cumsum(f) / SR) * (.75 + .25 * np.sin(2 * np.pi * 34 * t)) + .15 * R.normal(0, 1, len(t)); return rommet(sum_((0, st(x) * env(len(x), [(0, 0), (.05, 1), (.8, .9), (1, 0)]), -10), (0, sinus(.25, [(0, 150), (1, 60)], 10), -3)), .12, hale=.2)
 @fx(-20)
 def lur(): return rommet(sum_((0, sinus(.2, [(0, 420), (.6, 760), (1, 1050)], 5) * env(n_(.2), [(0, 0), (.1, 1), (.8, .8), (1, 0)]), -6), (0, spill(PIZ1, [(0, .1, 'g4', .8), (.1, .2, 'd5', .8)], .4), -2)), .08, hale=.15)[:n_(.45)]
-@fx(-17)
+@fx(-17, bass=True)
 def tatt(): return rommet(sum_((0, spill(TBS, [(0, .2, 'e3', .95), (0, .2, 'bb3', .95)], .6, tidlig=.02), -2), (0, spill(PAUKE, [(0, .4, 40, .95)], .7, slipp=.4), -4), (.06, sinus(.5, [(0, 300), (.3, 160), (.5, 240), (.7, 130), (1, 90)], 6, 'sag'), -16), (0, stoy(.05, 800, 5000) * env(n_(.05), [(0, 1), (1, 0)]), -8)), .14, 'klubb', .2)[:n_(.9)]
 @fx(-18)
 def mal(): return rommet(sum_((0, spill(GLOCK, [(0, .3, 'g6', .8), (.07, .3, 'c7', .85), (.14, .5, 'e7', .9)], .9, slipp=.4), -4), (0, spill(PIZ1, [(0, .1, 'g4', .8), (.07, .1, 'c5', .8), (.14, .2, 'e5', .9)], .7), -3), (.14, spill(TPS, [(0, .25, 'e5', .85), (0, .25, 'c5', .85)], .5, tidlig=.02), -8)), .12)[:n_(.95)]
+
+# ---- skrot: byggelekene. Navnene begynner med skrot-, og -1, -2 … er varianter som trekkes
+BOKS = [('0246', .015, .1), ('0247', .015, .12), ('0248', .015, .1), ('0249', .015, .14), ('0246', .465, .22), ('0796', 7.25, .22), ('0796', 8.22, .18), ('0796', 13.18, .12)]  # blikk og metall
+TREV = [('1588', .02, .2), ('0581', 4.1, .16), ('1299', 1.12, .1), ('1299', 3.74, .1)]; PLATE = [('1771', .04, .5), ('1776', .05, .7), ('1266', .58, .5), ('1266', 3.63, .55), ('1266', 5.62, .5), ('1266', 8.6, .5)]
+def bit(q, fart=1., slipp=.06): return ut(q[0], q[1], q[2] / fart, .001, min(slipp, q[2] / fart * .5), fart)
+def klirr(l, antall, seed, utvalg, form=1.7, sterk=0., svak=-20., lo=.7, hi=1.5):
+    """Mange små biter som faller om hverandre, tettest først. form styrer hvor fort det stilner."""
+    Q = np.random.default_rng(seed); ut_ = [(0, np.zeros((n_(l), 2), 'float32'), 0)]
+    for u in sorted(Q.random(antall) ** form): q = utvalg[Q.integers(len(utvalg))]; ut_.append((float(u * (l - .15)), bit(q, float(np.exp(Q.uniform(np.log(lo), np.log(hi))))), float(sterk + (svak - sterk) * u + Q.uniform(-4, 1)), float(Q.uniform(-.75, .75))))
+    return sum_(*ut_)[:n_(l + .1)]
+def dunk_(f0, f1, dor=16, l=.25): return sinus(l, [(0, f0), (.3, f1), (1, f1 * .8)], dor)
+@fx(-18, 'skrot-klikk-1')
+def _(): return rommet(sum_((0, bit(TREV[0], 1.1), 0), (.004, modal(.16, [540, 1130, 1980, 3150], [1, .6, .35, .2], [42, 60, 85, 110], .5), -6), (0, dunk_(190, 95, 30, .14), -7)), .08, hale=.1)[:n_(.26)]
+@fx(-18, 'skrot-klikk-2')
+def _(): return rommet(sum_((0, bit(BOKS[1], 1.25), -1), (.0, bit(TREV[0], .9), -5), (.045, bit(BOKS[3], 1.7), -10, .2), (0, dunk_(170, 90, 30, .14), -8)), .08, hale=.1)[:n_(.28)]
+@fx(-18, 'skrot-klikk-3')
+def _(): return rommet(sum_((0, modal(.05, [1900, 3150, 4700], [1, .8, .5], [90, 110, 140], 1.), -8), (.055, modal(.05, [2050, 3300, 4900], [1, .8, .5], [90, 110, 140], 1.), -7), (.11, bit(BOKS[2], 1.1), -2), (.11, bit(TREV[1], 1.), -4), (.11, dunk_(200, 100, 30, .14), -7)), .08, hale=.1)[:n_(.34)]
+@fx(-18, 'skrot-klikk-4')
+def _(): return rommet(sum_((0, bit(BOKS[0], .85), -1), (.012, bit(TREV[1], 1.2), -6), (.0, modal(.22, [820, 1390, 2480], [1, .5, .3], [26, 38, 60], .4), -11), (0, dunk_(150, 80, 28, .15), -7)), .08, hale=.1)[:n_(.3)]
+@fx(-19, 'skrot-tilbake')
+def _(): x = sveipstoy(.2, [(0, 1500), (1, 500)], 1.2); return rommet(sum_((0, x * env(len(x), [(0, 0), (.6, 1), (1, 0)]), -13), (.15, bit(BOKS[4], .9), -1, -.2), (.16, bit(TREV[1], .7), -4, .1), (.17, klirr(.42, 9, 4, BOKS + TREV, 1.4, -5, -16), -2)), .1, hale=.15)[:n_(.72)]
+@fx(-20, 'skrot-rot')
+def _(): Q = np.random.default_rng(3); rasl = ut('0775', .13, .6, .03, .15, 1.) ; return rommet(sum_((0, klirr(.55, 22, 8, BOKS + TREV, .9, -3, -8, .8, 1.9), 0), (0, rasl, -7), (.05, ut('0359', 2.26, .4, .03, .15, 1.3), -7, .3), (0, stoy(.58, 500, 3500) * env(n_(.58), [(0, 0), (.15, .8), (.3, .3), (.5, 1), (.7, .35), (.85, .7), (1, 0)]), -17)), .08, hale=.1)[:n_(.64)]
+@fx(-17, 'skrot-tenning')
+def _():  # lunta freser, noe rister løs, og det bygger seg opp helt til siste slutt. Slutter brått, så skrot-lift kan ta over
+    l = 2.5; Q = np.random.default_rng(7); rist = np.concatenate([[0], np.cumsum(np.interp(np.linspace(0, 1, 60), [0, 1], [.13, .035]))]); rist = rist[(rist > .5) & (rist < l - .05)]; bu = stoy(l, 55, 320) * env(n_(l), [(0, 0), (.25, .08), (.6, .35), (1, 1)]); t = np.arange(n_(l)) / SR; bu = bu * (1 + .22 * np.sin(2 * np.pi * np.cumsum(np.interp(t / l, [0, 1], [13, 29])) / SR))[:, None].astype('float32')
+    gn = stoy(l, 2500, 11000) * (Q.random(n_(l)) > .9985).astype('float32')[:, None] * 9; gn = _baand(gn, 1500, 9000); f = sveipstoy(l, [(0, 4200), (.5, 3000), (1, 1500)], .7) * env(n_(l), [(0, .6), (.1, .35), (.6, .5), (1, 1)])
+    return hylster(sum_((0, ut('1306', 1., l, .02, .05)[:n_(l)] * env(n_(l), [(0, 1), (.5, .8), (1, .5)]), -1), (0, bu, 5), (.6, ut('0203', .9, 1.9, 1.2, .03, .7), -3), (0, f, -15), (0, gn, -19), *[(float(a), bit(BOKS[Q.integers(len(BOKS))], float(Q.uniform(1., 1.9))), float(-28 + 14 * a / l + Q.uniform(-2, 2)), float(Q.uniform(-.5, .5))) for a in rist], (.0, sinus(l, [(0, 58), (.5, 74), (1, 118)], 0) * env(n_(l), [(0, 0), (.4, .15), (1, 1)]), -11))[:n_(l)], .01, .04)
+@fx(-14, 'skrot-lift', lengst=3.1)
+def _():  # brøl som tar av, knitrer, og blir mørkere og fjernere
+    l = 3.; Q = np.random.default_rng(11); br = stoy(l, 70, 1100) * (1 + .3 * _baand(Q.normal(0, 1, (n_(l), 1)), None, 45) * 13).clip(.4, 1.9).astype('float32'); kn = np.repeat((Q.random(n_(l)) > .996).astype('float32')[:, None], 2, 1) * Q.uniform(.2, 1, (n_(l), 1)); kn = _baand(kn, 500, 5000) * 7; sv = sveipstoy(l, [(0, 1500), (.25, 1100), (.6, 500), (1, 200)], .6); e = env(n_(l), [(0, 1), (.05, .85), (.3, .95), (.55, .5), (.8, .16), (1, 0)]); bren = ut('0203', .58, 2.75, .004, 1.2, .92)
+    return sum_((0, ut('1807', .0, 1.1, .001, .5, .8), 0), (0, bren, 1), (.03, ut('0203', .7, 2.6, .05, 1.2, .6), 0, -.3), (0, br * e, 0), (0, sv * e, -2), (0, kn * env(n_(l), [(0, .5), (.2, 1), (.6, .5), (1, 0)]), -11), (0, sinus(l, [(0, 120), (.15, 88), (.6, 74), (1, 52)], .3) * e, -17), (.02, stoy(1., 45, 160) * env(n_(1.), [(0, 1), (.3, .6), (1, 0)]), 1), (.05, klirr(.9, 12, 5, PLATE[:3] + BOKS, 1.2, -9, -20), -5))
+@fx(-19, 'skrot-hvin')
+def _():  # tegnefilmfallet: en fløyte som siger, med luft rundt, og litt nærmere mot slutten
+    l = 1.5; n = n_(l); u = np.arange(n) / n; f = np.exp(np.interp(u, [0, .12, 1], np.log([1750, 1900, 520]))) * (1 + .012 * np.sin(2 * np.pi * 6.2 * u * l)); p = 2 * np.pi * np.cumsum(f) / SR; x = st(np.sin(p) + .16 * np.sin(2 * p) + .07 * np.sin(3 * p)); luft = sveipstoy(l, [(0, 1750), (.12, 1900), (1, 520)], 9.)
+    return rommet(sum_((0, x * env(n, [(0, 0), (.05, .7), (.7, 1), (.95, .9), (1, 0)]), -6), (0, luft * env(n, [(0, 0), (.1, .7), (1, 1)]), 1), (.25, sveipstoy(1.25, [(0, 500), (1, 1500)], .8) * env(n_(1.25), [(0, 0), (.9, 1), (1, 0)]), -14)), .16, 'sal', .2)[:n_(1.55)]
+def krasj(seed, lokk):
+    x = [(0, ut('1808', .0, .8, .001, .4), -3), (0, dunk_(120, 42, 6, .6), -1), (0, bit(PLATE[1], .75, .3), -3, -.2), (.03, bit(PLATE[3], .9, .25), -3, .3), (.05, ut('1643', .05, .6, .001, .3, .95), -9, .4), (.09, bit(PLATE[0], 1.1, .2), -8, .5), (.02, klirr(1.55, 46, seed, BOKS + TREV + PLATE[2:4], 1.9, -3, -19), 0), (0, stoy(.4, 200, 5000) * env(n_(.4), [(0, 1), (.15, .4), (1, 0)]), -10)]
+    if lokk:  # et lokk som snurrer rundt på kanten, fortere og fortere, og legger seg
+        T, d = .55, .15
+        while T < 1.7 and d > .018: x.append((T, modal(.2, [640, 1510, 2380, 3720], [1, .7, .5, .3], [20, 24, 30, 40], .15), -13 - 5 * (T - .55), .35)); T += d; d *= .87
+    return rommet(sum_(*x), .1, 'studio', .1)[:n_(1.85)]
+@fx(-14, 'skrot-krasj-1')
+def _(): return krasj(21, False)
+@fx(-14, 'skrot-krasj-2')
+def _(): return krasj(33, True)
+@fx(-17, 'skrot-boing')
+def _():  # stor fjær: opptak av en ekte fjær under, og en gummiaktig tone som dirrer over
+    l = .95; n = n_(l); t = np.arange(n) / SR; f = 118 * 2 ** ((5 * np.exp(-t * 9) + 2.6 * np.exp(-t * 3.2) * np.sin(2 * np.pi * (15 - 4 * t) * t)) / 12); p = 2 * np.pi * np.cumsum(f) / SR; k = sum(np.sin(i * p) / i ** .8 for i in range(1, 22)); y = np.zeros(n); B = 256; z = np.zeros((1, 2))
+    for i in range(0, n, B): F = 900 + 750 * np.exp(-i / SR * 2.) * np.sin(2 * np.pi * 9 * i / SR + 1.); w = 2 * np.pi * F / SR; al = np.sin(w) / 5; y[i:i + B], z = sosfilt(np.array([[al, 0, -al, 1 + al, -2 * np.cos(w), 1 - al]]) / (1 + al), k[i:i + B], zi=z)
+    return rommet(sum_((0, st(y / np.abs(y).max() * np.exp(-t * 3.6)), -1), (0, ut('0206', .08, .85, .001, .5, 1.25), -9), (0, dunk_(230, 110, 14, .2), -8)), .08, hale=.1)[:n_(1.)]
+@fx(-21, 'skrot-skrens', ring=True)
+def _():  # glir på snø: hundrevis av små biter av ekte skritt i snø, strødd ut i en ring, så den kan gjentas uten at det høres
+    n = n_(1.5); Q = np.random.default_rng(17); y = np.zeros((n, 2)); steg = [(.36, .75), (1.44, 1.96), (2.69, 3.29), (3.9, 4.29), (5.11, 5.52), (6.26, 6.77), (7.37, 7.87), (8.69, 9.2), (11.16, 11.59)]
+    for i in range(210): a, z = steg[Q.integers(len(steg))]; l = float(Q.uniform(.05, .13)); x = strekk(opptak('2890')[n_(Q.uniform(a, z - .05)):][:n_(l * 2)], float(Q.uniform(.75, 1.5)))[:n_(l)]; x = x / max(1e-4, np.sqrt((x ** 2).mean())) * np.hanning(len(x))[:, None]; p = float(Q.uniform(-.6, .6)); np.add.at(y, (n_(i / 210 * 1.5) + np.arange(len(x))) % n, x * [1 - max(0, p), 1 + min(0, p)] * Q.uniform(.5, 1))
+    k = n_(.15); v = _baand(Q.normal(0, .3, (n + k, 2)), 300, 2600); w = np.linspace(0, np.pi / 2, k)[:, None]; g = v[:n].copy(); g[:k] = v[:k] * np.sin(w) + v[n:] * np.cos(w); y /= np.sqrt((y ** 2).mean()); g /= np.sqrt((g ** 2).mean()); return ((y + .45 * g) * .1).astype('float32')
+@fx(-15, 'skrot-plask')
+def _():  # stort plask, et hult dump og bobler etterpå
+    Q = np.random.default_rng(5); bob = [(float(.35 + 1.1 * u), sinus(float(d), [(0, float(a)), (1, float(a * 1.9))], 22, pan=float(p)), float(-20 - 6 * u)) for u, d, a, p in zip(Q.random(14) ** 1.3, Q.uniform(.05, .12, 14), Q.uniform(260, 900, 14), Q.uniform(-.6, .6, 14))]
+    return rommet(sum_((0, ut('1521', .12, 1.75, .001, .6), 0), (0, ut('1519', .14, 1., .001, .5, .8), -2, -.2), (0, dunk_(140, 46, 8, .5), -3), (.02, stoy(1.1, 700, 7000) * env(n_(1.1), [(0, .2), (.06, 1), (.35, .4), (1, 0)]), -12), *bob), .08, hale=.1)[:n_(1.8)]
 
 # Klokketonene som gamle og nye leker spiller på (lyd.klokke): rund og lys, og plukket og mørk
 def toner():
@@ -177,8 +245,14 @@ def finn(id, terskel=.12, hull=.12):
         if a is not None and (i - s) * .01 > hull: ut_.append((round(a * .01, 2), round(s * .01 + .01, 2), round(float(e[a:s + 1].max()), 2))); a = None
     if a is not None: ut_.append((round(a * .01, 2), round(len(e) * .01, 2), 1.))
     return ut_
+def baerbar(x):
+    """Dunk og hjerteslag må høres på en TV-høyttaler også: vi demper det aller dypeste og legger på overtoner av det."""
+    lav = _baand(x, None, 100); m = np.abs(lav).max()
+    return (_baand(_baand(x, 52, None), 52, None) + _baand(np.tanh(4 * lav / m) + np.abs(lav / m) * 1.3, 110, 800) * m).astype('float32')
 def lag_fx(n):
-    g, lufs, k = FX[n]; x = _baand(g(), 32, None); m = np.abs(x).max(1); i = np.where(m > m.max() * .006)[0]; x = x[max(0, i[0] - n_(.002)):i[-1] + n_(.01)]; x = hylster(x[:n_(k.get('lengst', 3.))], .001, min(.06, len(x) / SR * .2)); tak = k.get('tak', -1.5)
+    g, lufs, k = FX[n]
+    if k.get('ring'): x = g(); x = begrens(x * db(lufs - styrke(x)), -1.5, .05); lagre('fx-' + n, x); return x  # skal gå i ring: ikke noe toning i endene
+    x = baerbar(_baand(g(), 32, None)) if k.get('bass') else _baand(g(), 45, None); m = np.abs(x).max(1); i = np.where(m > m.max() * .006)[0]; x = x[max(0, i[0] - n_(.002)):i[-1] + n_(.01)]; x = hylster(x[:n_(k.get('lengst', 3.))], .001, min(.06, len(x) / SR * .2)); tak = k.get('tak', -1.5)
     for _ in range(3): x = begrens(x * db(lufs - styrke(x)), tak, .05)
     lagre('fx-' + n, x); return x
 if __name__ == '__main__':

@@ -3,11 +3,12 @@
   python velg_stemme.py            velg og bearbeid → ut/tale/<id>.wav og ut/tale.json
   python velg_stemme.py vis        bare vis hva som er valgt, og hva som mangler
 Bare opptak der talegjenkjenningen hørte nøyaktig teksten, er med i trekningen. Blant dem teller jevnt tempo, levende
-setningsmelodi, ingen lange hull og en slutt som får klinge ut. En replikk uten et godt opptak blir ikke med.
+setningsmelodi, ingen lange hull, en slutt som får klinge ut, og at også en svakere talegjenkjenner forstår det (kryssjekk.py). En replikk uten et godt opptak blir ikke med.
 """
 import json, sys
 from motor import *
 import librosa
+from likhet import ren
 TALE, UTD = ARB / 'tale', ARB / 'ut/tale'; R = 24000; UTD.mkdir(parents=True, exist_ok=True)
 REP = json.loads((Path(__file__).parent.parent / 'replikker.json').read_text()); TREGHET = .95  # litt saktere og dypere: samme stemme, eldre kropp
 
@@ -17,13 +18,13 @@ def maal(fil):
     for q in stille[5:-5]: n = n + 1 if q else 0; hull = max(hull, n)
     return dict(melodi=float(np.std(12 * np.log2(f / np.median(f)))) if len(f) > 5 else 0, hull=hull * h / sr, slutt=float(e[-3:].max() / tak), start=float(e[:2].max() / tak), topp=float(np.abs(x).max()))
 def velg():
-    opptak = [json.loads(l) for l in (TALE / 'opptak.jsonl').read_text().splitlines()]; HF = ARB / 'mellom/stemmemaal.json'; H = json.loads(HF.read_text()) if HF.exists() else {}
-    gode = [g for g in opptak if g['feil'] == 0 and REP.get(g['id']) == g['mal'] and (TALE / g['fil']).exists()]; fart = np.median([len(g['mal']) / g['lengde'] for g in gode]) if gode else 15; valgt = {}
+    opptak = [json.loads(l) for l in (TALE / 'opptak.jsonl').read_text().splitlines()]; HF = ARB / 'mellom/stemmemaal.json'; H = json.loads(HF.read_text()) if HF.exists() else {}; KF = TALE / 'kryssjekk.jsonl'; K = {r['fil']: r['feilandel'] for r in map(json.loads, KF.read_text().splitlines())} if KF.exists() else {}
+    gode = [g for g in opptak if REP.get(g['id']) == g['mal'] and ren(g['mal']) == ren(g['hort']) and (TALE / g['fil']).exists()]; fart = np.median([len(g['mal']) / g['lengde'] for g in gode]) if gode else 15; valgt = {}
     for g in gode:
         if g['fil'] not in H: H[g['fil']] = maal(TALE / g['fil'])
         m = H[g['fil']]; tempo = len(g['mal']) / g['lengde'] / fart
-        # straffepoeng: for fort eller for sakte, flat stemme, hull midt i, kuttet slutt, usikker talegjenkjenning
-        g['straff'] = 3 * abs(np.log2(tempo / .97)) + .35 * max(0, 3.2 - m['melodi']) + .12 * max(0, m['melodi'] - 5.5) + 1.2 * max(0, m['hull'] - .7) + 6 * max(0, m['slutt'] - .06) + .8 * max(0, -g['logp'] - .25); g['m'] = m
+        # straffepoeng: for fort eller for sakte, flat stemme, hull midt i, kuttet slutt, usikker talegjenkjenning, utydelig for den svake talegjenkjenneren
+        g['straff'] = 3 * abs(np.log2(tempo / .97)) + .35 * max(0, 3.2 - m['melodi']) + .12 * max(0, m['melodi'] - 5.5) + 1.2 * max(0, m['hull'] - .7) + 6 * max(0, m['slutt'] - .06) + .8 * max(0, -g['logp'] - .25) + 8 * max(0, K.get(g['fil'], .1) - .05); g['m'] = m | dict(utydelig=K.get(g['fil'], -1))
         if g['id'] not in valgt or g['straff'] < valgt[g['id']]['straff']: valgt[g['id']] = g
     HF.write_text(json.dumps(H)); return valgt, opptak
 def bearbeid(x, sr):
@@ -41,7 +42,7 @@ def bearbeid(x, sr):
 if __name__ == '__main__':
     valgt, opptak = velg()
     for i in REP:
-        g = valgt.get(i); n = sum(o['id'] == i and o['mal'] == REP[i] for o in opptak); print(f"{i:16s}", 'MANGLER' if not g else f"straff {g['straff']:.2f} melodi {g['m']['melodi']:.1f} hull {g['m']['hull']:.2f} slutt {g['m']['slutt']:.3f} {len(g['mal']) / g['lengde']:.1f} tegn/s {g['lengde']} s {g['fil']}", f'({n} forsøk)')
+        g = valgt.get(i); n = sum(o['id'] == i and o['mal'] == REP[i] for o in opptak); print(f"{i:16s}", 'MANGLER' if not g else f"straff {g['straff']:.2f} melodi {g['m']['melodi']:.1f} hull {g['m']['hull']:.2f} slutt {g['m']['slutt']:.3f} utydelig {g['m']['utydelig']:.2f} {len(g['mal']) / g['lengde']:.1f} tegn/s {g['lengde']} s {g['fil']}", f'({n} forsøk)')
     print(len(valgt), 'av', len(REP))
     if sys.argv[1:] != ['vis']:
         for i, g in valgt.items(): x, sr = sf.read(TALE / g['fil'], dtype='float32'); sf.write(UTD / f'{i}.wav', bearbeid(x, sr), sr)

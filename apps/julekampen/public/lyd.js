@@ -1,7 +1,7 @@
-// Lydmotoren på TV-en: musikk, stikk, effekter og programleder gjennom én mikser med felles rom og en begrenser til slutt.
-// Filene (/lyd-<navn>.mp3) hentes i bakgrunnen. Til de er framme, eller hvis de mangler, lages lyden her og nå med Web Audio.
-// F skrives av lyd/lag/pakk.py. m: musikk og sløyfelengde («*3» er tre lag, «!» spilles én gang). s: samlefilene. Hvilke klipp de har, står i mp3-fila selv: «navn hundredeler …», første klipp på 0,3 s og 0,1 s mellom.
-const F = {"m":"lobby 65.08 tenk*3 28.8 fort1 44.65 fort2 37.89 fort3 44.65 rolig 45.41 kupp 47.14 kasino 53.93 vedde 16.55 stilling! 13.53 finale 34.29 seier 50.91 rom 45","s":"effekter stikk tale-1"};
+// Lydmotoren på TV-en: musikk, stikk, effekter og programleder gjennom én mikser med felles rom og begrenser.
+// Filene (/lyd-<navn>.mp3) hentes i bakgrunnen. Mangler de, lages lyden her med Web Audio.
+// F skrives av lyd/lag/pakk.py. m: musikk og sløyfelengde («*3» er tre lag, «!» spilles én gang). s: samlefilene. Klipplista står i mp3-fila selv: «navn hundredeler …», første på 0,3 s og 0,1 s mellom.
+const F = {"m":"lobby 65.08 tenk*3 28.8 fort1 44.65 fort2 40 fort3 44.65 rolig 45.41 kupp 47.14 kasino 53.93 vedde 16.55 stilling! 13.53 finale 34.29 seier 49.78 rom 45","s":"effekter stikk tale-1 tale-2"};
 const K = { effekter: {}, stikk: {}, tale: {} }, TONER = { sine: [], triangle: [] }, MUS = {}, samlet = (F.s || '').split(' ').filter(Boolean);
 (F.m || '').replace(/(\S+?)(?:\*(\d)|(!))? (\S+)/g, (_, n, a, e, l) => { MUS[n] = { filer: a ? [...Array(+a)].map((_, i) => `${n}-${i + 1}`) : [n], L: +l, engang: !!e }; });
 const les = (f, tekst) => { let t = .3, navn; for (const x of tekst.split(' ')) if (!navn) navn = x; else { const l = x / 100, m = /^([st])(\d+)$/.exec(navn); if (m) TONER[m[1] === 's' ? 'sine' : 'triangle'].push([+m[2], t, l]); else K[f.split('-')[0]][navn] = [f, t, l]; t += l + .1; navn = ''; } };
@@ -11,21 +11,20 @@ const husk = (n, v) => { try { if (v === undefined) return localStorage.getItem(
 let utId = husk('jk-utgang'), taus = husk('jk-stemme-av') === '1';
 const kjor = () => c?.state === 'running', na = () => c.currentTime, G = (v, ...til) => { const g = c.createGain(); g.gain.value = v; til.forEach(x => g.connect(x)); return g; };
 
-// Mikseren: alt møtes i inn, går gjennom begrenseren og ut. Kurven til slutt slipper aldri gjennom mer enn 0,97.
+// Mikseren: alt går gjennom inn, begrenseren og ut. Kurven til slutt slipper aldri gjennom mer enn 0,97.
 function bygg() {
   const komp = c.createDynamicsCompressor(), myk = c.createWaveShaper(), sr = c.sampleRate, n = Math.floor(sr * 1.1), ir = c.createBuffer(2, n, sr);
   ut = G(paa ? 1 : 0, c.destination); myk.connect(ut);
   myk.curve = Float32Array.from({ length: 4097 }, (_, i) => { const x = (i / 2048 - 1) * 4, a = Math.abs(x); return Math.sign(x) * (a < .8 ? a : .8 + .17 * Math.tanh((a - .8) / .17)); });
-  komp.threshold.value = -9; komp.knee.value = 6; komp.ratio.value = 14; komp.attack.value = .002; komp.release.value = .16; komp.connect(G(.25 * .87, myk)); // kompressoren forsterker selv 1,56 ganger, så stille lyd kommer 1,36 ganger ut
+  komp.threshold.value = -9; komp.knee.value = 6; komp.ratio.value = 14; komp.attack.value = .002; komp.release.value = .16; komp.connect(G(.25 * .87, myk)); // kompressoren forsterker selv 1,56 ganger
   inn = G(1, komp);
-  // Et lite, varmt rom: tidlige ekko og en hale som blir mørkere
   for (let k = 0; k < 2; k++) { const d = ir.getChannelData(k); let y = 0; for (let i = 0; i < n; i++) { const u = i / n; y += (Math.random() * 2 - 1 - y) * (.55 - .42 * u); d[i] = i < sr * .009 ? 0 : y * (1 - u) * Math.exp(-5.2 * u) * .5; } for (const t of [.011, .017, .023, .031, .042]) d[Math.floor(sr * (t + k * .0017))] += .3 * (1 - t * 14) * (k ? 1 : -1); }
   klang = c.createConvolver(); klang.buffer = ir; klang.connect(G(.8, inn));
   const M2 = G(1, inn), M1 = G(1, M2), rom = v => G(v, klang);
   bus = { M1, M2, musikk: G(.72, M1), stikk: G(.88, M2), stemme: G(1.25, inn, rom(.07)), effekt: G(.9, inn, rom(.1)), bygg: G(.5, inn, rom(.24)), egne: G(.37, inn) }; // M1 senkes av stikk, M2 av stemmen (både musikk og stikk)
 }
 export const vekk = () => { try { c ||= new AudioContext(); if (!ut) { bygg(); if (utId) rute(utId).catch(() => {}); c.onstatechange = startMusikk; hentAlt(); } c.resume().then(startMusikk, () => {}); } catch {} };
-// Hvilken høyttaler lyden går til. '' følger maskinen. I Firefox går lyden en omvei om et lydelement.
+// Høyttaleren lyden går til. '' følger maskinen. I Firefox går lyden om et lydelement.
 async function rute(id) {
   if (c.setSinkId) return c.setSinkId(id);
   omvei ||= (() => { const d = c.createMediaStreamDestination(), a = new Audio(); a.srcObject = d.stream; return { d, a }; })();
@@ -38,7 +37,7 @@ export const bryter = () => { paa = !paa; if (ut) ut.gain.value = paa ? 1 : 0; r
 // --- Filene ---
 const raa = {}, lyder = {}, venter = {}, rekkefolge = [...new Set([...samlet.slice(0, 1), ...MUS.lobby?.filer || [], ...samlet, ...Object.values(MUS).flatMap(m => m.filer)])];
 const hentRaa = n => raa[n] ||= fetch(`/lyd-${n}.mp3`, { priority: 'low' }).then(r => { if (!r.ok) throw Error(n); return r.arrayBuffer(); }).catch(e => { delete raa[n]; throw e; });
-// Dekoderne legger til litt stillhet. Samlefilene har et knepp på 0,1 sekund, så vi ser hvor mye. I sløyfene tones slutten over i opptakten som ligger foran starten, så skjøten er helt jevn.
+// Dekoderne legger til litt stillhet: kneppet på 0,1 s i samlefilene viser hvor mye. I sløyfene tones slutten over i opptakten foran starten, så skjøten er jevn.
 const hent = n => venter[n] ||= hentRaa(n).then(b => {
   const liste = /klipp\0([^;]+)/.exec(new TextDecoder('latin1').decode(new Uint8Array(b, 0, Math.min(6e3, b.byteLength))))?.[1];
   return c.decodeAudioData(b.slice(0)).then(b => {
@@ -49,7 +48,7 @@ const hent = n => venter[n] ||= hentRaa(n).then(b => {
   });
 }).catch(e => { delete venter[n]; throw e; });
 let henter = false;
-async function hentAlt(runde = 0) { // effektene først, så lobbyen, så resten, én om gangen
+async function hentAlt(runde = 0) { // effektene, lobbyen, så resten, én om gangen
   if (henter) return; henter = true; let feil = 0;
   for (const n of rekkefolge) try { await (c && (samlet.includes(n) || n === 'lobby') ? hent(n) : hentRaa(n)); } catch { feil++; }
   henter = false; if (feil && runde < 5) setTimeout(hentAlt, 15e3 * (runde + 1), runde + 1); else if (c && samlet.some(n => !venter[n])) hentAlt(runde + 1);
@@ -58,17 +57,17 @@ if (typeof document !== 'undefined') setTimeout(hentAlt, 1200);
 
 // --- Klipp fra samlefilene ---
 let stemmer = 0;
-function klipp(k, { t = 0, v = 1, rate = 1, til = bus?.effekt, l = 99, fra = 0, inn: a = .003, slipp: r = .03 } = {}) {
+function klipp(k, { t = 0, v = 1, rate = 1, til = bus?.effekt, l = 99, fra = 0, inn: a = .003, slipp: r = .03, ring } = {}) {
   const b = lyder[k?.[0]]; if (!b || !kjor()) return null; if (stemmer > 40) return {};
-  const len = Math.max(.02, Math.min(l, (k[2] - fra) / rate)), s = c.createBufferSource(), g = c.createGain(), T = na() + t, S = Math.max(T + a, T + len - r);
-  s.buffer = b; s.playbackRate.value = rate; g.gain.setValueAtTime(0, T); g.gain.linearRampToValueAtTime(v, T + a); g.gain.setValueAtTime(v, S); g.gain.linearRampToValueAtTime(0, S + r);
+  const len = Math.max(.02, ring ? l : Math.min(l, (k[2] - fra) / rate)), s = c.createBufferSource(), g = c.createGain(), T = na() + t, S = Math.max(T + a, T + len - r);
+  s.buffer = b; s.playbackRate.value = rate; if (ring) { s.loop = true; s.loopStart = k[1] + b.av; s.loopEnd = s.loopStart + k[2]; } g.gain.setValueAtTime(0, T); g.gain.linearRampToValueAtTime(v, T + a); g.gain.setValueAtTime(v, S); g.gain.linearRampToValueAtTime(0, S + r);
   s.connect(g).connect(til); stemmer++; s.onended = () => { stemmer--; }; s.start(T, Math.max(0, k[1] + b.av + fra), len * rate + .05); s.stop(T + len + .03);
   return { len, T, kutt: (f = .05) => { const x = Math.max(T, na()); g.gain.cancelScheduledValues(x); g.gain.setTargetAtTime(0, x, f / 3); s.stop(x + f * 1.7); } };
 }
 const senk = (g, T, l, til, opp) => { g.gain.cancelScheduledValues(T); g.gain.setTargetAtTime(til, T, .045); g.gain.setTargetAtTime(1, T + l, opp); };
 
-// --- Musikken: vi husker hva som er ønsket, og starter det når både fila og lydmotoren er klar ---
-let mus = null, onske = null, spent = 0, eier = ''; const husket = {}, brukt = [];
+// --- Musikken: ønsket huskes, og starter når fila og lydmotoren er klare ---
+let mus = null, onske = null, spent = 0, eier = ''; const husket = {}, brukt = new Set();
 const lagVol = (i, n) => { if (n < 2 || !i) return 1; const u = klem((spent - [0, .1, .45][i]) / .4); return u * u * (3 - 2 * u); };
 export function spenning(u) { spent = klem(u); if (mus) mus.lag.forEach((l, i, a) => l.g.gain.setTargetAtTime(lagVol(i, a.length), na(), .3)); }
 export function musikk(navn, { fade = .8, fra } = {}) {
@@ -87,11 +86,11 @@ function startMusikk() {
   g.gain.setTargetAtTime(1, t, Math.max(.01, o.fade / 4));
   const lag = filer.map((f, i) => { const s = c.createBufferSource(), x = G(lagVol(i, filer.length), g); s.buffer = lyder[f]; if (!engang) { s.loop = true; s.loopStart = .1; s.loopEnd = .1 + L; } s.connect(x); s.start(t, .1 + fra); return { s, g: x }; });
   const m = mus = { navn: o.navn, g, lag, t, fra }; if (engang) lag[0].s.onended = () => { if (mus === m) { mus = null; if (onske === o) onske = null; } };
-  for (const f of filer) { const i = brukt.indexOf(f); if (i >= 0) brukt.splice(i, 1); brukt.push(f); } while (brukt.length > 7) { const f = brukt.shift(); delete lyder[f]; delete venter[f]; } // ferdig pakket ut tar musikken mye minne
+  for (const f of filer) { brukt.delete(f); brukt.add(f); } for (const f of brukt) if (brukt.size > 7) { brukt.delete(f); delete lyder[f]; delete venter[f]; } // utpakket musikk tar mye minne
 }
 const REFRENG = 'e1e1e2e1e1e2e1g1c1.5d.5e4f1f1f1.5f.5f1e1e1e.5e.5e1d1d1e1d2g2e1e1e2e1e1e2e1g1c1.5d.5e4f1f1f1.5f.5f1e1e1e.5e.5g1g1f1d1c4'.match(/[a-g][\d.]+/g).map(x => [{ c: 72, d: 74, e: 76, f: 77, g: 79 }[x[0]], +x.slice(1)]);
 let resTimer = 0, sangNr = 0;
-function reserve(navn) { // enkel musikk til fila er hentet: Jingle Bells, eller en lav puls i de spente
+function reserve(navn) { // til fila er hentet: Jingle Bells, eller en lav puls i de spente
   clearTimeout(resTimer); if (!navn) return; let i = sangNr;
   const fort = /^(fort|kasino)/.test(navn), glad = fort || /^(lobby|seier|rom|stilling)/.test(navn), M = [45, 0, 57, 60, 45, 64, 57, 0, 41, 0, 53, 57, 43, 62, 55, 59];
   const neste = () => {
@@ -116,49 +115,45 @@ export function tenk(rest) {
 // --- Stikk og stemme ---
 let sisteStikk, sisteTale; const sisteNr = {};
 const velg = (gr, navn) => { if (K[gr][navn]) return K[gr][navn]; const l = Object.keys(K[gr]).filter(x => x.startsWith(navn + '-')), n = l.length; let i = Math.floor(Math.random() * n); if (l[i] === sisteNr[navn]) i = (i + 1) % n; return K[gr][sisteNr[navn] = l[i]]; };
-// Korte fanfarer. Musikken senkes imens, og et nytt stikk kutter det forrige. stikk('runde') trekker a, b eller c. Gir lengden i sekunder.
+// Korte fanfarer. Musikken senkes, og et nytt stikk kutter det forrige. stikk('runde') trekker a, b eller c. Gir lengden i sekunder.
 export function stikk(navn, { etter = 0, l, fra = 0, v = 1 } = {}) {
   if (!kjor()) return 0; const s = klipp(velg('stikk', navn), { t: etter, til: bus.stikk, l, fra, v, slipp: .04, inn: fra ? .05 : .002 });
   sisteStikk?.kutt?.(navn === 'smell' ? .05 : .25); sisteStikk = s; if (!s?.T) { spill(R[navn] || R[navn.split('-')[0]] || R.mal); return 0; }
   senk(bus.M1, s.T, Math.max(.2, s.len - .5), .32, .35); return etter + s.len;
 }
-// Programlederen. Ukjent replikk gir ingen lyd, og en ny avbryter den gamle. stemme('stjalet') trekker en av stjalet-1, -2 …
+// Programlederen. Ukjent replikk er stille, og en ny avbryter den gamle. stemme('stjalet') trekker en av stjalet-1, -2 …
 export function stemme(id, { etter = 0 } = {}) {
   if (!kjor() || taus) return 0; const s = klipp(velg('tale', id), { t: etter, til: bus.stemme, slipp: .02 }); if (!s?.T) return 0;
   sisteTale?.kutt(.09); sisteTale = s; senk(bus.M2, s.T, s.len, .3, .28); return etter + s.len;
 }
-// stemmeAv(true) slår programlederen av, stemmeAv(false) på, stemmeAv() svarer bare. Valget huskes.
+// stemmeAv(true) slår programlederen av, false på, tom svarer bare. Valget huskes.
 export const stemmeAv = v => { if (v !== undefined) { taus = !!v; husk('jk-stemme-av', taus ? '1' : ''); if (taus) { sisteTale?.kutt(.1); if (bus) senk(bus.M2, na(), 0, 1, .2); } } return taus; };
 
 // --- Byggeklosser for lekene ---
 const hz = n => 440 * 2 ** ((n - 69) / 12);
 function klokke(n, t = 0, lengde = .9, styrke = .22, type = 'sine') {
   if (!kjor()) return;
-  const T = TONER[type], b = T?.length && lyder[samlet[0]], s = na() + t; // ekte klokkespill og pizzicato når samlingen er hentet
+  const T = TONER[type], b = T?.length && lyder[samlet[0]], s = na() + t; // ekte klokkespill og pizzicato når fila er hentet
   if (b) {
     const [m, fra, len] = T.reduce((a, x) => Math.abs(x[0] - n) < Math.abs(a[0] - n) ? x : a), o = c.createBufferSource(), v = c.createGain(), r = 2 ** ((n - m) / 12), l = Math.min(Math.max(lengde, .12), len / r);
     o.buffer = b; o.playbackRate.value = r; v.gain.setValueAtTime(styrke * 2.6, s); v.gain.exponentialRampToValueAtTime(styrke * .002 + 1e-5, s + l); o.connect(v).connect(bus.bygg); o.start(s, fra + b.av, len); o.stop(s + l); return;
   }
-  for (const [f, v] of [[1, 1], [2.76, .35], [5.4, .12]]) {
-    const o = c.createOscillator(), a = c.createGain(); o.type = type; o.frequency.value = hz(n) * f;
-    a.gain.setValueAtTime(0, s); a.gain.linearRampToValueAtTime(styrke * v, s + .006); a.gain.exponentialRampToValueAtTime(.0001, s + lengde / f ** .5); o.connect(a).connect(bus.bygg); o.start(s); o.stop(s + lengde);
-  }
+  for (const [f, v] of [[1, 1], [2.76, .35], [5.4, .12]]) { const o = c.createOscillator(); o.type = type; o.frequency.value = hz(n) * f; form(o, s, lengde / f ** .5, styrke * v); }
 }
-// Støy gjennom et filter blir til virvler, snø, vind og smell.
 function stoy({ t = 0, l = .2, f = 1200, til = f, q = 1, v = .3, type = 'bandpass' } = {}) {
   if (!kjor()) return;
   if (!stoyBuf) { stoyBuf = c.createBuffer(1, c.sampleRate * 2, c.sampleRate); const d = stoyBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
   const a = c.createBufferSource(), b = c.createBiquadFilter(), s = na() + t; a.buffer = stoyBuf; a.loop = true; b.type = type; b.Q.value = q;
-  b.frequency.setValueAtTime(f, s); b.frequency.exponentialRampToValueAtTime(til, s + l); form(a.connect(b), s, l, v); a.start(s, Math.random()); a.stop(s + l);
+  b.frequency.setValueAtTime(f, s); b.frequency.exponentialRampToValueAtTime(til, s + l); form(a, s, l, v, b);
 }
-const form = (x, s, l, v) => { const k = G(0, bus.bygg); k.gain.setValueAtTime(0, s); k.gain.linearRampToValueAtTime(v, s + Math.min(.004, l / 4)); k.gain.exponentialRampToValueAtTime(.0001, s + l); x.connect(k); };
+const form = (x, s, l, v, f) => { const k = G(0, bus.bygg); k.gain.setValueAtTime(0, s); k.gain.linearRampToValueAtTime(v, s + Math.min(.004, l / 4)); k.gain.exponentialRampToValueAtTime(.0001, s + l); (f ? x.connect(f) : x).connect(k); x.start(s, Math.random()); x.stop(s + l); };
 function glid(fra, til, { t = 0, l = .4, v = .25, type = 'triangle' } = {}) {
   if (!kjor()) return;
-  const o = c.createOscillator(), s = na() + t; o.type = type; o.frequency.setValueAtTime(hz(fra), s); o.frequency.exponentialRampToValueAtTime(hz(til), s + l); form(o, s, l, v); o.start(s); o.stop(s + l);
+  const o = c.createOscillator(), s = na() + t; o.type = type; o.frequency.setValueAtTime(hz(fra), s); o.frequency.exponentialRampToValueAtTime(hz(til), s + l); form(o, s, l, v);
 }
 
 // --- Reservelydene ---
-// k: klokke(tone, t, lengde, styrke, type). s: støy(t, lengde, fra, til, styrke, q, type). g: glid(fra, til, t, lengde, styrke, type). f: folk(lengde)
+// k: klokke(tone, t, lengde, styrke, type). s: støy(t, lengde, fra, til, styrke, q, type). g: glid(fra, til, t, lengde, styrke, type). f: folk
 const spill = (r, opp = 0) => r.split(' ').forEach(x => {
   const [a, b, d, e, f, g, h] = x.slice(1).split(',').map(Number), T = i => ['sine', 'triangle', 'sawtooth', 'square', 'bandpass', 'lowpass'][i];
   if (x[0] === 'k') klokke(a + opp, b, d, e, T(f)); else if (x[0] === 'g') glid(a, b, { t: d, l: e, v: f, type: T(g) }); else if (x[0] === 's') stoy({ t: a, l: b, f: d, til: e, v: f, q: g, type: T(h) });
@@ -171,17 +166,19 @@ const R = {
   gull: 'k72 k76,.05 k79,.09 k83,.14 k84,.18 k88,.23 k91,.27 k95,.32 s0,1,3000,9000,.12', stopp: 'g82,70,0,.35,.3,3 s0,.3,4000,400,.3', lur: 'g70,76,0,.16,.12,1', tatt: 'g64,40,0,.45,.26,2 s0,.25,900,900,.3', trom: 'k100,0,.05,.05', inn: 'k79 k84,.1', svar: 'k88,0,.3,.1', tikk: 'k96,0,.12,.16', kast: 's0,.3,500,2600,.3,2', splatt: 's0,.22,1500,180,.5,1,5 g50,34,0,.14,.3,0',
   mynt: 'k84,0,.1 k91,.07,.5', mynter: 'k88 k93,.06 k98,.12 k91,.18 k96,.24', kasse: KORT + ' k93,.1', hjul: 's0,.03,2400,2400,.3,3', terning: 's0,.03,1900,1900,.3,4 s.1,.03,2700,2700,.3,4 s.2,.03,2200,2200,.2,4', sjetong: 's0,.03,4200,4200,.3,7 s.06,.03,4200,4200,.3,7', glitter: 'k96,0,.5,.07 k98,.1,.5,.07 k103,.2,.5,.07', dunk: 'g45,28,0,.22,.5,0', eksplosjon: SMELL + ' s0,1.7,900,50,.6,1,5', rakett: 's0,2.2,300,2400,.4 g40,76,0,2,.1,2',
   latter: 'g50,45,0,.22,.3,2 g49,44,.32,.22,.3,2 g47,42,.65,.3,.3,2', applaus: 'f2', jubel: 'f2 s0,1.8,700,1500,.2,2', oi: 'g57,60,0,.5,.08,2 g64,67,0,.5,.08,2', buu: 'g45,42,0,1,.1,2 g50,47,0,1,.1,2', hjerte: 'g38,28,0,.14,.5,0 g36,26,.2,.16,.38,0', gong: 'k40,0,3,.3', bjelle: 'k91,0,1.4', pling: 'k88', feil: 'g50,47,0,.45,.25,2', sikring: 's0,.03,1700,1700,.3,4 s.2,.03,1700,1700,.3,4 g36,24,.4,.6,.5,0', hund: 'g62,50,0,.13,.4,2 g62,50,.24,.13,.4,2', vind: 's0,2.6,400,900,.3,2', tada: 'k67,0,.18 k64,.16,1.2 k67,.16,1.2 k72,.16,1.2',
+  'skrot-klikk': 's0,.04,2100,900,.3,3', 'skrot-tilbake': 's.1,.05,1500,600,.3,3', 'skrot-rot': 's0,.5,2600,1100,.2,1', 'skrot-tenning': 's0,2.5,300,3400,.2 g22,36,0,2.5,.3,0', 'skrot-lift': 's0,3,1500,90,.6,.7,5', 'skrot-hvin': 'g94,70,0,1.5,.08,0', 'skrot-krasj': SMELL, 'skrot-boing': 'g36,60,0,.5,.25,1', 'skrot-skrens': 's0,1.5,1500,1300,.2', 'skrot-plask': 's0,1.2,3000,250,.5,1,5',
 };
 const virvel = s => { const n = Math.round(s * 22); for (let i = 0; i < n; i++) stoy({ t: i / 22, l: .07, f: 260 + i * 6, v: .10 + .28 * (i / n) ** 2, q: .8 }); };
 const trinn = n => [0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17, 19, 21][Math.max(0, Math.min(12, n | 0))];
-const VALG = { mynt: n => ({ rate: 2 ** (trinn(n) / 12) }), applaus: l => ({ l: l > 0 ? l : 2, slipp: .7 }) };
+const VALG = { mynt: n => ({ rate: 2 ** (trinn(n) / 12) }), applaus: l => ({ l: l > 0 ? l : 2, slipp: .7 }), 'skrot-skrens': l => ({ l: l > 0 ? l : 1.5, slipp: .2, ring: 1 }) }; // skrens går i ring så lenge du ber om
 export const lyd = {
   klokke, stoy, glid, musikk, spenning, stikk, stemme,
-  buss: () => kjor() ? { c, ut: bus.egne, bus } : null, // for leker som bygger egne instrumenter
-  // Virvelen stiger alltid mot slutten, uansett hvor lang den skal være
+  buss: () => kjor() ? { c, ut: bus.egne, bus } : null, // for leker med egne instrumenter
+  // Virvelen stiger alltid mot slutten
   virvel: (s = 3) => { const k = K.stikk.virvel, L = k?.[2]; if (!lyder[k?.[0]]) return virvel(s); for (let t = 0; t < s - .01;) { const r = s - t, d = r > L ? Math.min(L * .4, r - L + .1) : r; klipp(k, { t, til: bus.stikk, fra: r > L ? 0 : L - r, l: d + .04, inn: .04, slipp: .04 }); t += d; } },
   smell: () => stikk('smell'), runde: () => stikk('runde'), fasit: () => stikk('rett'), seier: () => stikk('jackpot'), jackpot: () => stikk('jackpot'), tone: n => klokke([72, 76, 79, 84][n], 0, .8, .26),
   stas: i => { [0, 4, 7, 12].forEach((d, k) => klokke(76 + Math.min(i, 7) * 2 + d, k * .05, .7, .15)); klipp(K.effekter.glitter, { v: .35 }); },
 };
-for (const n in R) lyd[n] ||= a => { klipp(K.effekter[n], VALG[n]?.(a) || { rate: .98 + Math.random() * .04 }) || spill(R[n], n === 'mynt' ? trinn(a) : 0); };
+// lyd.<effekt>(), også lyd['skrot-klikk'](). Svaret kan ha kutt(sekunder), som stopper lyden.
+for (const n in R) lyd[n] ||= a => klipp(velg('effekter', n), VALG[n]?.(a) || { rate: .98 + Math.random() * .04 }) || spill(R[n], n === 'mynt' ? trinn(a) : 0);
 lyd.svisj = lyd.sus;

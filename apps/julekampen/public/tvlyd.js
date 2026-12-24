@@ -15,7 +15,7 @@ export function lagRegi(LEK, rest) {
     const { type } = S; nr++;
     switch (S.fase) {
       case 'lobby': return spill('lobby');
-      case 'apning': spill(false); stikk('apning'); return si('velkommen-' + (1 + Math.floor(Math.random() * 3)), { etter: .5, viktig: true });
+      case 'apning': spill(false); stikk('apning'); return si('velkommen-' + (1 + Math.floor(Math.random() * 3)), { etter: 5.2, viktig: true });
       case 'intro': spill(false); stikk('runde'); return si('lek-' + type, { etter: 1, viktig: true });
       case 'vedd': spill('vedde'); return si('vedde', { etter: .7, viktig: true });
       case 'innsats': spill('vedde'); return si('finale-innsats', { etter: .5, viktig: true });

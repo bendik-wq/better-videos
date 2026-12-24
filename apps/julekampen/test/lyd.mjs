@@ -37,7 +37,7 @@ if (!uten) {
 }
 
 // Effektene, én og én
-const EFF = 'virvel smell stas gull kull alarm stopp lur tatt mal kast splatt tone trom inn svar tikk runde fasit seier jackpot mynt mynter kasse hjul terning kort sjetong sus sus2 glitter dunk eksplosjon rakett latter applaus jubel oi buu hjerte gong tyv skrell bjelle pling feil sikring hund vind tada klokke stoy glid'.split(' '), linjer = [];
+const EFF = 'virvel smell stas gull kull alarm stopp lur tatt mal kast splatt tone trom inn svar tikk runde fasit seier jackpot mynt mynter kasse hjul terning kort sjetong sus sus2 glitter dunk eksplosjon rakett latter applaus jubel oi buu hjerte gong tyv skrell bjelle pling feil sikring hund vind tada klokke stoy glid svisj skrot-klikk skrot-tilbake skrot-rot skrot-tenning skrot-lift skrot-hvin skrot-krasj skrot-boing skrot-skrens skrot-plask'.split(' '), linjer = [];
 for (const n of EFF) {
   const r = await s.evaluate(async n => { const a = { virvel: [1.2], stas: [2], tone: [1], klokke: [72], stoy: [{}], glid: [60, 72] }[n] || [], o = window.osc; L.lyd[n](...a); const m = await maal(.8); m.osc = window.osc - o; return m; }, n);
   linjer.push([n, r]); if (!(r.topp > .012)) ok(false, `lyd.${n} er stille (topp ${dB(r.topp)})`); if (r.topp >= .985) ok(false, `lyd.${n} klipper`); if (!uten && r.osc && n !== 'glid') ok(false, `lyd.${n} brukte reservelyd`); await vent(350);
@@ -54,6 +54,10 @@ if (!uten) {
     } return ut;
   }, plan.samlinger);
   for (const [n, r] of Object.entries(k)) ok(!r.stille.length && r.lekk < .02 && r.slutt, `${n}: ${r.n} klipp, forskyvning ${(r.av * 1e3).toFixed(1)} ms, mellomrom ${dB(r.lekk)} dBFS ${r.stille.length ? 'STILLE: ' + r.stille : ''}`);
+
+  // Skrensen på snø går i ring så lenge den blir bedt om, uten hull, og kan kuttes
+  const sk = await s.evaluate(async () => { await maal(.6); const h = L.lyd['skrot-skrens'](20); await maal(.4); const m = await maal(4); h.kutt(.1); await maal(.4); return { ...m, etter: (await maal(.3)).topp }; });
+  ok(sk.lavest > sk.rms * .5 && sk.etter < .003, `skrot-skrens går i ring uten hull (svakeste blokk ${dB(sk.lavest)}, snitt ${dB(sk.rms)} dBFS) og stopper med kutt()`);
 
   // Hver låt i drift: den høres, og skjøten i den lyden som faktisk spilles, måles. Det brattere spranget ved skjøten skal ikke skille seg ut fra resten,
   // og musikken etter skjøten skal være den samme som fila fortsetter med (altså ingen feil lengde). Under 1500 Hz, for der er mp3 nesten tapsfri.

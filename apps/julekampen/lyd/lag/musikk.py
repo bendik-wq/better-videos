@@ -61,8 +61,7 @@ def lobby():
     sk = skjema('F6 Dm7 | Gm9 C13 | F6 Dm7 | Cm7 F7 | Bbmaj7 Bbm6 | F6 D7 | G9 G9 | Gm7 C7 | F6 Dm7 | Gm9 C13 | F6 Dm7 | Cm7 F7 | Bbmaj7 Bbm6 | F6 D7 | Gm9 C13 | F6 C9 |'
                 'F6 Dm7 | Bbmaj7 F6 | Gm7*2 F6 C7 | F6 F6 | F6 Dm7 | Bbmaj7 F6 | Gm7*2 F6 C7 | F6 F6 | C9 Gm7 | F6 C9 | F6 G9 | C6 C9 | F6 Dm7 | Bbmaj7 F6 | Bbmaj7*2 F6 C7 | C13 F6')
     # Refrenget på vibrafon, løst frasert
-    a = mel('a4:1 a4:.5 a4:2.5 | a4:1 a4:.5 a4:2.5 | a4:1 c5:1 f4:1.5 g4:.5 | a4:3 r:1 | bb4:1 bb4:.5 bb4:2 bb4:.5 | bb4:.5 a4:1 a4:1.5 a4:.5 a4:.5 | a4:1 g4:.5 g4:1.5 a4:1 | g4:1.5 c5:2.5 | a4:1 a4:.5 a4:2.5 | a4:1 a4:.5 a4:2.5 | a4:1 c5:1 f4:1.5 g4:.5 | a4:3 r:1 | bb4:1 bb4:.5 bb4:2 bb4:.5 | bb4:.5 a4:1 a4:1.5 a4:.5 a4:.5 | c5:1 c5:.5 bb4:1.5 g4:1 | f4:3 r:1', v=.62)
-    a = [(t, l, p + (12 if t >= 32 else 0), v) for t, l, p, v in a]  # første gang lunt og lavt, andre gang en oktav opp
+    a = mel('a4:1 a4:.5 a4:2.5 | a4:1 a4:.5 a4:2.5 | a4:1 c5:1 f4:1.5 g4:.5 | a4:3 r:1 | bb4:1 bb4:.5 bb4:2 bb4:.5 | bb4:.5 a4:1 a4:1.5 a4:.5 a4:.5 | a4:1 g4:.5 g4:1.5 a4:1 | g4:1.5 c5:2.5 | a4:1 a4:.5 a4:2.5 | a4:1 a4:.5 a4:2.5 | a4:1 c5:1 f4:1.5 g4:.5 | a4:3 r:1 | bb4:1 bb4:.5 bb4:2 bb4:.5 | bb4:.5 a4:1 a4:1.5 a4:.5 a4:.5 | c5:1 c5:.5 bb4:1.5 g4:1 | f4:3 r:1', v=.62, okt=1)
     s.legg_til('vibrafon', VIB, blokk(a, sk, 2, .55), lu=-20.5, pan=-.12, rom=.25, los=.011, sent=.012, lp=9000)
     # Svarene: trompet med demper i hullene, så melodien i del to
     sv = mel('r:4 | r:1.5 c6:.5 a5:.5 g5:.5~ r:1 | r:4 | r:1 c5:.5 eb5 f5 a5:1.5 | r:4 | r:4 | r:4 | r:2 r:.5 e5:.5 g5 bb5 | r:4 | r:1.5 c6:.5 a5:.5 g5:.5~ r:1 | r:4 | r:1 a5:.5 c6 bb5 a5 g5 eb5~ | r:4 | r:4 | r:4 | r:1.5 a4:.5 c5 d5 e5 g5', v=.55)
@@ -74,13 +73,12 @@ def lobby():
     bs = [(t, 1.7, p, v) for t, d, p, v in gaabass(sk[:16], fro=5) if t % 2 == 0] + [(t - .5, .4, p, v * .6) for t, d, p, v in gaabass(sk[:16], fro=5) if t % 8 == 7] + gaabass([x for x in sk if x[0] >= 32], fro=8)
     s.legg_til('bass', BASS, bs, lu=-24, pan=.03, rom=.06, los=.007, hp=35, lp=3800)
     s.legg_til('visp', VISP, trom(40, 'x.x.x.x.', 32, v=.5) + trom(38, '..o...x.', 32, v=.6) + trom(44, '..x...x.', 32, v=.55), lu=-29, pan=-.05, rom=.14, los=.005, lyshet=-2)
-    s.legg_til('fyll', VISP, [(t + x, .3, p, v) for t in (30, 62, 94, 126) for x, p, v in ((0, 38, .4), (.66, 40, .35), (1, 38, .55), (1.33, 38, .4), (1.66, 40, .65))] + [(t, 2, 57, .4) for t in (32, 64, 96)], lu=-32, pan=.05, rom=.2, los=.005, lyshet=-3)
     s.legg_til('ride', JAZZ, trom(51, 'x.xox.xo', 24, 32, v=.42) + trom(51, 'x...x...', 8, v=.3), lu=-33, pan=.25, rom=.12, los=.005, lyshet=-3)
-    s.legg_til('gitar', GITAR, [(t, .55, p, .5 + .12 * (t % 2)) for t in range(128) for p in [x for a, l, x in [(q[0], q[1], q[2]) for q in legg(sk, 55, 3, True)] if a <= t < a + l][0]], lu=-28.5, pan=.42, rom=.08, los=.008, lp=4500)
+    s.legg_til('gitar', GITAR, [(t, .55, p, .5 + .12 * (t % 2)) for t in range(128) for p in [x for a, l, x in [(q[0], q[1], q[2]) for q in legg(sk, 55, 3, True)] if a <= t < a + l][0]], lu=-30, pan=.42, rom=.08, los=.008, lp=4500)
     s.legg_til('bjeller', SLAG, trom(82, '..x...x.', 32, v=.5) + trom(82, 'o.o.o.o.', 8, 96, v=.4), lu=-34, pan=-.4, rom=.2, los=.006, kort=.5)
-    s.legg_til('piano', PIANO, [x for x in rytme(legg(sk, 62, 4, True), [(1.5, .3, .8), (3.5, .5, .6)], .42) if x[0] >= 32], lu=-29.5, pan=-.38, rom=.15, los=.01)
+    s.legg_til('piano', PIANO, [x for x in rytme(legg(sk, 62, 4, True), [(1.5, .3, .8), (3.5, .5, .6)], .42) if x[0] >= 32], lu=-31, pan=-.38, rom=.15, los=.01)
     # Et varmt teppe av strykere under del to
-    s.legg_til('strykere', FIO, flate(legg(sk, 67, 3, True), .5), kurve=[(0, .0), (30, .1), (48, .35), (64, .4), (96, .6), (112, .5), (126, .15), (128, .0)], lu=-29.5, pan=-.25, rom=.5, sent=-.05, lp=7000)
+    s.legg_til('strykere', FIO, flate(legg(sk, 67, 3, True), .5), kurve=[(0, .0), (30, .1), (48, .35), (64, .4), (96, .6), (112, .5), (126, .15), (128, .0)], lu=-31, pan=-.25, rom=.5, sent=-.05, lp=7000)
     s.legg_til('celli', CEO, flate([(t, l, [x - 12 for x in ps[:2]]) for t, l, ps in legg(sk, 62, 3, True)], .5), kurve=[(0, .0), (30, .1), (48, .35), (64, .4), (96, .6), (112, .5), (126, .15), (128, .0)], lu=-32, pan=.3, rom=.5, sent=-.05)
     s.sk, s.melodi = sk, ['vibrafon', 'trompet', 'vibrafon2']; return s, dict(lufs=-18)
 

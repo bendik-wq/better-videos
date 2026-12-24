@@ -10,7 +10,7 @@ if [ ! -f sf2/usr/share/sounds/sf2/MuseScore_General_Full.sf2 ]; then
   curl -sSf -o ned/sf.deb "$P/$N"; (cd ned && ar x sf.deb && tar -C ../sf2 -xf data.tar.*)
 fi
 # 2. Lydeffektene fra BigSoundBank (CC0), én om gangen
-for i in 0019 0021 0155 0194 0237 0378 0581 0792 1023 1137 1306 1483 1500 1539 1797 1799 1807 1808 2213 2531 2844 2955; do
+for i in 0019 0021 0155 0194 0203 0206 0237 0246 0247 0248 0249 0359 0378 0581 0775 0792 0796 1023 1137 1266 1299 1306 1483 1500 1519 1521 1539 1588 1643 1771 1776 1797 1799 1807 1808 2213 2531 2844 2890 2955; do
   [ -s ned/bsb/$i.ogg ] || { curl -sSf -A lyd-kilder/1.0 -o ned/bsb/$i.ogg "https://bigsoundbank.com/UPLOAD/ogg/$i.ogg"; sleep 1; }
 done
 # 3. Python for musikk og effekter
@@ -22,9 +22,10 @@ fi
 H=https://huggingface.co; mkdir -p tts/cb tts/nbw
 for f in conds.pt s3gen.pt t3_mtl23ls_v3.safetensors ve.pt grapheme_mtl_merged_expanded_v1.json Cangjie5_TC.json; do [ -s tts/cb/$f ] || curl -sSfL -o tts/cb/$f $H/ResembleAI/chatterbox/resolve/main/$f; done
 [ -s tts/nbw/model.bin ] || tts/venv/bin/ct2-transformers-converter --model NbAiLab/nb-whisper-medium --output_dir tts/nbw --force --copy_files tokenizer.json preprocessor_config.json --quantization int8
+tts/venv/bin/python -c "from faster_whisper import WhisperModel; WhisperModel('small', device='cpu', compute_type='int8', download_root='tts/ws')"  # den svake lytteren i kryssjekk.py (MIT)
 cat <<T
 Klart. Lag lyden slik (L er mappa lyd/lag):
   LYD_ARB=$A venv/bin/python L/musikk.py ; … L/stikk.py ; … L/effekter.py      musikk, fanfarer og effekter
-  LYD_ARB=$A tts/venv/bin/python L/stemme.py 2 ; … venv/bin/python L/velg_stemme.py   replikkene
+  LYD_ARB=$A tts/venv/bin/python L/stemme.py 2 ; … tts/venv/bin/python L/kryssjekk.py ; … venv/bin/python L/velg_stemme.py   replikkene
   LYD_ARB=$A venv/bin/python L/pakk.py                                          mp3-filene, lyd.json og F i public/lyd.js
 T

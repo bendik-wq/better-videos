@@ -1,7 +1,7 @@
 # Kilder og lisenser for lyden i Julekampen
 
 Alle arrangementer er skrevet for Julekampen og spilt av datamaskinen med samplede instrumenter (skriptene ligger i `lag/`).
-Ingen innspilt musikk fra andre er brukt. Lisenssidene under er åpnet og lest 23. desember 2026.
+Ingen innspilt musikk fra andre er brukt. Lisenssidene under er åpnet og lest 23. og 24. desember 2026.
 
 ## Melodiene
 Alle er fri fordi opphavspersonene har vært døde i mer enn 70 år, eller fordi melodien er en gammel folketone.
@@ -33,7 +33,7 @@ MuseScore_General: Copyright © 2018–2021 S. Christian Collins, © 2014–2017
 Fingerknipsene i `kupp`, alle rommene (klangen), og effektene som ikke står i lista under, er regnet ut fra bunnen av i `lag/`.
 
 ## Lydeffektene
-Opptakene er fra BigSoundBank, tatt opp av Joseph SARDIN. Lisens: CC0 1.0 (https://bigsoundbank.com/licenses.html, og det står på siden til hver lyd). De er klippet, blandet med egne lyder og lagt i samlefila `effekter.mp3`.
+Opptakene er fra BigSoundBank, tatt opp av Joseph SARDIN der ikke noe annet står. Lisens: CC0 1.0 (https://bigsoundbank.com/licenses.html, og det står på siden til hver lyd). De er klippet, blandet med egne lyder og lagt i samlefila `effekter.mp3`.
 
 | Lyd i Julekampen | Opptak | Adresse |
 |---|---|---|
@@ -52,8 +52,17 @@ Opptakene er fra BigSoundBank, tatt opp av Joseph SARDIN. Lisens: CC0 1.0 (https
 | hund | Barking dog #3 | https://bigsoundbank.com/barking-dog-3-s2955.html |
 | vind | Whistling of the Wind #2 | https://bigsoundbank.com/whistling-of-the-wind-2-s0155.html |
 | bjelle | Counter Bell #3 | https://bigsoundbank.com/counter-bell-3-s2531.html |
+| skrot-klikk, -tilbake, -rot, -tenning, -lift, -krasj: blikkbokser | Tin can #1 · #2 · #3 · #4 (Denis Chardonnet) | https://bigsoundbank.com/tin-1-s0246.html · https://bigsoundbank.com/tin-can-2-s0247.html · https://bigsoundbank.com/tin-can-3-s0248.html · https://bigsoundbank.com/tin-can-4-s0249.html |
+| de samme: metall og tre | Metal canister · Gavel, 1 blow · Broken twigs #1 · Two dice on wooden table | https://bigsoundbank.com/metal-canister-s0796.html · https://bigsoundbank.com/gavel-1-blow-s1588.html · https://bigsoundbank.com/broken-twigs-1-s1299.html |
+| skrot-rot | Heavy chain (Denis Chardonnet) · Plastic bottle crushed #1 | https://bigsoundbank.com/heavy-chain-s0359.html · https://bigsoundbank.com/plastic-bottle-crushed-1-s0775.html |
+| skrot-tenning, skrot-lift | Gas water heater · Slow wick 1 · Explosion #1 | https://bigsoundbank.com/gas-water-heater-s0203.html · se også rakett og eksplosjon |
+| skrot-skrens | Footstep in the Snow #2 | https://bigsoundbank.com/footstep-in-the-snow-2-s2890.html |
+| skrot-lift, skrot-krasj | Falling sheet steel bar #1 · Fall 2 sheet steel bars #1 · Metal trash can | https://bigsoundbank.com/falling-sheet-steel-bar-1-s1771.html · https://bigsoundbank.com/fall-2-sheet-steel-bars-1-s1776.html · https://bigsoundbank.com/metal-trash-can-s1266.html |
+| skrot-krasj | Explosion #2 · Broken Plate #1 | https://bigsoundbank.com/broken-plate-1-s1643.html |
+| skrot-boing | Large spring | https://bigsoundbank.com/large-spring-s0206.html |
+| skrot-plask | Splash, Big #1 · Splash, Big #3 | https://bigsoundbank.com/splash-big-1-s1519.html · https://bigsoundbank.com/splash-big-3-s1521.html |
 
-Latteren til Kullnissen, «oi» og buingen er regnet ut (stemmebånd og munnhule som formler), ikke tatt opp.
+`skrot-hvin` er bare regnet ut. Latteren til Kullnissen, «oi» og buingen er regnet ut (stemmebånd og munnhule som formler), ikke tatt opp.
 
 ## Stemmen
 | Kilde | Lisens | Adresse |
@@ -61,4 +70,4 @@ Latteren til Kullnissen, «oi» og buingen er regnet ut (stemmebånd og munnhule
 | Chatterbox Multilingual v3 (Resemble AI), modellens egen innebygde stemme | MIT | https://huggingface.co/ResembleAI/chatterbox |
 
 Ingen person er klonet, og ingen stemmeopptak er brukt som forbilde. Replikkene er skrevet for Julekampen (`replikker.json`). Modellen legger et uhørlig vannmerke (Perth) i lyden, og det er ikke fjernet.
-Talen er kontrollert med NbAiLab/nb-whisper-medium (Apache 2.0, https://huggingface.co/NbAiLab/nb-whisper-medium), som ikke er med i appen.
+Talen er kontrollert med NbAiLab/nb-whisper-medium (Apache 2.0, https://huggingface.co/NbAiLab/nb-whisper-medium), og tydeligheten med Whisper small (MIT, https://huggingface.co/Systran/faster-whisper-small). Ingen av dem er med i appen.
