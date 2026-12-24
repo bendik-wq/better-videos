@@ -64,7 +64,13 @@ export class Rom extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     this.sisteTapp = 0;
-    ctx.blockConcurrencyWhile(async () => { this.S = await ctx.storage.get('S'); if (this.S?.fase === 'spor' && LEK[this.type] && this.S.lek) this.startLek(); }); // rommet kan ha blitt flyttet midt i en lek
+    ctx.blockConcurrencyWhile(async () => { this.S = await ctx.storage.get('S'); this.byttFjernede(); if (this.S?.fase === 'spor' && LEK[this.type] && this.S.lek) this.startLek(); }); // rommet kan ha blitt flyttet midt i en lek
+  }
+
+  // Et show som var i gang da en lek ble tatt ut av spillet, får quizspørsmål i stedet for den.
+  byttFjernede() {
+    const S = this.S; if (!S?.plan) return;
+    S.plan.forEach((r, i) => { if (RUNDER[r.type] && BANK[r.type]) return; r.type = 'quiz'; r.sp = this.trekk('quiz', 3); if (i === S.r && !['lobby', 'apning', 'stilling', 'slutt'].includes(S.fase)) { S.fase = 'intro'; S.q = 0; S.lek = null; } });
   }
 
   async opprett(kode) {

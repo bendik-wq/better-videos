@@ -1,17 +1,17 @@
 // Setter sammen programmet for kvelden. Faste poster (quiz, finale) holdes sammen av leker som trekkes tilfeldig, så ingen to show er like.
 // Tyveri og sats kommer jevnlig, og Julekuppet alltid rett før slutten, så ledelsen aldri er trygg. Premiene deles ut før siste spørsmål.
-const FART = ['isflak', 'hinder', 'regn', 'tikk', 'lys', 'slede'], TREFF = ['taarn', 'kanon', 'bjeller', 'tau'], HODE = ['husk', 'finn', 'tegn', 'bloff', 'naermest'], SOSIAL = ['rampe', 'snoball', 'hvem', 'flertall'];
+const FART = ['isflak', 'regn', 'tikk', 'slede', 'kanon'], HODE = ['husk', 'finn', 'tegn', 'bloff', 'naermest'], SOSIAL = ['rampe', 'snoball', 'hvem', 'flertall'];
 const STJEL = ['tyver', 'pakke', 'delstjel', 'duell'], SATS = ['rakett', 'hjul', 'bank', 'rein', 'auksjon', 'lykke']; // poengene skifter eier
 const BYGG = ['skrot', 'skihopp', 'flaate']; // bygg noe av skrot, og se hvor langt det kommer
 const VET = ['kart', 'delen', 'bilde', 'tema', 'laat'], KUPP = ['kupp', 1], SLUTT = [KUPP, ['premier', 1], ['finale', 1]];
 export const PROGRAM = {
   kort: [VET, FART, STJEL, BYGG, VET, SATS, ...SLUTT],
-  full: [['quiz', 3], FART, STJEL, BYGG, VET, SATS, HODE, KUPP, TREFF, VET, STJEL, BYGG, SOSIAL, SATS, FART, VET, ...SLUTT],
-  maraton: [['quiz', 3], FART, STJEL, BYGG, VET, SATS, HODE, KUPP, TREFF, VET, SOSIAL, BYGG, STJEL, ['sant', 3], SATS, FART, VET, KUPP, HODE, TREFF, STJEL, BYGG, VET, SATS, FART, ['quiz', 3], SOSIAL, TREFF, SATS, ...SLUTT],
+  full: [['quiz', 3], FART, STJEL, BYGG, VET, SATS, HODE, KUPP, VET, STJEL, BYGG, SOSIAL, SATS, FART, VET, ...SLUTT],
+  maraton: [['quiz', 3], FART, STJEL, BYGG, VET, SATS, HODE, KUPP, VET, SOSIAL, BYGG, STJEL, ['sant', 3], SATS, FART, VET, KUPP, HODE, STJEL, BYGG, VET, SATS, FART, ['quiz', 3], SOSIAL, SATS, ...SLUTT],
 };
 // Slik er lekene sortert i menyen på TV-en.
-export const GRUPPER = [['Kunnskap', ['quiz', 'sant', 'naermest', 'egne', ...VET]], ['Bygg av skrot', BYGG], ['Fart og treff', [...FART, ...TREFF]], ['Hode og luring', ['husk', 'finn', 'tegn', 'bloff', 'rampe', 'flertall', 'hvem', 'snoball']], ['Stjel', ['kupp', 'tyver', 'pakke', 'delstjel', 'duell', 'premier']], ['Sats', ['rakett', 'hjul', 'bank', 'rein', 'auksjon', 'lykke', 'finale']]];
-const ANTALL = { quiz: 4, sant: 4, flertall: 2, finale: 1, lys: 1, slede: 1, husk: 3, snoball: 3, bloff: 2, naermest: 2, lykke: 5 };
+export const GRUPPER = [['Kunnskap', ['quiz', 'sant', 'naermest', 'egne', ...VET]], ['Bygg av skrot', BYGG], ['Fart og treff', FART], ['Hode og luring', ['husk', 'finn', 'tegn', 'bloff', 'rampe', 'flertall', 'hvem', 'snoball']], ['Stjel', ['kupp', 'tyver', 'pakke', 'delstjel', 'duell', 'premier']], ['Sats', ['rakett', 'hjul', 'bank', 'rein', 'auksjon', 'lykke', 'finale']]];
+const ANTALL = { quiz: 4, sant: 4, flertall: 2, finale: 1, slede: 1, husk: 3, snoball: 3, bloff: 2, naermest: 2, lykke: 5 };
 
 // valg: 'kort', 'full', 'maraton' eller en liste med id-er. finnes: { id: { antall?, minSpillere? } }. brukt: leker fra tidligere show i samme rom.
 export function lagProgram(valg, finnes, spillere, brukt, stokk) {

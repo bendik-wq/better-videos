@@ -1,13 +1,12 @@
-// Robotene: de flinke ser på skissen og satser nær kanten. De andre tar det som ligger øverst.
+// Robotene: de flinke ser på skissen. De andre tar det som ligger øverst.
 import { DELER, RUTER, lurPlass, passer, pakkUt } from '../felles/skrot/deler.js';
 import { kjor } from '../felles/skrot/fysikk.js';
 import { lesBygg } from '../felles/skrot/lese.js';
 import { BANE, meter } from './bane.js';
-const R = RUTER.hopp, spaa = f => meter(kjor(R, f, { ...BANE, trygg: true, sats: kjor(R, f, { ...BANE, trygg: true, maks: 4 }).hopp }));
+const R = RUTER.hopp, spaa = f => meter(kjor(R, f, { ...BANE, trygg: true }));
 export default {
   bot({ m, h, minne, t, flink, tilfeldig }) {
     if (!m) return []; const ut = [], hopp = minne.t || 0; if (h?.t === 'ranet') minne.ranet = 1;
-    if (m.f === 'fly') { if (m.tu == null && !minne['tu' + m.r]) { const naar = minne['n' + m.r] ??= kjor(R, pakkUt(m.c), { ...BANE, fro: m.fr, maks: 5 }).hopp + (Math.random() - .5) * (1.1 - flink); if (m.ft / 1000 > naar) { minne['tu' + m.r] = 1; return [{ n: naar }]; } } return []; }
     if (m.f !== 'bygg' || t < hopp) return []; minne.t = t + 500 + tilfeldig(1100); const { h: haug, c } = lesBygg(m), har = s => c.filter(q => DELER[q[1]].slag === s).length;
     if (m.r && !m.kl && m.st?.length && !m.vs && !minne.stjal) { minne.stjal = 1; const [p, s] = m.st[tilfeldig(Math.min(3, m.st.length))], l = lesBygg({ c: s }).c.filter(q => !q[4]), q = l.find(q => DELER[q[1]].slag === 'motor') || l[0]; if (q) return [{ k: [p, q[0]] }]; }
     const maal = minne.maal ??= flink > .6 ? 7 + tilfeldig(3) : 3 + tilfeldig(5); if (c.length >= maal) { if (m.te && c.length && flink > .4) return [{ t: c[0][0] }]; return m.ok || tilfeldig(4) ? [] : [{ f: 1 }]; }

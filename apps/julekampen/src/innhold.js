@@ -132,13 +132,12 @@ export const RUNDER = {
   flertall: { navn: 'Flertallet', regel: 'Ikke svar det du mener. Svar det du tror de fleste svarer.', tid: 18 },
   slede: { navn: 'Dra sleden', regel: 'Trykk venstre, høyre, venstre, høyre. Så fort du klarer!', tid: 15 },
   bloff: { navn: 'Julebløffen', regel: 'Finn på et falskt svar som lurer de andre. Finn så det ekte.', tid: 70 },
-  lys: { navn: 'Nissen snur seg', regel: 'Hold inne for å snike deg fram. Slipp FØR nissen snur seg!', tid: 32 },
   husk: { navn: 'Husk gavene', regel: 'Se rekkefølgen på TV-en, og trykk den samme på mobilen.', tid: 20 },
   snoball: { navn: 'Snøballkrig', regel: 'Kast på noen, eller dukk. Treff stjeler poeng, men den som dukker unna, tjener på det.', tid: 16 },
   lykke: { navn: 'Press lykken', regel: 'Potten vokser for hver gave. Stikk av i tide, før Kullnissen tar alt!', tid: 11 },
   finale: { navn: 'Alt på nissen', regel: 'Sats poengene dine før du ser det siste spørsmålet.', tid: 30 },
 };
 
-export const BANK = { quiz: QUIZ, sant: SANT, naermest: NAERMEST, flertall: FLERTALL, bloff: BLOFF, finale: FINALE, slede: [['']], lys: [['']], snoball: Array(6).fill(['Hvem får en snøball i trynet?']), husk: [4, 5, 6, 7].map(n => ['Husk rekkefølgen!', n]), lykke: Array(5).fill(['Tør du ta en gave til?']) };
+export const BANK = { quiz: QUIZ, sant: SANT, naermest: NAERMEST, flertall: FLERTALL, bloff: BLOFF, finale: FINALE, slede: [['']], snoball: Array(6).fill(['Hvem får en snøball i trynet?']), husk: [4, 5, 6, 7].map(n => ['Husk rekkefølgen!', n]), lykke: Array(5).fill(['Tør du ta en gave til?']) };
 export const POTT = [100, 200, 300, 450, 700]; // det hver gave legger i potten
 export const FARE = [0, .18, .3, .42, .5]; // sjansen for at Kullnissen dukker opp

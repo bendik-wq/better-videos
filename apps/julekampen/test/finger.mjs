@@ -31,10 +31,9 @@ let n = 0; const minne = {};
 const styre = async () => { const q = await boks('.flate'); if (!q) return; const a = n++ * 1.3; await dra([q.x, q.y], [q.x + Math.cos(a) * 60, q.y + Math.sin(a) * 60], 4); await vent(500); await opp(); };
 const GEST = {
   isflak: async () => { await styre(); const k = (await mob.$$('.lek button')).length || (await mob.$$('#app button')).length; if (k) await trykk((await mob.$('.lek button')) ? '.lek button' : '#app button'); },
-  regn: styre, hinder: async () => { const s = n % 2 ? '.hopp' : '.dukk'; if (n++ % 3 === 2) { const q = await boks('.vindu'); if (q) { await dra([q.x, q.y + 30], [q.x, q.y - 40], 3, 15); await opp(); } } else if (s) await trykk(s); await vent(350); },
+  regn: styre,
   auksjon: async () => { const q = await boks('.by'); if (!q) return; await ned(q.x, q.y); await vent(9500); await opp(); await vent(900); await trykk('.ropene button', n++ % 3); await vent(1500); },
   kanon: async () => { const q = await boks('.felt'); if (!q) return; await dra([q.x, q.y0 + q.h * .45], [q.x + (n++ % 3 - 1) * 18, q.y0 + q.h * .45 + 110]); await opp(); await vent(2500); },
-  bjeller: async () => { const q = await boks('.bane canvas'); if (!q) return; await ned(q.x0 + q.w * (.125 + .25 * (n++ % 4)), q.y0 + q.h * .85); await vent(40); await opp(); await vent(290); },
   rampe: async () => {
     if (await mob.$('.kort.svaer') && !minne.sett) { const q = await boks('.kort'); await ned(q.x, q.y); await vent(700); assert.ok(await mob.$('.kort.vis'), 'kortet skal vise rollen'); await mob.screenshot({ path: `${ut}/m-rampe-rolle.png` }); await opp(); await vent(150); assert.ok(!await mob.$('.kort.vis'), 'kortet skal skjules når fingeren slippes'); minne.sett = 1; return; }
     if (await mob.$('.valg[data-v]')) { await trykk('.valg[data-v]', n++ % 2); await vent(500); minne.pakket = !!(await mob.$('.pakket')); assert.ok(minne.pakket || !await mob.$('.valg[data-v]'), 'valget angret seg selv'); await mob.screenshot({ path: `${ut}/m-rampe-pakket.png` }); return vent(600); }
@@ -43,7 +42,6 @@ const GEST = {
     await vent(250);
   },
   finn: async () => { const i = (n++ * 7 + 3) % 40; await trykk('.rutenett button', i); await vent(150); n % 2 ? await trykk('.gjett') : await trykk('.rutenett button', i); await vent(3300); },
-  tau: async () => { const q = await boks('.flate'); if (!q) return; await ned(q.x, q.y); await vent(40); await opp(); await vent(560); },
   tegn: async () => {
     if (await mob.$('.valg button')) { await trykk('.valg button', 1); return vent(400); }
     if (process.env.TEGNER && !sendt.some(v => v.d) && await mob.$('form input, .midt .figur')) { await tv.keyboard.press(' '); return vent(1300); } // bla til mobilen selv er tegner
@@ -67,7 +65,6 @@ const GEST = {
   kart: async () => { const q = await boks('.flate'); if (!q) return GEST.kviss(); if (await mob.$('.las[disabled]') && minne.satt) return vent(400); minne.satt = 1; await ned(q.x, q.y); await vent(40); await opp(); await vent(700); await dra([q.x + 60, q.y - 60], [q.x + 20, q.y - 20], 5); await opp(); await vent(400); await mob.screenshot({ path: `${ut}/m-kart-naal.png` }); await trykk('.las'); await vent(600); },
   kupp: async () => { if (await mob.$('.lek button:not([disabled])')) await trykk('.lek button:not([disabled])', n++ % 3); await vent(600); },
   premier: async () => { const q = await boks('.lek button') || await boks('.lek'); if (q) { await ned(q.x, q.y); await vent(40); await opp(); } await vent(500); },
-  taarn: async () => { await ned(195, 420); await vent(40); await opp(); await vent(900); },
 };
 for (const l of ['delen', 'bilde', 'laat']) GEST[l] = GEST.kviss;
 assert.ok(GEST[lek], 'mangler fingerbevegelse for ' + lek);

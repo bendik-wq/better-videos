@@ -58,7 +58,8 @@ export function kjor(R, f, o = {}) {
     ax /= M; ay /= M; kladd[0] = ax; kladd[1] = ay;
     if (paaSkinne) { const a = Math.max(-2, ax * fx + ay * fy), v = Math.max(2.5, vx * fx + vy * fy + a * DT); vx = fx * v; vy = fy * v; gaatt += v * DT; w = 0; if (kurve && gaatt < skinne) { const q = klem((gaatt - skinne + kurve[1]) / kurve[1], 0, 1), ny = rot + (kurve[0] - rot) * q * q * (3 - 2 * q); th = ny; } if (gaatt >= skinne) { paaSkinne = false; slapp = t; hend.push([t, 'hopp']); } } // skinna holder den rett de første meterne
     else { vx += ax * DT; vy += ay * DT; w += mo / I * DT; w *= 1 - .25 * DT; w = klem(w, -16, 16); }
-    if (sats !== null && !satset && slapp >= 0 && t >= sats) { satset = true; const a = sats - slapp, q = klem(1 - (a < 0 ? -a : a) / .5, 0, 1); vy += kick * q; vx += kick * .35 * q; w += .25 * q; hend.push([t, 'sats', Math.round(q * 100)]); } // satsen: midt på hoppkanten er best
+    if (sats === 'auto') { if (!satset && slapp >= 0) { satset = true; vy += kick; vx += kick * .35; w += .25; } } // satsen kommer av seg selv, så treg TV ikke avgjør hoppet
+    else if (sats !== null && !satset && slapp >= 0 && t >= sats) { satset = true; const a = sats - slapp, q = klem(1 - (a < 0 ? -a : a) / .5, 0, 1); vy += kick * q; vx += kick * .35 * q; w += .25 * q; hend.push([t, 'sats', Math.round(q * 100)]); } // satsen: midt på hoppkanten er best
     x += vx * DT; y += vy * DT; th += w * DT; c = cos(th); s = sin(th);
     if (vann) { const wl = vann(setX(), t), mitt = setY(); if (mitt < wl + 3) { w -= 7 * s * DT; w *= 1 - 1.6 * DT; } // kjølen retter den litt opp, ellers velter alt som er høyt
       under = mitt + .25 < wl || c < -.25 ? under + DT : 0; if (under > 1.6) { hend.push([t, 'synk']); lagre(); break; } if (y > topp) topp = y; if (k % 2) lagre(); continue; } // hodet under vann i over ett sekund: da er turen over

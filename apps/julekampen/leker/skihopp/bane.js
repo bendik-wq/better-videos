@@ -12,7 +12,7 @@ export function bakke(x) {
   if (x < 0) return -KANT; const a = x < KUL ? x : KUL, b = x < KUL ? 0 : (x < FLAT ? x : FLAT) - KUL, c = x < FLAT ? 0 : (x < SLUTT ? x : SLUTT) - FLAT;
   return -KANT - FALL * a * a / (2 * KUL) - FALL * b - FALL * (c - c * c / (2 * (SLUTT - FLAT)));
 }
-export const BANE = { x: TOPP[0], y: TOPP[1] + 2.2, rot: NED, fart: 3, skinne: TILLOP, kurve: [OPP, KURVE], bakke, maks: 15 };
+export const BANE = { x: TOPP[0], y: TOPP[1] + 2.2, rot: NED, fart: 3, skinne: TILLOP, kurve: [OPP, KURVE], bakke, maks: 15, sats: 'auto' };
 const ved = (b, i) => b.land < 0 ? b.n - 1 : Math.min(b.n - 1, Math.round(b.land * 60) + i);
 // Lengden måles langs bakken der den først tar nedi. Står den på riktig kjøl, er det et stående hopp.
 export const lengde = b => { const x = Math.max(0, b.X[ved(b, 0)]), n = 40; let l = 0; for (let i = 0; i < n; i++) { const a = x * i / n, c = x * (i + 1) / n, h = bakke(c) - bakke(a); l += Math.sqrt((c - a) * (c - a) + h * h); } return l * METER; };

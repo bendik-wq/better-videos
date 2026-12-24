@@ -5,7 +5,7 @@ const INTRO = 2600, BYGG = [44000, 32000], KLAR = 3400, VIS = 4600, FRAM = 5200;
 const tall = x => typeof x === 'number' && Number.isFinite(x), beste = (L, p) => { const m = L.m[p]; return m ? Math.max(...m.map(x => x ?? -1e9)) : -1e9; };
 
 // d: id, navn, regel, tid, fasitTid, R (byggetegningen), sort (hvilke deler som er vanlige), prov(farkost, frø, trykk) → turen, meter(tur) → lengden,
-// trykk(v, u, tur) → sekundet spilleren trykket på den store knappen, eller null, ferdig(tur) → når turen er over, poeng(tur) → lengden det regnes poeng av
+// trykk(v, u, tur) → sekundet spilleren trykket på den store knappen, eller null (utelates når leken ikke har noen knapp), ferdig(tur) → når turen er over, poeng(tur) → lengden det regnes poeng av
 export function lagLek(d) {
 const { R, sort: SORT, meter, trykk, ferdig = b => b.tid, etter: ETTER = 1700 } = d, lager = new Map(); // ferdig regnede turer. Kan regnes ut på nytt når som helst, så de trenger ikke lagres
 function tur(c, fro, tu) { const n = c + '|' + fro + '|' + (tu ?? ''); let b = lager.get(n); if (!b) { b = d.prov(pakkUt(c), fro, tu ?? null); if (lager.size > 160) lager.delete(lager.keys().next().value); lager.set(n, b); } return b; }
@@ -20,7 +20,7 @@ return {
   apent: () => ({ deler: 1 }),
   inn(k, L, pid, v, t) {
     if (!v || typeof v !== 'object') return; sikre(k, L);
-    if (L.f === 'fly') { const u = (t - L.t0) / 1000; if (tall(v.n) && L.tu[pid] == null && L.c[pid] != null) { const x = trykk(v, u, tur(L.c[pid], L.fr[pid])); if (x !== null) { L.tu[pid] = Math.round(x * 1000) / 1000; k.hendelse({ t: 'turbo', p: pid }); } } return; }
+    if (L.f === 'fly') { const u = (t - L.t0) / 1000; if (trykk && tall(v.n) && L.tu[pid] == null && L.c[pid] != null) { const x = trykk(v, u, tur(L.c[pid], L.fr[pid])); if (x !== null) { L.tu[pid] = Math.round(x * 1000) / 1000; k.hendelse({ t: 'turbo', p: pid }); } } return; }
     if (L.f !== 'bygg') return; const q = byggInn(k, L, R, pid, v, { stjele: L.r > 0, sort: SORT, ventStjel: L.r ? ventetid(k, L, pid, t) : 1 });
     if (q?.t === 'stjal') { L.stj.push([pid, q.fra, q.id]); k.hendelse({ t: 'stjal', p: pid, fra: q.fra, id: q.id }); k.til(q.fra, { t: 'ranet', av: k.spiller(pid)?.navn || '', id: q.id }); } else if (q?.t === 'rot') k.hendelse({ t: 'rot', p: pid });
   },
