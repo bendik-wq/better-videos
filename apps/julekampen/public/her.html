@@ -1,0 +1,10 @@
+<!doctype html><html lang="nb"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0a0e2c"><link rel="icon" href="/ikon.svg"><title>Julekampen på én skjerm</title>
+<style>*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(90% 80% at 35% 20%,#28307e,#0a0e2c 75%)}
+body{display:flex;gap:14px;padding:12px;align-items:center;justify-content:center}
+#tv{border:0;flex:1;min-width:0;height:min(100%,calc((100vw - 380px)*.66));border-radius:14px;background:#0a0e2c;box-shadow:0 0 0 2px #e6b03a,0 18px 50px #000a}
+.mob{flex:none;width:clamp(310px,26vw,390px);height:min(100%,844px);border:7px solid #04061a;border-radius:36px;overflow:hidden;box-shadow:0 0 0 2px #e6b03a,0 18px 50px #000a}#mob{border:0;width:100%;height:100%;display:block}
+@media(max-aspect-ratio:1/1){body{flex-direction:column;padding:8px;gap:8px}#tv{flex:none;width:100%;height:58vw}.mob{flex:1;min-height:0;width:min(100%,430px);height:auto}}</style></head>
+<body><iframe id="tv" title="TV-en" allow="autoplay; fullscreen; screen-wake-lock; speaker-selection; presentation"></iframe><div class="mob"><iframe id="mob" title="Mobilen din" allow="autoplay; fullscreen"></iframe></div>
+<script>// TV-en og en mobil side om side, for den som vil spille rett fra maskinen. Begge er de vanlige sidene. Rommet ligger i sessionStorage, som rammene deler.
+const kode = () => { try { return JSON.parse(sessionStorage.getItem('jk-tv')).kode; } catch { return ''; } }, tv = document.getElementById('tv'), mob = document.getElementById('mob'); let naa = '';
+const folg = () => { const k = kode(); if (k && k !== naa) { naa = k; mob.src = '/?her=1&k=' + k; } }; tv.src = '/tv' + location.search; folg(); setInterval(folg, 700);</script></body></html>

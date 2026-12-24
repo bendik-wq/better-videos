@@ -158,3 +158,12 @@ body:not(.tre):not(.lobby){background:radial-gradient(90% 70% at 50% 0,#ff5a6e55
 .sporsmal.medgraf{justify-items:start}.medgraf>h2{justify-self:start!important;max-width:36vw!important;font-size:1.75rem!important;text-wrap:balance}.medgraf .start{justify-content:flex-start!important}.medgraf .start .knapp{font-size:1.15rem}.medgraf .pall{width:36vw}.medgraf .pall>div{width:auto;flex:1;min-width:0}.medgraf .resten{display:none}
 body:has(#historie) .kode{visibility:hidden}
 @media(prefers-reduced-motion:reduce){#historie,.kryss,.priser>div{animation:none;transition:none}}
+
+/* «Velg selv»: startknappen står alltid øverst i bildet, og alle lekene får plass under den */
+#hint{font-weight:700;font-size:1rem;line-height:1.2;max-width:12em;text-shadow:0 0 .5rem #000,0 0 .2rem #000}#hint:empty{display:none}
+#app.egen::before{content:"";position:absolute;inset:0;background:#080b26b8}#app.egen .lob h1{display:none}#app.egen .lob{padding:1.3rem 2.2rem 3.7rem;gap:1.4rem}
+#app.egen .start{flex:none;position:relative;z-index:3}#app.egen .start .knapp{font-size:1.3rem;padding:.85rem 1.3rem}#app.egen .lob aside{margin-top:1.4rem}
+#app.egen #egen:not([hidden]){grid-template-columns:repeat(6,minmax(0,1fr));min-height:0;overflow:auto;gap:.4rem;padding:.7rem}
+#egen .gruppe button{position:relative;height:2.42rem}#egen .gruppe [data-g]{height:1.9rem;font-size:1rem}#egen .gruppe .lang{font-size:.84rem;line-height:1.04;white-space:normal}#egen .gruppe i{position:absolute;right:.4rem;top:.12rem;font-style:normal;font-size:.66rem;color:#ffd96a}#egen .gruppe button[aria-pressed=true] i{color:#7a3a00}
+.mangler .lob aside{animation:skann 1.6s ease-in-out infinite}@keyframes skann{50%{box-shadow:0 0 0 .5rem #ffd84f99,0 1.4rem 3.4rem #000b}}
+@media(max-aspect-ratio:13/10){#egen .gruppe button{height:2.9rem}}

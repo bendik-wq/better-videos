@@ -30,6 +30,12 @@ så stjeler man én del fra en annen, skrur om og prøver igjen. Det beste fors�
 - `src/triks.js` er alt som skjer mellom rundene: trikskort, veddemål, dobbelt eller kvitt og Julepotten. Kortene står i `public/kort.js`, og bildene på dem lages av `modeller/kort.py`.
 - Leker der man stjeler: `tyver`, `pakke`, `delstjel`, `duell`, `kupp` og `tema`. Leker der man satser: `hjul`, `rein`, `rakett`, `bank` og `auksjon`. Sjetongene er felles (`leker/felles/innsats.js`).
 
+## Adjektivene
+Etter hver runde får alle et adjektiv foran navnet, som «Grådige Kari» eller «Skråsikre Ola», ut fra hvordan de faktisk spiller. Serveren teller riktige og gale svar, fart, glemte svar, tyveri, satsing, stygge kort og plasseringer, og sammenligner med de andre i rommet. Den som vinner en runde, får ofte ordet som hører til leken: «Oppfinnsomme» for Skrotraketten, «Musikalske» for Gjett låta.
+- Reglene og ordene ligger i `src/tilnavn.js`. En ny lek får sitt ord i `MESTER`, og `node test/tilnavn.mjs` sier fra hvis det mangler.
+- Ordene skal tåle å stå på både femåringer og besteforeldre. Grunnen skal passe etter både «Kari» og «Du», altså uten «seg» og «sin».
+- `node test/tilnavn.mjs 300 vis` spiller 300 kvelder med sju ulike typer spillere, og viser én av dem runde for runde.
+
 ## TV og høyttaler uten kabel
 
 `public/send.js`: «Vis på TV» sender showet til en Chromecast eller TV med Cast rett fra Chrome på en datamaskin, og forklarer AirPlay, Android, Windows og kabel. «Høyttaler» sender lyden til
@@ -68,6 +74,7 @@ Spørsmål, regler, tider og rekkefølge ligger i `src/innhold.js`. Poeng og fas
     npm run dev        # http://localhost:8788
     npm test           # roboter spiller hele showet mot den lokale serveren
     node test/spill.mjs <adresse> maraton      # eller kort, full, eller lek,lek,lek
+    TVSIDE=<mappe> node test/spill.mjs <adresse> kort   # en ekte TV-side i 3D ser på hele showet og stopper ved feil
     npm run deploy     # trenger CLOUDFLARE_API_TOKEN med Workers-tilgang
 
 Rom slettes tolv timer etter siste aktivitet. `public/qrcode.js` er qrcode-generator 1.4.4 (MIT, Kazuhiko Arase).

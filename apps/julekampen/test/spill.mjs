@@ -17,7 +17,7 @@ if (TVSIDE) {
   const { createRequire } = await import('node:module'), { mkdirSync } = await import('node:fs'); mkdirSync(TVSIDE, { recursive: true }); let pw; try { pw = createRequire(import.meta.url)('playwright'); } catch { pw = createRequire('/tmp/pw/package.json')('playwright-core'); }
   const b = await pw.chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }); side = await b.newPage({ viewport: { width: 640, height: 360 } });
   side.on('pageerror', e => sideFeil.push(`${forrige}: ${e.stack?.split('\n').slice(0, 3).join(' | ') || e.message}`)); side.on('console', m => ['error', 'warning'].includes(m.type()) && !/GPU stall|GL Driver|fonts\.g|ERR_|Failed to load|AudioContext/.test(m.text()) && sideFeil.push(`${forrige}: ${m.text().slice(0, 300)}`));
-  await side.goto(`${base}/tv?kvalitet=2#rom=${kode}&nokkel=${nokkel}`); await side.waitForFunction(() => window.verden, null, { timeout: 90e3 }); Object.assign(pauser, { intro: 2600, vedd: 1500, fasit: 7000, stilling: 2600 });
+  await side.goto(`${base}/tv?kvalitet=2#rom=${kode}&nokkel=${nokkel}`); await side.waitForFunction(() => window.verden, null, { timeout: 90e3 }); Object.assign(pauser, { intro: 2600, vedd: 1500, fasit: 7000, stilling: 6500 });
 }
 const sett = new Set(); let forrige = '', sistePoeng = null;
 const roboter = ['Kari', 'Ola', 'Kari', '<b>Per'].map((navn, i) => {
@@ -88,7 +88,7 @@ await new Promise((ferdig, feil) => {
     if (m.type === 'lykke' && m.fase === 'fasit') console.log('   lykke', JSON.stringify(m.fasit));
     if (!medTriks && m.type === 'slede' && m.fase === 'fasit') assert.deepEqual(m.spillere.map(p => p.pluss).sort((a, b) => a - b), [500, 650, 800, 1000], 'sleden skal gi poeng');
     if (m.type === 'bloff' && m.fase === 'fasit') console.log('sannheten sto på plass', m.fasit.bloffer.findIndex(b => b.sann) + 1, 'av', m.fasit.bloffer.length, JSON.stringify(m.fasit.bloffer.map(b => b.tekst)));
-    if (side && m.fase === 'fasit') setTimeout(() => side.screenshot({ path: `${TVSIDE}/${m.type}-${m.runde}-${m.q}.jpg`, type: 'jpeg', quality: 80 }).catch(() => {}), 4600);
+    if (side && ['fasit', 'stilling'].includes(m.fase)) setTimeout(() => side.screenshot({ path: `${TVSIDE}/${m.runde}-${m.fase === 'fasit' ? m.type + '-' + m.q : 'stilling'}.jpg`, type: 'jpeg', quality: 80 }).catch(() => {}), 4600);
     if (['stilling', 'slutt'].includes(m.fase)) { const o = m.spillere.map(p => p.adj); assert.ok(o.every(Boolean) && new Set(o).size === o.length, 'alle skal ha hvert sitt adjektiv: ' + o); assert.ok(m.tilnavn.every(([p, f]) => m.spillere.some(q => q.pid === p) && f && !/undefined|NaN|null/.test(f)), 'grunnen til adjektivet'); console.log('   adjektiv', m.spillere.map(p => `${p.adj} ${p.navn}`).join(', '), '| nye:', m.tilnavn.map(([p, f]) => `${m.spillere.find(q => q.pid === p).navn} ${f}`).join('; ')); }
     if (pauser[m.fase]) setTimeout(() => tv.send(JSON.stringify({ t: 'neste' })), pauser[m.fase]);
     if (m.fase === 'slutt') { // historien om kvelden stemmer med poengene som står på tavla
@@ -96,10 +96,11 @@ await new Promise((ferdig, feil) => {
     }
   };
 });
-if (valgt) assert.deepEqual([...sett].filter(t => t !== 'kupp').sort(), [...valgt].sort()); else assert.ok(sett.size >= { kort: 6, full: 10, maraton: 15 }[lengde], 'for få ulike leker');
+if (valgt) assert.deepEqual([...sett].filter(t => t !== 'kupp').sort(), valgt.filter(t => t !== 'kupp').sort()); else assert.ok(sett.size >= { kort: 6, full: 10, maraton: 15 }[lengde], 'for få ulike leker');
 if (lengde !== 'kort' && !valgt) assert.ok(serier > 0, 'noen skal få bonus');
 if (Object.keys(lekBot).some(l => sett.has(l))) assert.ok(lekRammer > 20, 'TV-en skal få bilder fra lekene');
 assert.ok(sistePoeng.every(p => p.poeng >= 0));
 if (medTriks) { console.log('triks:', JSON.stringify(triksSett)); if (!valgt) assert.ok(triksSett.vedd > 0, 'det skal veddes minst én gang'); assert.ok(Object.keys(triksSett).length >= (valgt?.length === 1 ? 1 : 4), 'flere slags triks skal dukke opp'); } // et show på én runde har ingen pause å spille kort i
+if (side) { assert.ok(await side.evaluate(() => !!window.verden), 'TV-siden falt ut av 3D'); assert.deepEqual(sideFeil, [], 'feil på TV-siden'); console.log('TV-siden så hele showet i 3D uten feil'); }
 console.log('OK: hele showet spilt,', lekRammer, 'bilder,', [...sett].join(', '));
 process.exit(0);

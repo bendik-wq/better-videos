@@ -212,5 +212,5 @@ setInterval(() => { const i = app.querySelector('#tid i'); if (i && S?.varighet)
 
 const start = (new URLSearchParams(location.search).get('k') || '').toUpperCase();
 forside();
-if (/^[A-Z]{4}$/.test(start) && lager.les('jk-rom') === start) koble(start);
+if (/^[A-Z]{4}$/.test(start)) { if (new URLSearchParams(location.search).has('her')) { onske = lager.les('jk-navn') || 'Testnissen'; koble(start); } else if (lager.les('jk-rom') === start) koble(start); } // «her»: mobilen som står ved siden av TV-bildet på /her, og blir med av seg selv
 addEventListener('pagehide', () => { if (S) lager.sett('jk-rom', S.kode); });

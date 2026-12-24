@@ -70,15 +70,17 @@ function lobby() {
   const adr = `${location.origin}/?k=${S.kode}`;
   const qr = qrcode(0, 'M'); qr.addData(adr); qr.make();
   app.innerHTML = `${scene}<div class="lob"><div class="v"><h1>Julekampen</h1><p>Quiz, kupp, lykkehjul, rakett og over tretti andre leker. Ta opp mobilen og bli med!</p>
-  <div class="start"><div class="bryter" role="group" aria-label="Lengde"><button data-l="kort">Kort<small>12 min</small></button><button data-l="full">Hele showet<small>25 min</small></button><button data-l="maraton">Maraton<small>45 min</small></button><button data-l="egen">Velg selv<small>egen miks</small></button></div><button class="knapp" id="go">Start showet</button></div><div id="egen" hidden></div><div id="gjeng"></div></div>
+  <div class="start"><div class="bryter" role="group" aria-label="Lengde"><button data-l="kort">Kort<small>12 min</small></button><button data-l="full">Hele showet<small>25 min</small></button><button data-l="maraton">Maraton<small>45 min</small></button><button data-l="egen">Velg selv<small>egen miks</small></button></div><button class="knapp" id="go">Start showet</button><span id="hint"></span></div><div id="egen" hidden></div><div id="gjeng"></div></div>
   <aside>${qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true })}<span>Skann koden, eller gå til <b>${esc(location.host)}</b> og skriv</span><span class="rk">${S.kode}</span></aside></div>`;
-  const vis = () => app.querySelectorAll('[data-l]').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === lengde)); const egne = () => { $('#egen').hidden = lengde !== 'egen'; app.classList.toggle('egen', lengde === 'egen'); $('#egen').innerHTML = (S.grupper || ['Leker']).map((g, i) => { const l = (S.leker || []).filter(l => (l.g || 0) === i); return l.length ? `<div class="gruppe g${i}"><button data-g="${i}">${g}</button>${l.map(l => `<button data-e="${l.id}" title="${esc(l.regel)}" aria-pressed="${egneLeker.includes(l.id)}" ${l.navn.length > 17 ? 'class="lang"' : ''}>${esc(l.navn)}</button>`).join('')}</div>` : ''; }).join('');
+  const vis = () => app.querySelectorAll('[data-l]').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === lengde)); egne = () => { $('#egen').hidden = lengde !== 'egen'; app.classList.toggle('egen', lengde === 'egen'); $('#egen').innerHTML = (S.grupper || ['Leker']).map((g, i) => { const l = (S.leker || []).filter(l => (l.g || 0) === i); return l.length ? `<div class="gruppe g${i}"><button data-g="${i}">${g}</button>${l.map(l => `<button data-e="${l.id}" title="${esc(l.regel)}" aria-pressed="${egneLeker.includes(l.id)}" ${l.navn.length > 17 ? 'class="lang"' : ''}>${esc(l.navn)}${l.min > Math.max(1, S.spillere.length) ? `<i>${l.min}+</i>` : ''}</button>`).join('')}</div>` : ''; }).join('');
     $('#egen').querySelectorAll('[data-e]').forEach(b => b.onclick = () => { const i = egneLeker.indexOf(b.dataset.e); i < 0 ? egneLeker.push(b.dataset.e) : egneLeker.splice(i, 1); egne(); gjeng(); });
     $('#egen').querySelectorAll('[data-g]').forEach(b => b.onclick = () => { const l = S.leker.filter(l => (l.g || 0) === +b.dataset.g).map(l => l.id), alle = l.every(x => egneLeker.includes(x)); egneLeker = alle ? egneLeker.filter(x => !l.includes(x)) : [...new Set([...egneLeker, ...l])]; egne(); gjeng(); }); };
   app.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { lengde = b.dataset.l; vis(); egne(); gjeng(); }); vis(); egne();
-  $('#go').onclick = () => { vekk(); startShow(); };
+  $('#go').onclick = () => { if (!S.spillere.length) { husValg(); location.href = '/her' + location.search; return; } vekk(); startShow(); };
 }
-let egneLeker = [];
+let egneLeker = [], egne = () => {}, varMed = 0; const alene = window.parent === window;
+const husValg = () => { try { sessionStorage.setItem('jk-valg', JSON.stringify([lengde, egneLeker])); } catch {} }; // valgene følger med til /her
+try { const v = JSON.parse(sessionStorage.getItem('jk-valg')); if (v) { [lengde, egneLeker] = v; sessionStorage.removeItem('jk-valg'); } } catch {}
 const startShow = () => nett.send(lengde === 'egen' ? { t: 'start', leker: egneLeker } : { t: 'start', lengde });
 function gjeng() {
   const g = $('#gjeng'), sp = S.spillere;
@@ -90,7 +92,10 @@ function gjeng() {
     if (!b) { b = document.createElement('button'); b.dataset.p = p.pid; b.title = 'Trykk for å fjerne'; b.innerHTML = figur(p.fig) + esc(p.navn); b.onclick = () => nett.send({ t: 'fjern', pid: p.pid }); g.append(b); }
     b.style.opacity = p.på ? 1 : .4;
   }
-  const tomt = lengde === 'egen' && !egneLeker.length; $('#go').disabled = !sp.length || tomt; $('#go').textContent = !sp.length ? 'Venter på spillere' : tomt ? 'Velg minst én lek' : 'Start showet';
+  if (sp.length !== varMed) { varMed = sp.length; egne(); }
+  const mine = lengde === 'egen' ? (S.leker || []).filter(l => egneLeker.includes(l.id)).map(l => l.min || 1) : [1], tomt = !mine.length, trenger = Math.min(...mine), go = $('#go'), ingen = !sp.length;
+  go.disabled = tomt || (ingen ? !alene : trenger > sp.length); go.textContent = tomt ? 'Velg minst én lek' : ingen ? (alene ? 'Spill på denne skjermen' : 'Venter på spillere') : trenger > sp.length ? `Trenger ${trenger} spillere` : 'Start showet';
+  $('#hint').textContent = ingen || trenger > sp.length && !tomt ? `${ingen && alene ? 'eller skann' : 'Skann'} koden med mobilen for å bli med` : ''; app.classList.toggle('mangler', ingen || !tomt && trenger > sp.length);
 }
 function boks(tekst, i, { klasse = '', hvem = [], under = '' } = {}) {
   return `<div class="boks ${klasse}" style="--f:var(--v${i % 4})">${form(i)}<span>${esc(tekst)}${under ? `<small>${under}</small>` : ''}</span><div class="hvem">${figs(hvem)}</div></div>`;
@@ -114,7 +119,7 @@ function avslor() {
   if (type === 'snoball') S.fasit.kast.forEach(([f, t, traff], i) => { const t0 = kastTid(i, S.fasit.kast.length), [a, b] = [fs([f])[0], fs([t])[0]]; if (!a || !b) return; om(t0, lyd.kast); om(t0 + .5, () => { if (traff) lyd.splatt(); stas(`${figur(a.fig)}<span>${esc(a.navn)}<b>${traff ? 'traff' : 'bommet på'} ${esc(b.navn)}</b></span>`, traff ? 'treff' : 'brutt'); }); });
   else if (s) lyd.virvel(s);
   if (type === 'husk') S.fasit.monster.forEach((n, i) => om(.15 + i * .85 / S.fasit.monster.length, () => { lyd.tone(n); lysOpp(n); }));
-  const ferdig = () => { app.innerHTML = fasitHtml(); passInn(); if (type === 'lykke' && S.fasit.kull) lyd.kull(); else { if (s > 1) lyd.smell(); type === 'lykke' ? lyd.gull() : regi.fasit(S); } delUtStas(); };
+  const ferdig = () => { if (S.fase !== 'fasit') return; app.innerHTML = fasitHtml(); passInn(); if (type === 'lykke' && S.fasit.kull) lyd.kull(); else { if (s > 1) lyd.smell(); type === 'lykke' ? lyd.gull() : regi.fasit(S); } delUtStas(); };
   if (!s) return ferdig();
   app.innerHTML = forhand(); app.firstElementChild?.classList.add('spent'); om(s, ferdig);
 }
