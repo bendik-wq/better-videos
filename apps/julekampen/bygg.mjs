@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { build } from 'esbuild';
 import opentype from 'opentype.js';
 
-const LAGRE = 14;
+const LAGRE = 20;
 export const alleLeker = () => readdirSync('leker', { withFileTypes: true }).filter(d => d.isDirectory() && existsSync(`leker/${d.name}/server.js`)).map(d => d.name).sort();
 // Stiler som flere leker deler, ligger i leker/felles/<navn>/ og tas med når en av lekene bruker mappa.
 const fellesCss = (leker, d) => { const bruk = leker.flatMap(l => ['tv', 'mobil', 'scene'].map(f => `leker/${l}/${f}.js`)).filter(existsSync).map(f => readFileSync(f, 'utf8')).join('\n'); return !existsSync('leker/felles') ? [] : readdirSync('leker/felles', { withFileTypes: true }).filter(m => m.isDirectory() && bruk.includes(`felles/${m.name}/`)).map(m => `leker/felles/${m.name}/${d}.css`); };

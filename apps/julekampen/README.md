@@ -106,7 +106,7 @@ TV-siden er en 3D-verden i Three.js (`scene/`): `verden.js` er landsbyen, `figur
 `/tv?4k=1` låser 3840 × 2160.
 `/tv?3d=0` tvinger 2D, `/tv?kvalitet=0|1|2` låser kvaliteten, og tasten 3 bytter underveis.
 `bygg.mjs` bunter alt, og kjøres automatisk av wrangler. En gratis Worker får bare være 3 MB, så modellene og fotografiene ligger i fjorten små
-lager-Workere (`julekampen-lager-0` til `-13`, antallet er `LAGRE` i `bygg.mjs`) som bare hovedprogrammet når. `legg-ut.mjs` legger ut alt i riktig rekkefølge.
+lager-Workere (`julekampen-lager-0` til `-19`, antallet er `LAGRE` i `bygg.mjs`) som bare hovedprogrammet når. `legg-ut.mjs` legger ut alt i riktig rekkefølge.
 
 Modellene og lyset på snøen lages i Blender. De ferdige filene ligger i `modeller/ut/`, så Blender trengs bare når noe skal endres:
 `pip install bpy pillow` (Python 3.13), så `node modeller/dump.mjs`, `python modeller/lag.py landsby`, `… lyskart` og `node modeller/pakk.mjs`.
