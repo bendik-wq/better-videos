@@ -1,0 +1,78 @@
+import { RUNDER, blekk, eiere, farge, kyst, naboer, skipsted, sted, tallene, HJORNE } from './kart.js';
+import { mulige, nabospillere } from './regler.js';
+// Tegningene på knappene og kartet
+const I = (b, s) => `<svg class="ik" viewBox="${b}" aria-hidden="true">${s}</svg>`, MOERK = '#1c1430';
+const BALL = I('0 0 64 64', '<path d="M4 20h15M2 32h12M4 44h15" stroke="#bfe3ff" stroke-width="5" stroke-linecap="round"/><circle cx="40" cy="32" r="20" fill="#fff" stroke="#9fc6ee" stroke-width="3"/><path d="M30 26q5-8 13-7M50 42q-4 5-10 5" stroke="#b9d8f5" stroke-width="4" fill="none" stroke-linecap="round"/>');
+const MUR = I('0 0 64 64', '<g fill="#f2f9ff" stroke="#7fa9d6" stroke-width="3" stroke-linejoin="round"><rect x="5" y="40" width="26" height="17" rx="5"/><rect x="33" y="40" width="26" height="17" rx="5"/><rect x="18" y="23" width="28" height="17" rx="5"/><rect x="5" y="25" width="13" height="15" rx="5"/><rect x="46" y="25" width="13" height="15" rx="5"/><rect x="6" y="9" width="13" height="16" rx="5"/><rect x="45" y="9" width="13" height="16" rx="5"/></g>');
+const KAKE = I('0 0 64 64', '<path d="M32 57C10 42 4 30 6 20c2-9 12-13 20-7 3 2 5 4 6 7 1-3 3-5 6-7 8-6 18-2 20 7 2 10-4 22-26 37z" fill="#b8692e" stroke="#6d3410" stroke-width="3"/><path d="M32 49C15 37 11 28 12 21c1-5 8-7 13-3 4 3 6 6 7 9 1-3 3-6 7-9 5-4 12-2 13 3 1 7-3 16-20 28z" fill="none" stroke="#fff" stroke-width="3.500" stroke-linecap="round" stroke-dasharray="1 7"/>');
+const STORM = I('0 0 64 64', '<path d="M38 3 13 36h15l-6 25 29-36H35z" fill="#ffe23a" stroke="#8a5a00" stroke-width="3" stroke-linejoin="round"/>');
+const SKIP = I('0 0 64 64', '<path d="M31 6v36" stroke="#6b3a18" stroke-width="4"/><path d="M34 8c16 4 18 18 16 28H34z" fill="var(--f)" stroke="#fff" stroke-width="2.500"/><path d="M6 42h52c-3 11-9 16-16 16H20C12 58 8 51 6 42z" fill="#8a4f22" stroke="#4a2408" stroke-width="3"/>');
+const navnet = (hj, L, p) => p < 0 ? '' : hj.esc(hj.spiller(L.pl[p])?.navn || 'noen'), HEKS = Array.from({ length: 6 }, (_, k) => { const a = Math.PI / 6 + k * Math.PI / 3; return [Math.cos(a) * HJORNE * .95, Math.sin(a) * HJORNE * .95]; });
+const VALG = { angrip: ['Angrip', BALL], mur: ['Forsvar', MUR], fred: ['Fred', KAKE] };
+
+export default {
+  start(rot, S, hj) {
+    const L = S.spor.lek, meg = L.pl.indexOf(hj.meg); if (meg < 0) { rot.innerHTML = '<div class="kkort"><h2>Krigen er i gang!</h2><p>Du blir med i neste lek.</p></div>'; return { ramme() {}, slutt() {} }; }
+    const nb = naboer(L.hex), P = L.hex.map(sted), F = p => farge(L.fa[p]), q = x => rot.querySelector(x); rot.style.setProperty('--f', F(meg)); rot.style.setProperty('--b', blekk(L.fa[meg]));
+    let m0 = null, fase = '', modus = 'angrip', ordre = null, storm = false, vist = 0, lyste = [], K = null, ferdigVib = false, sek = 0;
+    const kart = m => ({ hex: L.hex, e: eiere(m.e), s: tallene(m.s), sk: m.sk, bo: m.bo, skip: m.bo.map((_, p) => m.sp.find(x => x[0] === p)?.[1] || 0) });
+    const send = o => { ordre = o; hj.send(o); hj.vibrer(o.storm ? [40, 40, 90] : 40); tegn(); };
+
+    // --- Kartet: bare området rundt egne land. Rutene som lyser, kan man trykke på ---
+    const poly = (h, kl, st = '') => `<polygon class="${kl}" ${st} points="${HEKS.map(([a, b]) => `${((P[h][0] + a) * 100).toFixed(0)},${((P[h][1] + b) * 100).toFixed(0)}`).join(' ')}"/>`;
+    const borg = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-24 14v-30h9v8h9v-8h12v8h9v-8h9v30z" fill="#fff4de" stroke="${MOERK}" stroke-width="4" stroke-linejoin="round"/><path d="M-6 14v-9a6 6 0 0 1 12 0v9z" fill="${MOERK}"/></g>`;
+    const kiste = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-20-4a14 13 0 0 1 14-13H6A14 13 0 0 1 20-4v18h-40z" fill="#a05a22" stroke="${MOERK}" stroke-width="4" stroke-linejoin="round"/><path d="M-20-2h40" stroke="#ffd24a" stroke-width="6"/><rect x="-6" y="-7" width="12" height="13" rx="3" fill="#ffe58a" stroke="${MOERK}" stroke-width="3"/></g>`;
+    function tegnKart() {
+      const pirat = K.bo[meg] < 0, mine = K.e.map((p, h) => p === meg ? h : -1).filter(h => h >= 0), M = mulige(K, meg, nb), skip = pirat ? skipsted(L.hex, K.bo[meg]) : null; let naer = M; if (pirat && L.hex.length > 31) naer = M.slice().sort((a, b) => Math.hypot(P[a.h][0] - skip[0], P[a.h][1] - skip[1]) - Math.hypot(P[b.h][0] - skip[0], P[b.h][1] - skip[1])).slice(0, 9);
+      lyste = modus === 'mur' ? mine : modus === 'angrip' ? naer.map(a => a.h) : []; const fokus = [...new Set([...mine, ...naer.map(a => a.h)])], X = [...fokus.map(h => P[h][0]), ...(skip ? [skip[0]] : [])], Y = [...fokus.map(h => P[h][1]), ...(skip ? [skip[1]] : [])];
+      let x0 = Math.min(...X) - .6, x1 = Math.max(...X) + .6, y0 = Math.min(...Y) - .68, y1 = Math.max(...Y) + .68; const vid = Math.max(0, 4 - (x1 - x0)) / 2, hoy = Math.max(0, 3.6 - (y1 - y0)) / 2; x0 -= vid; x1 += vid; y0 -= hoy; y1 += hoy;
+      const A = M.find(a => a.h === ordre?.h && ordre.k === 'angrip'), i100 = v => Math.round(v * 100), ut = [];
+      for (let h = 0; h < L.hex.length; h++) { const p = K.e[h], [x, y] = P[h], lyser = lyste.includes(h), min = p === meg, valgt = ordre && ordre.k !== 'fred' && ordre.h === h, a = M.find(a => a.h === h), f = p < 0 ? '#e6eefb' : F(p), t = p < 0 ? MOERK : blekk(L.fa[p]), uk = !fokus.includes(h);
+        ut.push(`<g class="r${min ? ' min' : ''}${lyser ? ' lyser' : ''}${valgt ? ' valgt' : ''}${uk ? ' fjern' : ''}${lyser && modus === 'angrip' && a.n <= K.s[h] ? ' sterk' : ''}">${poly(h, 'flate', `fill="${f}"`)}${K.bo.includes(h) ? borg(i100(x), i100(y) - 21, .62) : K.sk.includes(h) ? kiste(i100(x), i100(y) - 21, .66) : ''}<text x="${i100(x)}" y="${i100(y) + (K.bo.includes(h) || K.sk.includes(h) ? 31 : 14)}" fill="${t}" stroke="${t === MOERK ? '#ffffff55' : '#1c143088'}">${K.s[h]}</text></g>`); }
+      const over = lyste.map(h => poly(h, 'ring' + (modus === 'angrip' && M.find(a => a.h === h)?.n <= K.s[h] ? ' sterk' : ''))).join(''); let merke = '';
+      if (skip) merke += `<g transform="translate(${i100(skip[0]) - 40} ${i100(skip[1]) - 44})"><svg width="80" height="80" viewBox="0 0 64 64">${SKIP.replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg></g>`;
+      if (A) for (const [a, b] of A.fra.length ? A.fra.map(h => P[h]) : [skip]) { const [c, d] = P[A.h], v = Math.atan2(d - b, c - a), l = Math.hypot(c - a, d - b); merke += `<g transform="translate(${i100(a)} ${i100(b)}) rotate(${(v * 57.2958).toFixed(1)})"><path class="pil" d="M${i100(l) - 74} -9h22v-14l27 23-27 23v-14h-22z"/></g>`; }
+      if (ordre && ordre.k !== 'fred' && ordre.h >= 0) { const [x, y] = P[ordre.h]; merke += `<g class="merke" transform="translate(${i100(x) + 10} ${i100(y) - 62})"><svg width="52" height="52" viewBox="0 0 64 64">${(ordre.k === 'mur' ? MUR : ordre.storm ? STORM : BALL).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg></g>`; }
+      const flate = q('.flate'); flate.innerHTML = `<svg class="kart" viewBox="${i100(x0)} ${i100(y0)} ${i100(x1 - x0)} ${i100(y1 - y0)}">${ut.join('')}${over}${merke}</svg>`; const svg = flate.firstElementChild;
+      svg.onpointerdown = e => { e.preventDefault(); if (!lyste.length) return; const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse()); let b = -1, bd = 95; for (const h of lyste) { const d = Math.hypot(P[h][0] * 100 - p.x, P[h][1] * 100 - p.y); if (d < bd) { bd = d; b = h; } } if (b < 0) return hj.vibrer(12); send(modus === 'mur' ? { k: 'mur', h: b } : { k: 'angrip', h: b, storm: storm ? 1 : 0 }); };
+    }
+    // --- Fred: naboene som store knapper, med det som skjedde sist ---
+    function tegnVenner() {
+      const l = nabospillere(K, meg, nb), land = p => K.e.filter(x => x === p).length, topp = Math.max(...L.pl.map((_, p) => land(p))), sist = { f: ['Fred sist', 'bra'], s: ['Sveik deg!', 'fy'], a: ['Angrep deg', 'fy'], n: ['Svarte ikke', ''] }; l.sort((a, b) => land(b) - land(a));
+      q('.flate').innerHTML = l.length ? `<div class="venner n${Math.min(9, l.length)}">${l.slice(0, 9).map(p => { const s = sist[m0.hi[p]]; return `<button type="button" data-p="${p}" class="${ordre?.k === 'fred' && ordre.p === p ? 'valgt' : ''}" style="--c:${F(p)};--t:${blekk(L.fa[p])}">${hj.figur(hj.spiller(L.pl[p])?.fig || 0)}<b>${navnet(hj, L, p)}</b><small class="${s?.[1] || ''}">${s ? s[0] : land(p) === topp ? 'Mest land' : `${land(p)} land`}</small></button>`; }).join('')}</div>` : '<p class="ingen">Du har ingen naboer ennå. Angrip eller bygg mur!</p>';
+      for (const b of rot.querySelectorAll('.venner button')) b.onpointerdown = e => { e.preventDefault(); send({ k: 'fred', p: +b.dataset.p }); };
+    }
+    function tekst() {
+      if (ordre?.k === 'angrip' && modus === 'angrip') { const a = mulige(K, meg, nb).find(x => x.h === ordre.h), d = K.s[ordre.h], o = K.e[ordre.h], n = a?.n || 0; return [o >= 0 ? `Angriper ${navnet(hj, L, o)}: ${n} mot ${d}` : `Tar landet: ${n} mot ${d}`, ordre.storm ? 'stormer' : n > d ? 'bra' : 'fy']; }
+      if (ordre?.k === 'mur' && modus === 'mur') return ['Muren kommer! Pluss 3 soldater', 'bra']; if (ordre?.k === 'fred' && modus === 'fred') return [`Du rekker ut hånda til ${navnet(hj, L, ordre.p)}`, 'bra'];
+      return [modus === 'angrip' ? (K.bo[meg] < 0 ? 'Pirat! Gå i land ved kysten' : 'Trykk på landet du vil ta') : modus === 'mur' ? (K.bo[meg] < 0 ? 'Verv tre nye pirater' : 'Hvor skal muren stå?') : 'Hvem vil du ha fred med?', ''];
+    }
+    function tegn() {
+      if (modus === 'fred') tegnVenner(); else tegnKart(); const [t, kl] = tekst(), h = q('h2'); h.innerHTML = t; h.className = kl; rot.dataset.modus = modus;
+      for (const b of rot.querySelectorAll('nav button')) { b.classList.toggle('na', b.dataset.k === modus); b.classList.toggle('gitt', ordre?.k === b.dataset.k); }
+      const s = q('.storm'); s.classList.toggle('paa', storm); s.classList.toggle('brukt', !!m0.sb); s.disabled = !!m0.sb; s.classList.toggle('info', modus !== 'angrip'); if (modus !== 'angrip') { s.classList.remove('paa', 'brukt'); s.disabled = true; } s.querySelector('span').innerHTML = modus === 'mur' ? '<b>Mur:</b> tåler tre ekstra, og tre nye soldater kommer' : modus === 'fred' ? '<b>Sier begge ja,</b> får dere tre soldater og 100 poeng hver' : m0.sb ? 'Stormen er brukt opp' : storm ? '<b>Storm!</b> Terningen avgjør' : '<b>Storm</b> én gang: trippel styrke, eller alt smelter';
+    }
+    function velg(m) {
+      const land = K.e.filter(p => p === meg).length; storm = false; ordre = m.o || null; if (ordre) { modus = ordre.k; storm = !!ordre.storm; } else modus = 'angrip';
+      rot.innerHTML = `<header><b>${m.r === RUNDER - 1 ? 'Siste runde!' : `Runde ${m.r + 1} av ${RUNDER}`}</b><i class="tid"><u></u></i><b class="land">${land ? `${land} land` : 'Pirat'}</b></header><h2></h2><div class="flate"></div><button type="button" class="storm">${STORM}<span></span></button><nav>${Object.entries(VALG).map(([k, [t, s]]) => `<button type="button" data-k="${k}">${s}<b>${t}</b></button>`).join('')}</nav>`;
+      for (const b of rot.querySelectorAll('nav button')) b.onpointerdown = e => { e.preventDefault(); modus = b.dataset.k; hj.vibrer(15); if (modus === 'mur' && K.bo[meg] < 0) return send({ k: 'mur', h: -1 }); tegn(); };
+      q('.storm').onpointerdown = e => { e.preventDefault(); if (m0.sb || modus !== 'angrip') return; storm = !storm; if (ordre?.k === 'angrip') send({ ...ordre, storm: storm ? 1 : 0 }); else { hj.vibrer(30); tegn(); } }; tegn();
+    }
+    // --- Slaget: det som skjer med meg, i samme øyeblikk som på TV-en ---
+    const NYTT = { fred: n => ['bra', KAKE, 'Fred!', `Du og ${n} deler pepperkake. +3\u00a0soldater og +100\u00a0poeng.`], nei: n => ['', KAKE, 'Ingen svarte', `${n} ville ikke ha fred nå. +1\u00a0soldat som trøst.`], mur: () => ['bra', MUR, 'Muren står!', 'Ingen turte å angripe. +3\u00a0soldater.'], svik: n => ['svik', BALL, 'Svik!', `Du lurte ${n}. Dobbel styrke og +100\u00a0poeng.`], sveket: n => ['fy', KAKE, `${n} sveik deg!`, 'Du rakte ut hånda, og mistet 100 poeng.'],
+      tok: (n, g) => ['bra', BALL, 'Landet er ditt!', (n ? `Du tok det fra ${n}.` : 'Et nytt land er ditt.') + (g ? ' Og skatten! +100\u00a0poeng.' : '')], bom: n => ['fy', BALL, 'Slått tilbake!', n ? `${n} holdt stand.` : 'Landet holdt stand.'], smelt: () => ['fy', STORM, 'Alt smeltet!', 'Stormen ble til slaps. Soldatene dine er små nå.'], forsent: n => ['fy', BALL, 'For sent!', `${n} var sterkere og tok landet.`], mistet: n => ['fy', BALL, `${n} tok et land!`, 'Det skriker etter hevn.'], holdt: (n, x) => ['bra', MUR, 'Du holdt stand!', `${n} ble slått tilbake.${x ? ` +${x}\u00a0poeng.` : ''}`], pirat: () => ['svik', SKIP, 'Du er pirat nå!', 'Skipet ligger klart. Ta et land ved kysten.'], nye: (n, x) => ['', MUR, x === 1 ? 'Én ny soldat' : `${x} nye soldater`, 'De har stilt seg opp hos deg.'] };
+    function slag(m) {
+      const o = m.o, t = !o ? ['Du ga ingen ordre', 'Soldatene dine tar en kakaopause.', BALL] : o.k === 'fred' ? [`Fred med ${navnet(hj, L, o.p)}?`, 'Kommer svaret, eller kommer snøballene?', KAKE] : o.k === 'mur' ? [m.bo[meg] < 0 ? 'Nye pirater!' : 'Muren reiser seg', 'Nå får de komme.', MUR] : [K.e[o.h] >= 0 ? `Angrep på ${navnet(hj, L, K.e[o.h])}!` : 'Til angrep!', o.storm ? 'Med storm! Terningen avgjør.' : 'Snøballene er klare.', o.storm ? STORM : BALL];
+      rot.innerHTML = `<div class="kkort">${t[2]}<h2>${t[0]}</h2><p>${t[1]}</p><em>Se på TV-en!</em></div><div class="logg"></div>`; vist = 0;
+    }
+    function nytt(m, brått) {
+      const l = m.ny || []; while (vist < l.length) { const [, hva, hvem, x] = l[vist++], d = NYTT[hva]?.(navnet(hj, L, hvem), x); if (!d) continue; const siste = q('.kkort'), logg = q('.logg'); if (hva === 'nye' && siste.dataset.nytt) { logg.insertAdjacentHTML('afterbegin', `<div>${d[2]}</div>`); continue; } if (siste.dataset.nytt) logg.insertAdjacentHTML('afterbegin', `<div class="${siste.dataset.nytt}">${siste.querySelector('h2').innerHTML}</div>`); siste.className = 'kkort nytt ' + d[0]; siste.dataset.nytt = d[0] || 'ro'; siste.innerHTML = `${d[1]}<h2>${d[2]}</h2><p>${d[3]}</p>`; if (!brått) { hj.vibrer(d[0] === 'bra' ? [40, 40, 120] : d[0] === 'fy' ? [220, 60, 120] : d[0] === 'svik' ? [60, 40, 60, 40, 200] : 40); if (hva === 'tok' || hva === 'fred') hj.regn(x ? 60 : 26); } }
+    }
+    return { ramme(m) {
+      if (m.h || !m.e) return; m0 = m; K = kart(m); const f = m.f + m.r;
+      if (f !== fase) { const foer = fase; fase = f; ferdigVib = false; if (m.f === 'vis') { rot.innerHTML = `<div class="kkort egen">${hj.figur(hj.jeg?.fig ?? hj.spiller(hj.meg)?.fig ?? 0)}<h2>Dette er din farge</h2><p>Ta land, bygg mur eller lag fred. Angriper du en som ber om fred, er det <b>svik</b>: dobbel styrke!</p></div>`; } else if (m.f === 'ordre') { velg(m); if (foer) hj.vibrer(70); } else if (m.f === 'slag') slag(m); else if (!q('.logg')) slag(m); if (m.f === 'slag' || m.f === 'slutt') nytt(m, !foer); }
+      if (m.f === 'slag' || m.f === 'slutt') nytt(m); if (m.f === 'ordre') { const u = q('.tid u'), s = Math.ceil(m.ig / 1000); if (u) u.style.width = Math.max(0, m.ig / m.tot * 100) + '%'; if (s !== sek) { sek = s; rot.classList.toggle('hast', s <= 4); if (s <= 3 && !ordre) hj.vibrer(30); } if (m.o && !ordre) { ordre = m.o; modus = ordre.k; storm = !!ordre.storm; tegn(); } }
+    }, slutt() {} };
+  },
+  resultat(S, hj) { const r = S.fasit.rekke, n = r.findIndex(x => x[0] === hj.meg), l = r[n]?.[1] || 0, konge = S.fasit.konge.includes(hj.meg); return { tittel: konge ? (S.fasit.konge.length > 1 ? 'Dere deler Julelandet!' : 'Julelandet er ditt!') : l ? 'Snøkrigen er over!' : 'Pirat til siste slutt!', under: l ? `Du endte med ${l === 1 ? 'ett land' : l + ' land'}.` : 'Du mistet alt land, men skipet flyter.' }; },
+};
