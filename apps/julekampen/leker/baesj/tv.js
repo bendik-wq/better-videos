@@ -9,7 +9,7 @@ const nar = (f, i) => { const n = f.rekke.indexOf(i); return n ? APNE[3 - n] : S
 // --- 2D: samme historie med bilder av dyrene ---
 const BILDER = {}, hent = fil => { let b = BILDER[fil]; if (!b) { b = BILDER[fil] = new Image(); b.src = fil; } return b.complete && b.naturalWidth ? b : null; };
 function dyret(c, id, x, y, h, { rot = 0, sx = 1, sy = 1 } = {}) {
-  const q = rute(id), im = hent(q.fil); c.save(); c.translate(x, y); c.rotate(rot); c.scale(sx, sy); if (im) { const w = im.naturalWidth / q.kol, k = im.naturalHeight / q.rad; c.drawImage(im, q.k * w, q.r * k, w, k, -h / 2, -h * .97, h, h); } else { c.fillStyle = '#c98a4b'; c.beginPath(); c.ellipse(0, -h * .42, h * .34, h * .4, 0, 0, 7); c.fill(); } c.restore();
+  const q = rute(id), im = hent(q.fil); c.save(); c.translate(x, y); c.rotate(rot); c.scale(sx, sy); if (im) { const w = im.naturalWidth / q.kol, k = im.naturalHeight / q.rad; c.drawImage(im, q.k * w, q.r * k, w, k, -h / 2, -h * .97, h, h); } else { c.fillStyle = '#c98a4b'; c.beginPath(); c.ellipse(0, -h * .42, h * .34, h * .4, 0, 0, 7); c.fill(); } if (q.fil !== '/baesjdyr.webp') { el(c, -h * .16, h * .01, h * .32, h * .10, '#ffffff'); el(c, h * .18, h * .02, h * .28, h * .09, '#eef4ff'); } c.restore(); // kjæledyrene har bare bryst og hode på bildet, så de får litt snø foran seg
 }
 const el = (c, x, y, a, b, f, r = 0) => { c.fillStyle = f; c.beginPath(); c.ellipse(x, y, Math.max(0, a), Math.max(0, b), r, 0, 7); c.fill(); };
 const tone = (hex, k) => { const n = parseInt(hex.slice(1), 16), f = v => Math.round(k > 0 ? v + (255 - v) * k : v * (1 + k)); return `rgb(${f(n >> 16)},${f(n >> 8 & 255)},${f(n & 255)})`; };

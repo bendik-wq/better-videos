@@ -90,7 +90,7 @@ const GEST = {
   },
   premier: async () => { const q = await boks('.lek button') || await boks('.lek'); if (q) { await ned(q.x, q.y); await vent(40); await opp(); } await vent(500); },
 };
-for (const l of ['delen', 'bilde', 'laat']) GEST[l] = GEST.kviss; for (const l of ['skihopp', 'flaate']) GEST[l] = GEST.skrot;
+for (const l of ['delen', 'bilde', 'laat', 'baesj']) GEST[l] = GEST.kviss; for (const l of ['skihopp', 'flaate']) GEST[l] = GEST.skrot;
 assert.ok(GEST[lek], 'mangler fingerbevegelse for ' + lek);
 let bilde = 0, sist = 0, fasit = 0; const slutt = Date.now() + (+process.env.TID || (GEST[lek] === GEST.skrot ? 150e3 : 60e3));
 while (Date.now() < slutt) {

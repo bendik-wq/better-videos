@@ -19,7 +19,7 @@ def bygg(L):
     if os.environ.get('DYR_BILDE'):
         fine = ut
         if os.environ.get('DYR_FIN'):
-            for o in ut: o.name = 'x' + o.name
+            for o in ut: o.name = 'x' + o.name; o.hide_render = True  # ellers står de i veien for lyset når den fine utgaven bakes
             fine, _ = lag_alt(L, 3, lager and lager + '-fin')
         tegn(L, fine, MAAL, os.environ['DYR_BILDE'], lager)
         if fine is not ut:
@@ -522,7 +522,7 @@ def tegn(L, ut, MAAL, mappe, lager=None):
         ark('modeller/ut/dyr.webp', [f'{mappe}/portrett-{id}.png' for id in IDER], 4, 88e3)
     if 'stor' in hva:  # hele dyret i 640 x 640, trist (0) og stolt (1) fra nøyaktig samme kamera. Utsnittet regnes ut fra begge stillingene
         std = {0: dict(nikk=-.46, hale=-.9, vipp=-.04, kjeve=.02), 1: dict(nikk=.16, kjeve=.36, hale=.18, vipp=.09, bein=(-.09, -.09, -.09, -.09))}
-        for o in ut: o.name = 'y' + o.name
+        for o in ut: o.name = 'y' + o.name; o.hide_render = True
         for id in hvem:
             par_ = []
             for k in (0, 1):
