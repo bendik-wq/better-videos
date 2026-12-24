@@ -45,7 +45,7 @@ export function lagScene(vert, { former, fjern, giOpp, kvalitet, firek }) {
     r.setPixelRatio(pr); r.setSize(B, H); cam.aspect = B / H; cam.updateProjectionMatrix();
     r.shadowMap.enabled = mane.castShadow = niva < 2; V.sno.geometry.setDrawRange(0, [2600, 1500, 600][niva]);
     medFilm = niva < 2; if (medFilm) film.storrelse(B * pr, hoy, { lett: niva === 1 }); cam.layers.set(0); cam.layers.enable(2); if (!medFilm) cam.layers.enable(1); dybdeTest.value = medFilm ? 1 : 0;
-    V.speil.visible = niva === 0; V.skala.value = H * pr; if (S) sett(S, true);
+    V.speil.visible = niva === 0; V.niva(niva); V.skala.value = H * pr; if (S) sett(S, true);
   }
 
   // --- Partikler: gnister, røyk og snø som lyser mykt, og konfetti av papir som snurrer og faller ---
@@ -147,7 +147,7 @@ export function lagScene(vert, { former, fjern, giOpp, kvalitet, firek }) {
     g.add(b, l, merke, strale, st); g.visible = false; scene.add(g); return { g, l, st, strale, apen: -1, feil: false, inn: 0, hopp: 0 };
   });
   const midler = new T.Group(); scene.add(midler); // tømmes ved hvert sceneskifte
-  const pall = [], soyleGeo = new T.CylinderGeometry(.82, .92, 1, 28).translate(0, .5, 0), soyleTopp = new T.CylinderGeometry(.95, .95, .2, 28);
+  const pall = [];
   let skrifter = [], S = null, nokkel = '', tid = 0, faseTid = 0, tapp = {}, bilde, fest = 0, neste = {}, sledeSlutt = null, kast_ = [], slipp = [], avslort = true, forP = {};
 
   // Det kameraet er stilt inn på akkurat nå: skarphet, lysstyrke, farger og blitz.
@@ -354,8 +354,8 @@ export function lagScene(vert, { former, fjern, giOpp, kvalitet, firek }) {
       const d = slutt ? 3 : Math.min(2.6, halvB(0) * 1.75 / n);
       s.forEach((a, i) => {
         if (i >= n) return; const x = slutt ? [0, -1, 1][i] * d : (i - (n - 1) / 2) * d, h = slutt ? [3, 2.1, 1.4][i] : .35 + 4.1 * Math.max(0, a.p.poeng - bunn) / topp, h0 = slutt || !(a.p.pid in forP) ? 0 : .35 + 4.1 * Math.max(0, forP[a.p.pid] - bunn) / topp;
-        const plass = 1 + s.findIndex(q => q.p.poeng === a.p.poeng), m = new T.Mesh(soyleGeo, new T.MeshStandardMaterial({ color: slutt ? ['#e0a010', '#aab4cc', '#b06a34'][Math.min(2, plass - 1)] : i ? '#a5122a' : '#e0a010', roughness: .35, metalness: slutt ? .35 : .05 })), t = new T.Mesh(soyleTopp, snoMat), k = slutt ? 1.45 : Math.min(1.12, d / 1.95);
-        m.scale.set(k, .01, k); t.scale.setScalar(k); m.castShadow = m.receiveShadow = t.castShadow = t.receiveShadow = true; m.position.set(x, 0, slutt ? 1 : 0); t.position.copy(m.position); midler.add(m, t);
+        const plass = 1 + s.findIndex(q => q.p.poeng === a.p.poeng), m = new T.Mesh(deler['pallsoyle' + (slutt ? Math.min(3, plass) : i ? '' : 1)], mat), t = new T.Mesh(deler.palltopp, mat), k = slutt ? 1.45 : Math.min(1.12, d / 1.95);
+        m.scale.set(k, .01, k); t.scale.setScalar(k); m.castShadow = m.receiveShadow = t.castShadow = t.receiveShadow = true; m.position.set(x, 0, slutt ? 1 : 0); t.position.copy(m.position); const fot = new T.Mesh(deler.pallfot, mat); fot.position.copy(m.position); fot.scale.setScalar(k); fot.receiveShadow = true; midler.add(m, t, fot);
         a.sk.mal.set(x, 0, m.position.z); a.sk.vend = 0; a.sk.fart = 14; a.sk.modus = slutt ? 'jubel' : i ? 'ro' : 'jubel'; pall.push({ m, t, a, h, h0, start: .5 + (n - i) * (slutt ? .55 : .12) });
       });
       pall.plan = slutt ? null : { bunn }; forP = slutt ? {} : Object.fromEntries(L.map(a => [a.p.pid, a.p.poeng]));
@@ -401,7 +401,7 @@ export function lagScene(vert, { former, fjern, giOpp, kvalitet, firek }) {
     const L = liste(); if (!L.length) return; for (const i of [0, 1]) { const q = kastere[i], n = Math.floor(tid * 2.6 + i * 1.7) * 7 + i * 3; q.mal = L[n % L.length]; q.til = 1; q.bredde = 1.35; q.fra = null; q.u.f.value.set('#fff2cf'); }
   }
   function steg(dt) {
-    tid += dt; faseTid += dt; if (!S) return; V.steg(tid, dt); V.natt.value += (fest - V.natt.value) * Math.min(1, dt * 1.5);
+    tid += dt; faseTid += dt; if (!S) return; V.show.value = fest; V.jubel.value = fest > .6 ? 1 : 0; V.steg(tid, dt); V.natt.value += (fest - V.natt.value) * Math.min(1, dt * 1.5);
     if (lek) lek.o.steg?.(dt, tid, S);
     const iLoype = S.type === 'slede' && ['spor', 'fasit'].includes(S.fase);
     if (iLoype) {
@@ -416,7 +416,7 @@ export function lagScene(vert, { former, fjern, giOpp, kvalitet, firek }) {
       if (S.fase === 'spor') { bilde.p.x = forst + a_.x; bilde.l.x = forst - 4.6; }
     } else for (const a of spillere.values()) { const s = a.sk.rot.scale.x; const m = a.skala ?? 1; if (s !== m) a.sk.rot.scale.setScalar(s < m ? Math.min(m, s + dt * 3) : Math.max(m, s - dt * 3)); }
 
-    for (const p of pall) { const u = sprett(klem((faseTid - p.start) / .8)), h = Math.max(.01, p.h0 + (p.h - p.h0) * u); p.m.scale.y = h; p.t.position.y = h + .06; if (Math.hypot(p.a.sk.pos.x - p.m.position.x, p.a.sk.pos.z - p.m.position.z) < .9) p.a.sk.mal.y = p.a.sk.pos.y = h + .16; }
+    for (const p of pall) { const u = sprett(klem((faseTid - p.start) / .8)), h = Math.max(.01, p.h0 + (p.h - p.h0) * u); p.m.scale.y = h; p.t.position.y = h; if (Math.hypot(p.a.sk.pos.x - p.m.position.x, p.a.sk.pos.z - p.m.position.z) < .9) p.a.sk.mal.y = p.a.sk.pos.y = h + .16; }
     stegVirvel(); if (!avslort && faseTid >= spenn(S)) {
       avslort = true; if (!stemEgen) stem = 'fest'; if (!kastEgen && !k_rolig()) { vis = 3.6; visFart = 1; } lek?.o.avslor?.(S); if (spenn(S)) blink('#fff2d0', .4); slag = 1; ryst = Math.max(ryst, .35); smating(); if (!neste.apne) for (const a of spillere.values()) if (a.etter) a.sk.modus = a.etter;
       for (const [id, l] of Object.entries(S.ekstra || {})) if (spillere.has(id) && l.some(e => e.t === 'gave')) { const m = new T.Group(), g = Math.floor(Math.random() * 4), b = new T.Mesh(deler['gave' + g], mat), k = new T.Mesh(deler['lokk' + g], mat); k.position.y = 2.5; m.add(b, k); m.scale.setScalar(.34); m.visible = false; midler.add(m); slipp.push({ m, a: spillere.get(id), t0: faseTid + 1 }); }

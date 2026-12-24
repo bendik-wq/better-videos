@@ -21,7 +21,7 @@ export class Rigg {
     if (tekst === this.tekst) return [[], []]; this.tekst = tekst; const igjen = [...this.deler], ny = [], alle = pakkUt(tekst).map(([id, x, y, teip]) => {
       const j = igjen.findIndex(d => d.id === id && d.x === x && d.y === y); if (j >= 0) { const [d] = igjen.splice(j, 1); if (teip && !d.teip) d.teipT = this.k.tid; d.teip = teip; return d; }
       const [b, h] = maal(id, this.R.fram), j2 = igjen.findIndex(d => d.id === id), d = { id, x, y, b, h, teip, inn: straks ? -9 : this.k.tid, fra: null }; if (j2 >= 0) { const [g] = igjen.splice(j2, 1), p = this.sted(g); d.fra = this.verden(p[0], p[1], .8); d.flyttet = 1; } else { d.fra = fra ? fra.clone() : null; ny.push(d); } return d; });
-    this.deler = alle; if (til) for (const d of igjen) { const p = this.sted(d); this.lose.push({ id: d.id, b: d.b, h: d.h, p: this.verden(p[0], p[1], 0), mal: til(d.id), t0: this.k.tid, r: this.rot, sn: 5, s: this.s }); }
+    this.deler = alle; if (til) for (const d of igjen) { const p = this.sted(d); this.lose.push({ id: d.id, b: d.b, h: d.h, p: this.verden(p[0], p[1], 0), t0: this.k.tid, r: this.rot, sn: 5, s: this.s, ...(q => q?.isVector3 || typeof q === 'function' ? { mal: q } : q)(til(d.id)) }); } // til kan også gi { mal, varer, bue, sluttS }
     return [ny, igjen];
   }
   // Del nummer i (rekkefølgen i tegningen) løsner og flyr av gårde med farten (vx, vy). bakke(x, z) gir høyden den lander på.
@@ -41,7 +41,7 @@ export class Rigg {
       if (d.teip) { const q = klem((t - (d.teipT ?? -9)) / .3); legg('teip', X, Y, .02, snu + .5, (1.35 - .35 * q) * Math.min(d.b, 1.2)); legg('teip', X, Y, .02, snu - .5, (1.35 - .35 * q) * Math.min(d.b, 1.2)); }
     }
     for (const l of this.lose) { // løse deler: enten på vei til et sted (haugen, tyven) eller på vei mot snøen
-      const e = t - l.t0; if (l.mal) { const u = klem(e / .7), g = u * u * (3 - 2 * u); if (u >= 1) { l.ferdig = 1; continue; } const m = l.mal.isVector3 ? l.mal : l.mal(); this.v.copy(l.p).lerp(m, g); this.v.y += Math.sin(u * Math.PI) * 4; this.v.z += Math.sin(u * Math.PI) * 2.5; this.E.set(0, 0, l.r + u * l.sn); this.L.compose(this.v, this.q.setFromEuler(this.E), this.u.setScalar(l.s * (1 - .3 * u))); tegner.del(l.id, this.L); continue; }
+      const e = t - l.t0; if (l.mal) { const u = klem(e / (l.varer || .7)), g = u * u * (3 - 2 * u), bue = l.bue || 4; if (u >= 1) { l.ferdig = 1; l.framme?.(l); continue; } l.u = u; const m = l.mal.isVector3 ? l.mal : l.mal(); this.v.copy(l.p).lerp(m, g); this.v.y += Math.sin(u * Math.PI) * bue; this.v.z += Math.sin(u * Math.PI) * bue * .62; l.naa = (l.naa || k.V3(0, 0, 0)).copy(this.v); this.E.set(0, 0, l.r + u * l.sn); this.L.compose(this.v, this.q.setFromEuler(this.E), this.u.setScalar(l.s * (1 + ((l.sluttS ?? .7) - 1) * u))); tegner.del(l.id, this.L); continue; }
       const gulv = bakke(l.p.x, l.p.z) + Math.min(l.b, l.h) * .32 * l.s; if (!l.ro) { l.v.y -= 9 * dt; l.p.addScaledVector(l.v, dt); l.r += l.w * dt; l.rx += l.wx * dt; l.ry += l.wy * dt; if (l.p.y < gulv) { l.p.y = gulv; if (l.v.y < -3) this.dunk?.(l); l.v.y = Math.abs(l.v.y) * (.2 + .5 * DELER[l.id].e); l.v.x *= .62; l.v.z *= .62; l.w *= .5; l.wx *= .4; l.wy *= .4; if (l.v.lengthSq() < .5) l.ro = 1; } }
       this.E.set(l.rx, l.ry, l.r); this.L.compose(l.p, this.q.setFromEuler(this.E), this.u.setScalar(l.s)); tegner.del(l.id, this.L);
     }
