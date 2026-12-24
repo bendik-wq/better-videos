@@ -54,6 +54,15 @@ Alle adopterer et dyr med hver sin superkraft, og dyret følger spilleren hele k
 - Dyret ligger i `k.show.dyr`, minnet som varer hele kvelden. `fin` går fra -100 (vanstelt) til 100 (nystelt) og endres med `stell(k, pid, endring)`: et dyr som blir tisset på i ett spill, ser verre ut på utstillingen.
 - Modellene bygges med `python modeller/lek.py dyr`. Leker som låner dem, må bygges sammen med `dyr`.
 
+## Lekene fra julaften
+
+Alle er egne mapper i `leker/` og følger `leker/LES-MEG.md`.
+
+- `promp` (Promperaketten): fôr kjæledyret til magen er full, og styr prompen jevnt i den grønne stripa. `borg` (Borg og sprettert): bygg en borg, og skyt ned de andres. `lava` (Lavahuset): bygg et hus for 100 kroner, og se hvem som står lengst når vulkanen nyser.
+- `hundre` (Hundre nisser svarte): lagspill der svarene er veid etter hvor vanlige de er. `oppuss` (Oppussingsfesten): riv, handle og stem på det beste rommet. `kunst` (Verdens verste tegning): den styggeste tegningen vinner, og `dommer.js` regner ut hvor stygg den er.
+- `skroll` (Skrollekongen): 59 oppdiktede småvideoer i `videoer.js`. `tavla` (Kortveggen): 25 kort, der dyrere kort gir vanskeligere spørsmål. Kildene står i `leker/tavla/kilder.md`.
+- Merker du teksten i en adjektivhistorie med `~`, blir den snøvlet: bølgete bokstaver på TV-en, og beskjed til den som leser.
+
 ## Musikk, effekter og Nissen som programleder
 
 Alt er laget for Julekampen: musikken er egne arrangementer av frie melodier, og Nissen har en kunstig stemme som ikke ligner på noen. Kilder og lisenser står i `lyd/kilder.md`.
