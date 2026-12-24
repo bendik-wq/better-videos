@@ -17,7 +17,7 @@ export function verksted(rot, S, hj, { R, kjor, meter, dom, over = 'Bygg!' }) {
   const $ = s => rot.querySelector(s), tavle = $('.sktavle canvas'), spaa = $('.sktavle p'), nettEl = $('.sknett'), haugEl = $('.skhaug'), tips = $('.sktips'), grav = $('.skgrav'), klar = $('.skklar'), rull = $('.skrull'), stjel = $('.skstjel'), ran = $('.skran'), tall = $('.sktall'), figur = hj.figur(hj.jeg.fig);
   let m = null, hg = [], c = [], ventTil = 0, drag = null, teip = false, r = 40, sisteC = null, sisteH = null, sisteSk = null, ranNr = '', valgt = null, slattAv = false, tipsT = 0, slutt = false;
   const si = (t, rod) => { tips.textContent = t; tips.classList.toggle('rod', !!rod); clearTimeout(tipsT); tipsT = setTimeout(() => { tips.textContent = over; tips.classList.remove('rod'); }, 2600); };
-  let grep = null; const send = o => { grep = (grep ?? m?.i ?? 0) + 1; ventTil = performance.now() + 2500; hj.send({ ...o, i: grep }); }, lokal = () => tegn(); // til serveren har svart på det siste grepet, stoler vi på det fingeren gjorde (høyst 2,5 s, i tilfelle meldingen ble borte)
+  let grep = null; const send = o => { grep = (grep ?? m?.i ?? 0) + 1; ventTil = performance.now() + 2500; hj.send({ ...o, i: grep }); }, lokal = (ok = 0) => { if (m) m = { ...m, ok }; tegn(); }; // til serveren har svart på det siste grepet, stoler vi på det fingeren gjorde (høyst 2,5 s, i tilfelle meldingen ble borte)
   const losne = () => { const inne = sitter(R, nett(c)), n = c.length; c = c.filter((q, i) => inne.has(i) || (hg.push([q[0], q[1]]), false)); return n - c.length; }, falt = n => si(n === 1 ? 'Én del til løsnet og falt i haugen' : `${n} deler til løsnet og falt i haugen`, 1);
   function sett(nr, x, y) {
     const j = c.findIndex(q => q[0] === nr), i = hg.findIndex(q => q[0] === nr); if (i < 0 && j < 0) return false; const gml = j < 0 ? null : c[j], id = gml ? gml[1] : hg[i][1], rest = c.filter(q => q[0] !== nr);
@@ -25,7 +25,7 @@ export function verksted(rot, S, hj, { R, kjor, meter, dom, over = 'Bygg!' }) {
     c = ny.c; if (i >= 0) hg.splice(i, 1); ny.falt.forEach(q => hg.push([q[0], q[1]])); hj.vibrer(18); if (ny.falt.length) falt(ny.falt.length); else si(`${DELER[id].n}: ${DELER[id].si}`); send({ s: nr, x: p[0], y: p[1] }); lokal(); return true;
   }
   function taAv(nr) { const j = c.findIndex(q => q[0] === nr); if (j < 0) return; const [q] = c.splice(j, 1); hg.push([q[0], q[1]]); const n = losne(); if (n) falt(n); hj.vibrer(10); send({ b: nr }); lokal(); }
-  function teipFast(nr) { const q = c.find(q => q[0] === nr); teip = false; if (q && !q[4]) { c.forEach(x => { x[4] = 0; }); q[4] = 1; send({ t: nr }); hj.vibrer([12, 30, 12]); si('Teipet: sitter bedre og kan ikke stjeles'); lokal(); } else tegn(); }
+  function teipFast(nr) { const q = c.find(q => q[0] === nr); teip = false; if (q && !q[4]) { c.forEach(x => { x[4] = 0; }); q[4] = 1; send({ t: nr }); hj.vibrer([12, 30, 12]); si('Teipet: sitter bedre og kan ikke stjeles'); lokal(m?.ok); } else tegn(); }
   const ledig = (id, nr, x, y) => { const rest = nett(fastAv(R, c.filter(q => q[0] !== nr))); let b = null, bd = 1.5; const [w, h] = maal(id, R.fram); for (let i = 0; i <= R.B - w; i++) for (let j = 0; j <= R.H - h; j++) { const d = Math.hypot(i - x, j - y); if (d < bd && passer(R, rest, id, i, j)) { bd = d; b = [i, j]; } } return b; }; // nærmeste plass der delen faktisk blir sittende, som en magnet
 
   // --- Dra og trykk ---
@@ -41,8 +41,8 @@ export function verksted(rot, S, hj, { R, kjor, meter, dom, over = 'Bygg!' }) {
   });
   const slipp = e => { const d = drag; if (!d || e.pointerId !== d.p) return; drag = null; d.i?.remove(); d.g?.remove(); d.el.style.opacity = ''; if (e.type === 'pointercancel') return tegn(true); if (!d.i) return d.fraBygg ? taAv(d.nr) : sett(d.nr); if (d.til) sett(d.nr, ...d.til); else if (d.fraBygg && d.ned) taAv(d.nr); else if (!d.ned) si('Den må stå inntil noe som sitter fast', 1); tegn(true); };
   rotEl.addEventListener('pointerup', slipp); rotEl.addEventListener('pointercancel', slipp);
-  grav.onclick = () => { if (!m?.g) return; send({ g: 1 }); hj.vibrer([10, 20, 10, 20, 10]); haugEl.classList.remove('rot'); void haugEl.offsetWidth; haugEl.classList.add('rot'); };
-  klar.onclick = () => { if (!c.length) return si('Sett på minst én del først', 1); send({ f: m?.ok ? 0 : 1 }); hj.vibrer(30); };
+  grav.onclick = () => { if (!m?.g) return; send({ g: 1 }); m = { ...m, g: m.g - 1 }; lokal(); hj.vibrer([10, 20, 10, 20, 10]); haugEl.classList.remove('rot'); void haugEl.offsetWidth; haugEl.classList.add('rot'); };
+  klar.onclick = () => { if (!c.length) return si('Sett på minst én del først', 1); const ok = m?.ok ? 0 : 1; send({ f: ok }); hj.vibrer(30); lokal(ok); };
   rull.onclick = () => { if (m && !m.te && !c.some(q => q[4])) return; teip = !teip; if (teip) si('Trykk på delen du vil teipe fast'); tegn(true); };
   stjel.onclick = () => { slattAv = false; valgt = null; ranNr = ''; visRan(); };
 
@@ -73,7 +73,7 @@ export function verksted(rot, S, hj, { R, kjor, meter, dom, over = 'Bygg!' }) {
   return {
     ramme(n) {
       if (n.h) { if (n.h.t === 'ranet') { si(`${n.h.av} stjal ${(DELER[n.h.id]?.n || 'en del').toLowerCase()} fra deg!`, 1); hj.vibrer([80, 50, 80]); } return; }
-      m = n; if (grep === null || n.i === grep) ventTil = 0; if (performance.now() > ventTil && !drag) { const b = lesBygg(n); hg = b.h; c = b.c; } if (!drag) tegn(); visRan();
+      const venter = !!m && grep !== null && n.i !== grep && performance.now() < ventTil; m = venter ? { ...n, ok: m.ok, g: m.g, te: m.te } : n; if (!venter && !drag) { const b = lesBygg(n); hg = b.h; c = b.c; } if (!drag) tegn(); visRan();
     }, slutt() { slutt = true; clearTimeout(tipsT); },
   };
 }
