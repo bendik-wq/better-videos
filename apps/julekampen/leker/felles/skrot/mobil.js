@@ -55,7 +55,7 @@ export function verksted(rot, S, hj, { R, kjor, meter, dom, over = 'Bygg!' }) {
     spaa.innerHTML = `<b>${c.length ? 'ca. ' + Math.round(M / 10) * 10 + ' m' : '?'}</b> ${dom(nett(c), b)}`;
   }
   function tegn(tving) {
-    if (slutt) return; const ho = $('.skhoved'), hoy = R.H > R.B, ny = Math.floor(Math.min((ho.clientWidth - (hoy ? 116 : 8)) / R.B, (ho.clientHeight - (hoy ? 6 : 104)) / R.H, 56)); if (ny > 8 && ny !== r) { r = ny; tving = true; } nettEl.style.cssText = `width:${R.B * r}px;height:${R.H * r}px;--r:${r}px`;
+    if (slutt) return; const ho = $('.skhoved'), hoy = R.H > R.B, ny = Math.floor(Math.min((ho.clientWidth - (hoy ? 116 : 8)) / R.B, (ho.clientHeight - (hoy ? 6 : $('.skside').offsetHeight + 15)) / R.H, 56)); if (ny > 8 && ny !== r) { r = ny; tving = true; } nettEl.style.cssText = `width:${R.B * r}px;height:${R.H * r}px;--r:${r}px`;
     const nc = JSON.stringify(c), nh = JSON.stringify(hg); if (tving || nc !== sisteC) { sisteC = nc; nettEl.innerHTML = farkostHtml(R, c, r, figur); setTimeout(skisse, 20); }
     if (tving || nh !== sisteH) { sisteH = nh; const v = (haugEl.clientWidth - 8) / Math.max(4, Math.ceil(hg.length / 2)), hh = (haugEl.clientHeight - 6) / 2; haugEl.style.setProperty('--n', Math.max(4, Math.ceil(hg.length / 2))); haugEl.innerHTML = hg.map(([nr, id]) => { const [w, h] = maal(id, R.fram), s = Math.min(v * .86 / w, hh * .84 / h, 60); return `<button type="button" data-nr="${nr}" aria-label="${DELER[id].n}" style="--v:${(nr * 47 % 25) - 12}deg">${delHtml(id, s, R.fram)}</button>`; }).join(''); }
     tall.textContent = `${c.length} av ${MAKS}`; rull.classList.toggle('paa', teip); nettEl.classList.toggle('teiper', teip); rull.disabled = !!m && !m.te && !c.some(q => q[4]);

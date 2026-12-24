@@ -241,7 +241,7 @@ def fotografer(navn, B, H, prover, runder=1, tid=None, teppe=None, alfa=False):
     """Tar bildet i runder med ulike frø, slår dem sammen, legger dem på bakteppet og fjerner støy. Gir None hvis tida gikk ut først."""
     s = C.scene; s.render.resolution_x, s.render.resolution_y = B, H; r = s.render; r.use_border = r.use_crop_to_border = bool(BIT); s.cycles.use_denoising = False
     if BIT: r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = BIT
-    s.cycles.samples = prover; os.makedirs(TMP, exist_ok=True); merke = hashlib.sha1((open(__file__).read().split('# ---------------------------------------------------------------- bakteppe og framkalling')[0] + KILDE.get(navn, '') + f'{B}{H}{prover}{PROV}{BIT}').encode()).hexdigest()[:8]; t0 = time.time(); U = []
+    s.cycles.samples = prover; os.makedirs(TMP, exist_ok=True); merke = hashlib.sha1((GRUNN + KILDE.get(navn, '') + f'{B}{H}{prover}{PROV}{BIT}').encode()).hexdigest()[:8]; t0 = time.time(); U = []
     for i in range(runder):
         f = os.path.join(TMP, f'{navn}-{merke}-{i}.exr')
         if not os.path.exists(f):
@@ -249,7 +249,7 @@ def fotografer(navn, B, H, prover, runder=1, tid=None, teppe=None, alfa=False):
             s.cycles.seed = 11 + i; s.render.filepath = f[:-4] + '-halv.exr'; bpy.ops.render.render(write_still=True); os.rename(f[:-4] + '-halv.exr', f); print(f'{navn}: runde {i + 1}/{runder}, {time.time() - t0:.0f} s', flush=True)
         U.append(exr(f))
     lag = lambda n, k: np.mean([np.stack([u[f'{n}.{c}'] for c in k], -1) for u in U], 0); im = lag('Combined', 'RGBA'); A = im[..., 3:]; alb, nrm = lag('Denoising Albedo', 'RGB'), lag('Denoising Normal', 'XYZ')
-    if teppe is not None: teppe = teppe[:im.shape[0], :im.shape[1]]; rgb = im[..., :3] + teppe * (1 - A); alb = alb + np.clip(teppe, 0, 1) * (1 - A)
+    if teppe is not None: teppe = np.pad(teppe, ((0, 2), (0, 2), (0, 0)), 'edge')[:im.shape[0], :im.shape[1]]; rgb = im[..., :3] + teppe * (1 - A); alb = alb + np.clip(teppe, 0, 1) * (1 - A)
     else: rgb = im[..., :3]
     rgb = rens(f, rgb, alb, nrm); a = np.clip(rens(f, np.repeat(A, 3, -1), np.repeat(A, 3, -1), nrm)[..., :1], 0, 1) if alfa else np.ones_like(A)
     return np.concatenate([rgb, a], -1), lag('gull', 'X')[..., 0]
@@ -317,7 +317,7 @@ def ribbet(navn, c, R_, r, farge, R=None, s=(1, 1), n=30, dyb=.18, h=.02, garn=T
     e = R_ * max(s) + r * 1.5; F = Form(f, c - e, c + e, h); F.vis(navn, S('klede'), farge, .75, r * .6); lo(navn, F, np.minimum(np.asarray(farge) * 1.3, 1), 2500, r * .45, r * .02); return F
 
 FINGRE = dict(aapen=((8, 10, 8), (4, 8, 8), (10, 14, 12)), grep=((75, 80, 60), (75, 85, 60), (75, 85, 60)), pek=((4, 4, 4), (85, 95, 70), (85, 95, 70)), snik=((30, 45, 30), (18, 40, 35), (35, 50, 35)), knip=((62, 40, 10), (50, 40, 20), (30, 30, 25)))
-def haand(farge, form='aapen', side=1, tommel=(48, 20), sprik=11, vott=False, stoff='filt', mansjett=None, fuzz=9000):
+def haand(farge, form='aapen', side=1, tommel=(48, 20), sprik=11, vott=False, stoff='filt', mansjett=None, fuzz=9000, lengd=.05):
     """Hånd med tre fingre og tommel. Håndleddet er i origo, fingrene peker langs z, håndflaten vender mot -y og tommelen sitter på side * x."""
     fg = FINGRE[form] if isinstance(form, str) else form; kj = []
     for k, bøy in enumerate(fg):
@@ -334,7 +334,7 @@ def haand(farge, form='aapen', side=1, tommel=(48, 20), sprik=11, vott=False, st
             d = sm(d, g, .06)
         return sm(d, slange(P, T, (.12, .12, .115, .10)), .05)
     A = np.concatenate([*kj, T, [[0, 0, -.2], [.35, .25, 0], [-.35, -.25, .3]]]); F = Form(f, A.min(0) - .24, A.max(0) + .24, .02).vis('haand', S(stoff), farge, .6, .07)
-    if fuzz: lo('haand', F, np.minimum(np.asarray(farge) * 1.3, 1), fuzz, .05, .0035)
+    if fuzz: lo('haand', F, np.minimum(np.asarray(farge) * 1.3, 1), fuzz, lengd, .0035 * min(1, (lengd / .05) ** .5))
     if mansjett is not None: M = Form(lambda P: smultring(P, (0, 0, -.02), .19, .085) + .02 * stoy(P, 9), (-.4, -.4, -.25), (.4, .4, .2), .025); M.vis('mansjett', S('klede'), np.asarray(mansjett) * .8, .3); pels('mansjett-ull', M, 5000, .11, .005, mansjett, sprik=.5, krus=.2, klump=.5, klumper=160, k=6, tone=.05)
     return F
 
@@ -507,6 +507,7 @@ def gullglimt(I, G, n, r, st=1., fro=3, avst=.05):
     g = np.random.default_rng(fro); H, B = G.shape; L = uskarp((I @ np.array([.3, .6, .1])) * (G > .5), max(.8, H / 900)); T = []
     for k in np.argsort(-L.ravel())[:H * B // 30]:
         y, x = divmod(int(k), B)
+        if L[y, x] < .05: break
         if all((x - a) ** 2 + (y - b_) ** 2 > (avst * H) ** 2 for a, b_ in T): T.append((x, y))
         if len(T) >= n: break
     for x, y in T: gnist(I, x + .5, y + .5, r * H * g.uniform(.55, 1.25), st=st * g.uniform(.6, 1.1), v=g.uniform(-.12, .12))
@@ -522,12 +523,12 @@ def damp(I, steder, st=.30, farge=(1., .86, .70), hoy=1.0):
     """Damp som stiger og krøller seg fra (x, y) i bildet"""
     H, B = I.shape[:2]; X, Y = np.meshgrid((np.arange(B) + .5) / H * 2 - B / H, 1 - (np.arange(H) + .5) / H * 2); T = np.zeros((H, B))
     for k, (x0, y0) in enumerate(steder):
-        v = np.clip((Y - y0) / hoy, 0, 1); q = np.stack([X * 2.2, Y * 1.1 - 3, 0 * X + k], -1); x = X - x0 - .16 * stoy(q, 1.6, 3 + k) * v - .05 * stoy(q, 4., 5 + k) * v; b = .05 + .17 * v; s = .5 + .5 * stoy(np.stack([x / b * 1.3, Y * 1.6 - x * 2, 0 * X + k * 3], -1), 1.7, 8); T += np.exp(-(x / b) ** 2) * glatt(0, .10, Y - y0) * (1 - v) ** 1.1 * (.25 + 1.0 * glatt(.35, .8, s))
+        v = np.clip((Y - y0) / hoy, 0, 1); q = np.stack([X * 2.2, Y * 1.1 - 3, 0 * X + k], -1); x = X - x0 - .16 * stoy(q, 1.6, 3 + k) * v - .05 * stoy(q, 4., 5 + k) * v; b = .05 + .17 * v; s = .5 + .5 * stoy(np.stack([x / b * 1.3, Y * 1.6 - x * 2, 0 * X + k * 3], -1), 1.7, 8); T += np.exp(-(x / b) ** 2) * glatt(0, .30, Y - y0) * (1 - v) ** 1.1 * (.25 + 1.0 * glatt(.35, .8, s))
     return I + (uskarp(T, H * .004) * st)[..., None] * np.asarray(farge)
-def ferdig(navn, bilde, eks=1., bunn=('#120e2c', .8), sno=None, glod=(.10, .06, .05), vignett=.35, glimt=(0, .02), etter=None, B=480, H=672, maks=34, metning=1.08, alfa=False):
+def ferdig(navn, bilde, eks=1., bunn=('#120e2c', .8), sno=None, glod=(.10, .06, .05), vignett=.35, glimt=(0, .02), etter=None, myk=0., B=480, H=672, maks=34, metning=1.08, alfa=False):
     """Setter figuren på bakteppet, legger på glød, glimt og filmkurve, og skriver webp under grensen"""
     from PIL import Image
-    im, G = bilde; h, b = im.shape[:2]; A = im[..., 3:]; I = np.maximum(im[..., :3], 0)
+    im, G = bilde; h, b = im.shape[:2]; im = uskarp(im, myk * h) if myk else im; A = im[..., 3:]; I = np.maximum(im[..., :3], 0)  # myk: litt mykere bilde, så filen får plass med høyere kvalitet
     if alfa: I = I / np.maximum(A, .02)
     if etter: I = etter(I, G) if etter(I, G) is not None else I
     if glimt[0]: gullglimt(I, G, *glimt)
@@ -565,7 +566,7 @@ def belte(kropp, K, r, t0, dt, farge, tykk=.02, spenne=.075, vink=-90, stoff='la
     """Belte rundt en kropp med akse K, med gullspenne foran"""
     def f(P): d, t = slange(P, K, r, True); return np.maximum(np.abs(kropp(P) - tykk * .4) - tykk, np.abs(t - t0) * len(K) * lengde(np.diff(K, axis=0)).mean() - dt) - .004
     e = max(r) + .1; F = Form(f, K.min(0) - e, K.max(0) + e, .012).vis('belte', S(stoff), farge, .4, .04)
-    if spenne: p = rundt(kropp, K, np.array([math.radians(vink)]), np.array([t0]))[0]; n = gradient(kropp, p[None].astype(f4))[0]; M = mot(n); g = lambda P: np.maximum(boks(P, p, (spenne * 1.15, spenne, .03), .02, M), -boks(P, p, (spenne * .68, spenne * .52, .2), .01, M)); Form(g, p - spenne * 1.8, p + spenne * 1.8, .007).vis('spenne', S('gull'), np.ones(3), 0); q = p + n * .03; ror('tann', [q - M[:, 0] * spenne * .1, q + M[:, 0] * spenne * .9], .011, 'gull', None, 8, 4)
+    if spenne: p = rundt(kropp, K, np.array([math.radians(vink)]), np.array([t0]))[0]; n = gradient(kropp, p[None].astype(f4))[0]; M = mot(n); g = lambda P: np.maximum(boks(P, p, (spenne * 1.15, spenne, .03), .02, M), -boks(P, p, (spenne * .68, spenne * .52, .2), .01, M)); Form(g, p - spenne * 1.8, p + spenne * 1.8, .007).vis('spenne', S('gull'), np.ones(3), 0)  # hel ramme uten torn, så spennen aldri ligner en bokstav
     return F
 def kappe(T, r, farge, kant='#efe6d8', knapper=((-90, .62), (-90, .80)), knappfarge=None, soem=True, rynk=.02, stoff='klede', skala_=1.):
     """Nissekappe i tykk filt langs aksen T: folder, søm foran, knapper og ullkant nederst"""
@@ -666,56 +667,69 @@ LAG['messing'] = _gull(.30, .25, (.86, .42, .10), .34)
 # ---- den store gullmynten: nissefjes på den ene siden, kull på den andre
 def _kul(x, y, cx, cy, rx, ry, h, v=0.): c, s = math.cos(v), math.sin(v); a, b = ((x - cx) * c + (y - cy) * s) / rx, (-(x - cx) * s + (y - cy) * c) / ry; return h * np.sqrt(np.clip(1 - a * a - b * b, 0, 1))
 def _strek(x, y, K, r, h, medt=False):
-    K = kurve(np.concatenate([np.asarray(K, float), np.reshape(np.broadcast_to(r, len(K)), (-1, 1))], 1), 24); P = np.stack([x.ravel(), y.ravel(), 0 * x.ravel()], 1).astype(f4); best = np.full(len(P), 9., f4); T = np.zeros(len(P), f4)
-    for i in range(23): a, b = K[i], K[i + 1]; ba = (b - a)[:2]; q = P[:, :2] - a[:2]; u = np.clip(q @ ba / max(1e-9, ba @ ba), 0, 1); d = np.hypot(*(q - u[:, None] * ba).T) / (a[2] + (b[2] - a[2]) * u); m = d < best; best[m] = d[m]; T[m] = (i + u[m]) / 23
-    H = h * np.sqrt(np.clip(1 - best ** 2, 0, 1)).reshape(x.shape); return (H, best.reshape(x.shape), T.reshape(x.shape)) if medt else H
+    """Et rundt drag langs punktene K. Regner bare ut i ruta der draget ligger. medt gir også avstanden (1 i kanten) og stedet langs draget."""
+    K = kurve(np.concatenate([np.asarray(K, float), np.reshape(np.broadcast_to(r, len(K)), (-1, 1))], 1), 24); m = K[:, 2].max(); a, b = (np.flatnonzero((q > K[:, k].min() - m) & (q < K[:, k].max() + m)) for k, q in ((0, x[:, 0]), (1, y[0]))); H, D_, T_ = np.zeros(x.shape, f4), np.full(x.shape, 9., f4), np.zeros(x.shape, f4)
+    if len(a) and len(b):
+        u_ = (slice(a[0], a[-1] + 1), slice(b[0], b[-1] + 1)); P = np.stack([x[u_].ravel(), y[u_].ravel()], 1).astype(f4); best = np.full(len(P), 9., f4); T = np.zeros(len(P), f4)
+        for i in range(23): a, b = K[i], K[i + 1]; ba = (b - a)[:2]; q = P - a[:2].astype(f4); u = np.clip(q @ ba.astype(f4) / max(1e-9, ba @ ba), 0, 1); d = np.hypot(q[:, 0] - u * ba[0], q[:, 1] - u * ba[1]) / (a[2] + (b[2] - a[2]) * u); n = d < best; best[n] = d[n]; T[n] = (i + u[n]) / 23
+        s = x[u_].shape; H[u_] = (h * np.sqrt(np.clip(1 - best ** 2, 0, 1))).reshape(s); D_[u_] = best.reshape(s); T_[u_] = T.reshape(s)
+    return (H, D_, T_) if medt else H
 def relieff_kron(x, y):
-    """Høyden til nissefjeset: lue med ullkant og dusk, bryn, blanke øyne, nese, bart og skjegg i lokker"""
-    S3 = lambda q, f, s: stoy(np.stack([q[0], q[1], 0 * q[0]], -1), f, s); mx = np.maximum; ax = np.abs(x)
-    a = np.arctan2(ax, -(y + .02)); rr = np.hypot(x, y + .02); kontur = .50 + .22 * np.exp(-(a / .55) ** 2) - .10 * glatt(1.1, 1.8, a); lokk = np.sin(a * 19 + 5.5 * rr + 1.3 * S3((ax, y), 5, 2)); d = rr / (kontur + .022 * lokk); skjegg = (.085 * np.sqrt(np.clip(1 - d ** 3, 0, 1)) + .017 * lokk * glatt(.25, .5, rr) * (d < .98) * glatt(1, .85, d)) * (y < .16) * glatt(.18, .10, y)
-    H = mx(skjegg, _kul(x, y, 0, .06, .37, .30, .125)); 
+    """Høyden til nissefjeset: lue med ullkant og dusk, buskete bryn, store øyne, nese, bart og skjegg i lokker"""
+    mx = np.maximum; ax = np.abs(x); H = np.zeros_like(x)
+    def lokk(K, r, h, riller=3.): b, d, t = _strek(x, y, K, r, h, True); return b * (1 + .13 * np.cos(d * riller * 3.1))
+    for lag_, n, L_, h, r0 in ((0, 11, .665, .080, .085), (1, 8, .50, .118, .080), (2, 5, .335, .145, .070)):
+        for k in range(n):
+            a = (k - (n - 1) / 2) / (n - 1) * (2.75 - .45 * lag_); l_ = L_ * (1 - .16 * abs(a)) * (1 + .05 * math.cos(k * 2.6)); s, c = math.sin(a), math.cos(a); w = .040 * (1 if (k + lag_) % 2 else -1); H = mx(H, lokk([(s * .16, -.06 - c * .10), (s * l_ * .5 + c * w, -.04 - c * l_ * .5), (s * l_ * .82 - c * w, -.04 - c * l_ * .80), (s * l_ + c * w * .3, -.04 - c * l_ * 1.02)], (r0, r0 * 1.12, r0 * .72, .010), h + .004 * (k % 3)))
+    H = mx(H, _kul(x, y, 0, .07, .40, .31, .135) * (y > -.15))
     for s in (-1, 1):
-        H = mx(H, _kul(x, y, s * .46, .09, .15, .085, .06, s * .5) - .025 * (np.hypot((x - s * .45) / .08, (y - .085) / .04) < 1)); H = mx(H, _kul(x, y, s * .235, -.045, .115, .095, .150)); o = np.hypot((x - s * .145) / .088, (y - .082) / .098); H = np.where(o < 1.12, np.where(o < 1., .112 + .050 * np.sqrt(np.clip(1 - o ** 2, 0, 1)), .085), H); p = np.hypot(x - s * .145 - .012, y - .075) / .040; H = H - .026 * glatt(1.1, .85, p) + .022 * glatt(1.1, .7, np.hypot(x - s * .145 + .012, y - .10) / .017)
-        b, d, t = _strek(x, y, [(s * .055, .205), (s * .15, .235), (s * .27, .185)], (.036, .044, .018), .160, True); H = mx(H, b * (1 + .10 * np.sin(t * 40 + d * 3)))
-        b, d, t = _strek(x, y, [(s * .01, -.135), (s * .13, -.175), (s * .27, -.145), (s * .36, -.06)], (.055, .078, .058, .012), .178, True); H = mx(H, b * (1 + .10 * np.sin(t * 9 + d * 7 * np.sign(y + .15))))
-    H = mx(H, _kul(x, y, 0, -.055, .092, .088, .215)); m = _kul(x, y, 0, -.255, .10, .045, .05); H = np.where((m > 0) & (y < -.215), H - m, H)
-    b, d, t = _strek(x, y, [(0, .30), (.0, .46), (.06, .60), (.22, .70), (.40, .66), (.50, .52)], (.42, .34, .25, .17, .10, .06), .13, True); H = mx(H, (b + .012 * np.sin(t * 34) * glatt(.35, .7, t) * (b > .02)) * (y > .24)); b, d, t = _strek(x, y, [(-.43, .235), (-.22, .315), (0, .335), (.22, .315), (.43, .235)], .088, .175, True); H = mx(H, b * (1 + .16 * S3((x, y), 24, 4) + .08 * S3((x, y), 48, 5)))
-    q = _kul(x, y, .515, .44, .10, .10, .15); return mx(H, q * (1 + .16 * S3((x, y), 24, 6)))
+        H = mx(H, _kul(x, y, s * .475, .075, .145, .095, .085, s * .45) - .040 * glatt(1.05, .8, np.hypot((x - s * .47) / .075, (y - .070) / .045)))
+        H = mx(H, _kul(x, y, s * .325, -.050, .115, .100, .175)); o = np.hypot((x - s * .165) / .128, (y - .070) / .142); H = np.where(o < 1.14, .098 + .010 * glatt(1.14, 1.05, o), H); H = np.where(o < 1., .108 + .070 * np.sqrt(np.clip(1 - o ** 2, 0, 1)), H); p = np.hypot(x - s * .165 + s * .022, y - .060) / .066; H = H - .034 * glatt(1.08, .9, p) + .030 * glatt(1.1, .6, np.hypot(x - s * .165 + s * .022 + .024, y - .085) / .024)
+        H = mx(H, lokk([(s * .045, .215), (s * .17, .262), (s * .33, .190)], (.036, .052, .014), .205, 2.)); H = mx(H, lokk([(s * .015, -.150), (s * .15, -.205), (s * .31, -.165), (s * .42, -.055)], (.062, .092, .070, .010), .215))
+    H = mx(H, _kul(x, y, 0, -.065, .112, .104, .265)); m = _kul(x, y, 0, -.300, .085, .042, .060); H = np.where((m > 0) & (y < -.262), H - m * 1.2, H)
+    b, d, t = _strek(x, y, [(-.03, .33), (-.04, .47), (.04, .61), (.21, .70), (.40, .655), (.535, .52)], (.415, .33, .245, .165, .105, .06), .135, True); H = mx(H, (b + .013 * np.sin(t * 30 + 2.2 * x / .3) * glatt(.30, .62, t) * (b > .02)) * (y > .27))
+    def ull_(cx, cy, r, h): return _kul(x, y, cx, cy, r, r, h)
+    g = np.random.default_rng(2); K = kurve([(-.455, .245), (-.24, .325), (0, .350), (.24, .325), (.455, .245)], 17)
+    for q in range(17):
+        for w in (-1, 0, 1): H = mx(H, ull_(K[q, 0] + g.normal() * .010 + .012 * w, K[q, 1] + w * .052 + g.normal() * .008, .046 + .006 * g.random(), .165 + .035 * (w == 0) + g.random() * .012))
+    for q in range(22): a, r = q * 2.39996, .098 * math.sqrt(q / 21); H = mx(H, ull_(.555 + r * math.cos(a), .435 + r * math.sin(a), .042, .20 - 5.5 * r * r))
+    return H, np.zeros_like(x)
 def relieff_kull(x, y):
-    """Høyden til en kantete kullkump med stjernesprukken kant"""
-    g = np.random.default_rng(11); r = np.hypot(x, y); a = np.arctan2(y, x); N = g.normal(size=(26, 2)) * .42; o = g.uniform(.17, .34, 26); q = np.min([o[i] - (N[i, 0] * (x - .0) + N[i, 1] * (y + .02)) * (1.1 + .6 * (i % 3)) for i in range(26)], 0); k = np.sort(g.uniform(0, math.tau, 13)); form = .50 + .07 * np.sin(a * 3 + 1) + .05 * np.sin(a * 5 + 2); vegg = np.min([(form.mean() * g.uniform(.92, 1.12) - (x * math.cos(v) + (y + .02) * math.sin(v))) * 1.5 for v in k], 0); H = np.clip(np.minimum(q, vegg), 0, .24) + .004 * stoy(np.stack([x, y, 0 * x], -1), 30, 3) * (vegg > 0)
-    sp = np.zeros_like(x)
-    for i in range(11):
-        v = i / 11 * math.tau + g.uniform(-.16, .16); n = 9; R = np.linspace(.40, 1.02, n); V = v + np.cumsum(g.normal(size=n) * .035); P = np.stack([R * np.cos(V), R * np.sin(V)], 1); w = np.linspace(.040, .016, n); sp = np.maximum(sp, _strek(x, y, P, w, 1.))
-        if i % 2: j = 5; e = v + g.choice([-1, 1]) * .22; sp = np.maximum(sp, _strek(x, y, [P[j], [.80 * math.cos(e), .80 * math.sin(e)], [.93 * math.cos(e * 1.02), .93 * math.sin(e * 1.02)]], (.022, .016, .008), 1.))
-    return np.where(H > .004, H, -.055 * sp)
-def stormynt(slag, p, R, r, perler=52):
-    """Myntsiden vender langs R sin z-akse, y er opp på mynten. Begge sidene er modellert, så mynten kan snurre."""
-    nr, na = (110, 420) if PROV else (190, 760); rad = np.concatenate([np.linspace(.004, .845, nr), [.853, .860, .868, .880, .900, .930, .955, .970, .982, .992, 1.0]]); a = np.arange(na) / na * math.tau; tk = .085; ringer = []
+    """En kantete kullkump midt på mynten, med sprekker som en stjerne helt ut til kanten. Gir høyde og hvor det er kull."""
+    g = np.random.default_rng(23); H = np.full(x.shape, 9.); y_ = y + .015
+    for tilt, antall, off, sprik in ((0., 1, .285, .10), (17., 5, .315, .35), (34., 7, .385, .30), (52., 9, .455, .26), (74., 10, .505, .20)):
+        for k in range(antall): v = (k + g.uniform(-sprik, sprik)) / antall * math.tau + tilt; t = math.radians(tilt * g.uniform(.86, 1.12) + (6 if antall == 1 else 0)); H = np.minimum(H, (off * g.uniform(.86, 1.07) - math.sin(t) * (x * math.cos(v) + y_ * math.sin(v))) / math.cos(t))
+    P = np.stack([x, y, 0 * x], -1); kull_ = glatt(.0, .012, H); H = np.clip(H, 0, 9) * .92 + kull_ * (.0025 * stoy(P, 30, 3) + .010 * stoy(P, 7, 5)); sp = np.zeros_like(x)
+    for i in range(9):
+        v = (i + g.uniform(-.13, .13)) / 9 * math.tau + .35; n = 7; R = np.linspace(.40, .985, n); V = v + np.array([0, 1, -1, 1, -1, 1, 0]) * g.uniform(.035, .075) * g.choice([-1, 1]); sp = np.maximum(sp, _strek(x, y, np.stack([R * np.cos(V), R * np.sin(V)], 1), np.linspace(.050, .016, n) * g.uniform(.85, 1.2), 1.))
+        for q in (2, 4): e = V[q] + g.choice([-1, 1]) * g.uniform(.14, .22); R2 = R[q] + g.uniform(.10, .17); sp = np.maximum(sp, _strek(x, y, [(R[q] * math.cos(V[q]), R[q] * math.sin(V[q])), ((R[q] + R2) / 2 * math.cos(e * .6 + V[q] * .4), (R[q] + R2) / 2 * math.sin(e * .6 + V[q] * .4)), (R2 * math.cos(e), R2 * math.sin(e))], (.020, .014, .005), 1.))
+    return np.where(kull_ > .02, H, -.075 * sp), np.where(kull_ > .02, kull_, -sp)
+def stormynt(slag, p, R, r, perler=56, glo=.42, skaal=.13):
+    """Den store mynten. Siden vender langs z-aksen til R, y er opp. Begge sidene er modellert, så mynten kan snurre."""
+    nr, na = (130, 480) if PROV else (260, 960); N = 420 if PROV else 900; rad = np.concatenate([np.linspace(.004, .845, nr), [.853, .860, .868, .880, .895, .915, .935, .955, .970, .982, .992, 1.0]]); a = np.arange(na) / na * math.tau; tk = .085; G, V, F, K_, M_ = [], [], [], [], []; n0 = 0; gull = np.array([1., .50, .10]); q = (np.arange(N) + .5) / N * 2.1 - 1.05; gx, gy = np.meshgrid(q, q, indexing='ij'); gr = np.hypot(gx, gy); ga = np.arctan2(gy, gx)
+    def proev(B, x, y): u, v = (np.clip((k + 1.05) / 2.1 * N - .5, 0, N - 1.001) for k in (x, y)); i, j = u.astype(int), v.astype(int); u, v = u - i, v - j; return (B[i, j] * (1 - u) + B[i + 1, j] * u) * (1 - v) + (B[i, j + 1] * (1 - u) + B[i + 1, j + 1] * u) * v
     for s, sl in ((1, slag), (-1, 'kull' if slag == 'kron' else 'kron')):
-        x, y = rad[:, None] * np.cos(a), rad[:, None] * np.sin(a); H = (relieff_kron if sl == 'kron' else relieff_kull)(x, y) * .92; vp = (a * perler / math.tau) % 1 - .5; per = np.sqrt(np.clip(1 - ((rad[:, None] - .795) / .026) ** 2 - (vp / .42) ** 2, 0, 1)) * .040 * (sl == 'kron'); H = np.maximum(H, per) if sl == 'kron' else H; H = H * glatt(.86, .845, rad)[:, None] + (.075 * glatt(.858, .885, rad) - .030 * glatt(.965, 1.0, rad) ** 1.5)[:, None]
-        V = np.stack([x if s > 0 else -x, y, s * (tk - .03 + H)], -1); ringer.append(V if s > 0 else V)
-    F, V, n0 = [], [], 0
-    for k, Q in enumerate(ringer):
-        m = len(Q); i = np.arange((m - 1) * na).reshape(m - 1, na); j = np.roll(i, -1, 1); f_ = np.stack([i, i + na, j + na, j], -1).reshape(-1, 4) + n0; F.append(f_); V.append(Q.reshape(-1, 3)); n0 += m * na
-    ri = np.stack([np.cos(a) * (1 + .010 * np.sign(np.sin(a * 60))), np.sin(a) * (1 + .010 * np.sign(np.sin(a * 60)))], 1); kant = np.concatenate([np.concatenate([ri, np.full((na, 1), z)], 1) for z in (tk * .72, 0, -tk * .72)]); b0 = n0; V.append(kant); topp = np.arange(na) + (len(rad) - 1) * na; bunn_ = topp + len(rad) * na; V2 = np.concatenate(V); bk = ringer[1][-1]; idx = np.argsort((np.arctan2(bk[:, 1], bk[:, 0])) % math.tau)
-    i = np.arange(na); j = np.roll(i, -1); F += [np.stack([topp[i], b0 + i, b0 + j, topp[j]], 1), np.stack([b0 + i, b0 + na + i, b0 + na + j, b0 + j], 1), np.stack([b0 + na + i, b0 + 2 * na + i, b0 + 2 * na + j, b0 + na + j], 1), np.stack([b0 + 2 * na + i, bunn_[idx][i], bunn_[idx][j], b0 + 2 * na + j], 1)]
-    V2 = V2 * r; return mesh('stormynt', V2 @ np.asarray(R).T + np.asarray(p), np.concatenate(F), S('gull'))
-
-LAG['glo'] = _lys(5); LAG['skjerm'] = _lys(2.2)
+        H, kul_ = (relieff_kron if sl == 'kron' else relieff_kull)(gx, gy); vp = (ga * perler / math.tau) % 1 - .5; per = np.sqrt(np.clip(1 - ((gr - .795) / .025) ** 2 - (vp / .40) ** 2, 0, 1)) * .045; per = per * (kul_ > -.05) if sl == 'kull' else per
+        H = np.where(H > per, H, per) if sl == 'kron' else np.where((kul_ == 0) & (per > 0), per, H); kant = .080 * glatt(.853, .880, gr) - .012 * glatt(.905, .925, gr) * glatt(.965, .945, gr) - .030 * glatt(.972, 1.0, gr) ** 1.5; felt = glatt(.030, .004, H) * (H > -.004) * glatt(.850, .835, gr); H = np.where(gr > .84, np.where(H < 0, H * 1.35, H * glatt(.86, .845, gr)) + kant, H) + skaal * np.minimum(gr, .845) ** 2 - min(skaal, 0) * .714  # feltet er skålet (eller hvelvet), så speilbildet glir fra mørkt til lyst
+        hul = sum(np.clip((uskarp(H, N * w) - H) / d, -.6, 1) * v for w, d, v in ((.006, .012, .55), (.018, .035, .60))); C = gull * np.clip(1 - .92 * np.clip(hul, 0, 1) + .22 * np.clip(-hul, 0, 1), .06, 1.25)[..., None]; C = C * (1 - felt[..., None] * ([.55, .69, .82] if sl == 'kron' else [.12, .20, .32])); kl = np.clip(kul_, 0, 1); C = C * (1 - kl)[..., None] + np.array([.017, .016, .020]) * ((1 + 1.6 * np.clip(-hul, 0, 1)) * kl)[..., None]; C = C * (1 - .93 * np.clip(-kul_ * 1.4, 0, 1))[..., None]
+        x, y = rad[:, None] * np.cos(a), rad[:, None] * np.sin(a); V.append(np.stack([x if s > 0 else -x, y, s * (tk - .03 + proev(H, x, y))], -1).reshape(-1, 3)); K_.append(np.stack([proev(C[..., k], x, y) for k in range(3)], -1).reshape(-1, 3)); me = 1 - np.clip(proev(kl - np.clip(kul_, -1, 0) * .8, x, y), 0, 1).ravel(); M_.append(np.stack([me, glo * me, me], 1)); m = len(rad); i = np.arange((m - 1) * na).reshape(m - 1, na); j = np.roll(i, -1, 1); F.append(np.stack([i, i + na, j + na, j], -1).reshape(-1, 4) + n0); n0 += m * na
+    ri = np.stack([np.cos(a), np.sin(a)], 1) * (1 - .011 * (np.sin(a * 80) > 0))[:, None]; V.append(np.concatenate([np.concatenate([ri, np.full((na, 1), z)], 1) for z in (tk * .72, 0, -tk * .72)])); K_.append(np.tile(gull * .9, (3 * na, 1))); M_.append(np.tile([1., glo, 1.], (3 * na, 1))); topp = np.arange(na) + (len(rad) - 1) * na; bunn_ = topp + len(rad) * na; V = np.concatenate(V); idx = np.argsort(np.arctan2(V[bunn_, 1], V[bunn_, 0]) % math.tau); i = np.arange(na); j = np.roll(i, -1); bi = bunn_[idx]
+    F += [np.stack([topp[i], n0 + i, n0 + j, topp[j]], 1), np.stack([n0 + i, n0 + na + i, n0 + na + j, n0 + j], 1), np.stack([n0 + na + i, n0 + 2 * na + i, n0 + 2 * na + j, n0 + na + j], 1), np.stack([n0 + 2 * na + i, bi[i], bi[j], n0 + 2 * na + j], 1)]
+    return mesh('stormynt', V * r @ np.asarray(R).T + np.asarray(p), np.concatenate(F), S('myntgull'), np.concatenate(K_), met=np.concatenate(M_))
+LAG['glo'] = _lys(5); LAG['svisj'] = _lys(1.8); LAG['skjerm'] = _lys(2.2)
 LAG['vind'] = lambda: (lambda n: n.ferdig(n('MixShader', i0=.30, i1=n('BsdfTransparent', Color=(1, 1, 1)), i2=n('Emission', Color=n.attr('Col'), Strength=.9))))(Noder('vind'))
 def _glogg(klar=.0):
     """Varm rød gløgg som lyser innenfra: dyp rød langs kanten, ravgul der lyset går tvers gjennom"""
     def lag():
-        n = Noder('glogg'); w = n('LayerWeight', i0=.35).outputs['Facing']; g = n('TexNoise', Vector=n('NewGeometry').outputs['Position'], Scale=5., Detail=2.); f = n.regn('ADD', w, n.regn('MULTIPLY_ADD', g.outputs[0], .4, -.2)); c = n.rampe(f, [(0, (1., .30, .03)), (.35, (.85, .10, .01)), (.8, (.34, .012, .006)), (1, (.16, .004, .004))]); return n.ferdig(n('BsdfPrincipled', Base_Color=c.outputs[0], Roughness=.06, Coat_Weight=1., Coat_Roughness=.02, Emission_Color=c.outputs[0], Emission_Strength=.75 + klar))
+        n = Noder('glogg'); w = n('LayerWeight', i0=.35).outputs['Facing']; g = n('TexNoise', Vector=n('NewGeometry').outputs['Position'], Scale=5., Detail=2.); f = n.regn('ADD', w, n.regn('MULTIPLY_ADD', g.outputs[0], .4, -.2)); c = n.rampe(f, [(0, (.52, .013, .014)), (.35, (.27, .005, .011)), (.8, (.085, .002, .008)), (1, (.03, .001, .004))]); return n.ferdig(n('BsdfPrincipled', Base_Color=c.outputs[0], Roughness=.06, Coat_Weight=1., Coat_Roughness=.02, Emission_Color=c.outputs[0], Emission_Strength=.52 + klar))
     return lag
 LAG['glogg'] = _glogg(); LAG['gloggsprut'] = _glogg(.25)
-LAG['frukt'] = lambda: (lambda n: n.ferdig(n('BsdfPrincipled', Base_Color=n.attr('Col'), Roughness=.22, Coat_Weight=.5, Coat_Roughness=.08, Subsurface_Weight=.35, Subsurface_Radius=(1., .5, .1), Subsurface_Scale=.05, Emission_Color=n.attr('Col'), Emission_Strength=.12)))(Noder('frukt'))
+LAG['frukt'] = lambda: (lambda n: n.ferdig(n('BsdfPrincipled', Base_Color=n.attr('Col'), Roughness=.22, Coat_Weight=.5, Coat_Roughness=.08, Subsurface_Weight=.35, Subsurface_Radius=(1., .5, .1), Subsurface_Scale=.05, Emission_Color=n.attr('Col'), Emission_Strength=.05)))(Noder('frukt'))
 def _hamret():
     n = Noder('hamret'); g = n('TexCoord').outputs['Object']; v = n('TexVoronoi', dict(feature='SMOOTH_F1'), Vector=g, Scale=13., Smoothness=.55); h = n('Bump', Strength=.55, Distance=.030, Height=n.regn('MULTIPLY', v.outputs['Distance'], 1.)); a = n('TexNoise', Vector=g, Scale=5., Detail=4.); e = n('TexEnvironment', dict(image=studio()), Vector=n('TexCoord').outputs['Reflection']); f = n.rampe(a.outputs[0], [(.35, (.36, .125, .028)), (.65, (.66, .28, .070))]); c = n('Mix', dict(data_type='RGBA', blend_type='MULTIPLY'), i0=1., i6=e.outputs[0], i7=f.outputs[0]); return n.ferdig(n('BsdfPrincipled', Base_Color=f.outputs[0], Metallic=1., Roughness=.24, Normal=h, Emission_Color=c.outputs[2], Emission_Strength=.16), 1)
-def _lodd():
-    n = Noder('lodd'); m = n('SeparateXYZ', i0=n.attr('met', True)).outputs[0]; c = n.attr('Col'); me = n('MapRange', i0=m, i1=.2, i2=.8).outputs[0]; so = n('MapRange', i0=m, i1=1.3, i2=1.7).outputs[0]; e = n('TexEnvironment', dict(image=studio()), Vector=n('TexCoord').outputs['Reflection']); k = n('Mix', dict(data_type='RGBA', blend_type='MULTIPLY'), i0=1., i6=e.outputs[0], i7=c); b = n('TexNoise', Vector=n('TexCoord').outputs['Object'], Scale=90., Detail=3.); return n.ferdig(n('BsdfPrincipled', Base_Color=c, Metallic=me, Roughness=n.regn('MULTIPLY_ADD', so, .22, .24), Coat_Weight=.3, Coat_Roughness=.1, Normal=n('Bump', Strength=.10, Distance=.01, Height=b.outputs[0]), Emission_Color=k.outputs[2], Emission_Strength=n.regn('MULTIPLY', me, .32)), 1)
-LAG['hamret'], LAG['lodd'], LAG['solv'] = _hamret, _lodd, _gull(.24, .2, (.74, .76, .82), .42)
+def _lodd(matt=0.):
+    n = Noder('lodd'); m = n('SeparateXYZ', i0=n.attr('met', True)).outputs[0]; c = n.attr('Col'); me = n('MapRange', i0=m, i1=.2, i2=.8).outputs[0]; so = n('MapRange', i0=m, i1=1.3, i2=1.7).outputs[0]; e = n('TexEnvironment', dict(image=studio()), Vector=n('TexCoord').outputs['Reflection']); k = n('Mix', dict(data_type='RGBA', blend_type='MULTIPLY'), i0=1., i6=e.outputs[0], i7=c); b = n('TexNoise', Vector=n('TexCoord').outputs['Object'], Scale=90., Detail=3.); return n.ferdig(n('BsdfPrincipled', Base_Color=c, Metallic=me, Roughness=n.regn('ADD', n.regn('MULTIPLY_ADD', so, .22, .24), n.regn('MULTIPLY', n.regn('SUBTRACT', 1., me), matt)), Coat_Weight=n.regn('MULTIPLY', me, .3) if matt else .3, Specular_IOR_Level=n.regn('MULTIPLY_ADD', me, .28, .22) if matt else .5, Coat_Roughness=.1, Normal=n('Bump', Strength=.10, Distance=.01, Height=b.outputs[0]), Emission_Color=k.outputs[2], Emission_Strength=n.regn('MULTIPLY', me, n('SeparateXYZ', i0=n.attr('met', True)).outputs[1])), 1)
+LAG['spon'] = _gull(.2, .2, (.80, .82, .90), .9); LAG['hamret'], LAG['lodd'], LAG['myntgull'], LAG['solv'] = _hamret, _lodd, lambda: _lodd(.20), _gull(.24, .2, (.74, .76, .82), .42)
 
 def tyv():
     kamera((.5, -6, 1.3), (.03, 0, 1.03), 3.42, 24, .12, (-.25, -.5, 1.4)); lyssett(kald='#86a4ff', kant='#a777ff', opp='#2b2a78', ned='#15103a')
@@ -888,22 +902,20 @@ def bytte():
     for s, farge, x in ((1, ro, -.60), (-1, gr, .60)):
         T = [(x, .10, .40), (x + s * .02, .08, .66), (x + s * .05, .04, .90), (x + s * .07, .0, 1.12)]; f, A, r = kappe(T, (.37, .33, .27, .18), farge, '#f3ecdc', ()); belte(f, A, r, .34, .034, brun, vink=-90 + s * 18)
         for k in (-1, 1): fot([(x + k * .17, .06, .22), (x + k * .18, .02, .09), (x + k * .21 + s * .03, -.20, .055), (x + k * .22 + s * .05, -.34, .10)], (.11, .125, .10, .05), brun)
-    def pakke(P): return P
-    gave((0, -.30, 1.02), (.66, .52, .56), rot(8, -10, 16), lin('#7a2fc0'), lin('#b36af0'), lin('#ffc02a'), 'prikk', 6., 1.25)
-    hansk = (lin('#efe3cc'), lin('#efe3cc'))
-    # armene: rød griper gaven ovenfra og under, grønn mister taket og får kullet i hånda
-    lem('arm', [(-.42, -.10, 1.02), (-.46, -.48, .92), (-.26, -.66, .84)], (.125, .115, .09), ro); lem('arm', [(-.70, -.14, .96), (-.62, -.52, .66), (-.30, -.70, .52)], (.125, .11, .085), ro)
-    lem('arm', [(.44, -.06, 1.02), (.62, -.40, 1.06), (.42, -.52, 1.16)], (.125, .115, .09), gr); lem('arm', [(.72, -.12, .94), (.66, -.50, .60), (.36, -.66, .47)], (.125, .11, .085), gr)
-    with ramme((-.27, -.66, .85), rot(0, 62, 30) @ rot(z=-90), .27): haand(hansk[0], ((18, 30, 25), (14, 28, 25), (18, 30, 25)), 1, (62, 10), mansjett=hv)
-    with ramme((-.31, -.72, .525), rot(0, 74, 10) @ rot(z=180), .25): haand(hansk[0], 'knip', 1, (20, 50), mansjett=hv)
-    with ramme((.43, -.54, 1.17), rot(0, -40, -20) @ rot(z=70), .26): haand(hansk[1], 'aapen', 1, (50, 10), mansjett=hv)
-    with ramme((.37, -.68, .47), rot(-68, -40, 0), .25): haand(hansk[1], ((25, 25, 20), (20, 22, 18), (25, 25, 20)), 1, (55, 20), mansjett=hv)
-    kull((.02, -.90, .56), .085, 3)
+    # den svære, blanke gaven går mot venstre, den lille kullbiten går mot høyre
+    gave((-.01, -.33, 1.03), (.68, .52, .56), rot(7, -9, 14), lin('#ffa90f'), lin('#ffd964'), lin('#d01030'), 'prikk', 5., 1.30, .14, (.20, 1.)); hansk = lin('#f1e6d0')
+    lem('arm', [(-.42, -.12, 1.04), (-.60, -.52, 1.00), (-.42, -.68, 1.02)], (.125, .115, .09), ro); lem('arm', [(-.74, -.14, .98), (-.68, -.58, .70), (-.40, -.78, .64)], (.125, .11, .085), ro)
+    lem('arm', [(.74, -.12, .98), (.78, -.52, .80), (.50, -.62, .84)], (.125, .115, .09), gr); lem('arm', [(.46, -.14, .92), (.64, -.62, .48), (.35, -.84, .345)], (.125, .11, .085), gr)
+    with ramme((-.41, -.68, 1.03), haandvei((1, .02, .12), (.1, 0, 1), 1), .28): haand(hansk, ((16, 14, 10), (12, 12, 10), (16, 14, 10)), 1, (58, 10), mansjett=hv)
+    with ramme((-.38, -.79, .635), haandvei((1, -.10, -.10), (.1, -1, .5), -1), .25): haand(hansk, ((38, 38, 26), (26, 32, 26), (30, 32, 26)), -1, (40, 40), mansjett=hv)
+    with ramme((.49, -.63, .85), haandvei((-.42, -.05, 1), (.2, -1, .2), 1), .27): haand(hansk, ((8, 10, 8), (2, 8, 8), (10, 14, 10)), 1, (56, 8), 15, mansjett=hv)
+    with ramme((.32, -.85, .34), haandvei((-1, -.06, .10), (0, 1, .15), 1), .29): haand(hansk, ((14, 26, 22), (12, 24, 22), (14, 26, 22)), 1, (60, 8), mansjett=hv)
+    kull((.070, -.875, .500), .115, 3)
     with ramme((-.56, -.12, 1.47), rot(4, 6, 24), .375): nissehode('#b8142a', '#f4eee2', blikk=(26, -10), aapen=(.66, .70), vink=(-10, -8), bryn=((.06, 16), (.05, -14)), munn=1.1, haka=.62, spiss=((0, .06, .62, .90), (-.06, .12, 1.15, .76), (-.22, .20, 1.62, .54), (-.58, .22, 1.90, .34), (-.98, .12, 1.74, .22), (-1.24, .0, 1.34, .13)))
-    with ramme((.58, -.12, 1.44), rot(4, -7, -22), .375): nissehode('#2c7a3c', '#a4552a', blikk=(-14, -30), aapen=(1.12, 1.12), vink=(8, 8), bryn=((.17, -16), (.17, 16)), munn=.01, haka=.55, iris='#2a5a8a', spiss=((0, .06, .62, .90), (.04, .12, 1.18, .76), (.14, .18, 1.70, .52), (.40, .20, 2.08, .32), (.78, .12, 2.08, .21), (1.10, .0, 1.76, .13)))
+    with ramme((.58, -.12, 1.44), rot(4, -7, -22), .375): nissehode('#2c7a3c', '#a4552a', blikk=(-20, -34), aapen=(1.12, 1.12), vink=(8, 8), bryn=((.17, -16), (.17, 16)), munn=.01, haka=.55, iris='#2a5a8a', spiss=((0, .06, .62, .90), (.04, .12, 1.18, .76), (.14, .18, 1.70, .52), (.40, .20, 2.08, .32), (.78, .12, 2.08, .21), (1.10, .0, 1.76, .13)))
     flate('snø', lambda x, y: -.02 + .04 * stoy(np.stack([x, y, 0 * x], -1), .9) + .012 * y + .012 * stoy(np.stack([x, y, 0 * x], -1), 4), (-4, 4), (-3.2, 5), 'sno', lin('#7a5cc0'), (240, 240), (1.4, 4.2))
     def teppe(B, H): return Teppe(B, H, '#160a36', '#5a2ca0', -.5, .9).glod(0, .30, .62, '#c05cff', .60).glod(.6, -.1, .5, '#ff5ab0', .22).aas(-.18, '#3a1f7a', .04, 3.6, .4).gran(-.60, -.20, .40, '#241052').gran(.60, -.20, .44, '#241052').slor(.010).prikker(30, ['#ffb8f0', '#c8a0ff', '#ffd27a', '#8fb0ff'], (.012, .05), (.1, .7), (-.75, .75, -.1, 1.), 31).fnugg(30)
-    return dict(teppe=teppe, glimt=(5, .018), bunn=('#160a34', .85), sno={})
+    return dict(teppe=teppe, glimt=(3, .016), bunn=('#160a34', .85), sno={})
 def skatt():
     kamera((.10, -6, 1.0), (.02, 0, 1.04), 3.30, 24, .11, (.0, -.5, 1.5)); lyssett('#ffd9b0', '#ff9aa8', '#ffb070', '#4a1a2a', '#1c0a12', bak=1.45); svart, burg, hv, hud = lin('#292029'), lin('#6a1428'), lin('#f4ead8'), lin('#eab08c')
     T = kurve([(.06, .10, .06), (.07, .08, .50), (.06, .03, .92), (.04, -.02, 1.30)], 24); r = np.interp(np.linspace(0, 1, 24), [0, .35, .8, 1], [.37, .31, .27, .15]); frakk = lambda P: slange(P, T, r) + .012 * np.sin(np.arctan2(P[:, 1], P[:, 0] - .06) * 11) * glatt(.7, .1, P[:, 2]) + .006 * stoy(P, 5)
@@ -962,154 +974,171 @@ def skatt():
     return dict(teppe=teppe, glimt=(4, .020), bunn=('#1a060c', .85))
 
 def mynt_():
-    kamera((0, -6, 1.0), (.0, 0, 1.0), 3.2, 24, .12, (0, -.35, 1.5)); lyssett('#ffd9a8', '#ff8a6a', '#ff5a8a', '#5a1420', '#24060c', bak=1.1); R = rot(z=-24) @ rot(x=74) @ rot(z=12); p = np.array([.04, -.25, 1.52]); stormynt('kron', p, R, .60)
-    # votten som nettopp har knipset mynten opp
-    vott, hv = lin('#c4142a'), lin('#f6efe2'); 
-    with ramme((-.02, .02, .10), rot(6, -6, 4), .86): haand(vott, ((26, 34, 30), (22, 32, 30), (28, 38, 30)), 1, (26, 6), vott=True, mansjett=hv, fuzz=14000)
-    ror('erme', [(-.03, .06, -.60), (-.02, .04, -.05), (-.02, .03, .06)], (.24, .21, .17), 'klede', vott * .45, 30, 24)
+    kamera((0, -6, 1.0), (.0, 0, 1.0), 3.2, 24, .11, (0, -.35, 1.55)); L4 = lyssett('#ffd9a8', '#ff7a5a', '#ff4a7a', '#4a1018', '#1e050a', bak=1.0); R = rot(z=-22) @ rot(x=77) @ rot(z=9); p = np.array([.03, -.30, 1.67]); stormynt('kron', p, R, .60, glo=.20)
+    # en åpen vott med brodert snøkrystall venter på mynten
+    vott, hv = lin('#b51226'), lin('#f6efe2')
+    with ramme((-.03, .05, .10), rot(-16, -5, 6), .80):
+        F = haand(vott, ((8, 14, 14), (8, 14, 14), (8, 14, 14)), 1, (50, 14), vott=True, mansjett=hv, fuzz=17000, lengd=.022)
+        for k in range(8):
+            a = k * math.pi / 4; d = np.array([math.sin(a), 0, math.cos(a)]); c = np.array([-.01, -.22, .47]); q = lambda r_, b: c + r_ * np.array([math.sin(a + b), 0, math.cos(a + b)]); sting(F.f, [c + d * .025, c + d * .10, c + d * .20], hv, 3, .0125, .72, .008)
+            for s in (-1, 1): sting(F.f, [q(.125, 0), q(.165, s * .16), q(.205, s * .30)], hv, 1, .0125, .9, .008)
+    lem('erme', [(-.045, .08, .06), (-.05, .10, -.18), (-.06, .14, -.80)], (.180, .22, .28), vott * .55, 'klede', .010, 6000)
     # gnister og svisj rundt mynten
-    g = np.random.default_rng(8); X = []; F = []; r_ = []
-    for k in range(3):
-        t = np.linspace(0, 1, 40); a = math.radians((200, 20, 110)[k]) + t * math.radians((150, 150, 90)[k]); q = np.stack([np.cos(a) * (.80 + .05 * k), np.sin(a) * (.80 + .05 * k), 0 * a + .05 * k], 1) @ (rot(z=-24) @ rot(x=62)).T + p; X.append(q); r_.append(.014 * np.sin(t * math.pi) ** .8 * (1 - .2 * k) + 1e-4); F.append(lin('#ffc04a'))
-    straa('svisj', np.array(X), np.array(r_), S('glo'), np.array(F)); n = 90; d = norm(g.normal(size=(n, 3)) * [1, .6, 1.]); l0 = g.uniform(.66, 1.05, n)[:, None]; L = (g.random(n) ** 2 * .22 + .02)[:, None]; t = np.linspace(0, 1, 4)[None, :, None]; Q = p + (d * l0)[:, None] + (d * L)[:, None] * t - np.array([0, 0, .10]) * (t ** 2) * L[:, None]; straa('gnister', Q, (np.linspace(.0085, .001, 4)[None] * g.uniform(.5, 1.2, (n, 1))), S('glo'), bl(lin('#ffdf8a'), lin('#ff8a2a'), g.random(n)))
-    lampe(p + [0, -.9, -.6], p + [0, .5, -1.2], 26, '#ffb050', .5)
-    def teppe(B, H): return Teppe(B, H, '#2a040a', '#7a0f1c', -.7, .9).glod(.02, .33, .60, '#ff5a2a', .75).glod(.02, .33, .30, '#ffb04a', .55).straaler(.02, .33, [(k * 24 + 7, 3.2, .22) for k in range(-8, 8)], '#ffa050', 1.6).prikker(30, ['#ffb060', '#ff6a4a', '#ffd090', '#ff4a5a'], (.012, .05), (.1, .7), (-.75, .75, -.55, 1.), 51)
-    return dict(teppe=teppe, glimt=(9, .026), bunn=('#1c0306', .8))
+    g = np.random.default_rng(8); X, F_, r_ = [], [], []; t = np.linspace(0, 1, 48)
+    for v0, dv, rad, tk in ((196, 78, .705, .0080), (204, 50, .765, .005), (18, 80, .705, .0080), (28, 48, .765, .005)): a = np.radians(v0 + (t - .5) * dv); X.append(np.stack([np.cos(a) * rad, np.sin(a) * rad, 0 * a], 1) @ (rot(z=-22) @ rot(x=77)).T + p); r_.append(tk * np.sin(t * math.pi) ** .9 + 1e-4); F_.append(lin('#ffb43a'))
+    straa('svisj', np.array(X), np.array(r_), S('svisj'), np.array(F_)); n = 60; a = np.radians(-52 + g.uniform(0, 284, n)); d = norm(np.stack([np.cos(a), g.normal(size=n) * .35 - .15, np.sin(a)], 1)); l0 = g.uniform(.66, 1.05, n)[:, None]; L = (g.random(n) ** 3 * .22 + .012)[:, None]; t = np.linspace(0, 1, 5)[None, :, None]; Q = p + (d * l0)[:, None] + (d * L)[:, None] * t - np.array([0, 0, .16]) * (t ** 2) * L[:, None]; straa('gnister', Q, (np.linspace(.0052, .0008, 5)[None] * g.uniform(.5, 1.25, (n, 1))), S('glo'), bl(lin('#ffdf8a'), lin('#ff7a1a'), g.random(n)))
+    lampe(p + [0, -.7, -.62], (0, -.1, .5), 9, '#ffb050', .5)
+    def teppe(B, H): return Teppe(B, H, '#1c0207', '#5a0813', -.7, .9).glod(.02, .33, .62, '#ff3a1c', .40).glod(.02, .33, .34, '#ff9a3a', .20).straaler(.02, .33, [(k * 24 + 7, 3.2, .16) for k in range(-8, 8)], '#ff8040', 1.6).prikker(30, ['#ffb060', '#ff6a4a', '#ffd090', '#ff4a5a'], (.012, .05), (.1, .7), (-.75, .75, -.55, 1.), 51)
+    return dict(teppe=teppe, glimt=(6, .024), bunn=('#1c0306', .8))
 def storm():
-    kamera((.1, -6, 1.45), (.0, 0, 1.0), 3.3, 24, .12, (.1, -.45, 1.4)); lyssett('#fff0dc', '#8fd0ff', '#b0d8ff', '#2a5a90', '#1a3358', fyll=1.6, bak=1.05); hv, sk = lin('#eaf3ff'), lin('#8fb4d8'); OY = np.array([[-.30, -.50, 1.66], [.10, -.58, 1.66]]); OR = np.array([.115, .095, .125]); mu = np.array([-.22, -.64, 1.30], f4); vink, aapen = (24, 26), (.66, .60)
-    KL = [((.10, .0, 1.62), .50), ((-.34, .02, 1.56), .34), ((.56, .06, 1.62), .38), ((.06, .12, 1.98), .40), ((.42, .08, 1.96), .32), ((-.26, .08, 1.92), .28), ((.86, .10, 1.52), .22), ((-.02, .0, 1.36), .34), ((.40, .05, 1.38), .30)]
-    def sky(P): 
+    kamera((.1, -6, 1.45), (.0, 0, 1.0), 3.3, 24, .11, (.0, -.45, 1.3)); L4 = lyssett('#fff2e0', '#6fc0ff', '#8fc4ff', '#16386c', '#0b1f42', fyll=1.7, bak=1.25, nokkel=1.15, prikker=6); hv, sk = lin('#f4f8ff'), lin('#86a9d6'); OY = np.array([[-.36, -.44, 1.70], [.02, -.50, 1.70]]); OR = np.array([.118, .095, .128]); mu = np.array([-.235, -.545, 1.350], f4); ned = norm(np.array([-.34, -.80, -.42])).astype(f4); vink, aapen = (25, 27), (.67, .62)
+    # ull som lyser litt av seg selv, slik tykk hvit ull gjør når lyset spres inni den
+    def _skyull(): n = Noder('skyull'); k = n.attr('Col'); return n.ferdig(n('MixShader', i0=.30, i1=n('BsdfPrincipled', Base_Color=k, Roughness=.75, Sheen_Weight=.3, Specular_IOR_Level=.15, Emission_Color=k, Emission_Strength=.20), i2=n('BsdfTranslucent', Color=k)))
+    def _snoglo(): n = Noder('snoglo'); g = n('NewGeometry').outputs['Position']; a = n('TexNoise', Vector=g, Scale=55., Detail=6., Roughness=.75); return n.ferdig(n('BsdfPrincipled', Alpha=n('Attribute', dict(attribute_name='Col')).outputs['Alpha'], Base_Color=n.attr('Col'), Roughness=.6, Normal=n('Bump', Strength=.35, Distance=.02, Height=a.outputs[0]), Subsurface_Weight=.35, Subsurface_Radius=(.5, .7, 1.), Subsurface_Scale=.10, Sheen_Weight=.3, Emission_Color=n.attr('met', True), Emission_Strength=1.))
+    LAG['skyull'], LAG['snoglo'] = _skyull, _snoglo
+    KL = [((.04, .0, 1.62), .44), ((-.42, .02, 1.56), .29), ((.46, .05, 1.60), .32), ((.00, .10, 1.99), .33), ((.36, .08, 1.93), .28), ((-.34, .08, 1.90), .245), ((.72, .10, 1.48), .20), ((-.66, .08, 1.52), .175), ((-.02, .0, 1.37), .29), ((.32, .05, 1.36), .25), ((.60, .02, 1.36), .15)]
+    def sky(P):
         d = None
-        for c, r in KL: q = kule(P, c, r); d = q if d is None else sm(d, q, .07)
-        for s, x in ((-1, -.42), (1, .06)): d = sm(d, kule(P, (x, -.40, 1.38), .20), .07)
-        d = sm(d, stav(P, mu + np.array([.06, .24, .02], f4), mu, .13, .085), .06); d = uten(d, stav(P, mu + np.array([.03, .10, .01], f4), mu + np.array([-.03, -.16, -.01], f4), .040, .060), .02)
-        for i in (0, 1): d = uten(d, egg(P, OY[i], OR * 1.12), .05)
+        for c, r in KL: q = kule(P, c, r); d = q if d is None else sm(d, q, .045)
+        for x in (-.47, -.02): d = sm(d, kule(P, (x, -.36, 1.44), .165), .06)
+        d = sm(d, stav(P, mu - ned * .28, mu - ned * .15, .17, .10), .06)
+        for i in (0, 1): d = uten(d, egg(P, OY[i], OR * 1.10), .05)
         return d
-    def bryn(P): return np.minimum(slange(P, kurve([(-.50, -.52, 1.92), (-.32, -.66, 1.86), (-.15, -.70, 1.76)], 8), np.array([.03, .05, .06, .066, .07, .07, .06, .05])), slange(P, kurve([(.38, -.52, 1.94), (.18, -.68, 1.87), (-.02, -.72, 1.76)], 8), np.array([.03, .05, .06, .066, .07, .07, .06, .05])))
-    glattside = lambda P: glatt(.10, .20, np.minimum.reduce([lengde(P - np.array([-.42, -.55, 1.38], f4)), lengde(P - np.array([.08, -.58, 1.38], f4)), lengde(P - mu) + .05, lengde(P - OY[0].astype(f4)), lengde(P - OY[1].astype(f4))]))
-    fa = lambda P, N: bl(bl(np.broadcast_to(hv, P.shape), sk, .75 * glatt(.2, -.9, N[:, 2])), lin('#ff9ab0'), .55 * np.clip(np.exp(-lengde(P - np.array([-.46, -.58, 1.40], f4)) ** 2 / .012) + np.exp(-lengde(P - np.array([.10, -.60, 1.40], f4)) ** 2 / .012), 0, 1)) * (1 - .85 * glatt(.075, .03, lengde(P - mu)))[:, None]
-    F = Form(sky, (-.95, -.95, .85), (1.25, .75, 2.55), .017).vis('sky', S('klede'), fa, .5, .12); pels('sky-ull', F, 42000, lambda P, N: .035 + .105 * glattside(P), .0030, fa, S('ull'), sprik=.65, krus=.30, omg=1.7, klump=.6, klumper=1500, k=7, maske=lambda P: P[:, 1] < .25, tone=.05)
-    Bf = Form(bryn, (-.65, -.85, 1.6), (.55, -.35, 2.1), .012).vis('bryn', S('klede'), lin('#4a6688'), .2); pels('bryn-ull', Bf, 4200, .085, .0030, lin('#54708f'), S('ull'), lambda P, N: N * .5 + np.stack([np.where(P[:, 0] < -.09, -1., 1.), 0 * P[:, 0], .35 + 0 * P[:, 0]], 1), sprik=.2, krus=.08, klump=.6, klumper=130, k=6)
+    def bryn(P): return np.minimum(slange(P, kurve([(-.60, -.46, 2.00), (-.40, -.62, 1.93), (-.21, -.66, 1.81)], 8), np.array([.035, .058, .068, .074, .078, .076, .066, .055])), slange(P, kurve([(.30, -.46, 2.01), (.08, -.64, 1.94), (-.10, -.68, 1.81)], 8), np.array([.035, .058, .068, .074, .078, .076, .066, .055])))
+    # trutmunnen: en tykk filtring rundt et mørkt hull, rettet mot mobilen
+    rm = mot(ned); lepp = lambda P: (lambda q: np.hypot(np.hypot(q[:, 0] / 1.08, q[:, 1]) - .088, q[:, 2]) - .030)((P - mu) @ rm)
+    Form(lepp, mu - .16, mu + .16, .008).vis('munn', S('klede'), lin('#f0a3b2'), .4, .04); Form(lambda P: egg(P, mu + ned * .006, (.086, .079, .022), rm), mu - .16, mu + .16, .008).vis('gap', S('klede'), lin('#1a0a1c'), 0)
+    kinn = (np.array([-.50, -.52, 1.47], f4), np.array([.02, -.53, 1.46], f4))
+    naer = lambda P: np.minimum.reduce([lengde(P - kinn[0]) - .06, lengde(P - kinn[1]) - .06, lengde(P - mu) - .115, lengde(P - OY[0].astype(f4)) - .03, lengde(P - OY[1].astype(f4)) - .03]); glattside = lambda P: glatt(.06, .20, naer(P))
+    fa = lambda P, N: bl(bl(np.broadcast_to(hv, P.shape), sk, .62 * glatt(.15, -.9, N[:, 2])), lin('#ff8fa8'), .70 * np.clip(sum(np.exp(-lengde(P - k) ** 2 / .010) for k in kinn), 0, 1))
+    F = Form(sky, (-.98, -.80, .95), (1.05, .65, 2.45), .016).vis('sky', S('klede'), fa, .5, .12); pels('sky-ull', F, 52000, lambda P, N: .030 + .062 * glattside(P), .0032, fa, S('skyull'), sprik=.75, krus=.55, omg=1.5, klump=.75, klumper=2300, k=7, maske=lambda P: (P[:, 1] < .2) * (lengde(P - mu) > .085) * 1., tone=.03)
+    Bf = Form(bryn, (-.75, -.85, 1.65), (.45, -.30, 2.2), .012).vis('bryn', S('klede'), lin('#243f66'), .2); pels('bryn-ull', Bf, 4600, .085, .0032, lin('#2f5080'), S('ull'), lambda P, N: N * .5 + np.stack([np.where(P[:, 0] < -.16, -1., 1.), 0 * P[:, 0], .35 + 0 * P[:, 0]], 1), sprik=.2, krus=.08, klump=.6, klumper=130, k=6)
     for i in (0, 1):
-        oye(OY[i], OR, (-22, -20), '#2a78c8'); a = math.radians(vink[i]) * (1, -1)[i]; n = np.array([math.sin(a), 0, math.cos(a)], f4); c = OY[i] + [0, 0, OR[2] * (2 * aapen[i] - 1)]; Form(lambda P: np.maximum(np.abs(egg(P, OY[i], OR + .02)) - .015, -((P - c.astype(f4)) @ n)), OY[i] - .2, OY[i] + .2, .009).vis('lokk', S('klede'), hv * .8, .3, .03)
-    # vindkast med snø ut av munnen, ned mot mobilen
-    g = np.random.default_rng(5); mål = np.array([-.30, -.55, .30]); t = np.linspace(0, 1, 16); X, r_ = [], []
-    for k in range(34): a, b_ = g.uniform(0, math.tau), g.random() ** .5; u0 = np.array([math.cos(a), math.sin(a) * .6, 0]) * b_; e = g.uniform(.45, 1.); s0 = g.uniform(0, .35); tt = s0 + (e - s0) * t; Q = mu + np.array([-.03, -.14, -.02]) + (mål - mu) * tt[:, None] + u0 * (.04 + .40 * tt[:, None] ** 1.3) + np.array([-.28, -.1, .0]) * np.sin(tt * math.pi)[:, None] * .7 + .035 * np.stack([np.sin(tt * 9 + a), 0 * tt, np.cos(tt * 8 + a)], 1) * tt[:, None]; X.append(Q); r_.append((.010 * g.uniform(.4, 1.2)) * np.sin(t * math.pi) ** .7 + 1e-4)
-    straa('vind', np.array(X), np.array(r_), S('vind'), lin('#e8f6ff')); V, Fk = kulenett(12, 8); n = 420; tt = g.random(n) ** .8; a = g.uniform(0, math.tau, n); b_ = g.random(n) ** .5; Q = mu + [-.03, -.14, -.02] + (mål - mu) * tt[:, None] + np.stack([np.cos(a), np.sin(a) * .6, 0 * a], 1) * b_[:, None] * (.03 + .46 * tt[:, None] ** 1.2) + np.array([-.28, -.1, 0]) * np.sin(tt * math.pi)[:, None] * .7; rr = g.uniform(.004, .019, n) * (1 - .3 * b_); mesh('fnugg', (V[None] * rr[:, None, None] + Q[:, None]).reshape(-1, 3), [np.concatenate([q + len(V) * k for k in range(n)]) for q in Fk], S('klede'), lin('#eef6ff'))
-    # mobilen står på skrå i fonna, skjermen lyser
-    M = rot(x=-24) @ rot(y=-17) @ rot(z=8); c = np.array([-.20, -.42, .40], f4); st = np.array([.27, .030, .52]); ph = lambda P: boks(P, c, st, .028, M); Form(ph, c - .66, c + .66, .012).vis('mobil', S('lakk'), lin('#1a1c26'), .2)
-    x, y = np.meshgrid(np.linspace(-1, 1, 60), np.linspace(-1, 1, 110), indexing='ij'); ins = np.maximum(np.abs(x) * .245 - .245 + .05, np.abs(y) * .49 - .49 + .05); al = np.where((ins > 0) & (np.hypot(np.maximum(np.abs(x) * .245 - .195, 0), np.maximum(np.abs(y) * .49 - .44, 0)) > .05), 0, 1); V = np.stack([x * .245, 0 * x - .0325, y * .49], -1).reshape(-1, 3) @ M.T + c; i = np.arange(59 * 110).reshape(59, 110)[:, :-1].ravel(); Fk = np.stack([i, i + 110, i + 111, i + 1], 1); Fk = Fk[(al.ravel()[Fk] > 0).all(1)]; cs = bl(bl(lin('#ff8a3a'), lin('#ffd76a'), glatt(-1, 1, y.ravel())), lin('#fff2c8'), np.exp(-((x.ravel()) ** 2 + (y.ravel() - .1) ** 2 * 3) / .35)); mesh('skjerm', V, Fk, S('skjerm'), cs); n_ = M @ np.array([0, -1., 0]); lampe(c + n_ * .10 + [0, 0, .05], c + n_, 42, '#ffb45a', .42, .8)
-    # snøfonna, høyest mot vinden og over nederste del av mobilen
-    def fonn(x, y): q = np.stack([x, y, 0 * x], -1); return -.05 + .045 * stoy(q, 1.2) + .014 * stoy(q, 5) + .50 * np.exp(-(((x + .52) / .34) ** 2 + ((y + .42) / .42) ** 2)) + .34 * np.exp(-(((x + .02) / .40) ** 2 + ((y + .74) / .24) ** 2)) + .20 * np.exp(-(((x - .42) / .36) ** 2 + ((y + .30) / .40) ** 2)) + .014 * y
-    flate('snø', fonn, (-3, 3), (-2.6, 4), 'sno', lin('#a8cdf0'), (320, 320), (1.0, 3.4)); topp = M @ np.array([0, 0, .52]) + c; hl = Form(lambda P: sm(sm(egg(P, topp + [-.10, .0, .02], (.17, .085, .065), M), egg(P, topp + [.12, .01, .0], (.10, .07, .045), M), .05), egg(P, topp + [-.20, -.05, -.05], (.07, .06, .09), M), .05) + .012 * stoy(P, 9), topp - .5, topp + .5, .012).vis('snøhette', S('sno'), lin('#c4e0fa'), .2)
-    def teppe(B, H): return Teppe(B, H, '#123a6e', '#7ab4e6', -.6, .95).glod(-.4, .45, .7, '#bfe6ff', .35).glod(.5, .8, .5, '#1c5aa8', .3).aas(-.22, '#6aa4dc', .05, 3.2, .8, .04).gran(-.58, -.24, .34, '#2f6aa4', '#a8d0f2').gran(.56, -.22, .42, '#2a629c', '#a8d0f2').gran(.30, -.20, .24, '#4a86be').slor(.012).fnugg(130, (.004, .018), .6, '#ffffff', fro=61)
-    return dict(teppe=teppe, glimt=(0, 0), bunn=('#0e2c52', .8), sno=dict(n=12))
+        oye(OY[i], OR, (-9, -30), '#2a78c8'); a = math.radians(vink[i]) * (1, -1)[i]; n = np.array([math.sin(a), 0, math.cos(a)], f4); c = OY[i] + [0, 0, OR[2] * (2 * aapen[i] - 1)]; Form(lambda P: np.maximum(np.abs(egg(P, OY[i], OR + .02)) - .015, -((P - c.astype(f4)) @ n)), OY[i] - .2, OY[i] + .2, .009).vis('lokk', S('klede'), lin('#b9cfee'), .3, .03)
+    # vinden: krøllete garn som blåses ut av munnen, og snø som følger med
+    g = np.random.default_rng(5); t = np.linspace(0, 1, 60)
+    def kast(slutt, bue, rk, snu, r): K = kurve([mu + ned * .15 + np.array([-.03, 0, .035]) * bue, mu + ned * .32 + np.array([-.03, 0, .05]) * bue, np.asarray(slutt, float)], 30); T = norm(K[-1] - K[-3]); S_ = norm(np.cross(T, (0, 1., 0))) * snu; a = np.linspace(0, 1.55 * math.tau, 34)[1:]; q = rk * (1 - .60 * np.linspace(0, 1, 33)); P = np.concatenate([K, K[-1] + (S_ * (rk - q * np.cos(a))[:, None]) + T * (q * np.sin(a))[:, None]]); return P, r * np.interp(np.linspace(0, 1, len(P)), [0, .12, .55, .9, 1], [.12, .7, 1., .7, .15])
+    for slutt, bue, rk, snu, r in (((-.76, -.62, .90), 1.6, .100, 1, .019), ((-.70, -.74, .58), .3, .080, 1, .016), ((-.86, -.50, 1.20), 2.4, .072, 1, .014)): P, q = kast(slutt, bue, rk, snu, r); ror('kast', P, q, 'klede', lin('#dcefff'), 10, 120)
+    V, Fk = kulenett(12, 8); maal = np.array([-.22, -.62, .46]); n = 620; tt = g.random(n) ** .75; a = g.uniform(0, math.tau, n); b_ = g.random(n) ** .5; Q = mu + ned * .17 + (maal - mu) * tt[:, None] + np.stack([np.cos(a), np.sin(a) * .5, 0 * a], 1) * b_[:, None] * (.03 + .42 * tt[:, None] ** 1.1) + np.array([-.16, -.05, 0]) * np.sin(tt * math.pi)[:, None] * .7; rr = g.uniform(.004, .017, n) * (1 - .3 * b_); mesh('fnugg', (V[None] * rr[:, None, None] + Q[:, None]).reshape(-1, 3), [np.concatenate([q + len(V) * k for k in range(n)]) for q in Fk], S('klede'), lin('#eef6ff'))
+    # mobilen: bare et hjørne av skjermen stikker opp av fonna
+    M = rot(x=-22) @ rot(y=-17) @ rot(z=6); c = np.array([-.02, -.36, .235], f4); st = np.array([.31, .032, .58]); Form(lambda P: boks(P, c, st, .030, M), c - .75, c + .75, .012).vis('mobil', S('lakk'), lin('#15171f'), .2); hb, hh = .282, .55
+    nx, ny = 150, 290; x, y = np.meshgrid(np.linspace(-hb, hb, nx), np.linspace(-hh, hh, ny), indexing='ij'); rb = lambda cx, cy, a, b_, r: np.hypot(np.maximum(np.abs(x - cx) - a + r, 0), np.maximum(np.abs(y - cy) - b_ + r, 0)) - r; al = rb(0, 0, hb, hh, .05) < 0; V = np.stack([x, 0 * x - .0345, y], -1).reshape(-1, 3) @ M.T + c; i = np.arange((nx - 1) * ny).reshape(nx - 1, ny)[:, :-1].ravel(); Fk = np.stack([i, i + ny, i + ny + 1, i + 1], 1); Fk = Fk[al.ravel()[Fk].all(1)]
+    cs = bl(np.broadcast_to(lin('#ff6a1c'), (nx, ny, 3)), lin('#ffb03a'), glatt(-.2, hh, y))
+    for k in range(9): cs = bl(cs, lin(('#fff6e0', '#ff3a5a', '#fff6e0', '#2fb866', '#fff6e0', '#3a9aff', '#ff3a5a', '#fff6e0', '#2fb866')[k]) * 1.1, glatt(.003, -.003, rb((k % 3 - 1) * .165, .305 - (k // 3) * .165, .055, .055, .022)))
+    cs = bl(cs, np.array([.004, .003, .004]), glatt(.003, -.003, rb(0, hh - .050, .070, .018, .018))); mesh('skjerm', V, Fk, S('skjerm'), cs.reshape(-1, 3) * .75); n_ = M @ np.array([0, -1., 0]); lampe(c + n_ * .10 + M @ [0, 0, .12], c + n_, 30, '#ff8a2a', .42, .8)
+    # snøfonna: høyest mot vinden og over det meste av skjermen, som skinner gjennom
+    def fonn(x, y): q = np.stack([x, y, 0 * x], -1); return -.06 + .045 * stoy(q, 1.2) + .012 * stoy(q, 5) + .52 * np.exp(-(((x + .52) / .34) ** 2 + ((y + .44) / .40) ** 2)) + .53 * np.exp(-(((x + .10) / .36) ** 2 + ((y + .72) / .22) ** 2)) + .36 * np.exp(-(((x - .42) / .30) ** 2 + ((y + .46) / .34) ** 2)) + .014 * y
+    sn = flate('snø', fonn, (-3, 3), (-2.6, 4), 'snoglo', lin('#8fb4e4'), (360, 360), (1.0, 3.4)); hette = M @ np.array([0, 0, .58]) + c; hl = Form(lambda P: sm(sm(egg(P, hette + [-.13, .0, .02], (.19, .095, .075), M), egg(P, hette + [.13, .01, .0], (.11, .075, .050), M), .05), egg(P, hette + [-.24, -.05, -.06], (.08, .07, .11), M), .05) + .012 * stoy(P, 9), hette - .5, hette + .5, .012).vis('snøhette', S('snoglo'), lin('#b4d2f6'), .2).o
+    for o in (sn, hl):
+        V = nett_av(o)[0] / skala(); q = (V - c) @ M; ut_ = np.hypot(np.maximum(np.abs(q[:, 0]) - .20, 0), np.maximum(np.abs(q[:, 2]) - .46, 0)); foran = np.clip(-q[:, 1] - .03, 0, None); s = np.exp(-(ut_ / .21) ** 2) * np.exp(-foran / .75) * glatt(.05, .0, q[:, 1]) * glatt(-.62, .16, q[:, 2]); at = o.data.color_attributes['Col'].data; at.foreach_get('color', w_ := np.empty(len(V) * 4, f4)); k_ = w_.reshape(-1, 4); k_[:, :3] = bl(k_[:, :3], np.array([.34, .12, .03]), .88 * glatt(.0, .36, s)); at.foreach_set('color', k_.ravel()); o.data.attributes.new('met', 'FLOAT_VECTOR', 'POINT').data.foreach_set('vector', (bl(np.broadcast_to(lin('#ff5204'), V.shape), lin('#ff9a20'), s) * (s * 1.6)[:, None]).astype(f4).ravel())
+    ikke(sn, L4[0], L4[2], L4[3]); ikke(hl, L4[0]); lk = D.collections.new('bare snø'); lk.objects.link(sn)
+    for p_, w, fg in (((-3.4, -4.4, 4.6), 110, '#9cc4ff'), ((2.9, 4.0, 3.0), 210, '#6fb4ff'), ((-3.6, 3.4, 2.2), 120, '#7ab8ff')): lampe(p_, (0, 0, .3), w, fg, 1.4).light_linking.receiver_collection = lk
+    def teppe(B, H): return Teppe(B, H, '#051128', '#1d5596', -.6, .95).glod(.0, .42, .62, '#4aa2ee', .42).glod(-.55, -.12, .45, '#7cc4ff', .25).aas(-.24, '#2c62a4', .05, 3.2, .8, .04).gran(-.60, -.26, .40, '#0c2a56', '#5a90cc').gran(.58, -.24, .48, '#0a2650', '#5a90cc').gran(.32, -.22, .26, '#143a70', '#5a90cc').slor(.012).fnugg(150, (.004, .018), .7, '#dcecff', fro=61)
+    return dict(teppe=teppe, glimt=(0, 0), bunn=('#071a38', .8), sno=dict(n=10))
 def dobbel():
-    kamera((0, -6, 1.2), (.0, 0, 1.02), 3.2, 24, .12, (0, -.25, 1.2)); lyssett('#ffdcae', '#ff9a4a', '#ff6a3a', '#7a3010', '#2c0f06', bak=1.1); C_ = {}
-    def krus(s):
-        R = rot(y=-17 * s); c = np.array([s * .47, -.05, .72]); r, h = .37, .74; P = lambda q: np.asarray(q) @ R.T + c; pr = [(0, .0), (r * .86, .0), (r * .96, .02), (r, .07), (r * 1.0, h * .5), (r * 1.015, h * .96), (r * 1.02, h)]
-        drei('glass', pr, 'glass', p=c, R=R, m=60); ror('leppe', [P([r * 1.02 * math.cos(a), r * 1.02 * math.sin(a), h]) for a in np.linspace(0, math.tau, 48)], .020, 'glasskant', None, 12, 100); drei('bunn', [(0, .012), (r * .90, .012), (r * .93, .05), (r * .88, .085), (0, .085)], 'glasskant', p=c, R=R, m=30); ror('hank', [P([-s * -1 * r * .98, 0, h * .84]), P([s * (r + .16), 0, h * .86]), P([s * (r + .25), 0, h * .62]), P([s * (r + .22), 0, h * .34]), P([s * r * .98, 0, h * .20])], (.036, .036, .038, .036, .036), 'glasskant', None, 18, 60)
-        # gløggen: overflata holder seg vannrett mens koppen vipper, med bølger
-        n = 72; k = 26; a = np.arange(n) / n * math.tau; ri = r * .965; V = []; F_ = []; niv = h * .80; bølge = lambda x, y: -x * math.tan(math.radians(17 * s)) * -.55 + .030 * np.sin(x * 14 + s) + .022 * np.sin(y * 17 + x * 6) - s * -.10 * glatt(-.1, .36, -x * s) * .9
-        for z in np.linspace(.09, 1, 12): zz = z; V.append(np.stack([ri * np.cos(a), ri * np.sin(a), .09 + (zz - .09) / .91 * (niv + bølge(ri * np.cos(a), ri * np.sin(a)) - .09)], 1))
-        for q in np.linspace(1, 0.02, k): x, y = ri * q * np.cos(a), ri * q * np.sin(a); V.append(np.stack([x, y, niv + bølge(x, y) + .012 * glatt(.93, 1., q)], 1))
-        m = len(V); V = np.concatenate(V); i = np.arange((m - 1) * n).reshape(m - 1, n); j = np.roll(i, -1, 1); mesh('gløgg', P(V), np.stack([i, j, j + n, i + n], -1).reshape(-1, 4), S('glogg')); C_[s] = (R, c, niv, bølge, P); return P
-    P1, P2 = krus(-1), krus(1)
-    # skvulpet der koppene møtes: tunger og dråper
-    g = np.random.default_rng(12); m0 = np.array([.0, -.10, 1.50]); arm = [([(-.20, -.10, 1.40), (-.12, -.14, 1.68), (.02, -.18, 1.86), (.16, -.20, 1.84)], (.10, .075, .05, .022)), ([(.20, -.06, 1.40), (.14, -.10, 1.66), (.02, -.12, 2.02), (-.12, -.14, 2.10)], (.10, .072, .044, .02)), ([(-.24, -.02, 1.40), (-.28, -.05, 1.66), (-.36, -.08, 1.84)], (.09, .05, .02)), ([(.24, -.02, 1.40), (.32, -.05, 1.64), (.44, -.08, 1.76)], (.09, .05, .02)), ([(.0, -.12, 1.42), (.03, -.22, 1.60), (.10, -.32, 1.66)], (.09, .05, .022))]
-    dr = [(.24, -.24, 1.90, .040), (-.20, -.18, 2.16, .034), (.06, -.2, 2.22, .026), (-.44, -.12, 1.94, .032), (.52, -.12, 1.88, .028), (.18, -.40, 1.72, .030), (-.10, -.30, 1.98, .022), (.34, -.2, 2.06, .022), (-.30, -.2, 2.02, .018), (-.56, -.1, 1.76, .018), (.63, -.1, 1.72, .016)]
+    kamera((0, -6, 1.25), (.0, 0, 1.02), 3.2, 24, .10, (0, -.30, 1.2)); lyssett('#ffdcae', '#ffa050', '#ff6a3a', '#7a3010', '#2c0f06', bak=1.15); C_ = {}; r, h = .335, .76
+    def krus(s, garn, moenster):
+        """Glasskrus med gullkant, strikket varmer og gløgg som bølger over mot det andre kruset"""
+        V_ = 11; R = rot(y=-V_ * s); c = np.array([s * .482, -.05, .47]); P = lambda q: np.asarray(q) @ R.T + c
+        drei('glass', [(0, .0), (r * .86, .0), (r * .96, .02), (r, .07), (r, h * .5), (r * 1.01, h * .96), (r * 1.015, h)], 'glass', p=c, R=R, m=60); ror('leppe', [P([r * 1.015 * math.cos(a), r * 1.015 * math.sin(a), h]) for a in np.linspace(0, math.tau, 48)], .017, 'gull', None, 12, 110); drei('bunn', [(0, .012), (r * .90, .012), (r * .95, .05), (r * .88, .085), (0, .085)], 'glasskant', p=c, R=R, m=30)
+        ror('hank', [P([s * r * .97, -.02, h * .86]), P([s * (r + .14), -.03, h * .90]), P([s * (r + .225), -.03, h * .66]), P([s * (r + .195), -.03, h * .36]), P([s * r * .97, -.02, h * .22])], (.040, .040, .043, .040, .040), 'glasskant', None, 20, 70)
+        # gløggen holder seg vannrett mens kruset vipper, og reiser seg mot midten
+        n = 84; k = 30; a = np.arange(n) / n * math.tau; ri = r * .965; V = []; niv = h * .74; bo = lambda x, y: x * math.tan(math.radians(V_ * s)) * .9 + .20 * glatt(-.12, .38, -x * s) ** 1.4 + .022 * np.sin(x * 15 + s) + .014 * np.sin(y * 19 + x * 7)
+        for z in np.linspace(.09, 1, 12): V.append(np.stack([ri * np.cos(a), ri * np.sin(a), .09 + (z - .09) / .91 * (np.minimum(niv + bo(ri * np.cos(a), ri * np.sin(a)), h * .99) - .09)], 1))
+        for q in np.linspace(1, .02, k): x, y = ri * q * np.cos(a), ri * q * np.sin(a); V.append(np.stack([x, y, np.minimum(niv + bo(x, y) + .012 * glatt(.93, 1., q), h * .99 + .05 * (1 - q))], 1))
+        m = len(V); V = np.concatenate(V); i = np.arange((m - 1) * n).reshape(m - 1, n); j = np.roll(i, -1, 1); mesh('gløgg', P(V), np.stack([i, j, j + n, i + n], -1).reshape(-1, 4), S('glogg'))
+        # varmeren er strikket med ekte masker og har ribbekant oppe og nede
+        with ramme(c, R):
+            T = np.array([[0, 0, .065], [0, 0, .20], [0, 0, .335]]); sylf = lambda P: np.maximum(np.hypot(P[:, 0], P[:, 1]) - r - .012, np.abs(P[:, 2] - .20) - .15); Form(sylf, (-.48, -.48, .02), (.48, .48, .40), .016).vis('varmer', S('klede'), garn * .4, .2); strikk('varmer', lambda P: np.hypot(P[:, 0], P[:, 1]) - r - .014, T, 40, 9, moenster, .6, .23)
+            for z in (.055, .345): ribbet('kant', (0, 0, z), r + .014, .026, garn, None, n=46, dyb=.22, h=.0095)
+        C_[s] = P; return P
+    ro, gr, hv = lin('#b5122a'), lin('#1f6e3c'), lin('#f6ecd8')
+    def mo(a_):
+        D2 = np.array([[c_ == '#' for c_ in l] for l in ('........', '#...#...', '.#.#.#.#', '..#...#.', '#...#...', '..#...#.', '.#.#.#.#', '#...#...', '........')]); return lambda i, j: np.where(D2[j, i % 8][:, None], hv, a_)
+    P1, P2 = krus(-1, ro, mo(ro)), krus(1, gr, mo(gr))
+    # skvulpet der krusene møtes: stråler som tynnes ut og ender i dråper
+    g = np.random.default_rng(12); arm, dr = [], []
+    for v, L_, y in ((-64, .62, -.02), (-42, .86, -.10), (-24, .66, -.22), (-9, 1.02, -.06), (8, .74, -.24), (22, 1.05, .02), (40, .72, -.14), (60, .74, -.03), (-78, .42, -.16), (76, .46, -.18)):
+        a = math.radians(v); u = np.linspace(0, 1, 9); vx, vz = math.sin(a) * L_ * .92, math.cos(a) * L_ * 1.42; K = np.stack([math.sin(a) * .16 + vx * u, -.06 + y * u * 1.1, 1.215 + vz * u - .62 * L_ * u ** 2 + .02 * np.sin(u * 9 + v)], 1); rr = np.interp(u, [0, .25, .62, .86, 1], [.085, .055, .022, .017, .034]) * (.75 + .35 * L_); arm.append((K, rr)); d = K[-1] - K[-2]
+        for q in range(g.integers(1, 4)): dr.append((*(K[-1] + d * (1.1 + 1.25 * q) + g.normal(size=3) * .018 + [0, 0, -.018 * q * q]), g.uniform(.016, .032) * (1 - .18 * q)))
     def splash(P):
-        d = egg(P, (0, -.06, 1.42), (.26, .16, .08))
-        for K, r in arm: K = kurve(np.concatenate([np.array(K), np.array(r)[:, None]], 1), 12); d = sm(d, slange(P, K[:, :3], K[:, 3]), .07)
-        for x, y, z, r in dr: d = np.minimum(d, egg(P, (x, y, z), (r, r, r * 1.25)))
-        return d + .010 * stoy(P, 9)
-    Form(splash, (-.75, -.55, 1.25), (.80, .25, 2.40), .013).vis('skvulp', S('gloggsprut'), np.ones(3), 0)
-    # kanelstenger, appelsinskiver, mandler
-    kan = lin('#8a4a20')
+        d = egg(P, (0, -.06, 1.235), (.27, .19, .080))
+        for K, rr in arm: K = kurve(np.concatenate([K, rr[:, None]], 1), 16); d = sm(d, slange(P, K[:, :3], K[:, 3]), .055)
+        for x, y, z, r_ in dr: d = np.minimum(d, egg(P, (x, y, z), (r_, r_, r_ * 1.2)))
+        return d + .006 * stoy(P, 9)
+    Form(splash, (-1.05, -.62, 1.05), (1.05, .30, 2.55), .0125).vis('skvulp', S('gloggsprut'), np.ones(3), 0)
+    kan = lin('#a45c28')
     def kanel(p, d, l=.62, r=.052):
         M = mot(d); t = np.linspace(0, 1, 46); q = []
         for s in (-1, 1): w = t * 7.2; rr = r * (.34 + .66 * t); q.append(np.stack([s * (r * .92 - rr * np.cos(w)), rr * np.sin(w)], 1))
         for s2, Q in enumerate(q): z = np.linspace(-l / 2, l / 2, 14); V = np.concatenate([np.concatenate([Q, np.full((46, 1), zz)], 1) for zz in z]); N_ = np.stack([-np.gradient(Q[:, 1]), np.gradient(Q[:, 0])], 1); N_ = N_ / np.hypot(*N_.T)[:, None] * .009; W = V.copy(); W[:, :2] -= np.tile(N_, (14, 1)); i = np.arange(13 * 46).reshape(13, 46)[:, :-1].ravel(); F1 = np.stack([i, i + 1, i + 47, i + 46], 1); k = len(V); e = np.concatenate([np.stack([np.arange(45) + b_, np.arange(45) + b_ + 1, np.arange(45) + b_ + 1 + k, np.arange(45) + b_ + k], 1) for b_ in (0, 13 * 46)]); mesh('kanel', np.concatenate([V, W]) @ M.T + p, np.concatenate([F1, F1[:, ::-1] + k, e]), S('tre'), kan)
-    def skive(p, n, R_=.23, vri=0., halv=False):
+    def skive(p, n, R_=.23, vri=0.):
         M = mot(n) @ rot(z=vri); p = np.asarray(p, f4)
-        def fs(P): q = (P - p) @ M; r = np.hypot(q[:, 0], q[:, 1]); a = np.arctan2(q[:, 1], q[:, 0]); s = np.abs((a / math.tau * 9) % 1 - .5) * 2; d = np.maximum(r - R_, np.abs(q[:, 2]) - .024 + .007 * glatt(.86, .97, s) * (r < R_ * .84)) - .006; return d
-        def fc(P, N): q = (P - p) @ M; r = np.hypot(q[:, 0], q[:, 1]) / R_; a = np.arctan2(q[:, 1], q[:, 0]); s = np.abs((a / math.tau * 9) % 1 - .5) * 2; hv = np.maximum(glatt(1 - .055 / np.maximum(r, .12), 1 - .02 / np.maximum(r, .12), s), np.maximum(glatt(.83, .86, r) * glatt(.94, .91, r), glatt(.12, .07, r))); c = bl(lin('#ff8a10'), lin('#ffb53a'), .5 + .5 * stoy(np.stack([q[:, 0] * 10, q[:, 1] * 10, 0 * r], 1) + 3, 3)); return bl(bl(c, lin('#fff0cc'), hv), lin('#f26a00'), glatt(.92, .95, r))
+        def fs(P): q = (P - p) @ M; r = np.hypot(q[:, 0], q[:, 1]); a = np.arctan2(q[:, 1], q[:, 0]); s = np.abs((a / math.tau * 9) % 1 - .5) * 2; return np.maximum(r - R_, np.abs(q[:, 2]) - .024 + .007 * glatt(.86, .97, s) * (r < R_ * .84)) - .006
+        def fc(P, N): q = (P - p) @ M; r = np.hypot(q[:, 0], q[:, 1]) / R_; a = np.arctan2(q[:, 1], q[:, 0]); s = np.abs((a / math.tau * 9) % 1 - .5) * 2; hv = np.maximum(glatt(1 - .055 / np.maximum(r, .12), 1 - .02 / np.maximum(r, .12), s), np.maximum(glatt(.83, .86, r) * glatt(.94, .91, r), glatt(.12, .07, r))); c = bl(lin('#f57c08'), lin('#ffa42a'), .5 + .5 * stoy(np.stack([q[:, 0] * 10, q[:, 1] * 10, 0 * r], 1) + 3, 3)); return bl(bl(c, lin('#f6d194'), hv), lin('#ea5a00'), glatt(.92, .95, r))
         Form(fs, p - R_ - .05, p + R_ + .05, .0085).vis('appelsin', S('frukt'), fc, .2, .02)
-    kanel(P1([-.10, .06, .92]), (-.42, .1, 1.)); kanel(P2([.14, .08, .92]), (.50, .12, 1.), .56); skive(P1([-.33, -.10, .80]), (.25, -1, .12), .21, 10); skive((.30, -.30, 2.02), (-.35, -1, .35), .18, 40)
-    def mandel(p, d, r=.066): p = np.asarray(p, f4); M = mot(d); Form(lambda P: (lambda q: egg(q, (0, 0, 0), (r * .62, r * .42, r)) + .0 * q[:, 0] + r * .16 * glatt(0, 1, q[:, 2] / r) * np.abs(q[:, 0]) / r + .0025 * np.sin(q[:, 0] / r * 22 + 2 * stoy(q, 20)))((P - p) @ M), p - r * 1.2, p + r * 1.2, r * .055).vis('mandel', S('nese'), lambda P, N: lin('#b5692c') * (1 + .25 * stoy(P, 60))[:, None], .3, .01)
-    for p, d in (((-.16, -.34, 1.80), (.6, .2, 1)), ((.44, -.24, 1.72), (-.6, .3, .8)), ((.02, -.26, 2.10), (1, .1, .3)), ((.66, -.30, .055), (1, .2, .1)), ((-.62, -.42, .055), (.7, -.7, .1)), ((-.44, -.55, .05), (1, .5, .0))): mandel(p, d)
-    # vottene som holder
-    for s, fa in ((-1, lin('#b8142a')), (1, lin('#2c7a3c'))):
-        h = C_[s][4]([s * (.37 + .22), 0, .43]); 
-        with ramme(h + np.array([s * .06, -.10, -.10]), rot(0, s * -34, s * 20) @ rot(z=s * 60), .40): haand(fa, 'grep', -s, (24, 54), vott=False, fuzz=9000)
-        lem('erme', [h + np.array([s * .10, -.04, -.14]), h + np.array([s * .28, .02, -.42]), h + np.array([s * .50, .05, -.80])], (.12, .17, .22), fa, 'klede', .012, 7000); ribbet('mansjett', h + np.array([s * .13, -.03, -.19]), .125, .055, lin('#f3e9d6'), mot((-s * .38, -.1, .85)), n=17, h=.014)
-    flate('bord', lambda x, y: 0 * x, (-4, 4), (-3.2, 5), 'bordplate', lin('#6a2c10'), (40, 40), (1.0, 3.6))
-    def teppe(B, H): return Teppe(B, H, '#3a1004', '#a84310', -.7, .95).glod(.0, .18, .75, '#ffae3a', .85).glod(.0, .30, .35, '#ffe08a', .35).aas(-.30, '#5a1f08', .0, 1., 0., .08).slor(.01).prikker(34, ['#ffc060', '#ffdf9a', '#ff8a3a', '#fff0c8'], (.014, .06), (.12, .9), (-.75, .75, -.2, 1.), 71)
-    return dict(teppe=teppe, glimt=(6, .020), bunn=('#240a02', .8), etter=lambda I, G: damp(I, [(-.26, .30), (.30, .32)]))
-
+    kanel(P1([-.12, .10, .86]), (-.36, .1, 1.), .70, .047); kanel(P2([.14, .10, .84]), (.46, .12, 1.), .66, .047); skive(P1([-.27, -.17, .75]), (.25, -1, .12), .20, 10); skive((.40, -.36, 1.96), (-.35, -1, .35), .17, 40)
+    def mandel(p, d, r=.070): p = np.asarray(p, f4); M = mot(d); Form(lambda P: (lambda q: egg(q, (0, 0, 0), (r * .62, r * .42, r)) + r * .16 * glatt(0, 1, q[:, 2] / r) * np.abs(q[:, 0]) / r + .0025 * np.sin(q[:, 0] / r * 22 + 2 * stoy(q, 20)))((P - p) @ M), p - r * 1.2, p + r * 1.2, r * .055).vis('mandel', S('nese'), lambda P, N: lin('#a85a22') * (1 + .25 * stoy(P, 60))[:, None], .3, .01)
+    for p, d in (((-.24, -.36, 1.86), (.6, .2, 1)), ((.62, -.30, 1.62), (-.6, .3, .8)), ((.06, -.34, 2.22), (1, .1, .3)), ((-.62, -.26, 1.70), (.5, -.3, .8)), ((.20, .06, .040), (1, .2, .1)), ((-.18, .02, .040), (.7, -.7, .1)), ((.06, .16, .040), (1, .5, .0))): mandel(p, d)
+    # på bordet: kanelstenger bundet sammen, en appelsinskive og litt gran
+    for p, d in (((-.56, .28, .040), (1, .30, 0)), ((-.53, .18, .040), (1, .22, 0)), ((-.55, .23, .108), (1, .26, 0))): kanel(np.array(p), d, .50, .036)
+    skive((.46, .22, .035), (.05, -.10, 1), .18, 15); skive((.70, .30, .12), (-.35, -1, .45), .17, 25)
+    flate('bord', lambda x, y: 0 * x, (-4, 4), (-4.6, 5), 'bordplate', lin('#5a240c'), (40, 40), (1.0, 3.6))
+    def teppe(B, H): return Teppe(B, H, '#260a03', '#6e2609', -.7, .95).glod(.0, .12, .72, '#ff7a1a', .62).glod(.0, .34, .34, '#ffc060', .40).aas(-.30, '#3a1405', .0, 1., 0., .08).slor(.01).prikker(38, ['#ffb850', '#ffd890', '#ff8030', '#fff0c8'], (.014, .06), (.12, .9), (-.75, .75, -.2, 1.), 71)
+    return dict(teppe=teppe, glimt=(4, .020), bunn=('#1e0802', .85), etter=lambda I, G: damp(I, [(-.30, .28), (.30, .30)], .15))
 def lodd():
-    kamera((0, -6, 1.0), (0, 0, 1.0), 3.2, 24, .10, (0, -.3, 1.15)); lyssett('#ffe0bc', '#ff7ae0', '#ffb04a', '#5a0f4a', '#22061e', bak=1.0); M = rot(z=9) @ rot(x=-13) @ rot(y=-9); c = np.array([.0, .0, 1.10]); B2, H2 = .66, .86
-    nx, ny = (260, 340) if PROV else (560, 730); x, y = np.meshgrid(np.linspace(-B2, B2, nx), np.linspace(-H2, H2, ny), indexing='ij'); S3 = lambda f_, s: stoy(np.stack([x, y, 0 * x], -1), f_, s)
-    # kanten har runde hakk som et ekte lodd
+    kamera((0, -6, 1.0), (0, 0, 1.0), 3.2, 24, .09, (0, -.12, 1.15)); lyssett('#ffe0bc', '#ff7ae0', '#ffb04a', '#7a1a64', '#2c0a26', bak=1.0); M = rot(z=10) @ rot(x=-9) @ rot(y=-9); c = np.array([-.05, .0, 1.16]); B2, H2 = .73, .95
+    nx, ny = (280, 360) if PROV else (640, 830); x, y = np.meshgrid(np.linspace(-B2, B2, nx), np.linspace(-H2, H2, ny), indexing='ij'); S3 = lambda f_, s: stoy(np.stack([x, y, 0 * x], -1), f_, s)
+    krum = lambda x, y: .115 * (x / B2) ** 2 - .035 * np.sin(y * 2.6 + .5) + .05 * x * y; paa = lambda x, y, h=0.: M @ np.array([x, krum(x, y) - h, y]) + c  # loddet buer seg litt, så gullet får liv
     def rkt(x, y, b, h, r): a, d = np.abs(x) - b + r, np.abs(y) - h + r; return np.hypot(np.maximum(a, 0), np.maximum(d, 0)) + np.minimum(np.maximum(a, d), 0) - r
-    ute = rkt(x, y, B2 - .01, H2 - .01, .05); hx, hy = (x + B2) % .132 - .066, (y + H2) % .1323 - .0662; hakk = np.minimum(np.hypot(np.abs(np.abs(x) - B2), hy), np.hypot(hx, np.abs(np.abs(y) - H2))) - .034; ute = np.maximum(ute, -hakk); tykk = .018 * glatt(.0, -.012, ute)
-    ramme1 = np.abs(rkt(x, y, B2 - .085, H2 - .085, .05)) - .010; perle = np.where(np.abs(rkt(x, y, B2 - .125, H2 - .125, .03)) < .02, np.cos(x * 75) * np.cos(y * 75), -1); felt = rkt(x, y + .10, .47, .50, .07); feltkant = np.abs(felt) - .018
-    # toppen: tre stjerner i relieff med vifter ut til sidene
-    st, rygg = stjerne2(x, y - .605, .125, .46); st2, r2 = stjerne2(np.abs(x) - .25, y - .58, .080, .46); vifte = np.sin(np.arctan2(y - .30, np.abs(x)) * 34) * (np.hypot(x, y - .30) > .20) * (y > .44) * (felt > .05)
-    h = tykk + .010 * glatt(.004, -.004, ramme1) + .008 * glatt(.2, .8, perle) + .014 * glatt(.006, -.006, feltkant) + (.010 + .16 * np.clip(-st, 0, .06)) * glatt(.004, -.004, st) + (.008 + .16 * np.clip(-st2, 0, .04)) * glatt(.004, -.004, st2) + .003 * vifte * (st > .02) * (st2 > .02)
-    # skrapefeltet: sølv som er skrapt bort i tydelige drag, og under: rosa med strålestjerne og mynter
-    inne = felt < -.018; drag = np.full(x.shape, 9.)
-    for a, b_, w in (((-.36, .16), (.26, .30), .062), ((.33, .20), (-.38, .03), .066), ((-.39, -.07), (.35, .08), .070), ((.34, -.04), (-.30, -.19), .066), ((-.26, -.28), (.20, -.15), .056)):
-        a, b_ = np.array(a), np.array(b_); ba = b_ - a; u = np.clip(((x - a[0]) * ba[0] + (y - a[1]) * ba[1]) / (ba @ ba), 0, 1); vekk = np.stack([-(y - a[1]) + 0 * u, x], -1); drag = np.minimum(drag, np.hypot(x - a[0] - u * ba[0], y - a[1] - u * ba[1] - .02 * np.sin(u * 5)) - w - .016 * S3(16., 3) - .012 * S3(38., 4))
-    sølv = inne & (drag > 0); vulst = np.exp(-(drag / .012) ** 2) * inne * (drag > -.004); h = h + inne * (.012 + .004 * S3(24., 2)) * glatt(0, .012, drag) + .010 * vulst; stor, rs = stjerne2(x, y - .02, .30, .46); h = h + (inne & ~sølv) * ((.010 + .10 * np.clip(-stor, 0, .10)) * glatt(.004, -.004, stor))
-    ang = np.arctan2(y - .02, x); str_ = .5 + .5 * np.sign(np.sin(ang * 12)); under = bl(lin('#ff2f9a'), lin('#ffb0dc'), str_ * .8); gullf = np.broadcast_to(np.array([1., .5, .1]), x.shape + (3,)); farge = np.where(inne[..., None], np.where(sølv[..., None], np.array([.62, .64, .70]) * (1 + .10 * S3(60., 1) + .16 * (np.sin((x + y) * 46) > .0))[..., None], np.where((stor < 0)[..., None], gullf, under)), gullf)
-    met = np.where(inne, np.where(sølv, 2., np.where(stor < 0, 1., 0.)), 1.); V = np.stack([x, -h, y], -1).reshape(-1, 3); q = np.arange((nx - 1) * ny).reshape(nx - 1, ny)[:, :-1].ravel(); Fk = np.stack([q, q + ny, q + ny + 1, q + 1], 1); Fk = Fk[(ute.ravel()[Fk] < .002).any(1)]; mesh('lodd', V @ M.T + c, Fk, S('lodd'), farge.reshape(-1, 3), met=np.stack([met.ravel()] * 3, 1))
-    # baksiden gir tykkelse
-    V2 = np.stack([x, 0 * h + .012, y], -1).reshape(-1, 3); mesh('loddbak', V2 @ M.T + c, Fk[:, ::-1], S('gull'))
-    # mynten som skraper, holdt av en vott, og sølvsponet som flyr
-    mp = M @ np.array([.30, -.13, -.13]) + c; mynt(mp + np.array([.07, -.06, -.06]), M @ norm(np.array([-.52, -.72, .42])), .165, 20)
-    with ramme(mp + np.array([.44, -.26, -.44]), rot(0, -44, 0) @ rot(z=30), .44): haand(lin('#c4142a'), ((46, 40, 16), (44, 42, 18), (50, 46, 20)), -1, (28, 52), vott=True, mansjett=lin('#f6efe2'), fuzz=9000)
-    lem('erme', [mp + np.array([.45, -.25, -.45]), mp + np.array([.66, -.20, -.72]), mp + np.array([.95, -.1, -1.1])], (.085, .13, .17), lin('#7a1024'), 'klede', .012, 5000)
-    g = np.random.default_rng(3); 
-    for k in range(44):
-        a = g.uniform(0, math.tau); u = g.random() ** .7; p0 = mp + np.array([math.cos(a) * u * .62 - .10, -.10 - g.random() * .45, math.sin(a) * u * .55 + .12]); t = np.linspace(0, 1, 12); R_ = g.uniform(.018, .05); w = g.uniform(2, 7); Q = np.stack([R_ * np.cos(t * w), R_ * np.sin(t * w), t * g.uniform(.0, .06)], 1); b_ = g.uniform(.008, .020); D3 = mot(g.normal(size=3)); W = np.concatenate([Q, Q + [0, 0, b_]]) @ D3.T + p0; i_ = np.arange(11); mesh('spon', W, np.stack([i_, i_ + 1, i_ + 13, i_ + 12], 1), S('solv'))
-    for p_, n, r in (((-.66, -.30, .26), (.3, -1, .35), .13), ((-.80, -.05, 1.90), (.5, -1, -.2), .11), ((.78, .10, 1.72), (-.5, -1, .3), .12), ((-.86, .3, .82), (.7, -.8, .4), .10)): mynt(p_, n, r, 30)
-    def teppe(B, H): return Teppe(B, H, '#3a0530', '#8a1262', -.8, .9).glod(0, .15, .60, '#ff4ab0', .60).straaler(0, .10, [(k * 20 + 4, 4., .30) for k in range(-9, 9)], '#ff8ad0', 1.8).slor(.006).prikker(40, ['#ffd070', '#ffb0e0', '#ffe8b0', '#ff6ac0'], (.010, .05), (.12, .85), (-.75, .75, -.9, 1.), 81)
-    return dict(teppe=teppe, glimt=(10, .022), bunn=('#26041e', .85))
-def rute(monster, forste):  # leser et strikkediagram (halve bredden, speiles)
-    M = np.array([[c == '#' for c in r] for r in monster]); return np.concatenate([M, M[:, ::-1][:, 1:]], 1)
+    # kanten har runde hakk som et ekte lodd
+    ute = rkt(x, y, B2 - .01, H2 - .01, .05); qx, qy = 2 * B2 / 11, 2 * H2 / 14; hx, hy = (x + B2) % qx - qx / 2, (y + H2) % qy - qy / 2; hakk = np.minimum(np.hypot(np.abs(np.abs(x) - B2), hy), np.hypot(hx, np.abs(np.abs(y) - H2))) - .036; ute = np.maximum(ute, -hakk); tykk = .020 * glatt(.0, -.014, ute)
+    ramme1 = np.abs(rkt(x, y, B2 - .085, H2 - .085, .05)) - .011; kant = rkt(x, y, B2 - .130, H2 - .130, .03); la = np.where(np.abs(x) / (B2 - .13) > np.abs(y) / (H2 - .13), y, x); perle = np.sqrt(np.clip(1 - (kant / .017) ** 2 - ((la / .040) % 1 * 2 - 1) ** 2 * .9, 0, 1)); fy, fb, fh = -.13, .505, .555; felt = rkt(x, y - fy, fb, fh, .07); feltkant = np.abs(felt - .012) - .022
+    # øverst: stjerner i relieff med stråler ut til sidene
+    st, _ = stjerne2(x, y - .635, .135, .46); st2, _ = stjerne2(np.abs(x) - .29, y - .610, .085, .46); st3, _ = stjerne2(np.abs(x) - .475, y - .575, .052, .46); v_ = np.arctan2(y - .10, np.abs(x)); vifte = glatt(-.5, .5, np.sin(v_ * 30)) * (y > .47) * (felt > .05) * (kant < -.03) * (np.minimum(np.minimum(st, st2), st3) > .016)
+    h = tykk + .012 * glatt(.005, -.005, ramme1) + .014 * perle + .018 * np.sqrt(np.clip(1 - (feltkant / .022 + 1) ** 2, 0, 1)) + (.012 + .30 * np.clip(-st, 0, .06)) * glatt(.004, -.004, st) + (.010 + .30 * np.clip(-st2, 0, .04)) * glatt(.004, -.004, st2) + (.008 + .30 * np.clip(-st3, 0, .03)) * glatt(.004, -.004, st3) + .0055 * vifte
+    # skrapefeltet: sølv som er skrapt bort i tydelige drag, og under: rosa stråler, en gullstjerne og mynter
+    inne = felt < -.012; drag = np.full(x.shape, 9.); X_, Y_ = x, y - fy
+    for a, b_, w in (((-.40, .27), (.33, .41), .074), ((.40, .27), (-.42, .11), .080), ((-.43, -.02), (.42, .13), .084), ((.40, -.06), (-.36, -.17), .080), ((-.30, -.30), (.24, -.17), .066)):
+        a, b_ = np.array(a), np.array(b_); ba = b_ - a; u = np.clip(((X_ - a[0]) * ba[0] + (Y_ - a[1]) * ba[1]) / (ba @ ba), 0, 1); drag = np.minimum(drag, np.hypot(X_ - a[0] - u * ba[0], Y_ - a[1] - u * ba[1] - .02 * np.sin(u * 5)) - w - .014 * S3(15., 3) - .010 * S3(38., 4))
+    drag = np.maximum(drag, .012 - np.abs(np.sin((Y_ - .16 * X_) * 21 + 1.1)) * 0 - .05); sølv = inne & (drag > 0); vulst = np.exp(-((drag - .004) / .010) ** 2) * inne * (drag > -.006); prikk = glatt(.30, .20, np.hypot(((X_ + Y_) / .070) % 1 - .5, ((X_ - Y_) / .070) % 1 - .5)); h = h + inne * (.014 + .0015 * S3(20., 2) + .0022 * prikk) * glatt(0, .010, drag) + .012 * vulst
+    stor, _ = stjerne2(X_, Y_ - .115, .335, .47); h = h + (inne & ~sølv) * ((.012 + .24 * np.clip(-stor, 0, .12)) * glatt(.004, -.004, stor))
+    ang = np.arctan2(Y_ - .115, X_); under = bl(lin('#e8108a'), lin('#ff9ad2'), glatt(-.15, .15, np.sin(ang * 12))); gullf = np.broadcast_to(np.array([1., .52, .11]), x.shape + (3,)); fs = (np.array([.50, .52, .60]) * (1 + .05 * S3(9., 1) - .22 * prikk + .30 * vulst)[..., None]); farge = np.where(inne[..., None], np.where(sølv[..., None], fs, np.where((stor < 0)[..., None], gullf, under)), gullf)
+    met = np.where(inne, np.where(sølv, 2., np.where(stor < 0, 1., 0.)), 1.); lys_ = np.where(inne & (stor < 0) & ~sølv, .62, .42); V = np.stack([x, krum(x, y) - h, y], -1).reshape(-1, 3); q = np.arange((nx - 1) * ny).reshape(nx - 1, ny)[:, :-1].ravel(); Fk = np.stack([q, q + ny, q + ny + 1, q + 1], 1); Fk = Fk[(ute.ravel()[Fk] < .002).any(1)]; mesh('lodd', V @ M.T + c, Fk, S('lodd'), farge.reshape(-1, 3), met=np.stack([met.ravel(), lys_.ravel(), met.ravel()], 1))
+    V2 = np.stack([x, krum(x, y) + .014, y], -1).reshape(-1, 3); mesh('loddbak', V2 @ M.T + c, Fk[:, ::-1], S('gull'))  # baksiden gir tykkelse
+    # votten klemmer mynten mellom tommel og fingre og skraper
+    r = .205; kontakt = paa(.27, -.30, .03); fz = norm(np.array([-.74, .40, .54])); t = np.array([.22, -.72, .66]); R = haandvei(fz, t, 1); tn = R[:, 0]; mp = kontakt - fz * r * .97; mynt(mp, tn, r, 24); s = .74; hp = mp - R @ np.array([.310, .03, .90]) * s
+    with ramme(hp, R, s): haand(lin('#c4142a'), ((6, 10, 10), (6, 10, 10), (6, 10, 10)), 1, (38, 6), vott=True, mansjett=lin('#f6efe2'), fuzz=14000, lengd=.022)
+    e = -fz; lem('erme', [hp + e * .02, hp + e * .32 + [0, 0, -.03], hp + e * .95 + [.05, .1, -.12]], (.135, .165, .22), lin('#8a1226'), 'klede', .008, 5000)
+    # sølvspon som krøller seg opp der mynten skraper
+    g = np.random.default_rng(3)
+    for k in range(74):
+        stor_ = k > 61; naer = k < 26 or stor_; a = g.uniform(0, math.tau); u = g.random() ** .7; p0 = kontakt + (np.array([math.cos(a) * u * .26 - .04, -.06 - g.random() * .10, abs(math.sin(a)) * u * .24]) if naer else np.array([math.cos(a) * u * .85 - .22, -.12 - g.random() * .55, math.sin(a) * u * .75 + .22])); t_ = np.linspace(0, 1, 16); R_ = g.uniform(.045, .075) if stor_ else g.uniform(.014, .042) * (1.2 if naer else 1); w = g.uniform(3, 10); Q = np.stack([R_ * (1 - .5 * t_) * np.cos(t_ * w), R_ * (1 - .5 * t_) * np.sin(t_ * w), t_ * g.uniform(.0, .05)], 1); b_ = g.uniform(.026, .042) if stor_ else g.uniform(.010, .026); D3 = mot(g.normal(size=3)); W = np.concatenate([Q, Q + [0, 0, b_]]) @ D3.T + p0; i_ = np.arange(15); mesh('spon', W, np.stack([i_, i_ + 1, i_ + 17, i_ + 16], 1), S('spon'))
+    for p_, n, r_ in (((-.78, -.40, .24), (.3, -1, .35), .13), ((-.86, -.05, 2.12), (.5, -1, -.2), .11), ((.84, .10, 1.98), (-.5, -1, .3), .13), ((-.97, .3, .92), (.7, -.8, .4), .10)): mynt(p_, n, r_, 30)
+    def teppe(B, H): return Teppe(B, H, '#30042a', '#7a0e56', -.8, .9).glod(0, .15, .60, '#ff3aa8', .55).straaler(0, .10, [(k * 20 + 4, 4., .30) for k in range(-9, 9)], '#ff8ad0', 1.8).slor(.006).prikker(40, ['#ffd070', '#ffb0e0', '#ffe8b0', '#ff6ac0'], (.010, .05), (.12, .85), (-.75, .75, -.9, 1.), 81)
+    return dict(teppe=teppe, glimt=(7, .022), bunn=('#26041e', .85))
 def bak():
-    kamera((0, -6, 1.0), (0, 0, 1.0), 2.0, 12, .0); lyssett('#ffe6c8', '#cfe0ff', '#ffd0c0', '#4a2a2a', '#2a1414', bak=0.); lampe((-2.2, -2.0, 3.6), (0, 0, 1), 190, '#ffe2bc', .9); lampe((2.4, -2.6, -.4), (0, 0, 1), 22, '#ffb0a0', 1.6); B2, H2 = 5 / 7, 1.; rod, hv = lin('#b00f22'), lin('#f6eee0'); nu, nv = 37, 65; bm, hm = 2 * B2 * .99 / nu, 2 * H2 * .99 / nv
-    # diagrammet: selburoser i hjørnene, snøkrystaller mellom, bord øverst og nederst. Speilet begge veier.
-    D2 = np.zeros((nv, nu), bool); cx, cy = nu // 2, nv // 2
-    rose = rute(['....#...', '...##...', '#..###..', '##.###.#', '.######.', '..#####.', '...###.#', '......#.'], 0); rose = np.concatenate([rose, rose[::-1][1:]])
-    def sett(M, i, j): h, b_ = M.shape; D2[j - h // 2:j - h // 2 + h, i - b_ // 2:i - b_ // 2 + b_] |= M
+    kamera((0, -6, 1.0), (0, 0, 1.0), 2.0, 12, .0); lyssett('#ffe6c8', '#cfe0ff', '#ffd0c0', '#4a2a2a', '#2a1414', bak=0.); lampe((-2.2, -2.0, 3.6), (0, 0, 1), 190, '#ffe2bc', .9); lampe((2.4, -2.6, -.4), (0, 0, 1), 22, '#ffb0a0', 1.6); B2, H2 = 5 / 7, 1.; rod, hv = lin('#b00f22'), lin('#f6eee0'); nu, nv = 27, 47; bm, hm = 2 * B2 * .99 / nu, 2 * H2 * .99 / nv
+    # diagrammet: snøkrystaller øverst og nederst, lus rundt stjerna. Speilet begge veier, med store masker så fila blir liten.
+    D2 = np.zeros((nv, nu), bool); cx, cy = nu // 2, nv // 2; krystall = np.array([[c_ == '#' for c_ in l] for l in ('....#....', '.#..#..#.', '..#.#.#..', '...###...', '####.####', '...###...', '..#.#.#..', '.#..#..#.', '....#....')])
     for sx in (-1, 1):
-        for sy in (-1, 1): sett(rose, cx + sx * 9, cy + sy * 22)
+        for sy in (-1, 1): D2[cy + sy * 16 - 4:cy + sy * 16 + 5, cx + sx * 6 - 4:cx + sx * 6 + 5] |= krystall
     for j in range(nv):
-        for i in range(nu):
-            a, b_ = abs(i - cx), abs(j - cy)
-            if b_ in (30, 14) and a % 2 == 0: D2[j, i] = True
-            if b_ == 31 and a % 2 == 1: D2[j, i] = True
-            if b_ <= 12 and (a + b_) % 6 == 0 and (a - b_) % 6 == 0: D2[j, i] = True
-            if b_ <= 12 and ((a + b_) % 12 == 6 and (a - b_) % 12 == 6): D2[j, i] = True
-            if a == 0 and 16 <= b_ <= 28 and b_ % 2 == 0: D2[j, i] = True
-            if a == 0 and b_ in (19, 21, 23, 25): D2[j, i] = True
-            if a == 1 and b_ in (21, 23): D2[j, i] = True
+        for i in range(nu): a, b_ = abs(i - cx), abs(j - cy); D2[j, i] |= (b_ == 11 and a % 2 == 1) or (b_ == 10 and a % 4 == 0) or (a == 0 and b_ in (14, 15, 17, 18)) or (a == 1 and b_ == 16) or (b_ <= 8 and a >= 5 and (a + b_) % 4 == 2 and (a - b_) % 4 == 2)
     i, j, s = (q.ravel() for q in np.meshgrid(np.arange(nu), np.arange(nv), (-1, 1), indexing='ij')); q = np.linspace(0, 1, 9)[None]; u = i[:, None] - cx + s[:, None] * (.04 + .42 * np.sin(q * 1.4) / math.sin(1.4)); v = j[:, None] - cy - .5 - .34 + 1.46 * q; y = -(.034 * np.sin(math.pi * np.clip(q * 1.08, 0, 1))) + 0 * u; P = np.stack([u * bm, y, 1 + v * hm], -1) + rng.normal(size=(len(i), 1, 3)) * [.0012, .002, .0012]; T = norm(np.gradient(P, axis=1)); N = np.broadcast_to([0., -1, 0], P.shape); B_ = norm(np.cross(N, T)); N = np.cross(T, B_); c = np.where(D2[j, i][:, None], hv, rod) * (1 + rng.normal(size=(len(i), 1)) * .06); X, F, r = [], [], []
     for p in range(4): fi = (math.tau * (p / 4 + q * 1.3))[..., None]; X.append(P + bm * .115 * (np.cos(fi) * B_ + np.sin(fi) * N)); F.append(c * (1 - .05 * p)); r.append(np.broadcast_to(bm * .118 * (.80 + .20 * np.sin(math.pi * q)), u.shape))
-    X, F, r = np.concatenate(X), np.concatenate(F), np.concatenate(r); straa('strikk', X, r, S('garn'), np.clip(F, 0, 1)); mesh('bunn', np.array([(-1, .03, -.1), (1, .03, -.1), (1, .03, 2.1), (-1, .03, 2.1)]), np.array([[0, 1, 2, 3]]), S('klede'), rod * .22)
-    n = 9000 if PROV else 34000; k = rng.integers(0, len(X), n); m = rng.integers(1, 8, n); P0 = X[k, m]; d = norm(rng.normal(size=(n, 3)) + [0, -.9, 0]); t = np.linspace(0, 1, 4)[None, :, None]; straa('garnlo', P0[:, None] + d[:, None] * t * rng.uniform(.006, .024, (n, 1, 1)) + rng.normal(size=(n, 4, 3)) * .003 * t, .00060 * (1.7 if PROV else 1), S('lo'), np.clip(F[k] * 1.25, 0, 1))
+    X, F, r = np.concatenate(X), np.concatenate(F), np.concatenate(r); straa('strikk', X, r, S('garn'), np.clip(F, 0, 1)); mesh('bunn', np.array([(-1, .010, -.1), (1, .010, -.1), (1, .010, 2.1), (-1, .010, 2.1)]), np.array([[0, 1, 2, 3]]), S('klede'), rod * .60)
+    n = 6000 if PROV else 15000; k = rng.integers(0, len(X), n); m = rng.integers(1, 8, n); P0 = X[k, m]; d = norm(rng.normal(size=(n, 3)) + [0, -.9, 0]); t = np.linspace(0, 1, 4)[None, :, None]; straa('garnlo', P0[:, None] + d[:, None] * t * rng.uniform(.006, .024, (n, 1, 1)) + rng.normal(size=(n, 4, 3)) * .003 * t, .00060 * (1.7 if PROV else 1), S('lo'), np.clip(F[k] * 1.25, 0, 1))
     # gullramme med perlekant
     def rkt(P, b_, h, r): a, d = np.abs(P[:, 0]) - b_ + r, np.abs(P[:, 2] - 1) - h + r; return np.hypot(np.maximum(a, 0), np.maximum(d, 0)) + np.minimum(np.maximum(a, d), 0) - r
-    def ram(P): d = rkt(P, B2 - .040, H2 - .040, .055); return lengde(np.stack([np.maximum(np.abs(d) - .016, 0), P[:, 1] + .035], 1)) - .024
-    Form(ram, (-.80, -.12, -.08), (.80, .06, 2.08), .009).vis('ramme', S('gull'), np.ones(3), 0); O = [(x_, z_) for x_ in np.linspace(-B2 + .125, B2 - .125, 33) for z_ in (.088, 1.912)] + [(x_, z_) for z_ in np.linspace(.125, 1.875, 49)[1:-1] for x_ in (-B2 + .088, B2 - .088)]
-    V, Fk = kulenett(16, 10); mesh('perler', (V[None] * .0135 + np.array([(x_, -.045, z_) for x_, z_ in O])[:, None]).reshape(-1, 3), [np.concatenate([q_ + len(V) * k_ for k_ in range(len(O))]) for q_ in Fk], S('gull'))
+    def ram(P): d = rkt(P, B2 - .052, H2 - .052, .060); return np.minimum(lengde(np.stack([np.maximum(np.abs(d) - .022, 0), P[:, 1] + .036], 1)) - .025, np.maximum(.038 - d, np.abs(P[:, 1] + .002) - .026) - .004)
+    Form(ram, (-.80, -.12, -.08), (.80, .06, 2.08), .009).vis('ramme', S('gull'), np.ones(3), 0); O = [(x_, z_) for x_ in np.linspace(-B2 + .150, B2 - .150, 23) for z_ in (.116, 1.884)] + [(x_, z_) for z_ in np.linspace(.150, 1.850, 35)[1:-1] for x_ in (-B2 + .116, B2 - .116)]
+    V, Fk = kulenett(16, 10); mesh('perler', (V[None] * .0185 + np.array([(x_, -.045, z_) for x_, z_ in O])[:, None]).reshape(-1, 3), [np.concatenate([q_ + len(V) * k_ for k_ in range(len(O))]) for q_ in Fk], S('gull'))
     # stjerna: fasetter mot en rygg i hver tagg, med en smal kantlist rundt
-    a = np.linspace(0, math.tau, 721)[:-1]; R1 = .43
+    a = np.linspace(0, math.tau, 721)[:-1]; R1 = .50
     def omriss(rad, inn=.47): s_ = math.pi / 5; b_ = np.abs((a + s_) % (2 * s_) - s_); ax, ay, bx, by = rad, 0., rad * inn * math.cos(s_), rad * inn * math.sin(s_); ex, ey = bx - ax, by - ay; return (ax * ey - ay * ex) / (np.cos(b_) * ey - np.sin(b_) * ex)
-    lag_ = [(1.0, .00), (1.0, -.050), (.985, -.062), (.94, -.062), (.925, -.052), (.905, -.052)] + [(k_, -.052 - .135 * (1 - k_ / .905)) for k_ in np.linspace(.90, .0, 40)]; V = np.concatenate([np.stack([omriss(R1) * k_ * np.sin(a), np.full(len(a), y_), 1 + omriss(R1) * k_ * np.cos(a)], 1) for k_, y_ in lag_]); m = len(a); q_ = np.arange((len(lag_) - 1) * m).reshape(-1, m); w = np.roll(q_, -1, 1); st_ = mesh('stjerne', V, np.stack([q_, w, w + m, q_ + m], -1).reshape(-1, 4), S('gull')); st_.data.set_sharp_from_angle(angle=math.radians(14))
-    return dict(glimt=(6, .030), bunn=None, vignett=.28, glod=(.08, .05, .03))
+    lag_ = [(1.0, .00), (1.0, -.045), (.992, -.056), (.975, -.064), (.94, -.070), (.925, -.066), (.912, -.056), (.90, -.054)] + [(k_, -.054 - .088 * (1 - (k_ / .90) ** 1.12)) for k_ in np.linspace(.895, .0, 40)]; V = np.concatenate([np.stack([omriss(R1) * k_ * np.sin(a), np.full(len(a), y_), 1 + omriss(R1) * k_ * np.cos(a)], 1) for k_, y_ in lag_]); m = len(a); q_ = np.arange((len(lag_) - 1) * m).reshape(-1, m); w = np.roll(q_, -1, 1); st_ = mesh('stjerne', V, np.stack([q_, w, w + m, q_ + m], -1).reshape(-1, 4), S('gull')); st_.data.set_sharp_from_angle(angle=math.radians(14))
+    return dict(glimt=(6, .030), bunn=None, vignett=.28, glod=(.08, .05, .03), etter=lambda I, G: bl(bl(uskarp(I, .0021 * len(I)), uskarp(I, .010 * len(I)), .30), I * .94 + .06 * uskarp(I, .004 * len(I)), glatt(.3, .8, uskarp(G, .002 * len(I)))))
 def pott():
     kamera((0, -6, 2.0), (.0, 0, .93), 2.56, 22, .05, (0, -.5, 1.)); lyssett('#ffe0b8', '#ffd0a0', '#ffb8a0', '#4a3a34', '#241812', fyll=1.5, bak=.8, prikker=30)
     pr = [(0, .16), (.22, .165), (.42, .22), (.60, .36), (.685, .55), (.665, .74), (.575, .90), (.515, .985), (.505, 1.04), (.545, 1.085), (.60, 1.11), (.625, 1.135), (.615, 1.165), (.575, 1.170), (.535, 1.140), (.500, 1.08), (.47, .98)]; drei('gryte', pr, 'hamret', m=110, n=160)
@@ -1126,15 +1155,15 @@ def pott():
     rd = lin('#a50d20'); Bd = Form(lambda P: np.maximum(np.abs(np.hypot(P[:, 0], P[:, 1]) - .700) - .012, np.abs(P[:, 2] - .575 - .012 * np.sin(np.arctan2(P[:, 1], P[:, 0]) * 7)) - .062), (-.8, -.8, .45), (.8, .8, .72), .014).vis('bånd', S('klede'), rd, .2); lo('bånd', Bd, np.minimum(rd * 1.3, 1), 6000, .020, .0012); sloyfe((0, -.71, .585), (0, -1, .06), .46, rd, 'klede', opp=(0, 0, 1), haler=((-30, .92), (26, .86)), tykk=.022, fuzz=7000)
     return dict(maal=(512, 512), alfa=True, maks=45, glimt=(9, .026), bunn=None, glod=(.05, .02, 0), eks=.80)
 def kron(slag='kron'):
-    kamera((0, -6, 0), (0, 0, 0), 2.13, 14, .0); lyssett('#ffe2b8', '#ffd9b0', '#ffc0a0', '#4a3a30', '#1c120c', fyll=.6, bak=0., prikker=10); lampe((-2.6, -2.2, 3.0), (0, 0, 0), 150, '#ffe6c4', .8); lampe((2.6, -1.6, -2.2), (0, 0, 0), 26, '#ff9a5a', 1.2); stormynt(slag, (0, 0, 0), rot(x=90), 1.)
-    return dict(maal=(384, 384), alfa=True, maks=25, glimt=(4, .035), bunn=None, glod=(.05, .02, 0), eks=.85)
+    k = slag == 'kull'; kamera((0, -6, 0), (0, 0, 0), 2.13, 14, .0); lyssett('#ffe2b8', '#a8c0ff' if k else '#ffd9b0', '#ffc0a0', '#2c3242' if k else '#4a3a30', '#12141c' if k else '#1c120c', fyll=.6, bak=0., prikker=10); lampe((-2.6, -2.2, 3.0), (0, 0, 0), 150, '#ffe6c4', .8); lampe((2.6, -1.6, -2.2), (0, 0, 0), 46 if k else 26, '#a4bcff' if k else '#ff9a5a', 1.2); stormynt(slag, (0, 0, 0), rot(x=90), 1., glo=.30, skaal=-.11)
+    return dict(maal=(384, 384), alfa=True, maks=25, glimt=(4, .035), bunn=None, glod=(.05, .02, 0), eks=1., myk=.0005 if k else .0014)
 def kull_(): return kron('kull')
 
 KORT = dict(tyv=tyv, robin=robin, vakt=vakt, snylter=snylter, bytte=bytte, skatt=skatt, mynt=mynt_, storm=storm, dobbel=dobbel, lodd=lodd, bak=bak, pott=pott, kron=kron, kull=kull_)
-import inspect; KILDE = {k: inspect.getsource(f) for k, f in KORT.items()}
+import inspect; KILDE = {k: inspect.getsource(f).split('    def teppe(')[0].split('    return dict(')[0] for k, f in KORT.items()}; _k = open(__file__).read(); _d = '# ' + '-' * 64 + ' '; GRUNN = _k.split(_d + 'bakteppe og framkalling')[0] + _k.split(_d + 'kortene')[1].split('def tyv():\n')[0]
 def kjor(navn, tid=None):
     t = time.time(); nullstill(); o = KORT[navn](); b, h = o.pop('maal', (480, 672)); teppe = o.pop('teppe', None); print(f'{navn}: bygd på {time.time() - t:.0f} s', flush=True); alfa = o.get('alfa', False)
-    B, H, pr, ru = (b // 2, h // 2, 20, 1) if PROV else (b, h, 20, 1) if RASK else (b * 5 // 4, h * 5 // 4, 16, 1 if BIT else 4); T = teppe(B, H).I if teppe else None
+    B, H, pr, ru = (b // 2, h // 2, 20, 1) if PROV else (b, h, 20, 1) if RASK else (b * 5 // 4, h * 5 // 4, 16, 1 if BIT else int(os.environ.get('KORT_RUNDER', 4))); T = teppe(B, H).I if teppe else None
     if BIT and T is not None: T = T[H - round(BIT[3] * H):H - round(BIT[2] * H), round(BIT[0] * B):round(BIT[1] * B)]
     im = fotografer(navn, B, H, pr, ru, tid, T, alfa)
     if BIT: h, b = im[0].shape[:2]; o.update(vignett=0, bunn=None, sno=None, glimt=(0, 0)); navn += '-bit'
