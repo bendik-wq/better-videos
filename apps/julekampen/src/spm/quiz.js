@@ -89,22 +89,22 @@ Hva heter reinsdyret med den røde nesa?|Rudolf|Ronny|Sven|Dasher|Nesa lyser vei
 Hva heter snømannen i «Frost»?|Olaf|Sven|Hans|Kristoffer|Han elsker varme klemmer.
 Hva heter søsteren til Elsa i «Frost»?|Anna|Ariel|Rapunsel|Belle|De vokste opp på slottet i Arendelle.
 Hvor mange bein har en maur?|6|8|4|10|Alle insekter har seks bein.
-Hvor mange måneder har 31 dager?|7|6|5|8|Knyttnevetrikset hjelper deg å huske hvilke.
+Hvor mange måneder har 31 dager?|7|6|5|8|Tell på knokene, så husker du hvilke det er.
 Hva heter ungen til hesten?|Føll|Kalv|Kje|Valp|Den kan stå på egne bein etter en time eller to.
 Hvilket dyr bygger demninger i elva?|Beveren|Oteren|Grevlingen|Reven|Den feller trær med tennene.
 Hvilket dyr har lengst hals?|Sjiraffen|Kamelen|Strutsen|Elgen|Den har sju nakkevirvler, akkurat som deg.
 Hva heter hunden til Tintin?|Terry|Idefix|Pluto|Bamse|På fransk heter den Milou.
-Hvem falt oppi gryta med trylledrikk da han var liten?|Obelix|Asterix|Trubadurix|Majestix|Derfor får han aldri mer.
+Hvem falt oppi gryta med trylledrikk da han var liten?|Obelix|Asterix|Trubadurix|Majestix|Derfor får han nesten aldri mer, uansett hvor mye han maser.
 Hva slags dyr er Herr Nilsson, vennen til Pippi?|En ape|En hest|En papegøye|En katt|Hesten bor på verandaen.
 Hva heter gården der Emil bor?|Kattholt|Saltkråkan|Bakkebygrenda|Villa Villekulla|Den ligger i Lønneberget i Småland.
 Hva lager Emil når han sitter i snekkerbua?|Trefigurer|Fuglekasser|Båter|Skjeer|Til slutt hadde han flere hundre på hylla.
 Hvem spiller munnspill og liker å vandre alene i Mummidalen?|Snusmumrikken|Sniff|Hemulen|Mummipappa|Han kommer alltid tilbake om våren.
 Hva heter røverdatteren til Astrid Lindgren?|Ronja|Lotta|Madicken|Annika|Bestevennen hennes heter Birk.
 Hva heter røverne i Kardemomme by?|Kasper, Jesper og Jonatan|Ole, Dole og Doffen|Per, Pål og Espen|Karius, Baktus og Jens|De bor sammen med en løve.
-Hvem hakker i tennene til Jens?|Karius og Baktus|Knoll og Tott|Tom og Jerry|Pompel og Pilt|Tannbørsten skyller dem ut til slutt.
+Hvem hakker i tennene til Jens?|Karius og Baktus|Knoll og Tott|Tom og Jerry|Pompel og Pilt|Til slutt havner de på en flåte langt ute på havet.
 Hva heter reven i Hakkebakkeskogen?|Mikkel|Morten|Klatremus|Bamsefar|Han vil helst spise de andre, men får ikke lov.
-Ved hvor mange grader fryser vann til is?|0|10|100|32|Det koker ved 100.
-Hvilke to farger blander du for å få lilla?|Rød og blå|Gul og blå|Rød og gul|Grønn og rød|Mye rød gir varm lilla, og mye blå gir fiolett.
+Ved hvor mange grader fryser vann til is?|0|10|100|4|Det koker ved 100.
+Hvilke to farger blander du for å få lilla?|Rød og blå|Gul og blå|Rød og gul|Grønn og rød|Mye rødt gir varm lilla, og mye blått gir fiolett.
 Hva heter den gule pokémonen som lager strøm?|Pikachu|Bulbasaur|Squirtle|Jigglypuff|Den har røde kinn og en hale som et lyn.
 Hva heter broren til Super Mario?|Luigi|Wario|Toad|Yoshi|Luigi har grønn lue. Mario har rød.
 Hva bygger du med i Minecraft?|Blokker|Kort|Kuler|Tau|Du bør ha et hus klart før natta kommer.
@@ -117,7 +117,7 @@ Hvilken årstid er det i Australia når vi har jul?|Sommer|Vinter|Høst|Vår|Der
 Hva heter pappaen til Simba i «Løvenes konge»?|Mufasa|Scar|Timon|Pumbaa|Scar er onkelen.
 Hva heter cowboyen i «Toy Story»?|Woody|Buzz|Rex|Andy|Han har en slange i støvelen.
 Hva slags fisk er Nemo?|En klovnefisk|En gullfisk|En hai|En laks|De bor blant giftige sjøanemoner uten å bli skadet.
-Hva slags hus bor Svampebob i?|En ananas|En kokosnøtt|Et skjell|En støvel|Bikkja hans er en snegl som sier mjau.
+Hva slags hus bor Svampebob i?|En ananas|En kokosnøtt|Et skjell|En støvel|Kjæledyret hans er en snegl som sier mjau.
 Hva heter skolen til Harry Potter?|Galtvort|Hakkebakken|Kardemomme|Narnia|Toget dit går fra perrong ni og trekvart.
 Hvor mange bein har to katter og en høne til sammen?|10|8|12|6|To katter har åtte, og høna har to.
 Hvilken finger er «gullebrand»?|Ringfingeren|Pekefingeren|Tommelen|Lillefingeren|Tommeltott, slikkepott, langemann, gullebrand …
@@ -145,10 +145,10 @@ Hva heter det høyeste fjellet i Norge?|Galdhøpiggen|Glittertind|Gaustatoppen|S
 Hva heter den største innsjøen i Norge?|Mjøsa|Femunden|Randsfjorden|Tyrifjorden|Hjuldamperen Skibladner har gått der siden 1856.
 Hvilken elv er Norges lengste?|Glomma|Tana|Lågen|Otra|Den er over 600 kilometer lang.
 Hva heter Norges lengste fjord?|Sognefjorden|Hardangerfjorden|Trondheimsfjorden|Oslofjorden|Den går over 200 kilometer innover i landet.
-Hvilken by hadde vinter-OL i 1994?|Lillehammer|Oslo|Trondheim|Hamar|Skøyteløpene gikk i Vikingskipet på Hamar.
+Hvilken by hadde vinter-OL i 1994?|Lillehammer|Oslo|Trondheim|Tromsø|Skøyteløpene gikk i Vikingskipet på Hamar.
 Hvilket dyr er det på riksvåpenet til Norge?|En løve|En bjørn|En ørn|En elg|Den har krone på hodet og holder ei øks.
 Hva er det vi feirer 17. mai?|Grunnloven|Kongens bursdag|At krigen tok slutt|At vi gikk ut av unionen|Den ble skrevet på Eidsvoll i 1814.
-Hvilken by brant i 1904 og ble bygd opp i jugendstil?|Ålesund|Molde|Kristiansund|Florø|Rundt 10 000 mennesker mistet hjemmet på én natt.
+Hvilken by brant i 1904 og ble bygd opp i jugendstil?|Ålesund|Molde|Kristiansund|Florø|Rundt 10 000 mennesker mistet hjemmet på under et døgn.
 Hvilket land har Norge lengst grense mot?|Sverige|Finland|Russland|Danmark|Den er over 1600 kilometer.
 Hvilken fjord ser du ned på fra Preikestolen?|Lysefjorden|Geirangerfjorden|Hardangerfjorden|Nærøyfjorden|Det er 604 meter rett ned.
 Hva heter Norges største øy, når vi ikke teller Svalbard?|Hinnøya|Senja|Langøya|Karmøya|Harstad ligger på den.
@@ -161,13 +161,13 @@ Hva slags fisk er skrei?|Torsk|Sei|Laks|Kveite|Den svømmer fra Barentshavet til
 Hvilken togbane går bratt ned fra Myrdal til fjorden?|Flåmsbana|Raumabanen|Bergensbanen|Dovrebanen|Den faller over 860 meter på 20 kilometer.
 Hvilken fjellvei ved Åndalsnes har elleve hårnålssvinger?|Trollstigen|Atlanterhavsveien|Lysevegen|Sognefjellsvegen|Den åpnet i 1936.
 Hva heter Norges nasjonalfugl?|Fossekallen|Lunden|Spurven|Havørna|Den dykker i iskalde elver midt på vinteren.
-Hva betyr «Norge» opprinnelig?|Veien mot nord|Fjellenes land|Isens rike|Nordmennenes øy|Det kommer av ordet «Nordvegen».
+Hva betyr «Norge» opprinnelig?|Veien mot nord|Fjellenes land|Isens rike|Nordmennenes øy|Det kommer trolig av «Nordvegen», seilleia langs kysten.
 Når startet Hurtigruten?|1893|1850|1920|1945|Den første båten het «Vesteraalen».
 Hvilken by kalles Norges oljehovedstad?|Stavanger|Bergen|Kristiansund|Hammerfest|Før oljen levde byen av hermetiske sardiner.
 Hva kalles det når sola ikke går ned hele døgnet?|Midnattssol|Mørketid|Nordlys|Solverv|På Nordkapp varer den i over to måneder.
 Hvor i Norge er det forbudt å ha katt?|Longyearbyen|Lofoten|Røros|Nordkapp|Det er for å verne fuglene på Svalbard.
 Hva brukte Rjukan for å få vintersol ned på torget?|Store speil|En heis|Lyskastere|Hvite hustak|De sto ferdig i 2013, hundre år etter ideen.
-Hvilken norsk oppfinnelse holder ostebiten tynn?|Ostehøvelen|Ostekniven|Raspen|Kjevlen|Thor Bjørklund på Lillehammer fikk patent i 1925.
+Hvilken norsk oppfinnelse skjærer osten i tynne skiver?|Ostehøvelen|Ostekniven|Raspen|Kjevlen|Thor Bjørklund på Lillehammer søkte patent i 1925.
 Hvilken vei er lengst i Norge?|E6|E18|E39|E8|Den går helt opp til Kirkenes.
 Hva heter Norges østligste by?|Vardø|Kirkenes|Halden|Kongsvinger|Den ligger lenger øst enn Istanbul.
 Hvilken norsk hund ble brukt til å hente fugl i trange ganger på Værøy?|Lundehund|Buhund|Elghund|Dunker|Den har minst seks tær på hver fot.
@@ -178,31 +178,31 @@ Hvilket dyr er det største som har levd, så vidt vi vet?|Blåhvalen|Mammuten|E
 Hvilket dyr løper raskest på land?|Geparden|Løven|Hesten|Mynden|Den kan komme opp i rundt 100 kilometer i timen.
 Hvilken fugl er raskest når den stuper?|Vandrefalken|Kongeørna|Svalen|Måken|Den er målt til over 300 kilometer i timen.
 Hvor mange rom er det i magen til ei ku?|4|2|3|7|Maten tygges to ganger, og det kalles å tygge drøv.
-Hvilket dyr har fingeravtrykk som ligner veldig på våre?|Koalaen|Katten|Pandaen|Pingvinen|Selv eksperter kan ta feil.
-Hvilket av disse dyrene sover hele vinteren?|Pinnsvinet|Reven|Elgen|Haren|Hjertet slår bare noen få ganger i minuttet.
+Hvilket dyr har fingeravtrykk som ligner veldig på våre?|Koalaen|Katten|Pandaen|Pingvinen|Selv i mikroskop er de vanskelige å skille.
+Hvilket av disse dyrene sover hele vinteren?|Pinnsvinet|Reven|Elgen|Haren|Hjertet går fra rundt 200 slag i minuttet til rundt 20.
 Hvilken farge har røyskatten om vinteren?|Hvit|Brun|Grå|Svart|Bare halespissen er svart hele året.
-Hvilket bartre mister alle nålene om høsten?|Lerka|Grana|Furua|Eineren|Først blir den helt gul.
+Hvilket bartre mister alle nålene om høsten?|Lerken|Grana|Furua|Eineren|Først blir den helt gul.
 Hvilket bær kalles viddas gull?|Multer|Tyttebær|Blåbær|Krekling|I nord kan det være ulovlig å plukke på annen manns grunn.
-Hvor gammel kan en grønlandshai bli?|Over 250 år|Rundt 30 år|Rundt 70 år|Rundt 100 år|Den vokser bare omtrent én centimeter i året.
+Hvor gammel kan haien håkjerring bli?|Over 250 år|Rundt 30 år|Rundt 70 år|Rundt 100 år|Den vokser bare omtrent én centimeter i året.
 Hva heter den eneste giftige slangen i Norge?|Hoggorm|Buorm|Slettsnok|Stålorm|Stålormen er egentlig en øgle uten bein.
 Hvilken fisk svømmer tilbake til elva der den ble født?|Laksen|Torsken|Makrellen|Hysa|Den finner fram ved hjelp av luktesansen.
-Hvor mange pingviner lever på Nordpolen?|Ingen|Rundt hundre|Rundt tusen|Over en million|Pingvinene holder til på den sørlige halvkula.
+Hvor mange pingviner lever på Nordpolen?|Ingen|Rundt hundre|Rundt tusen|Over en million|Nesten alle pingviner holder til på den sørlige halvkula.
 Hva spiser koalaen nesten bare?|Eukalyptus|Bambus|Frukt|Maur|Bladene gir lite energi, så den sover det meste av døgnet.
 Hvilken farge har huden til isbjørnen under pelsen?|Svart|Hvit|Rosa|Grå|Og hårene er egentlig gjennomsiktige.
 Hva bruker katten værhårene til?|Å føle seg fram|Å lukte|Å høre bedre|Å holde varmen|De forteller om hodet får plass i hullet.
-Hva kalles en flokk med bier på flyttefot?|En sverm|En stim|Et kobbel|En buling|Den gamle dronninga tar med seg halve kuben.
+Hva kalles en flokk med bier på flyttefot?|En sverm|En stim|Et kobbel|Et kull|Den gamle dronninga tar med seg halve kuben.
 Hvilken fugl kalles også sjøpapegøye?|Lunden|Skarven|Ternen|Ærfuglen|Nebbet er bare fargerikt om sommeren.
-Hvilken del av rabarbraen må du ikke spise?|Bladene|Stilken|Skallet på stilken|Ingen, alt er trygt|Bladene er fulle av oksalsyre.
+Hvilken del av rabarbraen bør du ikke spise?|Bladene|Stilken|Skallet på stilken|Ingen, alt er trygt|Bladene er fulle av oksalsyre.
 Hvilken fugl er størst i verden?|Strutsen|Emuen|Kondoren|Albatrossen|Den kan ikke fly, men løper i rundt 70 kilometer i timen.
 Hvilket dyr har blått blod?|Blekkspruten|Frosken|Krokodillen|Slangen|Blodet har kobber der vårt har jern.
 Hva slags dyr kan lage perler?|Østers|Reker|Krabber|Sjøstjerner|Det starter med noe som gnager inni skallet.
 Hvorfor klikker det når reinsdyr går?|En sene smekker i foten|Klovene er løse|De tygger|De har stein i klovene|Lyden hjelper flokken å holde sammen i snøføyka.
-Hvilket dyr har bæsj som er formet som terninger?|Vombaten|Kenguruen|Dovendyret|Esel|Da triller den ikke vekk fra steinen.
-Hva gjør havotere noen ganger når de sover i vannet?|Holder hverandre i labben|Synger|Svømmer i ring|Blåser bobler|Da driver de ikke fra hverandre.
-Hvor sitter ørene til gresshoppa?|På magen|På beina|Under vingene|På hodet|Sirissen har dem på forbeina.
+Hvilket dyr har bæsj som er formet som terninger?|Vombaten|Kenguruen|Dovendyret|Eselet|Da triller den ikke vekk fra steinen.
+Hva gjør havotere noen ganger når de sover i vannet?|Holder hverandre i labben|Synger|Svømmer i ring på ryggen|Blåser bobler med nesa|Da driver de ikke fra hverandre.
+Hvor sitter ørene til sirissen?|På forbeina|På hodet|På magen|På ryggen|Markgresshoppa har dem på bakkroppen, gjemt under vingene.
 Hvorfor trommer hakkespetten på trærne om våren?|For å få seg make|For å holde varmen|For å skremme reven|For å få ut vann|Trommingen er sangen dens.
 Hva skjer når en blekksprut mister en arm?|Det vokser ut en ny|Den må svømme i ring|Den dør|Den går i dvale|Den nye blir like god som den gamle.
-Hva er støvet du får på fingrene av en sommerfugl?|Skjell fra vingene|Pollen|Egg|Støv fra puppen|Skjellene gir vingene fargene sine.
+Hva er støvet du får på fingrene av en sommerfugl?|Skjell fra vingene|Pollen|Egg|Støv fra kokongen|Skjellene gir vingene fargene sine.
 Hvilket dyr sover med bare halve hjernen om gangen?|Delfinen|Bjørnen|Flaggermusen|Ekornet|Den andre halvdelen passer på at den puster.
 `,
   verden: `
@@ -298,19 +298,20 @@ Hvor mange ringer er det i OL-flagget?|5|4|6|7|Én for hver verdensdel som var m
 Hvor mange spillere har et håndballag på banen?|7|6|11|5|Seks utespillere og en keeper.
 Hvem har tatt flest OL-gull i vinter-OL?|Johannes Høsflot Klæbo|Marit Bjørgen|Ole Einar Bjørndalen|Bjørn Dæhlie|Han tok seks gull bare i 2026.
 Hvilken farge har ledertrøya i Tour de France?|Gul|Grønn|Rosa|Rutete|Avisa som startet rittet, ble trykt på gult papir.
-Hva er mest poeng du kan få med tre piler i dart?|180|150|200|300|Tre ganger trippel tjue.
+Hva er den høyeste poengsummen du kan få med tre piler i dart?|180|150|200|300|Tre ganger trippel tjue.
 Hvilke to idretter er det i kombinert?|Hopp og langrenn|Langrenn og skyting|Slalåm og utfor|Hopp og skøyter|Den som ligger først etter hoppet, starter først i løypa.
-Hvem satte inn straffen da Norge slo Brasil i VM i 1998?|Kjetil Rekdal|Tore André Flo|Ole Gunnar Solskjær|Erik Mykland|Norge vant 2–1 etter to sene mål.
+Hvem satte inn straffen da Norge slo Brasil i VM i 1998?|Kjetil Rekdal|Tore André Flo|Ole Gunnar Solskjær|Erik Mykland|Norge vant 2–1, akkurat som i VM i 2026.
+Hvem scoret begge målene da Norge slo Brasil i VM i 2026?|Erling Braut Haaland|Martin Ødegaard|Alexander Sørloth|Antonio Nusa|Det ga Norge den første VM-kvartfinalen noen gang.
 Hvilken by kommer Rosenborg fra?|Trondheim|Oslo|Bergen|Tromsø|Hjemmebanen heter Lerkendal.
-Hvor gammel var Magnus Carlsen da han ble stormester?|13|10|16|18|Bare et par andre hadde vært yngre.
+Hvor gammel var Magnus Carlsen da han ble stormester?|13|10|16|18|Bare én i historien hadde vært yngre.
 Hvilken idrett driver Casper Ruud med?|Tennis|Golf|Fotball|Sykling|Faren hans var også proff.
-Hvilken øvelse er Karsten Warholm kjent for?|400 meter hekk|100 meter|Spydkast|Maraton|I 2021 løp han på 45,94. Det var verdensrekord.
+Hvilken øvelse er Karsten Warholm kjent for?|400 meter hekk|100 meter|Spydkast|Maraton|I 2021 løp han på 45,94. Den verdensrekorden sto i fem år.
 Hvor lenge varer en periode i ishockey?|20 minutter|15 minutter|30 minutter|45 minutter|En kamp har tre av dem.
 Hvor langt er det fra straffemerket til målet i fotball?|11 meter|9 meter|13 meter|16 meter|Sekstenmeteren er noe helt annet.
 Når bruker du klister under skiene?|Når snøen er våt eller isete|I kald nysnø|Bare i nedoverbakke|Når det er minus tjue|Og så sitter det på vottene resten av påska.
 Hvilken by hadde sommer-OL i 2024?|Paris|London|Tokyo|Los Angeles|Åpningen gikk med båter på Seinen.
 Hva heter den kjente hoppbakken i Oslo?|Holmenkollen|Vikersund|Granåsen|Lysgårdsbakken|Det første rennet der var i 1892.
-Hva heter det når en tennisspiller server så ingen når ballen?|Ess|Smash|Lobb|Netball|Da er poenget over på ett slag.
+Hva heter det når en tennisspiller server så ingen når ballen?|Ess|Smash|Lobb|Nettball|Da er poenget over på ett slag.
 Hvilken idrett bruker ordene «ippon» og «tatami»?|Judo|Tennis|Seiling|Roing|Tatami er matta de står på.
 Hvor mange kjegler er det i vanlig bowling?|10|9|12|7|I gamle dager var det ni.
 Hvor mange minutter er en fotballkamp, uten tilleggstid?|90|60|80|100|To omganger på 45 minutter.
@@ -346,11 +347,11 @@ Hvem oppdaget penicillinet?|Alexander Fleming|Louis Pasteur|Marie Curie|Isaac Ne
 Hvilken blodtype kan gis til nesten alle?|0 negativ|AB positiv|A positiv|B negativ|Derfor er den gull verdt i en ambulanse.
 Hva er det som rykker når du hikker?|Mellomgulvet|Magesekken|Hjertet|Tunga|Det sitter rett under lungene.
 Hvor mange meter er en nautisk mil?|1852|1609|1000|2500|En engelsk mil er 1609 meter.
-Hva er kvadratroten av 144?|12|14|11|16|Tolv ganger tolv er 144.
+Hva er kvadratroten av 144?|12|14|11|16|144 er tolv dusin, og det kalles et gross.
 Hvor mange grader er en rett vinkel?|90|45|180|100|Fire av dem blir en hel runde.
 Hva kalles tallet 3,14?|Pi|Fi|Alfa|Omega|Det har uendelig mange desimaler.
 Hva kalles vitenskapen om stjernene?|Astronomi|Astrologi|Geologi|Meteorologi|Astrologi er horoskoper.
-Hva lager smellet i torden?|Luft som blir glovarm|Skyer som krasjer|Hagl som treffer hverandre|Vind mot fjellet|Lynet er varmere enn overflaten på sola.
+Hva lager smellet når det tordner?|Luft som blir glovarm|Skyer som krasjer|Hagl som treffer hverandre|Vind mot fjellet|Lynet er varmere enn overflaten på sola.
 Det går tre sekunder fra lynet til smellet. Hvor langt unna er det?|Rundt én kilometer|Rundt 100 meter|Rundt ti kilometer|Rundt tre kilometer|Lyden bruker omtrent tre sekunder på en kilometer.
 Hvilken stjerne er nærmest jorda?|Sola|Nordstjernen|Sirius|Karlsvogna|Ja, sola er en stjerne.
 Omtrent hvor lang tid bruker månen rundt jorda?|En måned|Et døgn|En uke|Et år|Ordene måne og måned er i slekt.
@@ -379,7 +380,7 @@ Hva betyr det å «få kalde føtter»?|Å miste motet|Å fryse|Å bli syk|Å bl
 Hva betyr det å «snakke rett fra levra»?|Å si det som det er|Å rape|Å snakke fort|Å lyve godt|Før trodde folk at følelsene satt i levra.
 Hva betyr det å «være på bærtur»?|Å ta helt feil|Å ha fri|Å være heldig|Å være sulten|Man kan være på bærtur midt på vinteren.
 Hva betyr det å «gå agurk»?|Å bli helt vill|Å bli grønn av misunnelse|Å spise sunt|Å gå rett fram|Ingen vet helt hvorfor det er agurk.
-Hva mener nordmenn når noe er «helt Texas»?|Vilt og kaotisk|Veldig varmt|Kjempestort|Langt unna|I Texas lo de godt da de fikk høre det.
+Hva mener nordmenn når de sier at noe er «helt texas»?|Vilt og kaotisk|Veldig varmt|Kjempestort|Langt unna|I 2015 ble uttrykket en nyhet i selveste Texas.
 Hva betyr det svenske ordet «rolig»?|Morsom|Stille|Trygg|Kjedelig|«Lugn» er svensk for rolig.
 Hvilket måltid er «frokost» i Danmark?|Lunsj|Frokost|Middag|Kveldsmat|Dagens første måltid heter «morgenmad».
 Hvor mye er «halvfjerds» på dansk?|70|50|90|45|Det betyr halvfjerde ganger tjue.
@@ -392,7 +393,7 @@ Hva er «bl.a.» en forkortelse for?|Blant annet|Blant alle|Blir avtalt|Blad A|D
 Hva mener en trønder med «æ»?|Jeg|Du|Hva?|Nei|«Æ e trønder æ» betyr «jeg er trønder, jeg».
 Hvor mange vokaler er det i det norske alfabetet?|9|6|8|10|A, e, i, o, u, y, æ, ø og å.
 Hva får du når du får kaffe med «noe attåt»?|Noe godt å spise til|Mer kaffe|Melk og sukker|En stol|Attåt betyr ved siden av.
-Hva mener en nordlending som sier at du er «artig»?|Du er morsom|Du er snill|Du er rar|Du er kunstnerisk|Er det skikkelig gøy, er det «kjempeartig».
+Hva mener en nordlending som sier at du er «artig»?|Du er morsom|Du er snill|Du er sta|Du er kunstnerisk|Er det skikkelig gøy, er det «kjempeartig».
 `,
   gammelt: `
 Når tok andre verdenskrig slutt i Norge?|8. mai 1945|17. mai 1945|9. april 1940|7. juni 1945|Det var tyskerne som ga opp, etter fem år.
@@ -404,7 +405,7 @@ Hvem var Norges første kvinnelige statsminister?|Gro Harlem Brundtland|Erna Sol
 Hva måtte du ha med deg til den røde telefonkiosken?|Mynter|Frimerker|Nøkkel|Ladekabel|Noen av kioskene er små bokskap i dag.
 Hva gjorde du når båndet hang ut av kassetten?|Snurret det inn med blyant|Klippet det av|La den i fryseren|Vasket den|En sekskantet blyant passet perfekt.
 Hvor mange ganger går en LP-plate rundt i minuttet?|33|45|78|60|33 og en tredel, for å være nøyaktig.
-Hvilken vare trengte du tillatelse for å kjøpe helt til 1960?|Bil|Sykkel|Kaffe|Radio|Noen fikk ja fordi de var lege eller drosjesjåfør.
+Hvilken vare trengte du tillatelse for å kjøpe helt til 1960?|Bil|Sykkel|Kaffe|Radio|Titusener sto i kø, men bare en brøkdel fikk ja.
 Hvilken konge sa nei til tyskerne i 1940?|Haakon 7.|Olav 5.|Oscar 2.|Harald 5.|Det er laget film om det: «Kongens nei».
 Når ble det store oljefeltet Ekofisk funnet?|1969|1949|1979|1989|Beskjeden kom like før jul.
 Hva gjorde barna med et tønnebånd i gamle dager?|Trillet det med en pinne|Hoppet tau med det|Brukte det som drage|Spilte på det|Det gjaldt å holde det i gang så lenge som mulig.
@@ -412,12 +413,12 @@ Hva er en sparkstøtting?|En spark|En krykke|En krakk|En ski|Den passer til båd
 Hvilken gud har hammeren Mjølner?|Tor|Odin|Loke|Balder|Når han slår, tordner det.
 Hva het hesten til Odin, den med åtte bein?|Sleipner|Grane|Fenris|Munin|Munin er en av ravnene hans.
 Hvilken ukedag er oppkalt etter Odin?|Onsdag|Torsdag|Fredag|Tirsdag|Torsdag er Tors dag.
-Hva betydde «lørdag» for vikingene?|Vaskedag|Hviledag|Markedsdag|Festdag|«Laug» betyr bad, og de badet hver uke.
+Hva betydde «lørdag» for vikingene?|Vaskedag|Hviledag|Markedsdag|Festdag|På norrønt het dagen «laugardagr», og «laug» betyr bad.
 Hvem seilte til Amerika rundt år 1000?|Leiv Eiriksson|Eirik Raude|Harald Hardråde|Olav Tryggvason|Han kalte landet Vinland.
 Når falt Berlinmuren?|1989|1979|1985|1995|Den hadde stått siden 1961.
-Hvem ledet «Kvitt eller dobbelt» på NRK?|Rolf Kirkvaag|Erik Bye|Dan Børge Akerø|Odd Grythe|Gatene var tomme når programmet gikk på lufta.
-Hva het Rolv Wesenlunds figur i «Fleksnes Fataliteter»?|Marve|Harald|Egon|Arve|Det var Norges første store komiserie på TV.
-Hva var en Tempo Corvette?|En moped|En båt|En radio|En sportsbil|Den ble laget på Sandnes, der DBS-syklene kom fra.
+Hvem ledet «Kvitt eller dobbelt» på NRK på 1980-tallet?|Knut Bjørnsen|Rolf Kirkvaag|Erik Bye|Dan Børge Akerø|Mange husker ham best som skøytekommentator.
+Hva het Rolv Wesenlunds figur i «Fleksnes Fataliteter»?|Marve|Harald|Egon|Arve|Mora hans ble spilt av Aud Schønemann.
+Hva var en Tempo Corvette?|En moped|En båt|En radio|En sportsbil|Den ble laget i Sandnes, der DBS-syklene kom fra.
 Hva sto i den tykke katalogen fra Televerket?|Navn og telefonnummer|Klær og sko|Togtider|Oppskrifter|Den lå gjerne ved siden av telefonen i gangen.
 Hva brukte de en bakstehelle til?|Lefser og flatbrød|Kaffe|Å tørke klær|Pannekaker til hesten|Mange bygder har egne lefser til jul.
 Hvem trykte bøker med løse bokstaver i Europa på 1400-tallet?|Johannes Gutenberg|Martin Luther|Leonardo da Vinci|Galileo Galilei|Den første store boka var Bibelen.

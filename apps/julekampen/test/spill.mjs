@@ -3,7 +3,8 @@
 // Med TVSIDE=<mappe> ser en ekte TV-side i 3D på hele showet, med de samme dataene som i stua. Feil på siden stopper testen, og hver fasit blir til et bilde.
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync } from 'node:fs';
-import { QUIZ, FINALE, SANT } from '../src/innhold.js';
+import { BANK } from '../src/innhold.js';
+const { quiz: QUIZ, finale: FINALE, sant: SANT } = BANK;
 const base = process.argv[2] || 'http://localhost:8788', lengde = process.argv[3] || 'full', valgt = ['kort', 'full', 'maraton'].includes(lengde) ? null : lengde.split(',');
 const lekBot = {}; for (const d of readdirSync(new URL('../leker/', import.meta.url))) if (existsSync(new URL(`../leker/${d}/test.js`, import.meta.url))) lekBot[d] = (await import(`../leker/${d}/test.js`)).default;
 const { kode, nokkel } = await (await fetch(base + '/api/rom', { method: 'POST' })).json();
