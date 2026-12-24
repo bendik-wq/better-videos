@@ -33,7 +33,7 @@ export default {
     if (m.f === 'les' && m.s >= 0) {
       const tyv = m.tyv; si(tyv ? `<b class="ty">Tyveri!</b> ${navn(hj, tyv[1])} stjeler ${tyv[3]} fra ${tyv[2] ? navn(hj, tyv[2]) : 'Nissen'}!` : '', 'tyveri');
       const lang = m.bit.reduce((n, b) => n + (typeof b === 'string' ? b.length : typeof b[0] === 'number' ? b[0] : b[0].length), 0);
-      under('side' + m.s, () => `<div class="bok${lang > 118 ? ' lang' : ''}"><p>${m.bit.map((b, i) => typeof b === 'string' ? snovl(hj.esc(b)) : `<b class="luke" data-b="${i}" style="--n:${typeof b[0] === 'number' ? b[0] : b[0].length}"></b>`).join('')}</p><div class="fot">${fjes(hj, m.leser)}<span>${m.leser ? navn(hj, m.leser) + ' leser' : ''}</span>${Array.from({ length: m.n }, (_, i) => `<i class="${i <= m.s ? 'har' : ''}"></i>`).join('')}</div>${bar}</div>`);
+      under('side' + m.s, () => `<div class="bok${lang > 106 ? ' lang lengst' : lang > 84 ? ' lang' : ''}"><p>${m.bit.map((b, i) => typeof b === 'string' ? snovl(hj.esc(b)) : `<b class="luke" data-b="${i}" style="--n:${typeof b[0] === 'number' ? b[0] : b[0].length}"></b>`).join('')}</p><div class="fot">${fjes(hj, m.leser)}<span>${m.leser ? navn(hj, m.leser) + ' leser' : ''}</span>${Array.from({ length: m.n }, (_, i) => `<i class="${i <= m.s ? 'har' : ''}"></i>`).join('')}</div>${bar}</div>`);
       m.bit.forEach((b, i) => { if (typeof b === 'string' || typeof b[0] === 'number') return; const e = hj.q(`#aned [data-b="${i}"]`); if (!e || e.classList.contains('ute')) return; e.classList.add('ute'); if (tyv?.[0] === b[1]) e.classList.add('tyv'); e.innerHTML = `${fjes(hj, b[2])}<span>${hj.esc(b[0])}</span>`; });
     }
     if (m.f === 'stem') {
