@@ -31,6 +31,11 @@ const trykk = async (s, i = 0) => { const q = await boks(s, i); if (!q) return; 
 let n = 0; const minne = {};
 const styre = async () => { const q = await boks('.flate'); if (!q) return; const a = n++ * 1.3; await dra([q.x, q.y], [q.x + Math.cos(a) * 60, q.y + Math.sin(a) * 60], 4); await vent(500); await opp(); };
 const GEST = {
+  dyr: async () => { // adopter, og så handling og offer. Mobilen skal si «Klar» hver gang
+    if (await mob.$('.d0:not([hidden]) .dyrkort button')) { const i = [0, 5, 2][n++ % 3]; await trykk('.dyrkort button', i); await vent(500); if (n < 3) await mob.screenshot({ path: `${ut}/m-dyr-adopter.png` }); return vent(500); }
+    if (await mob.$('.d1:not([hidden]) .tre')) { const i = n++; await trykk('.tre button', i % 3); await vent(120); if (i % 3 < 2) await trykk('.maal button', i % 4); await vent(250); if (await mob.$('.d1:not([hidden])')) { assert.ok(await mob.$('.forkl.klar'), 'mobilen sier ikke fra at valget er klart'); await mob.screenshot({ path: `${ut}/m-dyr-valg${i % 3}.png` }); } return vent(900); }
+    await vent(300);
+  },
   isflak: async () => { await styre(); const k = (await mob.$$('.lek button')).length || (await mob.$$('#app button')).length; if (k) await trykk((await mob.$('.lek button')) ? '.lek button' : '#app button'); },
   regn: styre,
   auksjon: async () => { const q = await boks('.by'); if (!q) return; await ned(q.x, q.y); await vent(9500); await opp(); await vent(900); await trykk('.ropene button', n++ % 3); await vent(1500); },

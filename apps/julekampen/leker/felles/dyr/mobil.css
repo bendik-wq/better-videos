@@ -6,4 +6,4 @@
 .dyrkort button:active{transform:translateY(3px)}.dyrkort button.valgt{border-color:var(--gul);box-shadow:0 0 0 3px #ffd25755,0 0 26px #ffd25766}
 .dyrkort span{min-width:0;display:block}.dyrkort b{display:block;font:400 17px/1.05 var(--tittel)}.dyrkort i{display:block;font-style:normal;font-weight:700;font-size:12.5px;line-height:1.15;color:#ffe08a}.dyrkort small{display:block;font-size:12px;line-height:1.18;opacity:.96;margin-top:1px}
 .dyrvelg.kort .dyrkort button{justify-content:center;gap:10px}.dyrvelg.kort .dyrkort b{font-size:20px}
-@media(max-height:640px){.dyrhode{width:46px;height:46px}.dyrkort{gap:5px}.dyrkort b{font-size:15px}.dyrkort small{font-size:11px}.dyrkort i{font-size:11.5px}}
+@media(max-height:640px){.dyrhode{width:46px;height:46px}.dyrvelg{gap:3px;padding:0 8px 7px}.dyrvelg h2{font-size:20px}.dyrvelg>p{font-size:13px}.dyrkort{gap:5px}.dyrkort button{padding:2px 5px 2px 2px;gap:4px}.dyrkort b{font-size:15px}.dyrkort small{font-size:11px;line-height:1.12}.dyrkort i{font-size:11.5px}}

@@ -14,7 +14,7 @@ export function tekst(a, F, tall) { // F: { navn(pid), d(pid) }
     case 'bom': return a.t === 't' ? [`${X} løfter på beinet …`, `Bom! ${Y} hoppet unna`, 'blaa'] : [`${X} går løs på ${y}!`, 'Bom! Katten har flere liv', 'blaa'];
     case 'tiss': return [`${X} tisser på ${y}!`, `Æsj! Der røk ${n} poeng`, 'gul'];
     case 'blaut': return [`${Y} sitter vakt. ${X} løfter på beinet …`, `Klissvåt vakt! ${n} poeng borte`, 'gul'];
-    case 'stank': return [`Hold for nesa! ${X} snur rumpa til`, `For en stank! ${Y} mistet ${n} poeng`, 'gul'];
+    case 'stank': return [`${X} snur rumpa til …`, `For en stank! ${Y} mistet ${n} poeng`, 'gul'];
     case 'gris': return [`${X} tisser på ${y}!`, `Grisen elsker det, og fikk ${n} poeng!`, 'blaa'];
     case 'innsjo': return [`${X} har drukket altfor mye …`, `En hel innsjø! Alle ble våte, og elgen fikk ${n}`, 'gul'];
     case 'unge': return a.l.length > 1 ? ['Ingen angrep kaninene …', `Så da ble de flere! Pluss ${tall(a.l[0][1])} poeng hver`, 'blaa'] : [`Ingen angrep ${x} …`, `Så da ble den to! Pluss ${tall(a.l[0][1])} poeng`, 'blaa'];

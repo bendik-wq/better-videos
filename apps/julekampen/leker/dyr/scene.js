@@ -1,6 +1,6 @@
 // Torget er blitt en hundepark. Eierne står i bue med dyret sitt foran seg og en skål gull ved siden av. Når alt er valgt, spilles én akt om gangen foran kameraet.
 // Serveren har regien (m.a og m.u). Her blir den til bilder: løpe bort, gjøre det, smell på TREFF, løpe hjem.
-import { DYR } from '../felles/dyr/dyr.js';
+import { DYR, kjeledyrnavn } from '../felles/dyr/dyr.js';
 import { lagFlokk, MOT_KAMERA } from '../felles/dyr/flokk.js';
 import { halsband, TREFF } from './tv.js';
 export default (k, S) => {
@@ -22,12 +22,12 @@ export default (k, S) => {
   const unge = (p, i) => { const u = F.ny(7, { x: p.hx - (.75 + i * .5) * DS * (i % 2 ? -1 : 1), z: p.hz + .55 * DS, str: DS * .5, farge: halsband(p.nr) }); u.modus = 'glad'; (p.unger ||= []).push(u); u.gjor('hopp', { hoyde: 1.2 }); k.sprut(V3(u.x, .4, u.z), 24, { farger: ['#ffffff', '#ffb3c6', '#ffe28a'], fart: 3, opp: 3.4, liv: .9, tyngde: 8, str: .14, glod: 1.3 }); };
 
   // Tallene som flyr opp når noen mister eller får
-  function tall(p, sum) { if (!sum || tekster.length > 7) return; const s = k.skilt([(sum > 0 ? '+' : '−') + k.nb(Math.abs(sum))], sum > 0), o = p.d || p.a.sk.pos; s.userData.b = s.scale.clone(); s.position.set(o.x, 2.2 * DS, o.z + .7); G.add(s); tekster.push({ s, t: 0, y: 2.0 * DS + .5 }); }
-  function stegTekst(dt) { tekster = tekster.filter(q => { q.t += dt; const u = q.t / 1.5; if (u >= 1) { G.remove(q.s); q.s.material.map?.dispose(); q.s.material.dispose(); return false; } q.s.position.y = q.y + u * 1.3; const g = sprett(Math.min(1, u * 4)) * (1 - Math.max(0, (u - .8) / .2)); q.s.scale.set(q.s.userData.b.x * g * 1.5, q.s.userData.b.y * g * 1.5, 1); return true; }); }
+  function tall(p, sum) { if (!sum || tekster.length > 7) return; const s = k.skilt([(sum > 0 ? '+' : '−') + k.nb(Math.abs(sum))], sum > 0), o = p.d || p.a.sk.pos; s.userData.b = s.scale.clone(); s.position.set(o.x, 1.2 * DS, o.z + .9); G.add(s); tekster.push({ s, t: 0, y: 1.1 * DS }); }
+  function stegTekst(dt) { tekster = tekster.filter(q => { q.t += dt; const u = q.t / 1.5; if (u >= 1) { G.remove(q.s); q.s.material.map?.dispose(); q.s.material.dispose(); return false; } q.s.position.y = q.y + u * .9; const g = sprett(Math.min(1, u * 4)) * (1 - Math.max(0, (u - .8) / .2)); q.s.scale.set(q.s.userData.b.x * g * 1.15, q.s.userData.b.y * g * 1.15, 1); return true; }); }
 
   // --- Aktene ---
   const P = pid => pl.get(pid), om = (s, f) => venter.push({ t: k.tid + s, f }), hjem = p => { if (!p?.d) return; p.ute = false; p.d.til(p.hx, p.hz, 11, () => { p.d.hvil = MOT_KAMERA; }); };
-  function kamPaa(x, z, vidde, treg = 3.4) { k.kamera([x * .84 + (x > 0 ? -1 : 1) * 1.1, 2.5 + vidde * .22, z + 6.1 + vidde * 1.05], [x, 1.0 * DS + .12, z], 36, treg); }
+  function kamPaa(x, z, vidde, treg = 3.4) { k.kamera([x * .84 + (x > 0 ? -1 : 1) * 1.1, 3.1 + vidde * .2, z + 7.7 + vidde * 1.1], [x, 1.85, z - .6], 37, treg); }
   function spillAkt(a, u0) {
     const D = a.D / 1000, treff = Math.max(.05, D * TREFF - u0), flytt = R > 1 || a.t === 's'; truffet = false; for (const p of pl.values()) { if (p.d && (p.d.modus === 'vakt' || p.d.modus === 'sov')) p.d.modus = 'staa'; p.d && (p.d.blikk = null); if (p.ute) hjem(p); }
     if (a.t === 'z') { for (const p of pl.values()) if (p.d) p.d.modus = 'vakt'; kamHele(2); return; }
@@ -68,14 +68,14 @@ export default (k, S) => {
     }
     for (const i of [skaaler, haug, ...gaver.flat()]) if (i) i.instanceMatrix.needsUpdate = true;
   }
-  const settTall = b => { for (const [pid, n] of Object.entries(b || {})) { const p = P(pid); if (p) { p.tall = n; p.a.linjer = [p.a.p.navn, k.nb(n)]; } } };
+  const settTall = (b, D) => { for (const [pid, n] of Object.entries(b || {})) { const p = P(pid); if (p) { p.tall = n; p.a.linjer = D ? (D[pid] ? [p.a.p.navn, kjeledyrnavn(D[pid])] : [p.a.p.navn]) : [p.a.p.navn, k.nb(n)]; } } };
   const start = () => { plassering(); for (const a of k.liste()) { a.sk.modus = 'ro'; a.visSkilt = true; } };
   return {
     lys: { himmel: 1.05, front: 1.25 },
     spor(S, skifte) { start(); alleDyr(S, !skifte); kamHele(); if (!skifte) k.klippTil(); },
     ramme(x, S) {
-      m = x; if (pl.size !== k.spillere.size) plassering(); alleDyr(S, false); settTall(x.b);
-      if (x.f === 'valg') { if (akt !== 'v' + x.r) { akt = 'v' + x.r; venter.length = 0; kamHele(1.8); for (const p of pl.values()) { p.ute = false; p.a.sk.modus = 'ro'; if (p.d) { p.d.modus = 'staa'; p.d.synlig = true; hjem(p); } } } for (const p of pl.values()) if (p.d && !p.d.mal) p.d.modus = x.klar.includes(p.a.p.pid) ? 'sitt' : 'staa'; }
+      m = x; if (pl.size !== k.spillere.size) plassering(); alleDyr(S, false); settTall(x.b, x.f === 'adopter' && S.spor.lek.dyr);
+      if (x.f === 'valg') { if (akt !== 'v' + x.r) { akt = 'v' + x.r; venter.length = 0; F.tork(); kamHele(1.8); for (const p of pl.values()) { p.ute = false; p.a.sk.modus = 'ro'; if (p.d) { p.d.modus = 'staa'; p.d.synlig = true; hjem(p); } } } for (const p of pl.values()) if (p.d && !p.d.mal) p.d.modus = x.klar.includes(p.a.p.pid) ? 'sitt' : 'staa'; }
       if (x.f === 'slag') { const n = x.r + ':' + x.i; if (akt !== n) { akt = n; venter.length = 0; for (const p of pl.values()) if (p.d) { p.d.synlig = true; p.d.vri = 0; if (p.d.modus === 'sitt') p.d.modus = 'staa'; } spillAkt(x.a, x.u / 1000); } }
     },
     steg(dt, tid) {
@@ -85,7 +85,7 @@ export default (k, S) => {
       F.steg(dt, tid); stegTing(); stegTekst(dt);
     },
     fasit(S, skifte) {
-      if (!pl.size) start(); venter.length = 0; alleDyr(S, true); const f = S.fasit, v = f.rekke[0] && P(f.rekke[0][0]); settTall(Object.fromEntries(f.rekke.map(x => [x[0], x[1]]))); for (const p of pl.values()) { p.apen = 1; if (p.d) { p.d.synlig = true; p.d.vri = 0; hjem(p); p.d.modus = p === v ? 'stolt' : f.gi[p.a.p.pid] > 500 ? 'glad' : 'trist'; } p.a.linjer = null; p.a.sk.modus = p === v ? 'jubel' : f.gi[p.a.p.pid] > 500 ? 'klapp' : 'trist'; p.jub = 0; }
+      if (!pl.size) start(); venter.length = 0; alleDyr(S, true); F.tork(); const f = S.fasit, pluss = Object.fromEntries(f.rekke.map(x => [x[0], x[2]])), v = f.rekke[0] && P(f.rekke[0][0]); settTall(Object.fromEntries(f.rekke.map(x => [x[0], x[1]]))); for (const p of pl.values()) { p.apen = 1; if (p.d) { p.d.synlig = true; p.d.vri = 0; hjem(p); p.d.modus = p === v ? 'stolt' : (pluss[p.a.p.pid] || 0) > 500 ? 'glad' : 'trist'; } p.a.linjer = null; p.a.sk.modus = p === v ? 'jubel' : (pluss[p.a.p.pid] || 0) > 500 ? 'klapp' : 'trist'; p.jub = 0; }
       if (!v?.d) return kamHele(); const z = scenen.z + .4, tr = deler.dyr_trone; slutt = { d: v.d, t: k.tid + 1.2 }; v.ute = true; if (tr) { const x = new T.Mesh(tr, mat); x.position.set(0, 0, z); x.castShadow = x.receiveShadow = true; x.scale.setScalar(1.05); G.add(x); }
       v.d.til(0, z, 13, () => { v.d.hvil = MOT_KAMERA; }); if (tr) om(.5, () => { v.d.y = tr.boundingBox ? Math.min(1.05, tr.boundingBox.max.y) : .98; v.d.gjor('hopp', { hoyde: 1.4 }); }); v.d.str = DS * 1.12; v.a.sk.mal.set(-2.1, 0, z - .7); v.a.sk.vend = .35; v.a.sk.fart = 9;
       k.kamera([1.6, 3.0, z + 8.4], [-.5, 1.75, z - .4], 38, 2.2); k.fest(1); om(1, () => { k.konfetti(V3(0, 1.6, z), 220); k.lysshow(4); });

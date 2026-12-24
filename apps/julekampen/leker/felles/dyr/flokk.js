@@ -24,13 +24,15 @@ function reserve(k, id, d) {
   return smelt([kule([0, -.18, 0], [.11, .24, .11]), kule([.05, -(d === 'fram' ? M.fram : M.bak)[1] + .07, 0], [.15, .08, .12], D.mork)]);
 }
 
+// En dam med ujevn kant og blank flate
+function damGeo(k) { const { T } = k, g = new T.CylinderGeometry(1, 1.05, .035, 40, 1), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), a = Math.atan2(z, x), r = .84 + .10 * sin(a * 3 + 1) + .08 * sin(a * 5 + 2) + .05 * sin(a * 8); p.setX(i, x * r); p.setZ(i, z * r); } g.computeVertexNormals(); return k.del(g, '#f3df4e', [0, 0, 0], 1, [0, 0, 0], 1); }
 export function lagFlokk(k, { maks = 26, foreldre = k.gruppe } = {}) {
   const { T, mat, mot } = k, alle = [], sett = {}, ting = []; let tid = 0;
   const hent = (navn, lag) => k.deler[navn] ||= lag();
   const inst = (g, n, skygge = true, farge = false) => { const m = new T.InstancedMesh(g, mat, n); m.count = 0; m.frustumCulled = false; m.castShadow = skygge; m.receiveShadow = skygge; m.instanceMatrix.setUsage(T.DynamicDrawUsage); if (farge) { m.instanceColor = new T.InstancedBufferAttribute(new Float32Array(n * 3).fill(1), 3); m.instanceColor.setUsage(T.DynamicDrawUsage); } foreldre.add(m); ting.push(m); return m; };
   const settet = d => sett[d] ||= (id => Object.fromEntries(['kropp', 'hode', 'kjeve', 'hale', 'fram', 'bak', 'lokk'].map(n => [n, inst(hent(`dyr_${id}_${n}`, () => reserve(k, id, n)), n === 'fram' || n === 'bak' ? maks * 2 : maks, n !== 'lokk' && n !== 'kjeve', true)])))(DYR[d].id);
   const baand = inst(hent('dyr_halsband', () => k.del(new T.TorusGeometry(1, .16, 10, 28), '#ffffff', [0, 0, 0], 1, [0, PI / 2, 0])), maks, false, true);
-  const DR = 620, draape = inst(hent('dyr_draape', () => k.del(new T.SphereGeometry(.085, 8, 6), '#fff06a', [0, 0, 0], 1, [0, 0, 0], 1.16)), DR, false), dammer = inst(hent('dyr_dam', () => k.del(new T.CylinderGeometry(1, 1.04, .05, 26), '#ffec62', [0, 0, 0], 1, [0, 0, 0], 1.08)), 48, false);
+  const DR = 620, draape = inst(hent('dyr_draape', () => k.del(new T.SphereGeometry(.085, 8, 6), '#fff06a', [0, 0, 0], 1, [0, 0, 0], 1.16)), DR, false), dammer = inst(hent('dyr_dam', () => damGeo(k)), 48, false);
   const fluer = inst(hent('dyr_flue', () => k.smelt([k.del(new T.SphereGeometry(.05, 7, 5), '#171226'), k.del(new T.SphereGeometry(.04, 6, 4), '#dfe8ff', [0, .05, .04], [1.2, .3, .8]), k.del(new T.SphereGeometry(.04, 6, 4), '#dfe8ff', [0, .05, -.04], [1.2, .3, .8])])), maks * 4, false);
   const eim = inst(hent('dyr_eim', () => k.del(new T.TubeGeometry(new T.CatmullRomCurve3(Array.from({ length: 9 }, (_, i) => new T.Vector3(sin(i * 1.5) * .11, i * .11, 0))), 26, .035, 6), '#a9c94a', [0, 0, 0], 1, [0, 0, 0], 1.12)), maks * 3, false), glimt = inst(hent('dyr_glimt', () => k.del(k.stjerneGeo, '#fff3c4', [0, 0, 0], .12, [0, 0, 0], 1.7)), maks * 6, false), puff = inst(hent('dyr_puff', () => k.del(new T.IcosahedronGeometry(1, 2), '#f3ecff')), 90);
   const A = new T.Matrix4(), B = new T.Matrix4(), R = new T.Matrix4(), S = new T.Matrix4(), E = new T.Euler(), Q = new T.Quaternion(), va = new T.Vector3(), vb = new T.Vector3(), vc = new T.Vector3(), OPP = new T.Vector3(0, 1, 0), tint = new T.Color(), C1 = new T.Color();
