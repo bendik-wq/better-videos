@@ -2,10 +2,210 @@
 const les = t => t.trim().split('\n').filter(Boolean).map(l => l.split('|'));
 
 // påstand | s (sant) eller t (tull) | forklaring
-export const SANT = les(``).map(([p, s, f]) => [p, s === 's', f]);
+export const SANT = les(`
+Det har snødd i Sahara flere ganger.|s|I januar 2018 lå det snø på sanddynene i Algerie.
+Du sklir mindre på isen med sokker utenpå skoene.|s|Forskere på New Zealand testet det i en bratt og glatt bakke.
+De første skøytene var laget av bein fra dyr.|s|Folk skjøv seg fram med en stav mellom beina.
+«Let It Snow!» ble skrevet under en hetebølge.|s|Det var i California i juli 1945.
+Brenda Lee var 13 år da hun sang «Rockin' Around the Christmas Tree».|s|Den toppet lista i USA først 65 år senere, i 2023.
+Indiana Jones er oppkalt etter en hund.|s|Den tilhørte George Lucas, som fant på filmfiguren.
+Militæret i USA og Canada følger nissen på radar hver julaften.|s|Det begynte med en telefon til feil nummer i 1955.
+På Filippinene starter julesangene i september.|s|Jula varer gjennom alle månedene som slutter på «ber».
+Nellikspikeren i juleappelsinen er en tørket blomsterknopp.|s|Den plukkes like før den skulle ha sprunget ut.
+Jorda er nærmest sola i januar.|s|Midt på sommeren er vi fem millioner kilometer lenger unna.
+Isfjell er laget av frosset havvann.|t|De er ferskvann. De har brukket av fra isbreer på land.
+Du mister mesteparten av kroppsvarmen gjennom hodet.|t|Bare rundt en tidel går ut der. Men lue er lurt likevel.
+Gangsterfilmen Kevin ser på i «Hjemme alene», er en ekte gammel film.|t|Den ble laget bare for å være med i «Hjemme alene».
+«White Christmas» ble skrevet til filmen «White Christmas».|t|Den var med i filmen «Holiday Inn» tolv år før.
+Curling ble funnet opp i Canada.|t|Skottene spilte på frosne dammer allerede på 1500-tallet.
+Nordpolen er kaldere enn Sydpolen.|t|Sydpolen er mye kaldere. Den ligger nesten 3000 meter høyt.
+Flåtten er et insekt.|t|Den har åtte bein og er i slekt med edderkoppene.
+Julekaktusen kommer fra ørkenen.|t|Den vokser på trær i fuktige fjellskoger i Brasil.
+Rotter ler når du kiler dem.|s|Latteren er så lys at vi ikke kan høre den uten utstyr.
+Katter kan ikke kjenne at noe smaker søtt.|s|De mangler smakssansen for sukker.
+Geiter har firkantede pupiller.|s|Da ser de nesten hele veien rundt seg mens de spiser.
+Gullfisken glemmer alt etter tre sekunder.|t|Den kan huske ting i flere måneder.
+Okser blir sinte av fargen rød.|t|De ser ikke rødt slik vi gjør. Det er viftingen som irriterer dem.
+Ugla kan snu hodet helt rundt.|t|Den klarer tre kvart runde. Det er imponerende nok.
+Flaggermus er blinde.|t|Alle flaggermus kan se, og noen ser svært godt i mørket.
+Deler du en meitemark i to, får du to meitemarker.|t|I beste fall overlever den biten som har hodet.
+Hunder ser bare i svart-hvitt.|t|De ser blått og gult, men blander rødt og grønt.
+Strutsen stikker hodet i sanden når den er redd.|t|Den legger seg flatt på bakken eller løper sin vei.
+Astronauter har laget juletre av hermetikkbokser i verdensrommet.|s|Det var i 1973. På toppen satt det en komet i stedet for en stjerne.
+Noe av snøen i «Tre nøtter til Askepott» var laget av fiskemel.|s|Han som spilte prinsen, har fortalt at det stinket forferdelig.
+Edderkoppen på ansiktet til tyven i «Hjemme alene» var levende.|s|Skuespilleren gikk med på ett eneste opptak.
+Julenissen har fått flysertifikat av myndighetene i USA.|s|Det var i 1927. Han fikk med seg flykart også.
+Klementinen er oppkalt etter en fransk misjonær.|s|Bror Clément passet hagen på et barnehjem i Algerie.
+Det snør på planeten Mars.|s|Noe av snøen er tørris, og fnuggene er trolig små terninger.
+I Polen hengte de før i tida grantoppen opp ned i taket til jul.|s|Den ble pyntet med epler, nøtter og halm.
+Det kan bli for kaldt til at det snør.|t|Det snør i førti minus også, men lufta er så tørr at det blir lite.
+Den første trykte julekalenderen hadde sjokolade bak lukene.|t|Den hadde ikke luker engang. Barna klipte ut og limte på bilder.
+I England er «Grevinnen og hovmesteren» en kjær TV-tradisjon.|t|Der er den nesten ukjent. Den kom på riksdekkende TV først i 2018.
+Verdens eldste ski er funnet i Telemark.|t|De er funnet i Russland og er rundt 8000 år gamle.
+Planten julestjerne er svært giftig.|t|Den er lite giftig og har fått et ufortjent dårlig rykte.
+Et høyt rop kan utløse et snøskred.|t|Lyden er minst hundre ganger for svak til det.
+Kulderekorden i Norge er fra Svalbard.|t|Den er fra Karasjok 1. januar 1886: 51,4 minusgrader.
+Danskenes «risalamande» kommer fra Frankrike.|t|Navnet høres fransk ut, men den ble funnet opp i Danmark.
+Hyasinten kommer opprinnelig fra Nederland.|t|Den vokser vilt i Tyrkia, Syria og Libanon.
+Har du frost på kinnet, bør du gni det med snø.|t|Det gjør vondt verre. Varm det forsiktig med hånda.
+Isbjørner er keivhendte.|t|De bruker begge labbene. Det er en seiglivet myte.
+Haier har eksistert lenger enn trær.|s|Haiene er over 400 millioner år gamle. Trærne kom etterpå.
+En snegl som sto utstilt på museum i fire år, viste seg å være levende.|s|Den satt limt fast på British Museum i London fram til 1850.
+Hummeren tisser fra hodet.|s|Åpningene sitter like ved øynene.
+Krokodiller kan ikke rekke tunge.|s|Tunga er festet til bunnen av munnen med en hinne.
+Bjørnen tisser ikke mens den ligger i hi.|s|Kroppen gjør avfallet om til protein i stedet.
+En last med brunost brant i flere dager i en norsk tunnel.|s|Det skjedde i Brattlitunnelen i Tysfjord i 2013.
+Pizza Hawaii ble funnet opp i Canada.|s|En restauranteier i Ontario prøvde det i 1962.
+Ketchup var først en fiskesaus uten tomat.|s|Ordet kommer fra Kina. Tomatene ble med først på 1800-tallet.
+Sukker gjør barn ville og hyperaktive.|t|Forskere har testet det mange ganger uten å finne noen virkning.
+Ananas vokser på trær.|t|Den vokser på en lav plante nede ved bakken.
+Kiwifrukten kommer opprinnelig fra New Zealand.|t|Den kommer fra Kina og het lenge kinesisk stikkelsbær.
+Cæsarsalaten er oppkalt etter Julius Cæsar.|t|Den er oppkalt etter kokken Caesar Cardini i Mexico.
+Lykkekaken kommer fra Kina.|t|Den stammer trolig fra Japan og ble kjent i California.
+Den største muskelen i kroppen sitter i rumpa.|s|Den hjelper deg med å reise deg fra sofaen.
+Vi bruker bare ti prosent av hjernen.|t|Vi bruker hele, også når vi sover.
+Blodet inni kroppen er blått.|t|Det er rødt hele tida. Årene bare ser blå ut gjennom huden.
+Tunga har egne soner for søtt, salt og surt.|t|Du kan kjenne alle smakene over hele tunga.
+Håret vokser ut tykkere når du barberer det.|t|Stubbene er bare butte i enden, så de føles stivere.
+Svelger du en tyggegummi, blir den liggende i magen i flere år.|t|Magen får ikke brutt den ned, men den er ute igjen på noen dager.
+Det er levert pizza til den internasjonale romstasjonen.|s|Pizza Hut sendte den opp med en russisk rakett i 2001.
+Månen kommer litt lenger unna oss for hvert år.|s|Nesten fire centimeter, omtrent like fort som neglene dine vokser.
+Mora til månefareren Buzz Aldrin het Moon før hun giftet seg.|s|«Moon» betyr måne på engelsk. Sønnen tok visst hintet.
+Merkur er den varmeste planeten i solsystemet.|t|Venus er varmest. Den tykke lufta der holder på varmen.
+Du kan se den kinesiske mur fra månen.|t|Den er altfor smal. Den er vanskelig å se fra romstasjonen også.
+Et stjerneskudd er en stjerne som faller.|t|Det er et lite korn av stein eller støv som brenner opp i lufta.
+En pingvin i Skottland er blitt generalmajor i Kongens Garde.|s|Nils Olav i dyrehagen i Edinburgh ble forfremmet i 2023.
+«Skrik» ble stjålet samme dag som OL på Lillehammer åpnet.|s|Tyvene la igjen et kort: «Takk for dårlig sikring.»
+Stortinget har bestemt at det heter «tjuefem» og ikke «femogtyve».|s|Vedtaket er fra 1950. Mange sier fortsatt femogtyve likevel.
+«Ja, vi elsker» ble offisiell nasjonalsang først i 2019.|s|Før det hadde ingen vedtatt det. Vi bare sang den.
+Trondheim åpnet en egen heis for syklister i 1993.|s|Den heter Trampe og dytter deg opp den bratte Brubakken.
+Kongen eier Slottet i Oslo.|t|Det er staten som eier det. Kongen får bruke det.
+Bindersen vi bruker i dag, ble funnet opp av en nordmann.|t|Johan Vaaler tok patent, men på en annen og dårligere type.
+Folk i USA har sendt babyer i posten.|s|I 1913 kostet det 15 cent å sende en gutt hjem til bestemor.
+De siste mammutene levde fortsatt da pyramidene ble bygd.|s|De holdt til på en øy nord for Sibir.
+Napoleon var uvanlig kort.|t|Han var rundt 168 centimeter, helt vanlig for den tida.
+Keiser Nero spilte fiolin mens Roma brant.|t|Fiolinen ble funnet opp over tusen år senere.
+En niåring fikk en by i USA til å tillate snøballkrig.|s|Det hadde vært forbudt der i nesten hundre år.
+Snøen kan bli rosa helt av seg selv.|s|Små alger farger den. På engelsk heter det vannmelonsnø.
+Isplaneten i «Star Wars» ble filmet på Finse.|s|Hardangerjøkulen ble til planeten Hoth i 1979.
+Nordlyset finnes bare om vinteren.|t|Det er der hele året, men sommernettene er for lyse til å se det.
+Lemen stuper utfor klipper med vilje når det blir for mange av dem.|t|De gjør ikke det. En Disney-film fra 1958 jukset det til.
+Frihetsgudinnen var brun da hun var ny.|s|Hun er kledd i kobber, og vær og vind gjorde henne grønn.
+Det var nordmenn som lærte japanerne å spise sushi med laks.|s|På 1980-tallet syntes japanerne at rå laks var en rar idé.
+Kvikk Lunsj kom før KitKat.|t|KitKat kom i 1935 under et annet navn. Kvikk Lunsj kom i 1937.
+Sonja Henie var elleve år da hun var med i OL for første gang.|s|Hun kom sist i 1924. Fire år senere tok hun gull.
+Australia er bredere enn månen.|s|Månen er rundt 3500 kilometer tvers over. Australia er nesten 4000.
+Det er flere trær på jorda enn stjerner i Melkeveien.|s|Rundt 3000 milliarder trær mot noen hundre milliarder stjerner.
+Det er ingen tyngdekraft på romstasjonen.|t|Den er nesten like sterk som her. Astronautene faller hele tida.
+Lynet slår ikke ned to ganger på samme sted.|t|Empire State Building blir truffet rundt 20 ganger i året.
+Det er bare ett land mellom Norge og Nord-Korea.|s|Russland grenser til begge to.
+Thor Heyerdahl hadde vannskrekk som ung.|s|Likevel ble han verdensberømt for en tur på en hjemmelaget flåte.
+Det ble foreslått å gi Finland en norsk fjelltopp i bursdagsgave.|s|Statsministeren sa nei i 2016, blant annet på grunn av Grunnloven.
+Sprayboksen er en norsk oppfinnelse.|s|Erik Rotheim søkte om patent på den i 1926.
+Henrik Ibsen fikk Nobelprisen i litteratur.|t|Det var Bjørnstjerne Bjørnson som fikk den, i 1903.
+Sinnataggen i Vigelandsparken er hogd i stein.|t|Han er av bronse. Hånda er blank fordi så mange holder i den.
+Mjøsa er den dypeste innsjøen i Norge.|t|Hornindalsvatnet er dypest, over 500 meter.
+Kleopatra levde nærmere månelandingen enn byggingen av Kheopspyramiden.|s|Pyramiden var rundt 2500 år gammel da hun var dronning.
+I 1932 rykket soldater i Australia ut mot emuer, og emuene vant.|s|Fuglene var for raske og delte seg i små grupper.
+På Columbus' tid trodde de lærde at jorda var flat.|t|De hadde visst at den var rund i nesten 2000 år.
+Bobleplast ble egentlig laget for å være tapet.|s|Det var i 1957. Folk ville heller ha det rundt pakkene.
+Hermetikkboksen ble funnet opp lenge før boksåpneren.|s|I nesten femti år måtte folk bruke hammer og meisel.
+Verdens første webkamera filmet en kaffekanne.|s|Forskere i Cambridge ville slippe å gå forgjeves etter kaffe.
+Borrelåsen ble funnet opp av NASA.|t|En sveitser fikk ideen da hunden kom hjem full av borrer.
+Henry Ford fant opp bilen.|t|Tyskeren Karl Benz fikk patent på sin i 1886, lenge før Ford.
+Den stjålne VM-pokalen i fotball ble funnet av en hund.|s|Hunden Pickles fant den i London i 1966, pakket inn i avispapir.
+Det er delt ut OL-medaljer i maleri og musikk.|s|Kunst var med i lekene fra 1912 til 1948.
+Gult og rødt kort i fotball er inspirert av trafikklys.|s|En engelsk dommer fikk ideen mens han kjørte bil i London.
+Det aller første vinter-OL ble holdt i Norge.|t|Det var i Frankrike i 1924. Men Norge tok flest medaljer.
+Bordtennis ble funnet opp i Kina.|t|Det begynte som selskapslek i England på 1800-tallet.
+De første som spilte volleyball, gjorde det på en strand i California.|t|Det var i en gymsal i Massachusetts i 1895.
+Hvis en svenske sier at du er «rar», er det et kompliment.|s|På svensk betyr «rar» snill og søt.
+Engelskmennene har lånt ordet «husband» fra vikingene.|s|«Húsbóndi» var han som styrte huset og gården.
+Ordet «muskel» betyr egentlig «liten mus».|s|Romerne syntes en spent muskel så ut som en mus under huden.
+SOS er en forkortelse for «Save Our Souls».|t|Bokstavene ble valgt fordi de er så enkle å sende i morse.
+Kanariøyene er oppkalt etter kanarifuglen.|t|Navnet kommer av det latinske ordet for hund. Fuglen kom etterpå.
+Engelsk er morsmålet til flest mennesker i verden.|t|Kinesisk er størst, og spansk er nummer to.
+«Toy Story 2» ble nesten slettet ved et uhell.|s|En ansatt hadde heldigvis en kopi på datamaskinen hjemme.
+Donald Duck har vært forbudt i Finland fordi han går uten bukse.|t|Det er en skrøne. Donald er kjempepopulær i Finland.
+Den aller første Olsenbanden-filmen er norsk.|t|Den er dansk, fra 1968. Den norske kom året etter.
+ABBA måtte spørre en sildefabrikk om lov til å bruke navnet.|s|De fikk ja, så lenge fabrikken ikke trengte å skamme seg.
+Céline Dion har vunnet Eurovision for Sveits.|s|Hun er fra Canada, men sang på fransk for Sveits i 1988.
+«Morgenstemning» av Grieg handler om en morgen i norske fjell.|t|Den er skrevet til en scene i ørkenen i Marokko.
+Elvis Presley var på turné i Europa flere ganger.|t|Han var soldat i Tyskland, men holdt bare konserter i USA og Canada.
+«You'll Never Walk Alone» ble skrevet for fotballklubben Liverpool.|t|Den kommer fra musikalen «Carousel» fra 1945.
+`).map(([p, s, f]) => [p, s === 's', f]);
 
 // spørsmål | svar | enhet (tom for årstall)
-export const NAERMEST = les(``).map(([q, n, e]) => [q, +n, e]);
+export const NAERMEST = les(`
+Hvor mange bein har 24 nisser og 9 reinsdyr til sammen?|84|bein
+Hva blir alle tallene i en adventskalender til sammen, fra 1 til 24?|300|til sammen
+Åtte reinsdyr har tre bjeller på hvert bein. Hvor mange bjeller ringer?|96|bjeller
+Hvor mange kuler trenger du til 17 snømenn med tre kuler hver?|51|kuler
+Bestemor baker sju slag, 36 kaker av hvert. Hvor mange kaker blir det?|252|kaker
+Åtte i familien gir én gave til hver av de andre. Hvor mange gaver blir det?|56|gaver
+Ti gjester gir hverandre en god jul-klem, alle med alle. Hvor mange klemmer?|45|klemmer
+Du klipper et gavebånd i tolv biter, én bit om gangen. Hvor mange klipp?|11|klipp
+Du får 1 krone 1. desember, så det dobbelte hver dag. Hvor mye får du den 24.?|8388608|kroner
+Hvor mange dager er det fra 17. mai til julaften?|221|dager
+Hvor mange dager kan advent vare på det lengste, til og med julaften?|28|dager
+Hvor gammel er Kevin i den første «Hjemme alene»?|8|år
+Hvilket år kom «Love Actually» på kino?|2003|
+Hvilket år sendte NRK «Snøfall» for første gang?|2016|
+Hvilket år gikk «The Julekalender» på norsk TV for første gang?|1994|
+Hvilket år viste NRK «Jul i Blåfjell» for første gang?|1999|
+Verdens første SMS sa «Merry Christmas». Hvilket år ble den sendt?|1992|
+Hvilket år feiret tre astronauter julaften i bane rundt månen?|1968|
+Hvilket år lyste det første juletreet med elektriske lys, i New York?|1882|
+Hvilket år ble «Reisen til julestjernen» spilt på teater for første gang?|1924|
+Omtrent hvor mange kilometer er det i luftlinje fra Oslo til Betlehem?|3600|km
+Omtrent hvor mange km er det i luftlinje fra Oslo til nissen i Rovaniemi?|1050|km
+Hvilket år ble «Grevinnen og hovmesteren» spilt inn for TV?|1963|
+Hvilket år kom verdens første julemerke, i Danmark?|1904|
+Hvilket år åpnet Operaen i Oslo?|2008|
+Hvilket år åpnet Dyreparken i Kristiansand?|1966|
+Hvilket år åpnet TusenFryd?|1988|
+Hvilket år kom den første Pizza Grandiosa i butikken?|1980|
+Hvilket år åpnet den første McDonald's i Norge?|1983|
+Hvilket år kom det første norske Donald-bladet?|1948|
+Hvilket år kunne vi begynne å vippse penger til hverandre?|2015|
+Hvilket år fikk Norge postvesen?|1647|
+Hvilket år vedtok Stortinget det norske flagget vi bruker i dag?|1821|
+Hvilket år åpnet Norges første jernbane, fra Oslo til Eidsvoll?|1854|
+Hvilket år var det vinter-OL i Oslo?|1952|
+Hvilket år fikk Jahn Teigen null poeng med «Mil etter mil»?|1978|
+Hvilket år ble Norge verdensmester i fotball for kvinner?|1995|
+Hvilket år ble Norway Cup arrangert for første gang?|1972|
+Hvilket år kom den første iPhonen?|2007|
+Hvilket år kom Barbie-dukka?|1959|
+Hvilket år fant Ernő Rubik opp kuben sin?|1974|
+Hvilket år fløy brødrene Wright for første gang med motor?|1903|
+Hvilket år sto Hillary og Tenzing på toppen av Mount Everest?|1953|
+Hvor mange trefigurer hadde Emil i Lønneberget på hylla til slutt?|369|figurer
+Hvor mange trinn er det i trappa på Flørli i Lysefjorden?|4444|trinn
+Hvor mange meter over havet ligger Finse stasjon?|1222|meter
+Hvor mange ribbein har et menneske til vanlig?|24|ribbein
+Hvor mange år ble Creme Puff, den eldste katten vi vet om?|38|år
+Hvor mange år ble Jeanne Calment, det eldste mennesket vi vet om?|122|år
+Hvor mange dager brukte Kon-Tiki over Stillehavet?|101|dager
+Hvor mange hele timer varte NRKs «Hurtigruten minutt for minutt»?|134|timer
+Hvor mange ganger vant Grete Waitz New York Marathon?|9|ganger
+Hvor gammel var Martin Ødegaard da han debuterte på landslaget?|15|år
+Hvor gammel var Mozart da han skrev sin første symfoni?|8|år
+Hvor mange figurer er hogd ut i Monolitten i Oslo?|121|figurer
+Hvor gammel er Pippi Langstrømpe i den første boka?|9|år
+Hvor mange år sover Tornerose?|100|år
+Hvor mange øyne har ei honningbie?|5|øyne
+Hvor mange tenner har en voksen hund til vanlig?|42|tenner
+Hvor mange ulike pokémon var det i de første spillene?|151|pokémon
+Hvor mange mennesker gikk på månen i Apollo-programmet?|12|mennesker
+Omtrent hvor mange kilometer er det til månen?|384400|km
+Omtrent hvor mange kilometer er det rundt jorda ved ekvator?|40075|km
+Omtrent hvor mange prosent av jordoverflaten er dekket av vann?|71|prosent
+Omtrent hvor mange prosent av et isfjell ligger under vann?|90|prosent
+Omtrent hvor mange grader er det på overflaten av sola?|5500|grader
+Ei klokke slår 1 til 12 slag hver hele time. Hvor mange slag på et døgn?|156|slag
+Hvor mange hjul har tre biler, to sykler og én trehjulssykkel til sammen?|19|hjul
+`).map(([q, n, e]) => [q, +n, e]);
 
 // spørsmål | fire svar. Ingen er riktige
 export const FLERTALL = les(`
@@ -62,7 +262,106 @@ Hva er verst å glemme når du skal på hytta?|Dopapiret|Laderen|Fyrstikkene|Kaf
 `);
 
 // setning med ____ | sannheten | svar som er for nær ; | husets bløffer ;
-export const BLOFF = les(``).map(([t, s, n, h]) => [t, s, n.split(';').filter(Boolean), h.split(';').filter(Boolean)]);
+export const BLOFF = les(`
+De første kunstige juletrærne kom fra Tyskland og var laget av ____.|gåsefjær|fjær;fjør;fjær fra gjess;grønne fjær;fuglefjær;farget gåsefjær;fjær og ståltråd;gåsedun;dun;hønsefjær;svanefjær;andefjær|halm;glass;papp;hestehår
+Glitteret på juletreet ble opprinnelig laget av ____.|ekte sølv|sølv;sølvtråd;sølvtråder;tynt sølv;sølvfolie;sølvpapir;sølvstrimler;metall;tynt metall|fiskeskjell;knuste speil;perlemor;løkskall
+I USA gjemmer mange en ____ av glass i juletreet. Den som finner den, får en ekstra gave.|agurk|en agurk;sylteagurk;en sylteagurk;syltet agurk;pickle;pickles;grønn agurk;agurk av glass;en agurk av glass;glassagurk;agurkpynt;grønnsak|nøkkel;mus;gulrot;teskje
+Barn på Island som har vært slemme, får en ____ i skoen av julenissene.|potet|en potet;råtten potet;en råtten potet;gammel potet;rå potet;poteter;potetskall|kullbit;stein;fisk;regning
+I Nederland kommer Sinterklaas hvert år med båt fra ____.|Spania|Madrid;Barcelona;Spain;Sør-Spania|Nordpolen;Norge;Grønland;England
+På nyttårsaften i Italia bringer det lykke å ha på seg ____.|rødt undertøy|røde truser;rød truse;en rød truse;truse;rød underbukse;røde underbukser;rød boxer;rød bh;undertøy;nytt undertøy;rødt;noe rødt;røde klær;røde sokker|grønne sokker;to forskjellige sko;bestemors forkle;en papirhatt
+På nyttårsaften i Colombia går mange en tur rundt kvartalet med ____.|en tom koffert|tom koffert;koffert;en koffert;kofferten;kofferter;trillekoffert;en trillekoffert;bagasje;tom bag;en tom bag;en reisebag|en levende høne;en paraply;en tent lykt;svigermor på ryggen
+På nyttårsaften i Ecuador brenner folk ____ for å bli kvitt det gamle året.|dukker|dukke;en dukke;dukkene;store dukker;papirdukker;pappdukker;halmdukker;strådukker;filledukker;dukker av papp;dukker av papir;utstillingsdukker;figurer;pappfigurer;fugleskremsler;statuer;masker;klær;gamle klær|gamle kalendere;slitte sokker;regninger;juletreet
+I Hellas pyntet mange tradisjonelt ____ til jul i stedet for et juletre.|en båt|båt;båten;båter;et skip;skip;en liten båt;en modellbåt;en seilbåt;seilbåt;en fiskebåt;fiskebåt|et fikentre;en geit;en søyle;en vindmølle
+På nyttårsaften på Filippinene kler mange seg i ____ for å få lykke og penger.|prikker|prikkete klær;prikkete;prikkete kjole;prikkete skjorte;runde prikker;polkaprikker;polka dots;noe med prikker;sirkler|fiskegarn;striper;gamle sedler;regnfrakk
+I Danmark er det gammel skikk å kaste ____ på døra til gode venner på nyttårsaften.|tallerkener|tallerken;gamle tallerkener;knuste tallerkener;asjetter;porselen;gammelt porselen;servise;gammelt servise;fat;kopper;kopper og kar;kopper og fat;krukker;potter;potteskår;skår;glass|rugbrød;sild;røde pølser;småkaker
+På Christmasøya stenger de veiene når millioner av ____ vandrer mot havet.|krabber|røde krabber;krabbe;krabbene;kreps|skilpadder;frosker;sjøfugler;pingviner
+I 1936 ble det satt ut ____ i Lofoten og Finnmark for å se om de ville trives.|pingviner|kongepingviner;pingvin;kongepingvin;pingvinpar|kenguruer;kameler;papegøyer;flamingoer
+I februar 2013 sendte NRK en hel kveld og natt om ____.|ved|vedfyring;vedhogst;vedhogging;vedkløyving;vedstabling;vedkubber;fyring;bjørkeved;ved og fyring;peis;peisen;peiskos;peisbål;bål|frimerker;ostehøvler;postkasser;snøskuffer
+I Danmark blir mange ugifte 25-åringer overøst med ____ på bursdagen.|kanel|kanelpulver;malt kanel;kanel og vann;kanel og sukker;kanelsukker;kanelstenger;krydder|remulade;lakrispulver;havregryn;melis
+Hvert år holdes det VM i å ____ i den finske bygda Sonkajärvi.|bære kona|bære kone;bære koner;bære kjerringa;bære damer;bære kjæresten;bære kona på ryggen;løpe med kona;løpe med kona på ryggen;kjerringbæring;konebæring|danse tango på ski;kaste pannekaker;snakke med elger;kjøre spark baklengs
+I Wales holdes det VM i å snorkle i ____.|en myr|myr;myra;ei myr;torvmyr;ei torvmyr;myrvann;et myrhull;gjørme;gjørmevann;et gjørmehull;søle;en grøft;ei grøft;sump;en sump|en brønn;ertesuppe;en slottsgrav;et akvarium
+Ifølge arrangørene skal VM i luftgitar i Finland bidra til ____.|verdensfred|fred;fred i verden;fred på jorda;fred på jord;mer fred;mindre krig;slutt på krig;ingen krig|bedre musikksmak;mindre støy;varmere somre;lengre hår
+Hvert år løper folk ned en bratt bakke i England etter ____.|en ost|ost;osten;en rund ost;en stor ost;en gulost;gulost;et ostehjul;ostehjul;en rullende ost;en diger ost|en sau;et rundt brød;et traktorhjul;en løpsk trillebår
+Hvert år deler byen Ivrea i Italia seg i lag og kaster ____ på hverandre.|appelsiner|appelsin;appelsinene;modne appelsiner;blodappelsiner;frukt;sitrusfrukter;mandariner;klementiner|tomater;pizzadeig;snøballer;fersk pasta
+Hver sommer ror kongehusets folk ut på Themsen for å telle ____.|svaner|svane;svanene;svaneunger;svaneungene;hvite svaner;knoppsvaner;fugler;fuglene|paraplyer;frosker;husbåter;laks
+Sagnet sier at kongeriket faller hvis ____ forlater Tower of London.|ravnene|ravner;ravn;ravnen;svarte ravner;de svarte ravnene;seks ravner;kråkene;kråker;korpene;fuglene;fugler|kronjuvelene;katten;spøkelset;vaktene
+Byen Christchurch på New Zealand hadde i over tjue år en ____ på lønningslista.|trollmann|en trollmann;trollmannen;trollkar;magiker;tryllekunstner;heksemester;mager|hoffnarr;hobbit;havfrue;dragevokter
+I Talkeetna i Alaska var æresordføreren i tjue år en ____.|katt|en katt;katten;pus;kattepus;pusekatt;huskatt;katten Stubbs;gul katt;rød katt|elg;geit;papegøye;snømann
+På et hotell i Nairobi stikker ____ hodet inn gjennom vinduet når gjestene spiser frokost.|sjiraffer|sjiraff;sjiraffene;sjiraffen;en sjiraff;ville sjiraffer;giraffer;giraff;giraffene;en giraff|elefanter;strutser;kameler;aper
+I Nara i Japan har ____ lært seg å bukke for å få kjeks.|hjorter|hjort;hjortene;hjortedyr;ville hjorter;sikahjorter;sikahjort;dådyr;rådyr;bambi|katter;duer;vaskebjørner;aper
+I Lopburi i Thailand er det tradisjon å dekke et stort festbord for ____.|aper|apene;ape;makaker;byens aper;ville aper;apekatter|elefanter;gatehunder;vannbøfler;spøkelser
+I La Paz i Bolivia hjelper folk utkledd som ____ til med trafikken.|sebraer|sebra;zebraer;zebra;en sebra|lamaer;klovner;trafikklys;superhelter
+Fra øya Molokai på Hawaii sender turister hilsener hjem skrevet rett på ____.|kokosnøtter|kokosnøtt;en kokosnøtt;kokosnøtten;kokos;nøtter|palmeblader;ananaser;surfebrett;skjell
+I 2008 bygde en liten by i USA verdens høyeste snødame, med øyevipper av ____.|ski|skiene;gamle ski;skier;et par ski;slalåmski;alpinski;langrennsski;ski og staver|grankvister;kosteskaft;hockeykøller;fiskestenger
+I Sveits er det forbudt å ha bare ett ____ hjemme.|marsvin|et marsvin;ett marsvin;marsvin alene;ensomt marsvin;enslig marsvin;marsvinet;dyr;kjæledyr;smådyr;gnager;gullfisk;undulat;papegøye;kanin|armbåndsur;kjøleskap;fonduesett;par ski
+Før alle hadde vekkerklokke, vekket Mary Smith folk i London ved å skyte ____ på vinduet.|erter|ert;ertene;grønne erter;små erter;tørre erter;tørkede erter;harde erter|rosiner;snøballer;korker;sukkerbiter
+Maskinen som lager sukkerspinn, ble funnet opp av en ____ og en godterimaker.|tannlege|en tannlege;tannlegen;tannlege i USA;dentist;oppfinner|klovn;frisør;sirkusdirektør;ingeniør
+Leiren Play-Doh ble først solgt som et middel til å ____.|rense tapet|rense tapeter;rense tapetet;vaske tapet;vaske tapeter;rengjøre tapet;fjerne sot;fjerne sot fra tapet;fjerne flekker;fjerne skitt;fjerne støv;vaske vegger;rense vegger;rense;vaske;gjøre rent|tette vinduer;lokke mus i feller;ta avtrykk av tenner;fylle sprekker i båter
+I 1974 ble dagens strekkode brukt i en butikk for første gang, på en pakke ____.|tyggegummi|tyggis;Juicy Fruit;tyggegummier;tyggegummi med frukt;godteri|kaffe;bleier;fyrstikker;havregryn
+Før kosmonautene reiser ut i rommet fra Baikonur, tisser de tradisjonelt på ____.|et bussdekk|bussdekk;bussdekket;bussen;et dekk;dekket;dekket på bussen;et bildekk;et hjul;hjulet;et bakhjul;bakhjulet;et busshjul;busshjulet;bakhjulet på bussen;hjulet på bussen|raketten;et juletre;en palme;en statue av Gagarin
+Forskere i Cambridge lærte sauer å kjenne igjen ____ på bilder.|kjendiser|kjente folk;kjente mennesker;kjendisansikter;kjente ansikter;ansikter;fjes;folk;mennesker;Obama;Barack Obama;Emma Watson;skuespillere;filmstjerner;bonden;gjeteren;eieren;andre sauer;sauer;sauefjes|trafikkskilt;flagg;ostesorter;skyer
+I 2022 fortalte forskere at de hadde lært gullfisk å ____.|kjøre bil|kjøre;kjøre en bil;kjøre biler;kjøre et kjøretøy;styre en bil;styre et kjøretøy;kjøre på land;kjøre akvariet;styre akvariet;kjøre et akvarium;kjøre robot;kjøre robotbil|spille sjakk;male bilder;synge i kor;ta heisen
+I 2018 skrev Sverige på Twitter at svenske kjøttboller egentlig kommer fra ____.|Tyrkia|Tyrkiet;Istanbul;Det osmanske riket;Osmanerriket;tyrkerne|Norge;Danmark;Finland;Italia
+På Island var det i mange år ikke ____ på torsdager.|fjernsyn|TV;TV-sendinger;sendinger på TV;fjernsynssendinger;fjernsynssending;TV-program;TV-programmer;noe på TV;barne-TV;TV-nyheter;nyheter på TV|skole;varmt vann;fisk til middag;post
+Rødfargen karmin, som finnes i noe godteri, lages av ____.|lus|skjoldlus;kochenillelus;kochenille;bladlus;døde lus;tørkede lus;knuste lus;insekter;små insekter;knuste insekter;insekt;biller;småkryp;kryp|rødbeter;rosenblader;hummerskall;chili
+En britisk dyreorganisasjon ga i 2020 en gullmedalje for tapperhet til ____.|en rotte|rotte;rotta;rotter;en kjemperotte;kjemperotte;rotta Magawa;Magawa;en gnager;gnager|en brevdue;en kamel;en papegøye;en svane
+`).map(([t, s, n, h]) => [t, s, n.split(';').filter(Boolean), h.split(';').filter(Boolean)]);
 
 // spørsmål | riktig | feil | feil | feil | forklaring
-export const FINALE = les(``);
+export const FINALE = les(`
+Hvem er nordmannsgrana oppkalt etter?|En finsk biolog|En norsk skogeier|En dansk gartner|En russisk general|Han het Alexander von Nordmann. Treet kommer fra Kaukasus.
+Hva betyr «Joulupukki», det finske navnet på julenissen?|Julebukken|Julegubben|Juleonkelen|Gavemannen|Før gikk folk rundt på gårdene kledd ut som bukker.
+Hva står X-en for i «Xmas»?|Kristus|Et kyss|Stjernen|Romertallet ti|På gresk begynner Kristus med en bokstav som ligner på X.
+Hva er de røde «blomstene» på en julestjerne egentlig?|Blader|Frukter|Knopper|Frøkapsler|Blomstene er de små knottene i midten.
+Hvilken sang var den første som ble spilt på instrumenter i rommet?|«Jingle Bells»|«Stille natt»|«Fly Me to the Moon»|«Yankee Doodle»|To astronauter hadde smuglet med munnspill og bjeller i 1965.
+Hva kaller britene andre juledag?|Boxing Day|Pudding Day|Family Day|Second Day|Navnet kommer av gaveesker, ikke av boksing.
+Hvorfor feirer mange i Serbia jul 7. januar?|Kirken har en eldre kalender|De venter på de vise mennene|Nyttår er viktigere enn jul|Jula er to uker lang der|Den gamle kalenderen ligger 13 dager etter vår.
+Hva betyr egentlig ordet «appelsin»?|Eple fra Kina|Eple fra Spania|Soleple|Søtt eple|På nederlandsk heter den fortsatt «sinaasappel».
+Hvem skrev teksten til «Jeg er så glad hver julekveld»?|Marie Wexelsen|Margrethe Munthe|Inger Hagerup|Gustava Kielland|Den sto først i «Ketil», en liten julebok for barn.
+Hvilken norrøn gud ble felt av en kvist misteltein?|Balder|Tor|Frøy|Heimdall|Loke lurte den blinde broren hans til å skyte.
+Hva ble malt hvitt og brukt som snø i gamle filmer?|Cornflakes|Makaroni|Høy|Rosenblader|Det knaste så høyt at replikkene måtte tas opp på nytt.
+Hva er den franske julekaka «bûche de Noël» formet som?|En vedkubbe|En stjerne|En engel|En bjelle|Før var det skikk å brenne en diger julekubbe i peisen.
+Hva er det inni de engelske julepaiene «mince pies» i dag?|Tørket frukt|Kjøttdeig|Leverpostei|Potetmos|Før i tida var det faktisk kjøtt i dem.
+Hva betyr det tyske ordet for jul, «Weihnachten»?|De hellige nettene|De hvite nettene|De lange nettene|De milde nettene|Nacht er natt, og «weih» er et gammelt ord for hellig.
+I hvilket land lar noen julekarpen svømme i badekaret?|Tsjekkia|Portugal|Irland|Island|Et skjell fra fisken i lommeboka skal gi penger hele året.
+Hvilket land kommer adventskalenderen fra?|Tyskland|Sverige|England|USA|Moren til Gerhard Lang festet 24 godbiter på papp til ham.
+Hva het unionen mellom Norge, Danmark og Sverige fra 1397?|Kalmarunionen|Roskildeunionen|Hansaforbundet|Nordisk råd|Dronning Margrete fikk den i stand. Den holdt til 1523.
+Hvilken by var hovedstad i Vest-Tyskland?|Bonn|Frankfurt|München|Hamburg|Beethoven ble født der.
+Hvem var den første kvinnen i verdensrommet?|Valentina Teresjkova|Sally Ride|Svetlana Savitskaja|Kathryn Sullivan|Hun fløy alene, 48 ganger rundt jorda, i 1963.
+Hva het Haakon 7. før han ble konge av Norge?|Prins Carl|Prins Knud|Prins Erik|Prins Viggo|Sønnen het Alexander, men ble til Olav.
+Hvilken mat kan vikingene umulig ha spist?|Poteter|Epler|Ost|Løk|Poteten kom ikke til Norge før på 1700-tallet.
+Hvilken polarhelt fikk Nobels fredspris?|Fridtjof Nansen|Roald Amundsen|Otto Sverdrup|Hjalmar Johansen|Han fikk den i 1922 for alt han gjorde for flyktninger.
+Hvilket land ga kvinner stemmerett først?|New Zealand|Danmark|Frankrike|Sveits|Det var i 1893. I Sveits måtte de vente til 1971.
+Hvem er Bluetooth oppkalt etter?|En vikingkonge|En tannlege|En sjørøver|En hund|Harald Blåtann. Logoen er runene for H og B.
+Hva var planen for Eiffeltårnet etter tjue år?|Det skulle rives|Det skulle males gult|Det skulle bli hotell|Det skulle flyttes|Det ble reddet fordi det passet så godt som radiomast.
+Hvilken farge har den svarte boksen i et fly?|Oransje|Svart|Blå|Grønn|Den skal være lett å finne. Den heter egentlig ferdsskriver.
+Hva heter det minste beinet i kroppen?|Stigbøylen|Hammeren|Ambolten|Halebeinet|Det sitter i øret og er mindre enn et riskorn.
+Hva kalles lukta av regn på tørr jord?|Petrichor|Humus|Nimbus|Monsun|Ordet er laget av gresk: stein og gudenes blod.
+Hvilken planet bruker lengre tid rundt seg selv enn rundt sola?|Venus|Merkur|Mars|Neptun|243 døgn rundt seg selv, men bare 225 rundt sola.
+Hvilken farge har sola, sett fra verdensrommet?|Hvit|Gul|Oransje|Rød|Det er lufta rundt jorda som får den til å se gul ut.
+Hva er en gullmedalje i OL laget mest av?|Sølv|Gull|Bronse|Kobber|Utenpå er det et tynt lag med minst seks gram gull.
+Hva heter det når is blir til damp uten å smelte først?|Sublimasjon|Kondensasjon|Destillasjon|Krystallisasjon|Derfor kan klesvasken tørke ute selv om det er kuldegrader.
+Hvilke dyr var de første i verdensrommet?|Bananfluer|Hunder|Aper|Mus|De ble skutt opp i 1947 og kom levende ned igjen.
+Hva er egentlig «hornet» til narhvalen?|En tann|En finne|Et ribbein|En stiv tunge|I gamle dager ble det solgt som horn fra enhjørninger.
+Hvilket landdyr er nærmest i slekt med hvalen?|Flodhesten|Elefanten|Isbjørnen|Hesten|Forfedrene til hvalen gikk på fire bein.
+Hva har maneten IKKE?|Hjerne|Munn|Mage|Nerver|Den har klart seg uten i over 500 millioner år.
+Hva av dette er et bær, ifølge botanikerne?|Banan|Jordbær|Bringebær|Bjørnebær|Det er tomat, agurk og appelsin også.
+Hva er det i pukkelen på en kamel?|Fett|Vann|Muskler|Luft|Men en tørst kamel kan drikke 60 liter vann på noen minutter.
+Hvilket dyr har de største øynene?|Blekkspruten|Blåhvalen|Strutsen|Elefanten|Hos de største artene er øyet større enn en fotball.
+Hvilken av disse hovedstedene ligger lengst nord?|Helsinki|Oslo|Stockholm|Tallinn|Oslo taper med knappe tre mil.
+Hvilket land har flest tidssoner?|Frankrike|Russland|USA|Kina|Frankrike har øyer over hele kloden. Kina har bare én sone.
+Hva betyr «Sahara» på arabisk?|Ørken|Sand|Sol|Evighet|Så Sahara-ørkenen heter egentlig Ørken-ørkenen.
+Hva er nasjonaldyret i Skottland?|Enhjørningen|Løven|Hjorten|Sauen|Den står på det britiske riksvåpenet sammen med Englands løve.
+Hva betyr ordet «dinosaur»?|Skrekkøgle|Kjempeøgle|Tordenøgle|Urøgle|Det er brontosaurus som betyr tordenøgle.
+Hva betyr «orangutang»?|Skogmenneske|Oransje ape|Trekonge|Lang arm|Ordet er malayisk og har ingenting med oransje å gjøre.
+Hva betyr det japanske ordet «emoji»?|Bildetegn|Smilefjes|Følelse|Lite ansikt|At det ligner på «emotion», er helt tilfeldig.
+Hva kommer ordet «vindu» av?|Vindøye|Vindhull|Vinddør|Vindskjerm|Engelskmennene lånte ordet og sier «window».
+Hvilken gud er tirsdag oppkalt etter?|Ty|Tor|Frøy|Balder|Han mistet hånda i gapet på Fenrisulven.
+Hvilken idrett drev en astronaut med på månen i 1971?|Golf|Tennis|Basketball|Skihopp|Alan Shepard hadde med seg køllehode og to baller.
+Hva slags instrument er det eldste vi har funnet?|En fløyte|En tromme|En harpe|En lur|Den er av bein og rundt 40 000 år gammel.
+Hva er det i den svenske juleretten Janssons fristelse?|Potet og ansjos|Reker og egg|Skinke og ost|Sild og rødbeter|Den svenske ansjosen er egentlig brisling.
+Hvilket krydder er kardemomme i slekt med?|Ingefær|Kanel|Nellik|Vanilje|Begge hører til ingefærfamilien, sammen med gurkemeie.
+Hvilket dyr har hunderasen dachs navnet sitt fra?|Grevlingen|Pinnsvinet|Villsvinet|Reven|«Dachs» er tysk for grevling. Før het rasen grevlinghund.
+Hva heter Norges minste fugl?|Fuglekongen|Gjerdesmetten|Blåmeisen|Kjøttmeisen|Den veier ikke stort mer enn en enkrone.
+Grisen Særimne ble spist i Valhall hver kveld. Hva skjedde neste dag?|Den var like hel igjen|Den ble til en ørn|Odin kjøpte en ny|Alle fikk vondt i magen|Slik står det i de norrøne sagnene om Odin og de falne krigerne.
+`);
