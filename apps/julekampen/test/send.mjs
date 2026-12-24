@@ -24,10 +24,10 @@ ok(await pc.evaluate(async () => {
   const f = new Uint8Array(await q[0].fil.arrayBuffer()); return q[0].tittel === 'Prøvelåt' && f.length === stor.length && f.every((v, i) => v === stor[i]) && sendes !== q[0];
 }), 'egne låter kommer hele fram'); await pc.evaluate(() => import('/egne.js').then(m => m.alleFiler().splice(0)));
 await pc.click('#bSend'); await vent(600); ok(await pc.evaluate(() => !document.body.classList.contains('sendt') && window.kobling.state === 'terminated'), 'verten kan ta showet tilbake'); ok((await pc.textContent('#bLyd')) === 'Lyd på', 'lyden er på igjen');
-// Høyttaler
-await pc.click('#bHoyt'); await vent(400); if (ut) await pc.screenshot({ path: `${ut}/hoyttaler1.png` }); if (await pc.$('.utganger .finn')) { await pc.click('.utganger .finn'); await vent(600); }
-const valg = await pc.$$eval('.utganger button', l => l.map(x => x.textContent)); ok(valg.length > 1, `høyttalere i lista: ${valg.join(' | ')}`); await pc.click('.utganger button:last-child'); await vent(500); if (ut) await pc.screenshot({ path: `${ut}/hoyttaler2.png` });
-ok(await pc.evaluate(async () => { const { valgtUtgang, lyd } = await import('/lyd.js'); return !!valgtUtgang() && lyd.buss().c.sinkId === valgtUtgang(); }), 'lydmotoren bruker den valgte høyttaleren');
-// Firefox-omveien
-ok(await pc.evaluate(async () => { const { lyd } = await import('/lyd.js'); return lyd.buss().c.state; }) === 'running', 'lydmotoren går');
+// Høyttaler, på en egen side uten 3D, så den ikke må vente på to 3D-bilder
+await pc.context().close(); await tv.context().close(); const hs = await lag('høyttaler', () => {}); await hs.goto(`${adr}/tv?3d=0`); await hs.waitForSelector('.rk');
+await hs.click('#bHoyt'); await vent(400); if (ut) await hs.screenshot({ path: `${ut}/hoyttaler1.png` }); if (await hs.$('.utganger .finn')) { await hs.click('.utganger .finn'); await vent(600); }
+const valg = await hs.$$eval('.utganger button', l => l.map(x => x.textContent)); ok(valg.length > 1, `høyttalere i lista: ${valg.join(' | ')}`); await hs.click('.utganger button:last-child'); await vent(500); if (ut) await hs.screenshot({ path: `${ut}/hoyttaler2.png` });
+ok(await hs.evaluate(async () => { const { valgtUtgang, lyd } = await import('/lyd.js'); return !!valgtUtgang() && lyd.buss().c.sinkId === valgtUtgang(); }), 'lydmotoren bruker den valgte høyttaleren');
+ok(await hs.evaluate(async () => { const { lyd } = await import('/lyd.js'); return lyd.buss().c.state; }) === 'running', 'lydmotoren går');
 await b.close(); s.close(); if (feil.length) { console.log('FEIL:\n' + feil.join('\n')); process.exit(1); } console.log('SENDING OK'); process.exit(0);

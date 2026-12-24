@@ -19,7 +19,7 @@ await s.addInitScript(() => {
     if (m === c.destination && !window.tapp && c instanceof AudioContext) { const p = window.tapp = c.createScriptProcessor(1024, 2, 2); window.lydC = c; p.onaudioprocess = e => { let t = 0, q = 0; for (let j = 0; j < 2; j++) for (const x of e.inputBuffer.getChannelData(j)) { t = Math.max(t, Math.abs(x)); q += x * x; } window.blokker.push([e.playbackTime, t, Math.sqrt(q / 2048)]); }; k.call(this, p); k.call(p, c.destination); }
     return r;
   };
-  AudioBufferSourceNode.prototype.start = function (...a) { const x = { t: a[0] || 0, fra: a[1] || 0, l: this.buffer?.duration, loop: this.loop, A: this.loopStart, B: this.loopEnd, pa: true }; window.startet.push(x); this.addEventListener('ended', () => { x.pa = false; }); return st.apply(this, a); };
+  AudioBufferSourceNode.prototype.start = function (...a) { const x = { t: a[0] || 0, fra: a[1] || 0, l: this.buffer?.duration, loop: this.loop, A: this.loopStart, B: this.loopEnd, pa: true, buf: this.loop ? this.buffer : null }; window.startet.push(x); this.addEventListener('ended', () => { x.pa = false; }); return st.apply(this, a); };
   OscillatorNode.prototype.start = function (...a) { window.osc++; return os.apply(this, a); };
   BaseAudioContext.prototype.decodeAudioData = function (...a) { return de.apply(this, a).then(r => { window.dekodet++; return r; }); };
   window.maal = async s => { const t0 = window.lydC.currentTime; await new Promise(r => setTimeout(r, s * 1000 + 60)); const l = window.blokker.filter(x => x[0] >= t0); return { topp: Math.max(0, ...l.map(x => x[1])), rms: Math.sqrt(l.reduce((a, x) => a + x[2] ** 2, 0) / Math.max(1, l.length)), lavest: Math.min(1, ...l.map(x => x[2])), n: l.length }; };
@@ -55,21 +55,21 @@ if (!uten) {
   }, plan.samlinger);
   for (const [n, r] of Object.entries(k)) ok(!r.stille.length && r.lekk < .02 && r.slutt, `${n}: ${r.n} klipp, forskyvning ${(r.av * 1e3).toFixed(1)} ms, mellomrom ${dB(r.lekk)} dBFS ${r.stille.length ? 'STILLE: ' + r.stille : ''}`);
 
-  // Sløyfene: like før og etter skjøten skal være samme musikk, og spranget skal ikke være større enn ellers i låta
+  // Hver låt i drift: den høres, og skjøten i den lyden som faktisk spilles, måles. Det brattere spranget ved skjøten skal ikke skille seg ut fra resten,
+  // og musikken etter skjøten skal være den samme som fila fortsetter med (altså ingen feil lengde). Under 1500 Hz, for der er mp3 nesten tapsfri.
+  const lager = s => s.waitForFunction(() => window.startet.some(x => x.loop && x.pa && x.t > window.lydC.currentTime - 2) || window.startet.some(x => !x.loop && x.pa && x.l < 30 && x.l > 10), null, { timeout: 30e3 });
   for (const [navn, m] of Object.entries(plan.musikk)) {
-    const r = await s.evaluate(async ({ filer, sloyfe, varighet }) => {
-      let verst = null; const o = new OfflineAudioContext(2, 1, 48e3);
-      for (const f of filer) {
-        const b = await o.decodeAudioData(await (await fetch('/lyd-' + f)).arrayBuffer()), sr = b.sampleRate; if (!sloyfe) { verst = { lengde: b.duration, likhet: 1, sprang: 0 }; continue; }
-        const [A, B] = sloyfe.map(x => Math.round(x * sr)), x = new OfflineAudioContext(2, sr * 2, sr), q = x.createBufferSource(); q.buffer = b; q.loop = true; q.loopStart = sloyfe[0]; q.loopEnd = sloyfe[1]; q.connect(x.destination); q.start(0, sloyfe[1] - 1); const u = await x.startRendering();
-        for (let k = 0; k < 2; k++) { const d = b.getChannelData(k), y = u.getChannelData(k); let e = 0, w = 0; for (let i = -Math.round(.05 * sr); i < .15 * sr; i++) { e += (d[A + i] - d[B + i]) ** 2; w += d[A + i] ** 2; } const typisk = []; for (let i = 1; i < y.length; i++) typisk.push(Math.abs(y[i] - y[i - 1])); const midt = Math.max(...typisk.slice(sr - 4, sr + 4)), rang = typisk.filter(v => v > midt).length / typisk.length, likhet = 1 - Math.sqrt(e / Math.max(1e-9, w)); if (!verst || likhet < verst.likhet) verst = { likhet, sprang: midt, rang, lengde: b.duration }; }
-      } return verst;
-    }, m);
-    ok(m.sloyfe ? r.likhet > .8 && r.sprang < .12 && r.lengde > m.sloyfe[1] + .1 : r.lengde >= m.varighet, `musikk ${navn}: ${m.varighet} s, ${m.sloyfe ? `skjøt ${(r.likhet * 100).toFixed(1)} % lik, sprang ${r.sprang.toFixed(3)} (${(r.rang * 100).toFixed(0)} % av prøvene rundt er brattere)` : 'spilles én gang'}`);
+    await s.evaluate(n => { L.musikk(n, { fade: .2 }); }, navn); await lager(s); const r = await s.evaluate(async () => { await maal(.4); return maal(1); });
+    ok(r.rms > .012 && r.topp < .985, `musikk('${navn}') spiller (${dB(r.rms)} dBFS)`); if (!m.sloyfe) continue;
+    const l = await s.evaluate(async n => {
+      const ut = [], lav = (d, a, l) => { const y = new Float32Array(l); let p = 0, q = 0, r = 0; for (let i = -2000; i < l; i++) { p += .2 * (d[a + i] - p); q += .2 * (p - q); r += .2 * (q - r); if (i >= 0) y[i] = r; } return y; };
+      for (const x of window.startet.filter(x => x.loop && x.pa && x.t > window.lydC.currentTime - 4).slice(-n)) {
+        const b = x.buf, sr = b.sampleRate, A = Math.round(x.A * sr), B = Math.round(x.B * sr), o = new OfflineAudioContext(2, sr * 2, sr), q = o.createBufferSource(); q.buffer = b; q.loop = true; q.loopStart = x.A; q.loopEnd = x.B; q.connect(o.destination); q.start(0, x.B - 1); const u = await o.startRendering();
+        for (let k = 0; k < b.numberOfChannels; k++) { const d = b.getChannelData(k), y = u.getChannelData(k), l = Math.round(.12 * sr), p = lav(d, A, l), f = lav(d, B, l); let e = 0, w = 0; for (let i = 0; i < l; i++) { e += (p[i] - f[i]) ** 2; w += p[i] ** 2; } let her = 0, rundt = 0; for (let i = sr - 2400; i < sr + 2400; i++) { const v = Math.abs(y[i] - y[i - 1]); if (Math.abs(i - sr) < 4) her = Math.max(her, v); else rundt = Math.max(rundt, v); } ut.push([1 - Math.sqrt(e / Math.max(1e-9, w)), her, her / Math.max(1e-6, rundt)]); }
+      } return ut;
+    }, m.filer.length);
+    ok(l.length >= m.filer.length && l.every(x => x[0] > .8 && x[2] < 1.05), `  skjøten: ${(Math.min(...l.map(x => x[0])) * 100).toFixed(0)} % lik fortsettelsen, sprang ${Math.max(...l.map(x => x[1])).toFixed(4)}, ${(Math.max(...l.map(x => x[2])) * 100).toFixed(0)} % av det bratteste rundt`);
   }
-
-  // Musikken i drift: hver låt høres, samme navn gjør ingenting, overgangen har ikke hull, og den slutter når den skal
-  for (const navn of Object.keys(plan.musikk)) { const r = await s.evaluate(async n => { L.musikk(n, { fade: .2 }); for (let i = 0; i < 60 && !window.startet.some(x => x.loop && x.pa && x.t > window.lydC.currentTime - 2); i++) await new Promise(r => setTimeout(r, 50)); await maal(.4); return maal(1); }, navn); ok(r.rms > .012 && r.topp < .985, `musikk('${navn}') spiller (${dB(r.rms)} dBFS)`); }
   const u = await s.evaluate(async () => { L.musikk('lobby'); await maal(1.5); const n = window.startet.length; L.musikk('lobby'); L.musikk('lobby'); const likt = window.startet.length === n; const for_ = await maal(1); L.musikk('kupp'); const over = await maal(1.4); L.musikk(false, { fade: .3 }); await maal(.9); return { likt, for_, over, etter: await maal(.4) }; });
   ok(u.likt, 'samme låt to ganger gjør ingenting'); ok(u.over.rms > u.for_.rms * .25 && u.over.topp < .985, `krysstoning uten hull (${dB(u.for_.rms)} → ${dB(u.over.rms)} dBFS)`); ok(u.etter.topp < .003, `musikk(false) blir stille (${dB(u.etter.topp)} dBFS)`);
   const l = await s.evaluate(async () => { let r = 1; L.tenk(() => r); await maal(1.6); const a = await maal(2.4); r = .5; await maal(1.5); const b = await maal(2.4); r = .02; await maal(1.5); const c = await maal(2.4), lag = window.startet.filter(x => x.loop && x.pa); L.tenk(false); await maal(1); return { a, b, c, stille: (await maal(.3)).topp, lag: lag.slice(-3).map(x => [x.t, x.fra, x.A, x.B]) }; });

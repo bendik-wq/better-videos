@@ -1,10 +1,10 @@
 // Lydmotoren på TV-en: musikk, stikk, effekter og programleder gjennom én mikser med felles rom og en begrenser til slutt.
 // Filene (/lyd-<navn>.mp3) hentes i bakgrunnen. Til de er framme, eller hvis de mangler, lages lyden her og nå med Web Audio.
-// F skrives av lyd/lag/pakk.py. m: musikk og sløyfelengde («*3» er tre lag, «!» spilles én gang). Resten er samlefiler med «navn hundredeler»: første klipp på 0,3 s, 0,1 s mellom, og «lek-» er forstavelse for dem som følger.
-const F = {"m":"lobby 65.08 tenk*3 28.8 fort1 44.65 fort2 37.89 fort3 44.65 rolig 45.41 kupp 47.14 kasino 53.93 vedde 16.55 stilling! 13.53 finale 34.29 seier 50.91 rom 45","effekter":"trom 5 tikk 7 svar 40 inn 80 hjul 7 pling 92 alarm 150 applaus 453 bjelle 103 buu 202 dunk 80 eksplosjon 173 feil 68 glitter 170 gong 290 gull 160 hjerte 45 hund 97 jubel 255 kasse 115 kast 34 kort 24 kull 160 latter 240 lur 45 mal 82 mynt 80 mynter 182 oi 130 rakett 220 sikring 223 sjetong 25 skrell 93 splatt 37 stopp 62 sus 62 sus2 69 tada 177 tatt 89 terning 75 tyv 116 vind 274 s60 130 s67 130 s74 130 s81 130 s88 130 s95 130 t33 90 t41 90 t49 90 t57 90 t65 90","stikk":"apning 977 runde-a 433 runde-b 537 runde-c 496 rett 232 feil 185 gull 470 ran 412 virvel 450 smell 362 tyveri 271 tap 399 gevinst 357 jackpot 689 nyleder 425"};
-const K = { effekter: {}, stikk: {}, tale: {} }, TONER = { sine: [], triangle: [] }, MUS = {}, { m, ...S } = F, samlet = Object.keys(S);
-(m || '').replace(/(\S+?)(?:\*(\d)|(!))? (\S+)/g, (_, n, a, e, l) => { MUS[n] = { filer: a ? [...Array(+a)].map((_, i) => `${n}-${i + 1}`) : [n], L: +l, engang: !!e }; });
-for (const f of samlet) { let t = .3, p = '', navn; for (const x of S[f].split(' ')) if (x.endsWith('-')) p = x === '-' ? '' : x; else if (!navn) navn = p + x; else { const l = x / 100, m = /^([st])(\d+)$/.exec(navn); if (m) TONER[m[1] === 's' ? 'sine' : 'triangle'].push([+m[2], t, l]); else K[f.split('-')[0]][navn] = [f, t, l]; t += l + .1; navn = ''; } }
+// F skrives av lyd/lag/pakk.py. m: musikk og sløyfelengde («*3» er tre lag, «!» spilles én gang). s: samlefilene. Hvilke klipp de har, står i mp3-fila selv: «navn hundredeler …», første klipp på 0,3 s og 0,1 s mellom.
+const F = {"m":"lobby 65.08 tenk*3 28.8 fort1 44.65 fort2 37.89 fort3 44.65 rolig 45.41 kupp 47.14 kasino 53.93 vedde 16.55 stilling! 13.53 finale 34.29 seier 50.91 rom 45","s":"effekter stikk tale-1"};
+const K = { effekter: {}, stikk: {}, tale: {} }, TONER = { sine: [], triangle: [] }, MUS = {}, samlet = (F.s || '').split(' ').filter(Boolean);
+(F.m || '').replace(/(\S+?)(?:\*(\d)|(!))? (\S+)/g, (_, n, a, e, l) => { MUS[n] = { filer: a ? [...Array(+a)].map((_, i) => `${n}-${i + 1}`) : [n], L: +l, engang: !!e }; });
+const les = (f, tekst) => { let t = .3, navn; for (const x of tekst.split(' ')) if (!navn) navn = x; else { const l = x / 100, m = /^([st])(\d+)$/.exec(navn); if (m) TONER[m[1] === 's' ? 'sine' : 'triangle'].push([+m[2], t, l]); else K[f.split('-')[0]][navn] = [f, t, l]; t += l + .1; navn = ''; } };
 
 let c, ut, inn, bus, klang, paa = true, omvei, stoyBuf;
 const husk = (n, v) => { try { if (v === undefined) return localStorage.getItem(n) || ''; localStorage.setItem(n, v); } catch {} return ''; }, klem = x => Math.max(0, Math.min(1, x || 0));
@@ -22,7 +22,7 @@ function bygg() {
   for (let k = 0; k < 2; k++) { const d = ir.getChannelData(k); let y = 0; for (let i = 0; i < n; i++) { const u = i / n; y += (Math.random() * 2 - 1 - y) * (.55 - .42 * u); d[i] = i < sr * .009 ? 0 : y * (1 - u) * Math.exp(-5.2 * u) * .5; } for (const t of [.011, .017, .023, .031, .042]) d[Math.floor(sr * (t + k * .0017))] += .3 * (1 - t * 14) * (k ? 1 : -1); }
   klang = c.createConvolver(); klang.buffer = ir; klang.connect(G(.8, inn));
   const M2 = G(1, inn), M1 = G(1, M2), rom = v => G(v, klang);
-  bus = { M1, M2, musikk: G(.6, M1), stikk: G(.95, inn), stemme: G(1.05, inn, rom(.07)), effekt: G(.9, inn, rom(.1)), bygg: G(.5, inn, rom(.24)), egne: G(.37, inn) }; // M1 senkes av stikk, M2 av stemmen
+  bus = { M1, M2, musikk: G(.72, M1), stikk: G(.88, M2), stemme: G(1.25, inn, rom(.07)), effekt: G(.9, inn, rom(.1)), bygg: G(.5, inn, rom(.24)), egne: G(.37, inn) }; // M1 senkes av stikk, M2 av stemmen (både musikk og stikk)
 }
 export const vekk = () => { try { c ||= new AudioContext(); if (!ut) { bygg(); if (utId) rute(utId).catch(() => {}); c.onstatechange = startMusikk; hentAlt(); } c.resume().then(startMusikk, () => {}); } catch {} };
 // Hvilken høyttaler lyden går til. '' følger maskinen. I Firefox går lyden en omvei om et lydelement.
@@ -38,14 +38,20 @@ export const bryter = () => { paa = !paa; if (ut) ut.gain.value = paa ? 1 : 0; r
 // --- Filene ---
 const raa = {}, lyder = {}, venter = {}, rekkefolge = [...new Set([...samlet.slice(0, 1), ...MUS.lobby?.filer || [], ...samlet, ...Object.values(MUS).flatMap(m => m.filer)])];
 const hentRaa = n => raa[n] ||= fetch(`/lyd-${n}.mp3`, { priority: 'low' }).then(r => { if (!r.ok) throw Error(n); return r.arrayBuffer(); }).catch(e => { delete raa[n]; throw e; });
-// Dekoderne legger til litt stillhet. Samlefilene har et knepp på 0,1 sekund, så vi ser hvor mye.
-const hent = n => venter[n] ||= hentRaa(n).then(b => c.decodeAudioData(b.slice(0))).then(b => {
-  b.av = 0; if (S[n]) { const d = b.getChannelData(0), m = b.sampleRate * .25; let i = 0; while (i < m && Math.abs(d[i]) < .25) i++; if (i < m) b.av = i / b.sampleRate - .1; delete raa[n]; } return lyder[n] = b;
+// Dekoderne legger til litt stillhet. Samlefilene har et knepp på 0,1 sekund, så vi ser hvor mye. I sløyfene tones slutten over i opptakten som ligger foran starten, så skjøten er helt jevn.
+const hent = n => venter[n] ||= hentRaa(n).then(b => {
+  const liste = /klipp\0([^;]+)/.exec(new TextDecoder('latin1').decode(new Uint8Array(b, 0, Math.min(6e3, b.byteLength))))?.[1];
+  return c.decodeAudioData(b.slice(0)).then(b => {
+    const r = b.sampleRate, d = b.getChannelData(0), M = Object.values(MUS).find(m => m.filer.includes(n)), A = Math.round(r * .1), N = A >> 2; b.av = 0;
+    if (liste) { let i = 0; while (i < A * 2.5 && Math.abs(d[i]) < .25) i++; if (i < A * 2.5) b.av = i / r - .1; les(n, liste); delete raa[n]; }
+    else if (M && !M.engang) for (let k = 0; k < b.numberOfChannels; k++) { const d = b.getChannelData(k), B = A + Math.round(M.L * r); for (let i = 1; i <= N; i++) d[B - i] += (d[A - i] - d[B - i]) * (1 - i / N); }
+    return lyder[n] = b;
+  });
 }).catch(e => { delete venter[n]; throw e; });
 let henter = false;
 async function hentAlt(runde = 0) { // effektene først, så lobbyen, så resten, én om gangen
   if (henter) return; henter = true; let feil = 0;
-  for (const n of rekkefolge) try { await (c && (S[n] || n === 'lobby') ? hent(n) : hentRaa(n)); } catch { feil++; }
+  for (const n of rekkefolge) try { await (c && (samlet.includes(n) || n === 'lobby') ? hent(n) : hentRaa(n)); } catch { feil++; }
   henter = false; if (feil && runde < 5) setTimeout(hentAlt, 15e3 * (runde + 1), runde + 1); else if (c && samlet.some(n => !venter[n])) hentAlt(runde + 1);
 }
 if (typeof document !== 'undefined') setTimeout(hentAlt, 1200);
@@ -178,3 +184,4 @@ export const lyd = {
   stas: i => { [0, 4, 7, 12].forEach((d, k) => klokke(76 + Math.min(i, 7) * 2 + d, k * .05, .7, .15)); klipp(K.effekter.glitter, { v: .35 }); },
 };
 for (const n in R) lyd[n] ||= a => { klipp(K.effekter[n], VALG[n]?.(a) || { rate: .98 + Math.random() * .04 }) || spill(R[n], n === 'mynt' ? trinn(a) : 0); };
+lyd.svisj = lyd.sus;

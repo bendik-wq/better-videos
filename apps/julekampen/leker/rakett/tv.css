@@ -1,0 +1,18 @@
+/* Under turen skal bildet ha plassen: teksten er kort, og høydemåleren står smalt langs venstre kant under tallet. */
+.lek-rakett .lektopp h2{transition:opacity .35s;font-size:2.2rem}.lek-rakett .borte{opacity:0}.lek-rakett .lektopp{pointer-events:none;transition:none}
+.lek-rakett .pille b{font:400 1.2em var(--tittel);color:var(--gul)}.lek-rakett .lektopp h2 b{font:400 1.05em var(--tittel)}
+.lek-rakett .lektopp h2.gull{animation:sprett .45s;color:var(--gul)}
+.lek-rakett[data-f=fly] .lektopp,.lek-rakett[data-f=smell] .lektopp,.lek-rakett[data-f=mal] .lektopp,.lek-rakett[data-f=tom] .lektopp{padding-left:22rem;padding-right:5rem}
+.lek-rakett[data-f=fly] .lektopp h2,.lek-rakett[data-f=smell] .lektopp h2,.lek-rakett[data-f=mal] .lektopp h2,.lek-rakett[data-f=tom] .lektopp h2{font-size:1.8rem;padding:.5rem 1.5rem}
+.lek-rakett .avgang{position:absolute;right:0;top:0;width:6.6rem;height:6.6rem;border-radius:50%;border:.3rem solid transparent;background:radial-gradient(circle at 50% 30%,#3a45a8,#0d1236 75%) padding-box,var(--gull) border-box;box-shadow:0 .7rem 1.8rem #000b,inset 0 0 1.2rem #0008;display:grid;place-content:center;justify-items:center;line-height:1;transition:opacity .3s,scale .3s}.lek-rakett .avgang small{font-size:1rem;font-weight:800;opacity:.9}.lek-rakett .avgang b{font:400 3.3rem/1 var(--tittel);color:var(--gul);text-shadow:0 .16rem 0 #7a3a00}.lek-rakett .avgang.snart{background:radial-gradient(circle at 50% 30%,#ff5a6e,#7a0c1e 75%) padding-box,var(--gull) border-box}.lek-rakett[data-f]:not([data-f=sats]) .avgang{opacity:0;scale:.5}
+.lek-rakett{position:relative}.lek-rakett .lekned{position:relative}
+.lek-rakett .maaler{--h:0;position:absolute;left:.7rem;bottom:1.6rem;height:17.5rem;width:1.15rem;border-radius:99px;background:linear-gradient(90deg,#0a0e2c,#29327d 45%,#0d1236);box-shadow:0 0 0 .16rem #e6b03a,0 .5rem 1.2rem #000a;opacity:0;transition:opacity .4s}
+.lek-rakett[data-f=fly] .maaler,.lek-rakett[data-f=tom] .maaler{opacity:1}
+.lek-rakett .maaler>i{position:absolute;inset:auto 0 0;height:calc(var(--h)*100%);border-radius:99px;background:repeating-linear-gradient(-45deg,#fff6e4 0 .42rem,#d42a38 .42rem .84rem);box-shadow:0 0 .9rem #ff8a2a99}
+.lek-rakett .maaler>b{position:absolute;left:1.75rem;bottom:calc(var(--y)*100%);translate:0 50%;font:400 1.35rem/1 var(--tittel);color:#fff;text-shadow:0 .1rem .3rem #000c,0 0 .5rem #000a}
+.lek-rakett .maaler>b::before{content:"";position:absolute;left:-1.8rem;top:50%;width:1.2rem;height:.16rem;background:#ffe08a;opacity:.8}
+.lek-rakett .maaler>b:nth-of-type(4){color:var(--gul);font-size:2.3rem}
+.lek-rakett .maaler .her{position:absolute;left:50%;bottom:calc(var(--h)*100%);width:1.9rem;translate:-50% 45%;filter:drop-shadow(0 .2rem .3rem #000a)}.lek-rakett .maaler .her svg{display:block;width:100%}
+.lek-rakett .maaler .fig1{position:absolute;left:calc(4.2rem + var(--n)*1.55rem);bottom:calc(var(--y)*100%);width:1.9rem;translate:0 50%;animation:sprett .4s;filter:drop-shadow(0 .15rem .25rem #000a)}
+.lek-rakett.flat .maaler{display:none}.lek-rakett.flat .lektopp{padding-left:0!important;padding-right:0!important;min-height:3.8rem}
+.lek-rakett .pille:empty{display:none}

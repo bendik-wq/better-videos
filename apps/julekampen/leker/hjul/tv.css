@@ -1,0 +1,27 @@
+/* Teksten ligger nederst, rett over bordet, så tunga og toppen av hjulet alltid er fri */
+.lek-hjul{grid-template-rows:minmax(0,1fr) auto auto!important;gap:.55rem!important}.lek-hjul .lek2d{grid-row:1}.lek-hjul .lektopp{grid-row:2}.lek-hjul .lekned{grid-row:3}
+.lek-hjul h2{display:flex;align-items:center;justify-content:center;gap:.8rem;font-size:1.9rem!important;padding:.2rem 1.3rem!important;min-height:3.1rem;border:.17rem solid #ffc93c88;border-radius:1.1rem;box-sizing:border-box}
+.lek-hjul h2.nytt{animation:sprett .32s}.lek-hjul h2.naa.nytt{animation:hjulbank .16s}@keyframes hjulbank{from{transform:scale(1.09)}}.lek-hjul h2 .fig{width:2.5rem;flex:none}.lek-hjul h2 b{color:var(--gul);font-weight:800}
+.lek-hjul .ikon{display:inline-flex;flex:none}.lek-hjul .ikon svg{width:2.6rem;height:2.6rem;filter:drop-shadow(0 .16rem 0 #0006)}
+.lek-hjul .sek{font:400 1.8rem/1 var(--tittel);background:var(--gul);color:var(--blekk);border-radius:.7rem;min-width:3rem;padding:.32rem .4rem;text-align:center;display:inline-block;text-shadow:none}.lek-hjul .sek.snart{background:#fff;color:#c4203a}
+.lek-hjul h2.gullt,.lek-hjul h2.dobl{background:linear-gradient(#ffe27a,#ffb01f)!important;color:var(--blekk);border-color:#fff3c0;text-shadow:none}.lek-hjul h2:is(.gullt,.dobl) .sek{background:var(--blekk);color:var(--gul)}
+.lek-hjul h2.rod{background:linear-gradient(#d3122c,#8d0a1e)!important;border-color:#ff8a78}
+.lek-hjul h2.naa,.lek-hjul h2.vant{border-color:#ffe9a8;color:#fff;text-shadow:0 .12rem 0 #0006}.lek-hjul h2.naa{font:400 2.3rem/1 var(--tittel)!important;min-width:17rem}.lek-hjul h2.vant b{color:#ffe58a}
+.lek-hjul h2.s0{background:linear-gradient(#f05468,#b01f38)!important}.lek-hjul h2.s1{background:linear-gradient(#4a94f5,#1a4fa8)!important}.lek-hjul h2.s2{background:linear-gradient(#2fbd79,#0d6b43)!important}.lek-hjul h2.s3{background:linear-gradient(#b06ae8,#5f2a9c)!important}.lek-hjul h2.s4{background:linear-gradient(#4a4058,#150f20)!important}
+.lek-hjul .dbl{display:inline-flex}.lek-hjul .dbl .fig{width:2.4rem;margin-left:-.5rem}
+.lek-hjul .maaler{display:inline-block;width:10rem;height:1.35rem;border-radius:1rem;background:#0009;overflow:hidden;border:.16rem solid #fff6}.lek-hjul .maaler i{display:block;height:100%;width:var(--k);border-radius:1rem;background:linear-gradient(90deg,#3fd98a,#ffc928 60%,#ff4a35);animation:hjulmaal .55s cubic-bezier(.2,1.3,.4,1)}@keyframes hjulmaal{from{width:0}}
+/* bordet: fire felt i filt med gullkant */
+.lek-hjul .hbord{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6rem;width:100%;max-width:48rem;transition:opacity .4s}
+.lek-hjul .hkort{position:relative;display:grid;grid-template:2.1rem 1.85rem/2.9rem auto 1fr;align-items:center;column-gap:.4rem;padding:.3rem .75rem .3rem .4rem;border-radius:1rem;border:.18rem solid #e2a42f;background:radial-gradient(circle at 25% 20%,#fff3,#0000 55%),linear-gradient(var(--f),var(--m));box-shadow:0 .4rem 1.1rem #0008;transition:transform .16s,filter .3s}
+.lek-hjul .hkort::after{content:'';position:absolute;inset:.22rem;border-radius:.7rem;border:.1rem dashed #fff5;pointer-events:none}
+.lek-hjul .hkort .ikon{grid-row:1/3}.lek-hjul .hkort .ikon svg{width:2.9rem;height:2.9rem}
+.lek-hjul .hgange{font:400 1.7rem/1 var(--tittel);color:#fff;text-shadow:0 .13rem 0 #0006}
+.lek-hjul .hsum{font:400 1.3rem/1 var(--tittel);color:#ffe27a;text-align:right;text-shadow:0 .1rem 0 #0007}
+.lek-hjul .hfolk{grid-column:2/4;display:flex;align-items:center;height:1.8rem}.lek-hjul .hfolk .fig{width:1.8rem;flex:none;margin-right:-.32rem;border-radius:50%;box-shadow:0 0 0 .1rem #0004}.lek-hjul .hfolk i{font:800 1rem Figtree,sans-serif;margin-left:.55rem}
+.lek-hjul .hkort.dunk{animation:hjuldunk .3s}@keyframes hjuldunk{40%{transform:translateY(-.35rem) scale(1.05)}}
+.lek-hjul .hkort.naa{transform:translateY(-.3rem) scale(1.07);border-color:#fff6d0;filter:brightness(1.35) saturate(1.1);z-index:1}
+.lek-hjul .hbord.ferdig .hkort:not(.vant){filter:brightness(.4) saturate(.5)}.lek-hjul .hkort.vant{animation:hjulvant .5s 5 alternate}@keyframes hjulvant{to{filter:brightness(1.75)}}
+.lek-hjul .hbord.tyv .hkort{filter:brightness(.5) saturate(.55)}.lek-hjul .hbord.tomt :is(.hfolk,.hsum){opacity:0;transform:translateY(-1.2rem) rotate(8deg);transition:.45s}
+.lek-hjul .hbord.gull .hkort{border-color:#fff0b0;border-width:.24rem}.lek-hjul .hbord.gull .hgange{color:#ffe27a}
+.lek-hjul .lapper{gap:.6rem}.lek-hjul .lapper.tapte .lapp{background:#5a1020;color:#fff}.lek-hjul .lapper .lapp{padding-block:.3rem;font-size:1.2rem}
+body:not(.tre) .lek-hjul h2{background:#10143c}

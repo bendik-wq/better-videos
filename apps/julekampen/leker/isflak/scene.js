@@ -2,8 +2,19 @@
 const X0 = 60, Z0 = 236;
 export default (k, S) => {
   const { T, V3 } = k, { R, flak } = S.spor.lek, n = flak.length, O = new T.Object3D(), farge = new T.Color(), hel = new T.Color('#eaf5ff'), sprukket = new T.Color('#7fb2ea');
-  const hav = new T.Mesh(new T.CircleGeometry(170, 64).rotateX(-Math.PI / 2), new T.ShaderMaterial({ fog: false, uniforms: { t: k.vannTid }, vertexShader: 'varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
-    fragmentShader: k.ut(`varying vec3 w;uniform float t;void main(){vec2 p=w.xz;vec3 n=normalize(vec3(sin(p.x*.9+t*.8)+sin(p.y*1.7-t*1.1)*.6+sin((p.x+p.y)*3.1+t*1.7)*.3,7.,cos(p.y*.8+t*.7)+sin(p.x*1.9+t)*.6+cos((p.x-p.y)*2.7-t*1.4)*.3));vec3 v=normalize(cameraPosition-w),r=reflect(-v,n);float f=pow(1.-max(dot(n,v),0.),4.);vec3 c=mix(vec3(.004,.03,.075),vec3(.05,.10,.26),f);c+=vec3(.03,.4,.27)*smoothstep(.15,.7,r.y)*smoothstep(-.5,.6,sin(r.x*4.+t*.2))*(.02+f*.5);c+=vec3(1.,.93,.78)*pow(max(dot(r,normalize(vec3(-.42,.36,-.82))),0.),90.)*(.03+f*2.2);float d=length(cameraPosition-w);gl_FragColor=vec4(mix(c,vec3(.012,.018,.07),1.-exp(-d*d*.00006)),1.);}`) }));
+  // Ishavet: ni bølgetog med spisse topper, månen som bryter seg i dem, nordlys i speilet og en lysende isfot rundt flakene.
+  const kant = Math.max(...flak.map(([x, z]) => Math.max(Math.abs(z), Math.abs(x) * .866 + Math.abs(z) * .5))) + .72, hav = new T.Mesh(new T.CircleGeometry(170, 64).rotateX(-Math.PI / 2), new T.ShaderMaterial({ fog: false, uniforms: { t: k.vannTid, o: { value: new T.Vector3(X0, kant, Z0) } }, vertexShader: 'varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
+    fragmentShader: k.ut(`varying vec3 w;uniform float t;uniform vec3 o;
+      void main(){
+        vec2 p=w.xz,q=p,g=vec2(0.);float d=length(cameraPosition-w),K=.42,a=.62,s=.9,v=.6,topp=0.,naer=1./(1.+d*d*.0011);
+        for(int i=0;i<9;i++){vec2 r=vec2(cos(v),sin(v));float x=dot(r,q)*K+t*s,e=exp(sin(x)-1.),b=e*cos(x)*a,m=i<4?1.:mix(.25,1.,naer);g+=r*b*K*m;topp+=e*a;q-=r*b*.55;K*=1.31;s*=1.1;a*=.77;v+=2.4;}
+        vec3 n=normalize(vec3(-g.x*.62,1.,-g.y*.62)),V=normalize(cameraPosition-w),r=reflect(-V,n);r.y=abs(r.y);
+        float f=.02+.98*pow(1.-max(dot(n,V),0.),5.),c0=clamp(topp*.42,0.,1.);
+        vec3 himmel=mix(vec3(.13,.15,.40),vec3(.012,.02,.09),smoothstep(0.,.55,r.y));himmel+=vec3(.02,.42,.30)*smoothstep(.12,.4,r.y)*smoothstep(.85,.45,r.y)*smoothstep(-.1,.9,sin(r.x*3.6+sin(r.z*2.+t*.15)+t*.12));
+        vec3 c=mix(vec3(.001,.012,.045),vec3(.004,.075,.13),c0*c0);c=mix(c,himmel,f);
+        vec3 M=normalize(vec3(-.42,.36,-.82));float m=max(dot(r,M),0.);c+=vec3(1.,.90,.72)*(pow(m,900.)*5.+pow(m,140.)*.55+pow(m,24.)*.035);
+        vec2 h=abs(p-o.xz);float l=max(h.y,h.x*.866+h.y*.5)-o.y,u=max(l,0.);c+=vec3(.008,.20,.27)*exp(-u*u*.42)*(.28+.6*c0)*smoothstep(-.9,-.1,l);c+=vec3(.55,.75,.9)*smoothstep(.07,.0,abs(l-.30-.22*c0))*smoothstep(.25,.75,c0)*.30;
+        gl_FragColor=vec4(mix(c,vec3(.012,.018,.07),1.-exp(-d*d*.00006)),1.);}`) }));
   hav.position.set(X0, -.75, Z0); k.gruppe.add(hav);
   const geo = new T.CylinderGeometry(.99, .86, .62, 6, 1), topp = new T.CylinderGeometry(.93, .985, .1, 6, 1).translate(0, .34, 0), is = new T.InstancedMesh(geo, new T.MeshStandardMaterial({ color: '#5fa0dc', roughness: .22, metalness: .05, emissive: '#0d3a6e', emissiveIntensity: .5 }), n), sno = new T.InstancedMesh(topp, new T.MeshStandardMaterial({ color: '#ffffff', roughness: .75 }), n);
   for (const m of [is, sno]) { m.castShadow = m.receiveShadow = true; m.frustumCulled = false; k.gruppe.add(m); }

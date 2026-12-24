@@ -1,0 +1,12 @@
+.lek-delstjel .lektopp{margin-top:-.55rem}
+.lek-delstjel h2{position:relative;overflow:hidden;font-size:2.2rem!important;padding:.38rem 1.7rem!important;border-radius:1.1rem;transition:background .25s}
+.lek-delstjel h2 b{font:400 1.05em var(--tittel);color:var(--gul);letter-spacing:.01em}
+.lek-delstjel h2 i{position:absolute;left:0;bottom:0;height:.34rem;width:100%;background:var(--gul);transform-origin:left;transition:transform .12s linear}.lek-delstjel h2 i[hidden]{display:none}
+.lek-delstjel h2.nytt{animation:sprett .35s}
+.lek-delstjel h2.gull{background:var(--gul)!important;color:var(--blekk)}.lek-delstjel h2.gull b{color:#8a1226}
+.lek-delstjel h2.gronn{background:#12733ff5!important}.lek-delstjel h2.rod{background:#b3122cf5!important}.lek-delstjel h2.kull{background:#2a1420f5!important;box-shadow:0 0 0 .18rem #ff6a1e}
+.lek-delstjel h2.rod,.lek-delstjel h2.hast{box-shadow:0 0 0 .16rem #ffffff66}
+.lek-delstjel h2.hast{background:#b3122cf5!important}
+.lek-delstjel h2 .ur{display:inline-grid;place-items:center;min-width:1.62em;height:1.36em;margin:-.3em -.75em -.3em .5em;border-radius:99px;background:linear-gradient(180deg,#ffe28a,#ffb81a);color:#3a1804;font:400 1.02em/1 var(--tittel);box-shadow:0 .12rem 0 #0006;vertical-align:.04em}.lek-delstjel h2 .ur[hidden]{display:none}
+.lek-delstjel h2.hast .ur{min-width:1.5em;height:1.5em;background:#fff;color:#b3122c}.lek-delstjel h2 .ur.slag{animation:dsslag .4s}@keyframes dsslag{0%{transform:scale(1.7)}100%{transform:none}}
+.lek-delstjel.flat h2:not([class*=gull],[class*=gronn],[class*=rod],[class*=kull],[class*=hast]){background:#10143cf2;box-shadow:0 0 0 .16rem #ffffff3d}

@@ -1,0 +1,13 @@
+.lek-tyver .lektopp{pointer-events:none}.lek-tyver .lektopp h2{transition:opacity .5s}.lek-tyver .lektopp h2.borte{opacity:0}
+.lek-tyver .lektopp h2.gull,.lek-tyver .lektopp h2.rod,.lek-tyver .lektopp h2.slutt{border-radius:1.2rem;padding:.4rem 1.6rem;color:var(--blekk);background:var(--gul)!important;animation:sprett .45s}
+.lek-tyver .lektopp h2.rod{background:#d8203a!important;color:#fff}
+.lek-tyver .lektopp h2.slutt{min-width:7rem;font:400 4rem/1 var(--tittel);background:#d8203a!important;color:#fff;box-shadow:0 0 0 .35rem #ffd24a,0 .5rem 2rem #000a}
+.lek-tyver .tyvnytt{min-height:2.9rem;display:grid;place-items:center}
+.lek-tyver .tyvnytt>div{display:flex;align-items:center;gap:.7rem;background:#10143ce8;border-radius:1.6rem;padding:.25rem 1.3rem .25rem .5rem;font-size:1.5rem;font-weight:700;animation:sprett .3s;box-shadow:0 .3rem 1rem #0006}
+.lek-tyver .tyvnytt .fig{width:2.4rem}.lek-tyver .tyvnytt b{font-weight:800;color:var(--gul)}
+.lek-tyver .tyvnytt .rod{background:#c2182f}.lek-tyver .tyvnytt .rod b{color:#fff}.lek-tyver .tyvnytt .gull{background:var(--gul);color:var(--blekk)}.lek-tyver .tyvnytt .gull b{color:#8d0f24}.lek-tyver .tyvnytt .krona{box-shadow:0 0 0 .2rem #ffc93c,0 .3rem 1rem #0006}
+/* Overskriften ligger i topplinja, mellom rundenavnet og koden, så den aldri dekker sledene bakerst */
+@media(min-aspect-ratio:8/5){.lek-tyver #tyvord{position:fixed;top:5rem;left:50%;translate:-50%;z-index:3;font-size:1.75rem;padding:.45rem 1.4rem;white-space:nowrap;border:.2rem solid transparent;border-radius:1.4rem;background:var(--plate) padding-box,var(--gull) border-box}
+body.tre .lek-tyver #tyvord{top:.75rem;font-size:1.75rem;padding:.45rem 1.4rem}body.tre .lek-tyver #tyvord::before{display:none}
+.lek-tyver #tyvord.slutt{font-size:3.6rem;padding:.3rem 1.5rem .4rem;top:4.8rem}body.tre .lek-tyver #tyvord.slutt{font-size:3.6rem;padding:.3rem 1.5rem .4rem;top:.6rem}
+body:not(.tre) .lek-tyver{position:relative;gap:.4rem!important}body:not(.tre) .lek-tyver .tyvnytt{position:absolute;left:0;right:0;bottom:.5rem;z-index:2}}

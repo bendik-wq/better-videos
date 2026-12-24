@@ -1,0 +1,28 @@
+.lek-tyver{position:relative}
+.lek-tyver h2{text-align:center;min-height:2.2em;display:grid;place-items:center;border-radius:18px;padding:0 10px}
+.lek-tyver h2.gull{background:var(--gul);color:var(--blekk);animation:sprett .35s}.lek-tyver h2.fare{background:#e3203a;color:#fff;animation:rist .3s 2}
+.lek-tyver .spak{box-shadow:inset 0 0 0 7px var(--f);min-height:220px;transition:background .2s,box-shadow .2s;background:radial-gradient(circle at 50% 45%,#2b3778,#121840)}
+.lek-tyver .spak .knott{background:var(--f);box-shadow:0 6px 0 #0006,inset 0 0 0 4px #fff}
+.lek-tyver .pil{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none;transition:transform .14s linear,opacity .2s}
+.lek-tyver .pil>svg{position:absolute;width:60px;height:44px;left:-30px;top:-132px;filter:drop-shadow(0 3px 0 #0006)}
+.lek-tyver .pil i{position:absolute;left:0;top:-100px;width:0;height:0;display:none}
+.lek-tyver.barer .pil>svg{animation:tyvpil .5s infinite alternate ease-in-out}@keyframes tyvpil{to{transform:translateY(-12px) scale(1.18)}}
+.lek-tyver .rad{display:grid;grid-template-columns:1fr 1.15fr;grid-template-rows:auto auto;gap:12px;flex:none}
+.lek-tyver .hode,.lek-tyver .heim{display:grid;align-items:center;border-radius:22px;padding:8px 12px;background:var(--natt)}
+.lek-tyver .hylle{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.lek-tyver .hylle i{height:38px;border-radius:10px;background:#ffffff14;box-shadow:inset 0 0 0 2px #ffffff22;display:grid;place-items:center}.lek-tyver .hylle svg{width:36px;height:36px;margin-top:-4px}
+.lek-tyver small{font-size:14px;font-weight:800;opacity:.85}
+.lek-tyver .heim{grid-column:1;grid-template-columns:42px 1fr;column-gap:10px;box-shadow:inset 0 0 0 4px var(--f)}.lek-tyver .heim svg{width:42px;grid-row:1/3;color:var(--f)}.lek-tyver .heim b{font:400 34px/1 var(--tittel)}
+.lek-tyver .heim{position:relative}.lek-tyver .krone{position:absolute;right:10px;top:-14px;width:46px;transform:scale(0) rotate(-30deg);transition:transform .3s cubic-bezier(.3,1.8,.5,1);filter:drop-shadow(0 3px 0 #0006)}.lek-tyver .heim .krone svg{width:46px;display:block}.lek-tyver .heim.leder .krone{transform:rotate(10deg)}
+.lek-tyver .stjerner{position:absolute;left:50%;top:50%;width:200px;height:200px;margin:-100px 0 0 -100px;pointer-events:none;opacity:0;transition:opacity .15s}.lek-tyver.svimmel .stjerner{opacity:1;animation:tyvrund 1.1s linear infinite}@keyframes tyvrund{to{transform:rotate(360deg)}}
+.lek-tyver .takl{grid-column:2;grid-row:1/3;position:relative;overflow:hidden;border-radius:30px;min-height:132px;background:#e3203a;color:#fff;display:grid;justify-items:center;align-content:center;box-shadow:0 8px 0 #7d0e1e;font:400 24px/1 var(--tittel);touch-action:none;user-select:none;-webkit-user-select:none}
+.lek-tyver .takl svg{width:74px;height:74px;pointer-events:none}.lek-tyver .takl b{font-weight:400;position:relative;z-index:1}.lek-tyver .takl svg{position:relative;z-index:1}
+.lek-tyver .takl .lader{position:absolute;inset:0;background:#2a1a34;transform-origin:top;transform:scaleY(0)}
+.lek-tyver .takl.klar{animation:tyvklar 1.1s infinite alternate ease-in-out}@keyframes tyvklar{to{box-shadow:0 8px 0 #7d0e1e,0 0 0 6px #ffd24a66}}
+.lek-tyver .takl.slo{transform:translateY(6px)}.lek-tyver .takl:active{transform:translateY(6px);box-shadow:0 2px 0 #7d0e1e}
+.lek-tyver .hopp{animation:tyvhopp .35s}@keyframes tyvhopp{40%{transform:scale(1.18)}}
+.lek-tyver .sot{animation:rist .35s 2}.lek-tyver.svimmel .spak{background:#17131f}.lek-tyver.svimmel .knott{opacity:.35}
+.lek-tyver .snovakt{position:absolute;inset:0 0 auto;z-index:3;display:grid;justify-items:center;text-align:center;gap:2px;padding:12px 14px;border-radius:28px;background:#ffd24a;color:var(--blekk);box-shadow:0 0 0 6px #e3203a,0 14px 30px #0008;animation:rist .3s infinite;pointer-events:none}
+.lek-tyver .snovakt[hidden]{display:none}.lek-tyver .snovakt svg{width:64px;height:76px}.lek-tyver .snovakt b{font:400 32px/1.05 var(--tittel)}.lek-tyver .snovakt small{opacity:1}
+.lek-tyver.stille .snovakt{background:#cfe6ff;box-shadow:0 0 0 6px #2f7bea,0 14px 30px #0008;animation:none}
+.lek-tyver.slutt .spak{background:radial-gradient(circle at 50% 45%,#6d1a35,#2a0c22)}
+@media(max-height:620px){.lek-tyver .takl{min-height:112px}.lek-tyver .takl svg{width:56px;height:56px}.lek-tyver .spak{min-height:180px}.lek-tyver .pil>svg{top:-104px}.lek-tyver .hylle i{height:30px}.lek-tyver .hylle svg{width:28px;height:28px}.lek-tyver .heim b{font-size:28px}}

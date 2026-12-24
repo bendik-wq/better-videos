@@ -80,7 +80,9 @@ await new Promise((ferdig, feil) => {
     if (!medTriks && m.type === 'slede' && m.fase === 'fasit') assert.deepEqual(m.spillere.map(p => p.pluss).sort((a, b) => a - b), [500, 650, 800, 1000], 'sleden skal gi poeng');
     if (m.type === 'bloff' && m.fase === 'fasit') console.log('sannheten sto på plass', m.fasit.bloffer.findIndex(b => b.sann) + 1, 'av', m.fasit.bloffer.length, JSON.stringify(m.fasit.bloffer.map(b => b.tekst)));
     if (pauser[m.fase]) setTimeout(() => tv.send(JSON.stringify({ t: 'neste' })), pauser[m.fase]);
-    if (m.fase === 'slutt') { sistePoeng = m.spillere; ferdig(); }
+    if (m.fase === 'slutt') { // historien om kvelden stemmer med poengene som står på tavla
+      const h = m.historie; assert.equal(h.logg.length, m.runder + 1, 'én stilling for hver post, pluss starten'); assert.deepEqual(h.logg.at(-1), h.pids.map(p => m.spillere.find(q => q.pid === p).poeng)); console.log('   historie', h.skift.length, 'lederskifter,', JSON.stringify(h.bakfra), JSON.stringify(h.priser)); sistePoeng = m.spillere; ferdig();
+    }
   };
 });
 if (valgt) assert.deepEqual([...sett].filter(t => t !== 'kupp').sort(), [...valgt].sort()); else assert.ok(sett.size >= { kort: 6, full: 10, maraton: 15 }[lengde], 'for få ulike leker');

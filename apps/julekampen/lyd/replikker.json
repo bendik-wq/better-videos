@@ -2,14 +2,13 @@
   "velkommen-1": "Velkommen til Julekampen! Finn fram mobilen, rett på nisselua, og glem alt om julefred.",
   "velkommen-2": "God kveld, alle sammen! I kveld får dere svar på hvem som egentlig er best i familien.",
   "velkommen-3": "Der er dere jo! Jeg er Nissen, og i kveld er det jeg som lager reglene.",
-
   "lek-quiz": "Julequizen! Fire svar, og bare ett er riktig. Resten har jeg funnet på selv.",
   "lek-sant": "Sant eller tull! Jeg påstår noe. Dere finner ut om jeg lyver.",
   "lek-naermest": "Nærmest vinner! Her holder det å gjette, så lenge du gjetter best.",
   "lek-flertall": "Flertallet! Glem hva du mener selv. Hva tror du de andre svarer?",
   "lek-slede": "Dra sleden! Venstre, høyre, venstre, høyre. Så enkelt, og så slitsomt.",
   "lek-bloff": "Julebløffen! Endelig en kveld der det lønner seg å lyve for familien.",
-  "lek-lys": "Nissen snur seg! Snik dere fram, og stå bom stille når jeg kikker.",
+  "lek-lys": "Nissen snur seg! Kom dere fram, men stå bom stille når jeg kikker.",
   "lek-husk": "Husk gavene! Følg nøye med. Nissen husker alt, men gjør du?",
   "lek-snoball": "Snøballkrig! Kast på hvem du vil, men husk at de kan kaste tilbake.",
   "lek-lykke": "Press lykken! Ta en gave til, og en til. Men pass deg for Kullnissen.",
@@ -42,7 +41,7 @@
   "lek-hjul": "Lykkehjulet! Ta godt tak, og gi det fart. Resten er flaks.",
   "lek-bank": "Gaven eller banken! Ta tilbudet, eller behold gaven. Begge deler kan bli dumt.",
   "lek-tyver": "Nattens tyver! Det er mørkt, alle lister seg, og sekkene står åpne.",
-
+  "lek-hvem": "Hvem av oss? Pek på den det passer best på. Vær ærlig, det er jo jul.",
   "gull": "Gullspørsmål! Nå er alt verdt det dobbelte.",
   "ran": "Ran! Svarer du feil, må du betale dem som svarte riktig.",
   "vedde": "Nå kan dere vedde. Hvem tror du klarer det?",
@@ -58,28 +57,23 @@
   "vinner-2": "Der har vi årets julemester! Tittelen varer helt til neste jul.",
   "takk": "Takk for i kveld! Husk å være gode mot hverandre, og mot nissen.",
   "igjen": "Skal vi ta en runde til? Nissen har god tid.",
-
   "stjalet-1": "Oi! Der forsvant det noen poeng i mørket.",
   "stjalet-2": "Noen har vært på ferde. Sekken er mye lettere nå.",
   "stjalet-3": "Stopp tyven! Nei, vent. Det var jo lov.",
   "stjalet-4": "Fingrene var raske, og poengene er borte.",
   "stjalet-5": "Det var ikke pent gjort. Men det var godt gjort.",
   "stjalet-6": "Husk å låse døra neste gang.",
-
   "doblet-1": "Doblet! Det lønte seg å være modig.",
   "doblet-2": "Dobbelt opp! Nå kribler det i skjegget.",
   "doblet-3": "Det satt! Dobbelt så mye, på et lite øyeblikk.",
-
   "tapte-1": "Å nei! Der gikk poengene opp i røyk.",
   "tapte-2": "Det var modig. Det var ikke lurt, men det var modig.",
   "tapte-3": "Borte vekk! Slik går det når man stoler på flaksen.",
-
   "jackpot": "Full pott! Nå renner det over av gull her inne.",
   "ingen-rett-1": "Ingen riktige! Enten var det vanskelig, eller så sover dere.",
   "ingen-rett-2": "Ikke ett eneste riktig svar. Nissen er sjokkert.",
   "alle-rett-1": "Alle hadde rett! Da må jeg finne på noe vanskeligere.",
   "alle-rett-2": "Full klaff! Alle sammen svarte riktig.",
-
   "ti-sekunder": "Ti sekunder igjen!",
   "tida-er-ute-1": "Tida er ute!",
   "tida-er-ute-2": "Stopp! Nå er det for sent å angre.",
@@ -87,7 +81,6 @@
   "kom-igjen-2": "Heia! Dette klarer dere.",
   "kom-igjen-3": "Fort, fort! Grøten blir kald.",
   "pause": "Vi tar en liten pause. Fyll på med kakao.",
-
   "bakerst-1": "Heia deg som ligger sist! Nå snur det.",
   "bakerst-2": "Sisteplassen er egentlig den beste plassen. Derfra er det bare opp.",
   "bakerst-3": "Ikke gi deg! Nissen har sett større under enn dette."
