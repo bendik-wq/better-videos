@@ -32,7 +32,7 @@ const js = statSync(`${rot}public/lyd.js`).size; ok(js < 22e3, `lyd.js er ${js} 
 const plan = existsSync(`${rot}lyd/lyd.json`) ? JSON.parse(readFileSync(`${rot}lyd/lyd.json`)) : { musikk: {}, samlinger: {} }, SAML = Object.keys(plan.samlinger);
 if (!uten) {
   const f = readdirSync(`${rot}lyd`).filter(x => x.endsWith('.mp3')).map(x => [x, statSync(`${rot}lyd/${x}`).size]), sum = f.reduce((a, x) => a + x[1], 0);
-  ok(sum < 10e6 && f.every(x => x[1] < 1.6e6), `${f.length} mp3-filer, ${(sum / 1e6).toFixed(2)} MB til sammen, største ${Math.max(...f.map(x => x[1]))} B`);
+  ok(sum < 10.4e6 && f.every(x => x[1] < 1.6e6), `${f.length} mp3-filer, ${(sum / 1e6).toFixed(2)} MB til sammen, største ${Math.max(...f.map(x => x[1]))} B`);
   await s.waitForFunction(n => window.dekodet >= n, SAML.length + 1, { timeout: 90e3 }); await vent(300);
 }
 

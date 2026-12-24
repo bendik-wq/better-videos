@@ -1,4 +1,4 @@
-// Robotvennene spiller et helt show mot hverandre: node test/robot.mjs <adresse> <id,id,…|kort|full> [antall]. Tar sanntid. Ingen robot får kaste en feil, og ingen lek får stå stille.
+// Robotvennene spiller et helt show mot hverandre: node test/robot.mjs <adresse> <id,id,…|kort|full> [antall]. LAG=2 gir to lag. Tar sanntid. Ingen robot får kaste en feil, og ingen lek får stå stille.
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 const [adr = 'http://localhost:8788', hva = 'kort', antall = 4] = process.argv.slice(2), leker = ['kort', 'full', 'maraton'].includes(hva) ? null : hva.split(',');
@@ -11,7 +11,7 @@ await new Promise((ferdig, brudd) => {
   const vakt = setInterval(() => { if (Date.now() - sist > 150e3) { clearInterval(vakt); brudd(new Error('står stille i ' + forrige)); } }, 2000);
   tv.onmessage = e => {
     const m = JSON.parse(e.data); if (m.lys) return send({ lys: m.lys.s }); if (m.lek) return send({ lek: m.lek }); if (m.tapp) return; if (m.monster) send({ monster: m.monster });
-    if (m.fase === 'lobby' && m.spillere.length === +antall && !startet) { startet = true; tv.send(JSON.stringify({ t: 'start', ...(leker ? { leker } : { lengde: hva }) })); }
+    if (m.fase === 'lobby' && m.spillere.length === +antall && !startet) { startet = true; if (process.env.LAG) tv.send(JSON.stringify({ t: 'lag', n: +process.env.LAG })); tv.send(JSON.stringify({ t: 'start', ...(leker ? { leker } : { lengde: hva }) })); }
     const k = [m.fase, m.runde, m.q].join(); if (k === forrige) return; forrige = k; sist = Date.now();
     if (m.fase === 'fasit') { const p = m.spillere.map(x => x.pluss); (sett[m.type] ||= []).push(...p); console.log(m.type.padEnd(9), m.q, p.join(' ')); }
     if (['apning', 'intro', 'stilling'].includes(m.fase)) setTimeout(() => tv.send(JSON.stringify({ t: 'neste' })), m.fase === 'stilling' ? 2500 : 900);

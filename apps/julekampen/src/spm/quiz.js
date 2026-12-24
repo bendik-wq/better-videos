@@ -1,5 +1,5 @@
 // Spørsmålene til Julequizen, sortert etter emne: «spørsmål|riktig|feil|feil|feil|fordi», ett på hver linje.
-// Hver omgang tar ett fra jul, ett fra barn og resten fra andre emner, så alle i rommet får noe de kan. Nye spørsmål kan legges hvor som helst.
+// Hver omgang tar ett fra jul, ett fra barn, ett fra rart (morsomt og lett å gjette på) og resten fra andre emner, så alle i rommet får noe de kan. Nye spørsmål kan legges hvor som helst.
 const B = {
   jul: `
 Hvilken by får hvert år et stort juletre i gave fra Oslo?|London|Paris|København|Berlin|Det er takk for hjelpen under andre verdenskrig.
@@ -424,6 +424,55 @@ Hva brukte de en bakstehelle til?|Lefser og flatbrød|Kaffe|Å tørke klær|Pann
 Hvem trykte bøker med løse bokstaver i Europa på 1400-tallet?|Johannes Gutenberg|Martin Luther|Leonardo da Vinci|Galileo Galilei|Den første store boka var Bibelen.
 Hvem var konge i Norge fra 1957 til 1991?|Olav 5.|Haakon 7.|Harald 5.|Oscar 2.|Under oljekrisa i 1973 tok han trikken på skitur.
 Hva er en «krambu»?|En gammeldags butikk|En fjøsgang|En hengekøye|En finstue|Der kunne du få kjøpt alt fra sirup til spiker.
+`,
+  rart: `
+Hvor mange hjerter har en åttearmet blekksprut?|3|1|2|8|To til gjellene og ett til resten av kroppen.
+Hva gjør dovendyret omtrent én gang i uka?|Går ned fra treet og bæsjer|Bytter tre|Våkner|Spiser middag|Da kan det bli en tredel lettere.
+Hva heter frykten for å være uten mobilen?|Nomofobi|Klaustrofobi|Appofobi|Batterifobi|Det kommer av «no mobile phone».
+Hvor har sommerfuglen smakssansen sin?|På føttene|På vingene|På ryggen|I øynene|Den smaker på blomsten når den lander.
+Hvor mye av en agurk er vann?|Rundt 95 prosent|Rundt 10 prosent|Rundt 30 prosent|Rundt 50 prosent|Resten er stort sett skall, frø og litt sukker.
+Hva lukter romdrakta etter en romvandring, ifølge astronauter?|Svidd biff og metall|Roser|Såpe|Gamle sokker|Flere astronauter har fortalt det samme.
+Hva skjer med Eiffeltårnet når det er skikkelig varmt?|Det blir litt høyere|Det skifter farge|Det synker|Det begynner å pipe|Jernet utvider seg noen centimeter.
+Hvorfor flyter epler i vann?|En firedel av eplet er luft|De er hule|Skallet er av voks|Kjernene er av kork|Derfor går det an å fiske epler med munnen.
+Hvor lenge varer den korteste flyruta i verden?|Rundt to minutter|Rundt ti minutter|Rundt en halvtime|Rundt en time|Den går mellom to små øyer på Orknøyene.
+Hva var katten Stubbs i 20 år i en bygd i Alaska?|Borgermester|Politimann|Postbud|Rektor|Han drakk vann med kattemynte av vinglass.
+Hvilken farge har tunga til en sjiraff?|Mørk blålilla|Knallrosa|Grønn|Hvit|Den er rundt en halv meter lang.
+Omtrent hvor mye veier tunga til en blåhval?|Like mye som en elefant|Like mye som en katt|Like mye som en sykkel|Like mye som en kylling|Hele hvalen kan veie over hundre tonn.
+Hva gir noen pingviner til den de er forelsket i?|En fin stein|En snøball|En fjær|En tang|Steinen brukes til å bygge reir.
+Hvorfor har golfballer små groper?|Så de flyr lenger|Så de blir finere|Så de flyter|Så de lager mindre lyd|En helt glatt ball ville bare kommet halvveis.
+Hva var den første varen som ble skannet med strekkode i butikk?|Tyggegummi|Bananer|Melk|Dopapir|Det skjedde i Ohio i 1974.
+Hva sto det i verdens første tekstmelding, i 1992?|Merry Christmas|Hello world|Where are you?|Call me|Den ble sendt fra en datamaskin 3. desember.
+Hva kan kolibrien som andre fugler ikke får til?|Fly baklengs|Synge|Svømme|Sove|Vingene kan slå over 50 ganger i sekundet.
+Hvor vokser peanøtter?|Under jorda|Høyt oppe i trær|På en busk|Inni kokosnøtter|Blomsten bøyer seg ned og graver seg i jorda.
+Hva vasket de gamle romerne tøyet med?|Tiss|Olivenolje|Vin|Honning|Tisset ble samlet inn i krukker på gata.
+Hvor mange nakkevirvler har en sjiraff?|7, akkurat som deg|70|24|1 veldig lang|Hver av dem kan være 25 centimeter lang.
+Hvilken mat blir stjålet mest i butikker, ifølge en undersøkelse?|Ost|Brød|Agurk|Havregryn|Rundt fire prosent av all osten forsvant.
+Omtrent hvor mye spytt lager du i løpet av et døgn?|En liter|En teskje|Ti liter|En badebalje|Uten spytt ville ingenting smakt noe.
+Hvilken fingernegl vokser raskest?|Den på langfingeren|Den på tommelen|Den på lillefingeren|Alle vokser like fort|Tommelen er tregest.
+Hvilket dyr er sterkest i forhold til vekta si?|Gjødselbillen|Elefanten|Gorillaen|Løven|Én art kan dra over tusen ganger sin egen vekt.
+Hvorfor blunker aldri gullfisken?|Den har ikke øyelokk|Den er redd for katten|Den er nysgjerrig|Den ser ingenting|Derfor sover den med åpne øyne også.
+Hvilket dyr har overlevd en tur utenpå et romskip?|Bjørnedyret|Kakerlakken|Rotta|Hønsa|Det er under to millimeter langt.
+Hvilket land har flest øyer i verden?|Sverige|Hellas|Filippinene|Danmark|Det er over 260 000 av dem.
+Hvilket sted i Trøndelag vil turister helst ta bilde av skiltet til?|Hell|Å|Røros|Steinkjer|Og ja, det fryser til der hver vinter.
+Hva kaster folk på hverandre i byen Buñol i Spania hvert år?|Tomater|Egg|Bløtkaker|Meloner|Over hundre tonn moste tomater flyter i gatene.
+Hva løper folk etter ned en bratt bakke i England hvert år?|En rund ost|En sau|En tønne|En ball|Den som kommer først ned, vinner osten.
+Hva bærer deltakerne i det rareste løpet i Finland?|Kona si|En badstuovn|En elg|En isbit|Premien er like mye øl som kona veier.
+Hva ble Play-Doh brukt til før det ble leke?|Å vaske tapet|Å tette båter|Å bake brød|Å pusse sko|Det tok sot av veggene.
+Hva laget Nintendo lenge før de laget TV-spill?|Spillkort|Sykler|Paraplyer|Klokker|Firmaet ble startet i 1889.
+Hva lages ekte vanilje av?|En orkidé|En nøtt|Barken på et tre|En sopp|Frukten kalles vaniljestang.
+Hva avgjør om en havskilpadde blir jente eller gutt?|Hvor varm sanden er|Månen|Hvor stort egget er|Hva moren spiser|Varm sand gir flest jenter.
+Hvem føder ungene hos sjøhestene?|Faren|Moren|Bestemoren|Tanta|Han har en egen pose på magen.
+Hva er blåsehullet til en hval egentlig?|Nesa|Øret|Munnen|Navlen|Den sitter på toppen av hodet.
+Hvor mange øyne har en bie?|5|2|8|100|To store på siden og tre små oppå hodet.
+Hvordan forteller en bie de andre hvor det er mat?|Den danser|Den synger|Den tegner|Den banker på veggen|Dansen viser både retning og avstand.
+Hva får deg til å gråte når du kutter løk?|En gass fra løken|Lyden|Fargen|Små torner|Det hjelper å legge løken kaldt først.
+Hvor mange tenner kan en snegl ha?|Flere tusen|Ingen|To|32|De sitter på tunga, som et rivjern.
+Hvem har flest knokler i kroppen?|En baby|En voksen mann|En bestemor|Alle har like mange|Noen av dem vokser sammen etter hvert.
+Hvor sitter over halvparten av alle knoklene dine?|I hendene og føttene|I ryggen|I hodet|I brystkassa|106 av 206, for å være nøyaktig.
+Hva er edderkopptråd sterkere enn, hvis de veier like mye?|Stål|Bare hår|Bare papir|Bare spagetti|Tråden er i tillegg veldig tøyelig.
+Hvilken farge har egget til en emu?|Mørkegrønt|Hvitt|Rosa|Gult|Det er faren som ruger på dem.
+Hva gjør kua mens den ligger og tygger?|Spiser maten en gang til|Pusser tennene|Drømmer|Teller sauer|Det kalles å tygge drøv.
+Hvor lang tid bruker lyset fra sola på å nå oss?|Rundt åtte minutter|Under ett sekund|Rundt et døgn|Rundt et år|Du ser altså sola slik den var før du satte på kaffen.
 `,
 };
 export const EMNER = Object.keys(B);

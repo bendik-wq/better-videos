@@ -186,8 +186,8 @@ export class Rom extends DurableObject {
     let ledig = bank.map((_, i) => i).filter(i => !brukt.includes(i));
     if (ledig.length < antall) { brukt.length = 0; ledig = bank.map((_, i) => i); }
     let valgt = stokk(ledig).slice(0, antall);
-    if (type === 'quiz') { // ett spørsmål om jul, ett for ungene, og resten fra hvert sitt felt
-      const felt = ['jul', 'barn', ...stokk([...new Set(bank.map(r => r[6]))].filter(e => e !== 'jul' && e !== 'barn'))], fri = stokk(ledig);
+    if (type === 'quiz') { // ett spørsmål om jul, ett for ungene, ett rart, og resten fra hvert sitt felt
+      const forst = ['jul', 'barn', 'rart'], felt = [...forst, ...stokk([...new Set(bank.map(r => r[6]))].filter(e => !forst.includes(e)))], fri = stokk(ledig);
       valgt = []; for (let i = 0; i < antall; i++) { const rest = fri.filter(j => !valgt.includes(j)); valgt.push(rest.find(j => bank[j][6] === felt[i % felt.length]) ?? rest[0]); }
       valgt = stokk(valgt);
     }
