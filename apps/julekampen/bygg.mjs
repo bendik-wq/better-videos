@@ -23,7 +23,7 @@ export async function bygg(leker = alleLeker()) {
 
   const type = { html: 'text/html', css: 'text/css', js: 'text/javascript', svg: 'image/svg+xml', glb: 'model/gltf-binary', webp: 'image/webp', mp3: 'audio/mpeg' };
   const filer = {}, merke = d => `"${createHash('sha256').update(d).digest('hex').slice(0, 16)}"`;
-  const ta = (sti, tekst, fast) => { filer[sti] = { type: type[['/', '/tv', '/kreditering'].includes(sti) ? 'html' : sti.split('.').pop()] + ';charset=utf-8', etag: merke(tekst), fast, tekst }; };
+  const ta = (sti, tekst, fast) => { filer[sti] = { type: type[['/', '/tv', '/her', '/kreditering'].includes(sti) ? 'html' : sti.split('.').pop()] + ';charset=utf-8', etag: merke(tekst), fast, tekst }; };
   const binaer = (sti, fil) => { const d = readFileSync(fil); filer[sti] = { type: type[sti.split('.').pop()], etag: merke(d), b64: d.toString('base64') }; };
   for (const f of readdirSync('public').sort()) ta({ 'index.html': '/', 'tv.html': '/tv', 'her.html': '/her' }[f] || '/' + f, readFileSync('public/' + f, 'utf8'));
 

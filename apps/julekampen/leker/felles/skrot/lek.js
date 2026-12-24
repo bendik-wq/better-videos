@@ -15,7 +15,7 @@ function las(k, L, t) { L.f = 'klar'; L.slutt = t + KLAR; L.fr = {}; L.tu = {}; 
 const ventetid = (k, L, pid, t) => { const n = k.pids.length; if (n < 2) return 0; const i = L.rang.indexOf(pid); return Math.max(0, Math.round(L.fra + (1 - Math.max(0, i) / (n - 1)) * FRAM - t)); }; // de bakerste slipper til først
 
 return {
-  id: d.id, navn: d.navn, regel: d.regel, tid: d.tid || 126, fasitTid: 11, spenn: 0, antall: 1, minSpillere: 2, hz: 10, mobilHver: 2,
+  id: d.id, navn: d.navn, regel: d.regel, tid: d.tid || 126, fasitTid: 11, spenn: 0, antall: 1, hz: 10, mobilHver: 2,
   start(k) { const L = { f: 'intro', r: 0, fra: 0, slutt: INTRO, v: {}, m: {}, c: {}, fr: {}, tu: {}, nede: {}, rang: [...k.pids], nr: 0, stj: [] }; sikre(k, L); return L; },
   apent: () => ({ deler: 1 }),
   inn(k, L, pid, v, t) {
