@@ -74,7 +74,7 @@ export default (k, S) => {
     steg(dt, tid) {
       const lyd = globalThis.jkLaat?.(), pause = k.S?.pause; if (!pause) Ts += dt; if (lyd && Math.abs(lyd.T - Ts) < .4) Ts += (lyd.T - Ts) * Math.min(1, dt * 6);
       const slag = F ? F.til(Ts) : [], V = {}; for (const h of slag) { V[h.i] = Math.max(V[h.i] || 0, h.v); if (h.m) { const t = tannAv(h.n), f = tonefarge(h.n, F); tS[t] = 1; tF[t] = f; if (Ts - sist > .07) { sist = Ts; sprett(tx(t), f, fest ? 1.25 : 1); } } if (h.i === 'orgel') pLys[Math.min(ON - 1, Math.max(0, Math.round((h.n - 48) / 34 * (ON - 1))))] = 1.4; if (h.i === 'cymbal') storSlag = 1; }
-      const spiller = slag.length ? 1 : 0; styrke = k.mot(styrke, F && Ts < .4 ? .35 : Math.min(1.15, .45 + band.filter(o => o.v > .05).length * .13), dt, 2.2); LYS.front = (.5 + .62 * styrke) * (k.kvalitet ? 1 : .75); LYS.himmel = .34 + .26 * styrke; LYS.varm = (170 + 200 * styrke) * (fest ? .75 : 1) * (k.kvalitet ? 1 : .7); LYS.mane = .5 + .35 * styrke;
+      const spiller = slag.length ? 1 : 0; styrke = k.mot(styrke, F && Ts < .4 ? .35 : Math.min(1.15, .45 + band.filter(o => o.v > .05).length * .13), dt, 2.2); LYS.front = (.5 + .62 * styrke) * (k.kvalitet ? 1 : .75); LYS.himmel = .34 + .26 * styrke; LYS.varm = (170 + 200 * styrke) * (tittel ? .26 : fest ? .75 : 1) * (k.kvalitet ? 1 : .7); LYS.mane = .5 + .35 * styrke;
       // Valsen, piggene og tennene
       vals.rotation.x = Ts * OMEGA; sveiv.rotation.x = Ts * OMEGA * 2; let p = 0;
       if (F) for (const q of F.mel) { const d = q.t - Ts; if (d < -.9 || d > 4.6 || p >= PIG) continue; const v = TR + d * OMEGA + Math.PI / 2, na = Math.max(0, 1 - Math.abs(d) * 5), s = Math.min(1, (d + .9) * 3, (4.6 - d) * 2) * (1 + na * .7); legg(pigg, p, tx(q.k), KY + Math.sin(v) * (VR + .06), KZ + Math.cos(v) * (VR + .06), s); pigg.setColorAt(p, fa.set(q.f).multiplyScalar(.6 + na * 1.6)); p++; }
@@ -85,7 +85,7 @@ export default (k, S) => {
       flyr.forEach((L, j) => { L.forEach((q, i) => { if (q.a > q.d) return; q.a += dt; const u = q.a / q.d, s = q.a > q.d ? 0 : .62 * q.st * Math.min(1, q.a * 7) * Math.min(1, (1 - u) * 3); legg(noter[j], i, q.x + q.vx * q.a + Math.sin(q.a * 3 + q.f) * .25, 2.7 + 6.2 * (1 - (1 - u) ** 1.7), KZ + 1.3 - u * 1.2, s, s, s, 0, Math.sin(q.a * 2 + q.f) * .5, Math.sin(q.a * 4 + q.f) * .2); }); noter[j].instanceMatrix.needsUpdate = true; });
       // Orkesteret
       band.forEach((o, i) => {
-        const t = Math.max(0, ...o.b.i.map(q => V[q] || 0), o.b.id === 'fiolin' && rock ? V.gitar || 0 : 0); if (t > .05) { o.v = 1; o.slo = 1; o.hender ^= 1; } o.v = Math.max(0, o.v - dt * 1.1); o.slo = Math.max(0, (o.slo || 0) - dt * 6); o.lys = k.mot(o.lys || 0, o.v > 0 ? .75 + .55 * o.v : 0, dt, 12); o.kjegle.material.uniforms.a.value = o.lys; o.kjegle.visible = o.lys > .02;
+        const t = Math.max(0, ...o.b.i.map(q => V[q] || 0), o.b.id === 'fiolin' && rock ? V.gitar || 0 : 0); if (t > .05) { o.v = 1; o.slo = 1; o.hender ^= 1; } o.v = Math.max(0, o.v - dt * 1.1); o.slo = Math.max(0, (o.slo || 0) - dt * 6); o.lys = k.mot(o.lys || 0, o.v > 0 ? .75 + .55 * o.v : 0, dt, 12); o.kjegle.material.uniforms.a.value = o.lys * (tittel ? .35 : 1); o.kjegle.visible = o.lys > .02;
         const { sk } = o, pa = o.v > 0; sk.modus = 'ro'; sk.steg(tid, dt); sk.indre.position.y += pa ? o.slo * .1 : 0; sk.hode.rotation.x = pa ? .12 + o.slo * .16 : sk.hode.rotation.x; const L = sk.av.rotation, H = sk.ah.rotation, sl = o.slo, h = o.hender, b = o.b.id, w = Math.sin(Ts * 7) * (pa ? 1 : 0);
         if (b === 'piano') { L.set(-1.25 - (h ? sl : 0) * .4, 0, -.15); H.set(-1.25 - (h ? 0 : sl) * .4, 0, .15); }
         if (b === 'tromme' || b === 'klokke') { L.set(-1.0 - (h ? sl : .15) * .75, 0, -.12); H.set(-1.0 - (h ? .15 : sl) * .75, 0, .12); }
@@ -102,7 +102,7 @@ export default (k, S) => {
       if (fest && Ts > 1.2 && slag.some(h => h.i === 'tromme') && !k.rolig) { const L = k.liste(), n = L.length; for (let j = 0; j < Math.min(3, n); j++) L[(neste * 5 + j * 3) % n].sk.hoppOpp(3.6); }
     },
     fasit(S) { fest = true; velg(S.fasit.l, stilFest(S.fasit.st), Math.max(0, (S.varighet - S.igjen) / 1000)); k.kamera([0, 6.3, 21.5], [0, 4.45, 0], 41, 1.6); oppstilling(4.2); },
-    avslor(S) { if (tittel) return; tittel = skriv(S.spor.lek.valg[S.fasit.rett]); k.liste().forEach(a => { a.sk.modus = a.p.pluss > 0 ? 'jubel' : 'dans'; }); k.fest(1); k.konfetti(V3(-7, 7, 0), 90); k.konfetti(V3(7, 7, 0), 90); },
+    avslor(S) { if (tittel) return; tittel = skriv(S.spor.lek.valg[S.fasit.rett]); k.liste().forEach(a => { a.sk.modus = a.p.pluss > 0 ? 'jubel' : 'dans'; }); k.fest(1); k.lysshow(0); k.lyskaster(0, V3(-7.4, 2.6, -2.5), { farge: '#ff9ad0', styrke: .7, fra: [-12.5, 12, 3] }); k.lyskaster(1, V3(7.4, 2.6, -2.5), { farge: '#8ad0ff', styrke: .7, fra: [12.5, 12, 3] }); /* tittelen skal være lett å lese, så lyset går utenom */ k.konfetti(V3(-7, 7, 0), 90); k.konfetti(V3(7, 7, 0), 90); },
     rydd() { for (const o of skjult) o.visible = true; },
   };
 };

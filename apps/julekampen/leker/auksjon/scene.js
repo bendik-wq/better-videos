@@ -74,7 +74,7 @@ export default (k, S) => {
       k.liste().forEach(a => { const s = st.get(a.p.pid); if (a.p.pid === fasit.vinner) { s.s = 1; a.sk.mal.set(-4.2, 0, .4); a.sk.vend = .35; a.sk.fart = 9; a.skala = 1.35; a.sk.modus = 'ro'; a.visSkilt = true; } else { if (s.s === 1) s.s = 0; sett(a, s); a.visSkilt = false; if (a.sk.modus === 'svart') a.sk.modus = 'ro'; } });
       k.kamera([-.4, 4.9, 10.2], [-.4, 3.4, Z], 38, 1.1); if (k.avslort()) apne(S);
     },
-    avslor(S) { apne(S); k.kamera([.6, 5.9, 13.6], [.6, 3.35, Z], 40, 2.4); },
+    avslor(S) { apne(S); k.kamera([.4, 6.3, 16.4], [.4, 2.05, Z], 40, 2.4); },
     steg(dt, tid) {
       const uro = fasit && apnet < 0 ? klem(k.faseTid / 2.6) : 0, jag = apnet >= 0;
       // Dreieskiva stopper når trommene begynner, så pakka står rett når lokket går.
