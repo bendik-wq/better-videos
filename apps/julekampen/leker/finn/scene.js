@@ -47,6 +47,7 @@ export default (k, S) => {
     ['k', 'h', 'a', 'a'].forEach((d, ledd) => {
       const del = d === 'h' ? hode : resten;
       const g = k.deler[`f${i}${d}`], A = g.attributes, n = A.position.count; let ix = new Uint32Array(g.index.array);
+      if (del < 1 && i === 9) { const sett = new Map(); ix = ix.map(v => { const n = [A.position.getX(v), A.position.getY(v), A.position.getZ(v)].map(x => Math.round(x * 500)).join(); if (!sett.has(n)) sett.set(n, v); return sett.get(n); }); } // ulla på sauen er løse flater, som må sys sammen før de kan forenkles
       if (del < 1) { const f = new Float32Array(n * 3); for (let j = 0; j < n; j++) for (let c = 0; c < 3; c++) f[j * 3 + c] = A.color.array[j * A.color.itemSize + c]; ix = Forenkler.simplifyWithAttributes(ix, A.position.array, 3, f, 3, d === 'k' ? [2, 2, 2] : [.7, .7, .7], null, Math.floor(ix.length / 3 * del) * 3, .2, [])[0]; }
       const ny = new Map(), sp = ledd === 3 ? -1 : 1, nyI = v => { let w = ny.get(v); if (w === undefined) { ny.set(v, w = P.length / 3); P.push(A.position.getX(v) * sp, A.position.getY(v), A.position.getZ(v)); N.push(A.normal.getX(v) * sp, A.normal.getY(v), A.normal.getZ(v)); C.push(A.color.getX(v), A.color.getY(v), A.color.getZ(v), A.color.itemSize > 3 ? 1 - (1 - A.color.getW(v)) * glod : 1); L.push(ledd); } return w; };
       for (let j = 0; j < ix.length; j += 3) sp > 0 ? I.push(nyI(ix[j]), nyI(ix[j + 1]), nyI(ix[j + 2])) : I.push(nyI(ix[j]), nyI(ix[j + 2]), nyI(ix[j + 1]));
