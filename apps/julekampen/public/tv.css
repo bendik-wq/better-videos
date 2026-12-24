@@ -161,7 +161,7 @@ body:has(#historie) .kode{visibility:hidden}
 
 /* «Velg selv»: startknappen står alltid øverst i bildet, og alle lekene får plass under den */
 #hint{font-weight:700;font-size:1rem;line-height:1.2;max-width:12em;text-shadow:0 0 .5rem #000,0 0 .2rem #000}#hint:empty{display:none}
-#app.egen::before{content:"";position:absolute;inset:0;background:#080b26b8}#app.egen .lob h1{display:none}#app.egen .lob{padding:1.3rem 2.2rem 3.7rem;gap:1.4rem}
+body.lobby #app.egen::before{content:"";position:absolute;inset:0;background:#080b26b8}#app.egen .lob h1{display:none}#app.egen .lob{padding:1.3rem 2.2rem 3.7rem;gap:1.4rem}
 #app.egen .start{flex:none;position:relative;z-index:3}#app.egen .start>.bryter,#app.egen .start>.knapp{flex:none}#app.egen .start .bryter button{padding:.45rem .65rem;font-size:.95rem}#app.egen .start .knapp{font-size:1.25rem;padding:.85rem 1.2rem}#app.egen #hint{font-size:.88rem;flex:1;min-width:0}#app.egen .lob aside{margin-top:1.4rem}
 #app.egen #egen:not([hidden]){grid-template-columns:repeat(6,minmax(0,1fr));min-height:0;overflow:auto;gap:.4rem;padding:.7rem}
 #egen .gruppe button{position:relative;height:2.42rem}#egen .gruppe [data-g]{height:1.9rem;font-size:.92rem;padding:0;overflow:visible}#egen .gruppe .lang{font-size:.82rem;line-height:1.02;white-space:normal}#egen .gruppe i{position:absolute;right:.4rem;top:.12rem;font-style:normal;font-size:.66rem;color:#ffd96a}#egen .gruppe button[aria-pressed=true] i{color:#7a3a00}
