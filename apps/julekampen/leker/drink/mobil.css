@@ -1,0 +1,41 @@
+.lek-drink{position:relative;gap:8px!important}
+.lek-drink .ordre{position:relative;padding-inline:50px!important;display:grid;gap:1px;text-align:center;background:linear-gradient(180deg,#fff8e8,#ffe9bf);color:#3a1804;border-radius:14px;padding:5px 12px 6px;box-shadow:0 3px 0 #a86a00,0 8px 16px #0005}
+.lek-drink .ordre i{position:absolute;right:7px;top:50%;translate:0 -50%;width:38px;height:38px;border-radius:50%;background:#232d6b;color:#fff;font:400 19px/38px var(--tittel);box-shadow:inset 0 0 0 2px var(--gul)}.lek-drink .ordre i.snart{background:#c0152e;animation:drinkpuls .5s infinite alternate}@keyframes drinkpuls{to{scale:1.12}}
+.lek-drink .ordre b{font:400 clamp(17px,5vw,22px)/1.12 var(--tittel)}
+.lek-drink .ordre span{font-size:clamp(12px,3.3vw,14px);line-height:1.2}
+.lek-drink .benk{flex:1 1 170px;min-height:158px;display:grid;grid-template-columns:minmax(0,38fr) minmax(0,62fr);gap:8px}
+.lek-drink .flate{position:relative;min-height:0;border-radius:18px;background:radial-gradient(circle at 50% 34%,#fff3c455,#0000 62%),linear-gradient(180deg,#4a2a18,#2a150c 78%,#8a5228 79%,#5d3216);box-shadow:inset 0 0 0 2px #e6b03a,inset 0 6px 22px #0009;touch-action:none;overflow:hidden}
+.lek-drink .flate canvas{position:absolute;inset:0;width:100%;height:100%}
+.lek-drink .maalet{position:absolute;right:6px;top:8px;bottom:8px;display:flex;flex-direction:column-reverse;justify-content:center;gap:3px;pointer-events:none}
+.lek-drink .maalet i{width:7px;height:7px;border-radius:50%;background:#ffffff2b}.lek-drink .maalet i.p{background:var(--gul);box-shadow:0 0 6px #ffc928}
+.lek-drink .verk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(44px,1fr);gap:6px;min-height:0}
+.lek-drink .vk{display:grid;place-content:center;justify-items:center;gap:0;padding:2px;border-radius:14px;background:linear-gradient(180deg,#3b459f,#1c2560);box-shadow:0 3px 0 #0b1030,inset 0 1px 0 #ffffff45;font-weight:800;font-size:clamp(11.5px,3.2vw,13.5px);line-height:1.05;min-height:44px;transition:transform .08s}
+.lek-drink .vk svg{width:clamp(24px,7.4vw,34px);height:clamp(24px,7.4vw,34px)}
+.lek-drink .vk:active{transform:translateY(3px)}.lek-drink .vk.paa{background:linear-gradient(180deg,#ffe88f,#ffb81a);color:#3a1804;box-shadow:0 3px 0 #a86a00,inset 0 1px 0 #fff}
+.lek-drink .vk:disabled{opacity:.42}.lek-drink .vk.tom svg{opacity:.45;filter:grayscale(1)}
+.lek-drink .serv{grid-column:span 2;width:auto;min-height:44px;font-size:clamp(18px,5.6vw,23px);padding:0;border-radius:14px}
+.lek-drink .under{position:relative;flex:0 1 auto}
+.lek-drink .hylle{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:clamp(48px,9.6dvh,76px);gap:5px;padding:6px;border-radius:16px;background:linear-gradient(180deg,#6b3b1d,#3b1c0d);box-shadow:inset 0 0 0 2px #c98a45,inset 0 6px 18px #0008,0 5px 12px #0006}
+.lek-drink .hylle button{position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;padding:2px 1px 3px;border-radius:11px;background:linear-gradient(180deg,#ffffff26,#ffffff0d);box-shadow:inset 0 -3px 0 #0003,inset 0 0 0 1px #ffffff26;touch-action:none;overflow:visible;min-height:44px}
+.lek-drink .hylle svg{width:100%;height:100%;min-height:0;filter:drop-shadow(0 2px 2px #0007)}
+.lek-drink .hylle span{font-size:clamp(10.5px,3vw,12.5px);font-weight:800;line-height:1;text-align:center;hyphens:manual;text-shadow:0 1px 2px #000b;max-width:100%}
+.lek-drink .hylle .s-alk{background:linear-gradient(180deg,#ffb84a3d,#ffb84a14)}.lek-drink .hylle .s-rar{background:linear-gradient(180deg,#8fdc5a3a,#8fdc5a14)}
+.lek-drink .hylle i{position:absolute;right:2px;top:2px;min-width:18px;height:18px;border-radius:9px;background:var(--gul);color:#3a1804;font:400 13px/18px var(--tittel);text-align:center;box-shadow:0 1px 3px #0009}.lek-drink .hylle i:empty{display:none}
+.lek-drink .hylle .i{box-shadow:inset 0 0 0 2px var(--gul)}.lek-drink .hylle.full button:not(.i){opacity:.5}
+.lek-drink .hylle .hopp svg{animation:drinkhell .34s}@keyframes drinkhell{35%{transform:translateY(-7px) rotate(-26deg) scale(1.16)}}
+.lek-drink .hylle .nei{animation:rist .3s}.lek-drink .hylle .tips{animation:drinktips .6s 7 alternate}@keyframes drinktips{to{box-shadow:inset 0 0 0 3px #7dffb0,0 0 16px #7dffb0}}
+.lek-drink .ark{position:absolute;inset:0;z-index:3;border-radius:16px;padding:8px;background:linear-gradient(180deg,#39439f,#141b45);box-shadow:inset 0 0 0 2px var(--gul),0 8px 22px #0009;display:flex;flex-direction:column;gap:6px;animation:sprett .22s}
+.lek-drink .arktopp{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-left:6px}.lek-drink .arktopp b{font:400 clamp(16px,4.6vw,20px)/1.1 var(--tittel)}
+.lek-drink .arktopp button{width:44px;height:38px;border-radius:12px;background:#0b1030;font:400 24px/1 var(--tittel)}
+.lek-drink .arkvalg{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(56px,1fr);gap:6px;overflow-y:auto;touch-action:pan-y}
+.lek-drink .arkvalg button{display:grid;place-content:center;justify-items:center;gap:2px;border-radius:13px;background:linear-gradient(180deg,#4b57bd,#232d6b);box-shadow:inset 0 1px 0 #ffffff45,0 3px 0 #0b1030;font-weight:800;font-size:13px;line-height:1.05;padding:3px;overflow:hidden}
+.lek-drink .arkvalg svg{width:46px;height:46px}.lek-drink .arkvalg .paa{background:linear-gradient(180deg,#ffe88f,#ffb81a);color:#3a1804}.lek-drink .a-hvem .fig{width:42px;height:auto}.lek-drink .a-hvem span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lek-drink .a-hva .arkvalg svg{width:64px;height:64px}.lek-drink .a-hva .arkvalg button{font:400 19px var(--tittel)}
+.lek-drink .si{position:absolute;left:50%;top:38%;translate:-50%;z-index:5;width:max-content;max-width:94%;text-align:center;background:#0b1030f2;border:2px solid var(--gul);border-radius:16px;padding:9px 16px;font-weight:800;font-size:17px;line-height:1.2;pointer-events:none;animation:sprett .3s;box-shadow:0 8px 22px #000a}
+.lek-drink .melding{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;font-size:18px}
+.lek-drink .melding h2{font-size:clamp(26px,8vw,36px);color:var(--gul)}.lek-drink .melding .sitat{font-size:16px;opacity:.85}
+.lek-drink .stort::before{content:"";position:absolute;inset:-12% -26%;background:radial-gradient(closest-side,#fff0c0c9,#ffcf6a66 45%,#ffcf6a00)}.lek-drink .stort{position:relative;width:min(70vw,250px);flex:0 1 300px;min-height:120px}.lek-drink .stort canvas{position:absolute;inset:0;width:100%;height:100%}
+.lek-drink .dom{font:400 clamp(64px,22vw,104px)/1 var(--tittel);color:#fff;text-shadow:0 4px 0 #7a3a00,0 10px 24px #0008;animation:sprett .5s}.lek-drink .dom.bra{color:var(--gul)}.lek-drink .dom.daarlig{color:#a8e05a;text-shadow:0 4px 0 #2f4a08}
+.lek-drink .sab{background:#17131f;color:#a8f06a;font-weight:800;border-radius:12px;padding:7px 14px}.lek-drink .hvem{width:104px}
+.lek-drink .melding .knapp{font-size:18px;min-height:52px;width:auto}
+@media(max-height:620px){.lek-drink{gap:6px!important}.lek-drink .hylle{padding:5px;gap:4px}.lek-drink .stort{flex-basis:190px}.lek-drink .melding{gap:7px}}

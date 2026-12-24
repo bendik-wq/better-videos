@@ -3,7 +3,7 @@
 //   V.ramme([d, n, fin] eller null);                                          det serveren sier at du har
 import { DYR, hode, kjeledyrnavn } from './dyr.js';
 export function dyrevelger(el, hj, { felt = 'om', tittel = 'Adopter et dyr' } = {}) {
-  el.innerHTML = `<div class="dyrvelg${felt ? '' : ' kort'}"><h2>${tittel}</h2><p></p><div class="dyrkort">${DYR.map((d, i) => `<button data-d="${i}" style="--f:${d.farge};--l:${d.lys};--m:${d.mork}">${hode(i)}<span><b>${d.navn}</b>${felt ? `<i>${d.kraft}</i><small>${d[felt]}</small>` : ''}</span></button>`).join('')}</div></div>`;
+  el.innerHTML = `<div class="dyrvelg${felt ? '' : ' enkel'}"><h2>${tittel}</h2><p></p><div class="dyrkort">${DYR.map((d, i) => `<button data-d="${i}" style="--f:${d.farge};--l:${d.lys};--m:${d.mork}">${hode(i)}<span><b>${d.navn}</b>${felt ? `<i>${d.kraft}</i><small>${d[felt]}</small>` : ''}</span></button>`).join('')}</div></div>`;
   const p = el.querySelector('p'), knapper = [...el.querySelectorAll('button')]; let har = -2, trykket = -1;
   const vis = d => knapper.forEach((b, i) => b.classList.toggle('valgt', i === d));
   el.querySelector('.dyrkort').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; trykket = +b.dataset.d; vis(trykket); hj.vibrer?.(25); hj.send({ dyr: trykket }); });

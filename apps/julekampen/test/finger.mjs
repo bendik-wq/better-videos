@@ -31,6 +31,37 @@ const trykk = async (s, i = 0) => { const q = await boks(s, i); if (!q) return; 
 let n = 0; const minne = {};
 const styre = async () => { const q = await boks('.flate'); if (!q) return; const a = n++ * 1.3; await dra([q.x, q.y], [q.x + Math.cos(a) * 60, q.y + Math.sin(a) * 60], 4); await vent(500); await opp(); };
 const GEST = {
+  drink: async () => { // bland, is, glass, pynt og rist, server, og drypp noe i et annet glass
+    if (await mob.$('.ark:not([hidden]) .arkvalg button')) { await trykk('.ark:not([hidden]) .arkvalg button', n++ % 3); return vent(350); }
+    if (await mob.$('.melding:not([hidden]) [data-a=drypp]') && !minne.drypp) { minne.drypp = 1; await trykk('.melding:not([hidden]) [data-a=drypp]'); return vent(500); }
+    if (await mob.$('.melding:not([hidden])')) { if (!minne.sett) { minne.sett = 1; await mob.screenshot({ path: `${ut}/m-drink-servert.png` }); } return vent(400); }
+    if (!await mob.$('.hylle button')) return vent(200);
+    const i = n++ % 13; if (i < 5) await trykk('.hylle button', (i * 5 + 1) % 16); else if (i === 5) await trykk('[data-a=is]'); else if (i === 6) await trykk('[data-a=glass]'); else if (i === 8) await trykk('[data-a=pynt]');
+    else if (i === 10) { await trykk('[data-a=rist]'); await vent(300); const q = await boks('.flate'); if (q) { for (let j = 0; j < 4; j++) { await dra([q.x, q.y - 40], [q.x, q.y + 40], 4, 15); await opp(); } } } else if (i === 11) await mob.screenshot({ path: `${ut}/m-drink-benk.png` }); else if (i === 12) { await trykk('[data-a=server]'); await vent(600); assert.ok(await mob.$('.melding:not([hidden])'), 'drinken ble ikke servert'); }
+    await vent(260);
+  },
+  utstilling: async () => { // adopter, stell med alle fire redskapene, kast gjørme, pynt, og hjerte eller tomat
+    if (await mob.$('.dyrkort button')) { await trykk('.dyrkort button', n++ % 8); return vent(600); }
+    if (await mob.$('.velg button[data-p]')) { await mob.screenshot({ path: `${ut}/m-utst-gjorme.png` }); await trykk('.velg button[data-p]', n++ % 3); return vent(400); }
+    if (await mob.$('.verk button') && await mob.$('.flate canvas')) { const i = n++; if (i % 9 === 4 && await mob.$('.gj:not([disabled])')) { await trykk('.gj'); return vent(400); } await trykk('.verk button', i % 4); const q = await boks('.flate'); if (!q) return; for (let j = 0; j < 3; j++) { await dra([q.x - q.w * .3, q.y - 50 + j * 50], [q.x + q.w * .3, q.y - 30 + j * 50], 7, 16); await opp(); } if (i < 6) await mob.screenshot({ path: `${ut}/m-utst-stell${i % 4}.png` }); return vent(120); }
+    if (await mob.$('.pynt button')) { await trykk('.pynt button', n++ % 9); await mob.screenshot({ path: `${ut}/m-utst-pynt.png` }); return vent(900); }
+    if (await mob.$('.kast button:not([disabled])')) { await trykk('.kast button:not([disabled])', n++ % 2); await mob.screenshot({ path: `${ut}/m-utst-kast.png` }); return vent(900); }
+    if (await mob.$('.pos button')) { await trykk('.pos button', n++ % 3); return vent(600); }
+    await vent(250);
+  },
+  tog: async () => { // lokfører, vei, og tiss på ei bru én gang
+    if (await mob.$('.dyrkort button')) { await trykk('.dyrkort button', n++ % 8); return vent(600); }
+    if (!await mob.$('.veier button')) return vent(250); const i = n++;
+    if (i % 5 === 3 && await mob.$('.tisse:not([disabled])')) { await trykk('.tisse'); await vent(250); await mob.screenshot({ path: `${ut}/m-tog-sikt.png` }); await trykk('.veier button', 2); return vent(400); }
+    await trykk('.veier button', i % 4); await mob.screenshot({ path: `${ut}/m-tog-vei.png` }); await vent(1100);
+  },
+  adjektiv: async () => { // skriv ord, be om et ord, bla, le og stem
+    if (await mob.$('form input')) { if (n++ % 3 === 1) { await trykk('.gi'); await vent(300); await trykk('form button'); } else { await trykk('form input'); await mob.keyboard.type(['klissete', 'Stort', 'nissete', 'bæsjebrun'][n % 4], { delay: 12 }); if (n < 4) await mob.screenshot({ path: `${ut}/m-adj-skriv.png` }); if (n % 2) await mob.keyboard.press('Enter'); else await trykk('form button'); } return vent(600); }
+    if (await mob.$('.neste:not([disabled])')) { await trykk('.neste'); return vent(500); }
+    if (await mob.$('.latter button')) { await trykk('.latter button', n++ % 3); return vent(1000); }
+    if (await mob.$('.akort button')) { await trykk('.akort button', n++ % 3); await mob.screenshot({ path: `${ut}/m-adj-stem.png` }); return vent(900); }
+    await vent(250);
+  },
   dyr: async () => { // adopter, og så handling og offer. Mobilen skal si «Klar» hver gang
     if (await mob.$('.d0:not([hidden]) .dyrkort button')) { const i = [0, 5, 2][n++ % 3]; await trykk('.dyrkort button', i); await vent(500); if (n < 3) await mob.screenshot({ path: `${ut}/m-dyr-adopter.png` }); return vent(500); }
     if (await mob.$('.d1:not([hidden]) .tre')) { const i = n++; await trykk('.tre button', i % 3); await vent(120); if (i % 3 < 2) await trykk('.maal button', i % 4); await vent(250); if (await mob.$('.d1:not([hidden])')) { assert.ok(await mob.$('.forkl.klar'), 'mobilen sier ikke fra at valget er klart'); await mob.screenshot({ path: `${ut}/m-dyr-valg${i % 3}.png` }); } return vent(900); }

@@ -7,8 +7,8 @@ const KROPP = ['mus', 'papegoyefisk', 'hone', 'kanin', 'katt', 'pingvin', 'gaas'
 const overraskelse = r => { const s = r.valg.map(id => KROPP.indexOf(id)); return s.filter(x => x > s[0]).length; };
 const rader = type => BANK.flatMap((r, i) => r.type === type ? [i] : []), MEST = rader('mest').sort((a, b) => overraskelse(BANK[a]) - overraskelse(BANK[b]) || DYR[BANK[b].valg[0]].kg - DYR[BANK[a].valg[0]].kg), HVEM = rader('hvem');
 const LETT = MEST.slice(0, Math.ceil(MEST.length / 3)), RESTEN = MEST.slice(LETT.length);
-// Først et lett spørsmål, så et vanskeligere, så noe rart som er sant, og en overraskelse til slutt
-const PLAN = [['lett', LETT], ['mest', RESTEN], ['hvem', HVEM], ['mest', RESTEN]];
+// Det største dyret vinner nesten alltid når det gjelder mengde. Annethvert spørsmål er derfor noe rart som er sant, så ingen gjennomskuer spillet
+const PLAN = [['lett', LETT], ['hvem', HVEM], ['mest', RESTEN], ['hvem', HVEM]];
 function velg(k) {
   const [navn, l] = PLAN[k.q % 4], husk = k.show ? k.show.baesj ||= [] : [], trekk = () => l[k.trekk(l.length, navn)]; let i = trekk();
   for (let n = 0; n < 3 && husk.slice(-3).includes(BANK[i].valg[0]); n++) i = trekk(); // ikke samme vinner to ganger på rad

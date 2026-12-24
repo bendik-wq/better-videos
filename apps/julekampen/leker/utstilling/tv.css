@@ -1,0 +1,5 @@
+.lek-utstilling .linje{display:flex;align-items:center;justify-content:center;gap:.8rem;flex-wrap:wrap}.lek-utstilling .pille b{color:var(--gul)}.lek-utstilling .linje.ny h2{animation:sprett .45s}
+.lek-utstilling.i3d .lektopp{position:fixed;top:.7rem;left:17rem;right:17rem;z-index:3;gap:.3rem}.lek-utstilling.i3d .linje{flex-direction:column;gap:.35rem}.lek-utstilling.i3d h2{font-size:2.1rem;font-family:var(--tittel);font-weight:400;padding:.35rem 1.3rem .42rem!important}.lek-utstilling.i3d .pille{font-size:1.2rem;padding:.15rem 1rem!important;border-radius:.8rem!important}
+.lek-utstilling.i3d .leder{position:absolute;right:-15.6rem;top:4.1rem;font-size:1.1rem;max-width:15rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lek-utstilling:not(.i3d) .leder{font-size:1.2rem}
+.lek-utstilling .slutt h2{color:var(--gul);font-family:var(--tittel);font-weight:400;font-size:2.6rem;animation:sprett .5s}
+.lek-utstilling.i3d .slutt h2{font-size:2.05rem;white-space:nowrap}.lek-utstilling .lekned .lapper{flex-wrap:nowrap;gap:.6rem}.lek-utstilling .lekned .lapp{font-size:1.15rem;white-space:nowrap}.lek-utstilling .lekned .lapp .fig{width:2.3rem}

@@ -114,19 +114,19 @@ def oyne(tre, c, yaw, pitch, r, iris, lokk, lokkf, inn=.42, blikk=(.10, .03), sk
         if bryn is not None:
             v = vink[i] if hasattr(vink, '__len__') else vink; E = bryn[i] if hasattr(bryn, '__len__') else bryn; ut = V((0, 0, 1)).cross(w).normalized() * s; opp = w.cross(ut * s)
             P = lambda A, e, k: m + (w * (math.cos(e) * math.cos(A)) + ut * (math.sin(A) * math.cos(e)) + opp * (math.sin(e) * hoy)) * r * k
-            D.append(snor([P(-.62, E - .40 * v, 1.20), P(-.02, E + .10 - .06 * v, 1.24), P(.78, E - .26 + .30 * v, 1.20)], lambda q: r * tykk * lerp(.20, .12, q), brynf, 6, 4, spiss=.25))
+            D.append(snor([P(-.62, E - .40 * v, 1.20), P(-.02, E + .10 - .06 * v, 1.24), P(.78, E - .26 + .30 * v, 1.20)], lambda q: r * tykk * lerp(.20, .12, q), brynf, 5, 3, spiss=.25))
     return D
 def munnbane(tre, c, b, z, lft, ut, n=14, skjev=0, pot=2.2): return [paa(tre, (c[0], 0, z + lft * abs(k / (n / 2) - 1) ** pot + skjev * (k / (n / 2) - 1)), ret((k / (n / 2) - 1) * b), ut)[0] for k in range(n + 1)]
 def smil(tre, c, b, z, lft, tykk=.02, farge=MORK, skjev=0, n=12, groper=True):  # stolt smil rundt mulen, med små smilehull
     P = munnbane(tre, c, b, z, lft, tykk * .2, n, skjev); D = [snor(P, tykk, farge, 5, 0)]
-    if groper: D += [snor([p + V((0, 0, tykk * 2.4)), p, p + V((0, 0, -tykk * 2.4))], tykk * .8, farge, 5, 2) for p in (P[0], P[-1])]
+    if groper: D += [snor([p + V((0, 0, tykk * 2.4)), p, p + V((0, 0, -tykk * 2.4))], tykk * .8, farge, 4, 1) for p in (P[0], P[-1])]
     return D
 def bolge(tre, c, b, z, h, tykk=.02, farge=MORK, n=16, topper=3): return [snor([paa(tre, (c[0], 0, z + h * math.sin((k / n * 2 - 1) * math.pi * topper / 1.0 / 2 * 1.0 + math.pi / 2)), ret((k / n * 2 - 1) * b), tykk * .25)[0] for k in range(n + 1)], tykk, farge, 5, 0)]  # sammenbitt, bølgete munn
 def glis(tre, c, b, z, h, tykk=.016, farge=MORK, n=10, tenner=5, lft=0):  # biter tennene sammen: hvit gard med streker
     pr = lambda u: (1 - abs(u) ** 3.2) ** .5 * .82 + .18; pt = lambda u, v, ut: paa(tre, (c[0], 0, z + lft * u * u + v * h / 2 * pr(u)), ret(u * b), ut)[0]; U = [k / n * 2 - 1 for k in range(n + 1)]; ve = [pt(u, v, .016) for v in (-1, 0, 1) for u in U]; q = n + 1
     D = [L.objekt('gard', ve, [(j * q + k, j * q + k + 1, (j + 1) * q + k + 1, (j + 1) * q + k) for j in range(2) for k in range(n)], TANN, 1.08)]; O = [pt(u, 1, .016) for u in U] + [pt(u, -1, .016) for u in U[::-1]]
-    D.append(L.snor(O, tykk, farge, 5, lukket=True)); D.append(snor([pt(u, 0, .017) for u in U], tykk * .55, farge, 4, 0))
-    for k in range(1, tenner): u = k / tenner * 2 - 1; D.append(snor([pt(u, v, .017) for v in (-.98, 0, .98)], tykk * .55, farge, 4, 0))
+    D.append(L.snor(O, tykk, farge, 5, lukket=True)); D.append(snor([pt(u, 0, .017) for u in U], tykk * .55, farge, 3, 0))
+    for k in range(1, tenner): u = k / tenner * 2 - 1; D.append(snor([pt(u, v, .017) for v in (-.98, 0, .98)], tykk * .55, farge, 3, 0, spiss=.01))
     return D
 def nesebor(tre, c, yaw, pitch, r, farge=MORK, s=(.5, 1, .8)): return [L.kule(paa(tre, c, ret(yaw, pitch, k), -r * .1)[0], r, farge, seg=8, s=s) for k in (1, -1)]
 def draape(p, s, rot=0): o = L.dreid([(.01, -.5), (.26, -.42), (.36, -.22), (.32, .02), (.17, .28), (.04, .56), (.005, .62)], '#bfe6ff', 8, glod=1.12); return flytt(o, p, (rot, 0, 0), s)  # svettedråpe
@@ -135,7 +135,7 @@ def ore(l, b, tykk, farge, inni, tri=170, hul=1.1, spiss=.5, vox=None):  # øre 
     return hud([egg((0, 0, l * .46), (tykk, b, l * .50)), egg((0, 0, l * .80), (tykk * .8, b * spiss, l * .26)), egg((-tykk * .2, 0, l * .06), (tykk * 1.2, b * .55, l * .16))], tri, farge, [(f, inni)], vox or max(.014, b * .11), 4, form=F, flat=False)[0]
 def stolpe(x, y, h, r0, r1, fot=1.12, dx=0): return rekke([(x, y, h), (x + dx, y, h * .5), (x, y, r1 * .55)], [r0, lerp(r0, r1, .6), r1], .5) + [egg((x + r1 * .12, y, r1 * .35), (r1 * fot, r1 * fot, r1 * .62))]
 def negler(x, y, r, farge, n=3, z=.09, st=.3, s=1):  # halve egg foran på foten
-    D = []; m = 9
+    D = []; m = 8 if st > .25 else 5
     for k in range(n):
         a = (k - (n - 1) / 2) * .62; f = V((math.cos(a), math.sin(a), 0)); q = V((-math.sin(a), math.cos(a), 0)); c = V((x, y, z)) + f * (r - r * st * .55); R = r * st; ve = [c + q * (math.cos(j / m * TAU) * R * w) + V((0, 0, math.sin(j / m * TAU) * R * w * .95)) + f * (R * h) for w, h in ((1, 0), (.90, .60)) for j in range(m)] + [c + f * R * 1.12]
         for v in ve: v.z = max(0, v.z)
@@ -197,7 +197,7 @@ def elefant():
     for s in (1, -1):
         e = lambda p: max(-p.x, ((p.y / .36) ** 2 + ((p.z + .08) / .45) ** 2 - 1) * .2)
         F = lambda p, n: p + V((-.05 * max(0, min(1, -e(p) * 10)) if n.x > .1 else 0, 0, 0)); a, _ = hud([egg((0, 0, .06), (.08, .46, .50)), egg((0, s * .02, -.36), (.07, .30, .34)), egg((0, -s * .36, .10), (.09, .18, .34))], 300, stoff(G, GL, -.5, .6), [(e, R)], .034, 4, form=F, flat=False, fin=.13)
-        D.append(flytt(a, (.36, s * .92, 2.20), (s * .10, 0, s * .38))); D.append(snor([(.86, s * .27, 1.72), (1.10, s * .34, 1.55), (1.34, s * .36, 1.60), (1.48, s * .34, 1.80)], lambda u: lerp(.088, .035, u), TANN, 8, 4)); D += negler(.20, s * .42, .31, '#f2e6d4') + negler(-.84, s * .42, .31, '#f2e6d4')
+        D.append(flytt(a, (.36, s * .92, 2.20), (s * .10, 0, s * .38))); D.append(snor([(.86, s * .27, 1.72), (1.10, s * .34, 1.55), (1.34, s * .36, 1.60), (1.48, s * .34, 1.80)], lambda u: lerp(.088, .035, u), TANN, 8, 4)); D += negler(.20, s * .42, .31, '#f2e6d4') + negler(-.84, s * .42, .31, '#f2e6d4', 2)
         D.append(snor([paa(t, (.62, 0, z), ret(a, 0, s), .004)[0] for a, z in ((.52, 1.60), (.72, 1.59), (.92, 1.64), (1.06, 1.73))], .022, '#4d3048', 5, 3))  # smilet stikker fram på hver side av snabelen
     D += oyne(t, C, .50, .12, .205, '#7a4a28', .36, G, bryn=.92, brynf='#5d6480', vink=-.3); D += ringfolder(t, kurv(sn, 9), [.21, .30, .39, .48, .57, .66, .75], 1.15, .014, '#6b7392')
     D += [snor([(-1.30, 0, 1.62), (-1.50, .03, 1.40), (-1.52, .06, 1.10), (-1.46, .08, .92)], .045, G, 6), flytt(dusk((0, 0, 0), .085, '#5d6480'), (-1.45, .08, .98))]
@@ -211,7 +211,7 @@ def blaahval():
     for k in range(9):  # furene i strupen
         a = (k - 4) * .30; P = []
         for j in range(8): x = 2.0 - j * .27; h = t.ray_cast(V((x, math.sin(a) * 2, .75 - math.cos(a) * 2 * .55)), V((-.0, -math.sin(a), math.cos(a) * .55)).normalized(), 4); (P.append(h[0] + h[1] * .004) if h[0] and h[0].z < mz(h[0].x) - .07 else None)
-        if len(P) > 2: D.append(snor(P, .014, '#9ab8c9', 4, 1))
+        if len(P) > 2: D.append(snor(P, .015, '#9ab8c9', 3, 1))
     P = []
     for k in range(27):  # munnen går hele veien rundt
         u = k / 13 - 1; d = ret(u * 1.62); z = .8
@@ -232,7 +232,7 @@ def flodhest():
     D += smil(t, (.95, 0), 1.45, 1.16, .16, .024, '#5a2f46', n=14)
     for s in (1, -1):
         p, n = paa(t, (.95, 0, 1.17), ret(.42, 0, s), -.02); D.append(flytt(L.dreid([(.075, -.06), (.08, .10), (.07, .17), (.035, .20)], TANN, 9), p, (0, .10, 0)))
-        D.append(flytt(rundtore(.125, .045, F, R, 130), (.50, s * .36, 1.96), (-s * .75, 0, s * .35))); D += negler(.22, s * .42, .29, '#e9d6c8') + negler(-.91, s * .42, .29, '#e9d6c8')
+        D.append(flytt(rundtore(.125, .045, F, R, 130), (.50, s * .36, 1.96), (-s * .75, 0, s * .35))); D += negler(.22, s * .42, .29, '#e9d6c8') + negler(-.91, s * .42, .29, '#e9d6c8', 2)
     D.append(snor([(-1.38, 0, 1.15), (-1.50, 0, 1.0), (-1.50, .02, .82)], .05, F, 6)); D.append(draape(paa(t, (.60, 0, 1.75), ret(1.05, .45, -1), .03)[0], .15, .45)); return D
 def neshorn():
     N, NL, HO = '#8f8a86', '#aca69f', '#e2cfa6'; ms = [egg((-.45, 0, 1.12), (.98, .78, .80)), egg((.12, 0, 1.42), (.58, .66, .66)), egg((-.95, 0, 1.16), (.52, .70, .74))]
@@ -248,7 +248,7 @@ def neshorn():
         D.append(snor(P, .045, NL, 6, 1, spiss=.3)); D.append(snor([p + V((.045, 0, 0)) - (p - V((x, 0, 1.15))).normalized() * .006 for p in P], .02, '#625c5c', 4, 1, spiss=.3))
     D += [L.kule(paa(t, (1.3, 0, 1.12), ret(.80, .20, s), -.012)[0], .062, '#3f3034', seg=8, s=(.8, .75, 1)) for s in (1, -1)]; D += oyne(t, (.72, 0, 1.45), .70, .16, .185, '#5d8a3a', (.26, .26), N, blikk=(.12, .03), bryn=.90, brynf='#5a5452', vink=.35)
     D += glis(t, (1.1, 0), .80, .985, .13, .016, '#4a3038', tenner=6)
-    for s in (1, -1): D.append(flytt(ore(.36, .125, .06, N, '#d99a94', 140), (.52, s * .27, 1.80), (-s * .42, .05, s * .35))); D += negler(.20, s * .38, .28, '#e9dcc8') + negler(-.91, s * .38, .28, '#e9dcc8')
+    for s in (1, -1): D.append(flytt(ore(.36, .125, .06, N, '#d99a94', 140), (.52, s * .27, 1.80), (-s * .42, .05, s * .35))); D += negler(.20, s * .38, .28, '#e9dcc8') + negler(-.91, s * .38, .28, '#e9dcc8', 2)
     D += [snor([(-1.42, 0, 1.30), (-1.56, 0, 1.08), (-1.54, .02, .84)], .042, N, 6), flytt(dusk((0, 0, 0), .07, '#5a5452'), (-1.54, .02, .92))]; return D
 def panda():
     H, S = '#f6f0e4', '#3d3742'; ms = [egg((-.02, 0, .70), (.64, .70, .72)), egg((-.10, 0, 1.02), (.50, .60, .42)), egg((.10, 0, .58), (.60, .62, .55)), egg((.10, 0, 1.52), (.54, .64, .52)), *par(egg((.28, .30, 1.38), (.32, .32, .28))), egg((.56, 0, 1.36), (.20, .25, .17))]
@@ -280,7 +280,7 @@ def ku():
     D.append(hud([egg((.56, 0, 2.08), (.13, .16, .11)), egg((.70, .05, 2.00), (.09, .08, .12)), egg((.70, -.06, 2.02), (.09, .08, .10))], 100, S, vox=.03, glatt=2)[0])  # pannelugg
     D.append(hud([egg((-.78, 0, .70), (.28, .27, .20)), *[egg((-.78 + a * .12, b * .13, .52), (.045, .045, .09)) for a in (1, -1) for b in (1, -1)]], 190, R, vox=.028, glatt=3)[0])
     D += [snor([(-1.36, 0, 1.55), (-1.55, .02, 1.40), (-1.58, .05, 1.0), (-1.50, .06, .72)], .04, H, 6), flytt(dusk((0, 0, 0), .09, S), (-1.50, .06, .80))]
-    D += [flytt(L.ring((0, 0, 0), .40, .05, '#c9232f', 'Z', 18, 6), (.34, 0, 1.44), (0, .85, 0), (1, 1.02, 1)), flytt(L.dreid([(.03, .13), (.07, .12), (.085, .04), (.12, -.11), (.13, -.13), (.10, -.12)], GULL, 12), (.76, 0, 1.13), (0, -.1, 0)), L.kule((.765, 0, .99), .035, '#b57a1a', seg=6)]; return D
+    D += [flytt(L.ring((0, 0, 0), .40, .05, '#c9232f', 'Z', 16, 5), (.34, 0, 1.44), (0, .85, 0), (1, 1.02, 1)), flytt(L.dreid([(.03, .13), (.07, .12), (.085, .04), (.12, -.11), (.13, -.13), (.10, -.12)], GULL, 12), (.76, 0, 1.13), (0, -.1, 0)), L.kule((.765, 0, .99), .035, '#b57a1a', seg=6)]; return D
 def hest():
     B, BL, M_ = '#a5562a', '#c27440', '#f0d6a0'; ms = [egg((-.48, 0, 1.36), (.80, .54, .54)), egg((.02, 0, 1.42), (.46, .50, .54)), egg((-.94, 0, 1.44), (.42, .50, .52))]
     for s in (1, -1): ms += stolpe(.12, s * .26, 1.15, .20, .145, 1.25) + stolpe(-.96, s * .28, 1.15, .23, .145, 1.25, dx=-.07)
@@ -344,7 +344,7 @@ def vombat():
     f = stoff(B, BL, .1, 1.0, .14, 11); farge = lambda p: bland(bland(f(p), lin('#d6c0ab'), .75 * trinn(.62, .80, p.x)), lin('#e8857a'), .65 * trinn(.15, .03, min((p - V((.66, s * .34, .60))).length for s in (1, -1)))); o, t = hud(ms, 1200, farge, [], .03, pels=.008, frek=16, tust=.4); D = [o]
     D.append(hud([egg((.905, 0, .73), (.055, .145, .075)), egg((.915, 0, .69), (.05, .10, .06))], 130, '#4b3438', vox=.018, glatt=3)[0]); D += [L.kule((.965, s * .062, .712), .022, '#1f1620', seg=6, s=(.6, 1, .8)) for s in (1, -1)]
     D += oyne(t, (.40, 0, .74), .52, .12, .135, '#6a4628', .08, B, bryn=(1.0, .86), brynf='#5a4334', vink=(-.35, .7), klem=-1); D += glis(t, (.60, 0), .74, .525, .09, .012, '#4a2a2c', tenner=5)
-    for s in (1, -1): D.append(flytt(rundtore(.125, .04, B, '#dfa598', 130), (.28, s * .25, .96), (-s * .40, 0, s * .35))); D += negler(.15, s * .27, .16, '#3d2c2c', 4, .04, .22) + negler(-.59, s * .27, .165, '#3d2c2c', 4, .04, .22)
+    for s in (1, -1): D.append(flytt(rundtore(.125, .04, B, '#dfa598', 130), (.28, s * .25, .96), (-s * .40, 0, s * .35))); D += negler(.15, s * .27, .16, '#3d2c2c', 4, .04, .22) + negler(-.59, s * .27, .165, '#3d2c2c', 3, .04, .22)
     D.append(L.kule((-.95, 0, .60), .05, B, seg=6)); D.append(draape(paa(t, (.40, 0, .74), ret(1.05, .50, -1), .02)[0], .12, .45)); D.append(draape(paa(t, (.40, 0, .74), ret(.98, .85, 1), .02)[0], .085, -.5)); return D
 def dovendyr():
     B, BL, A = '#8d7356', '#b0946e', '#efdcb8'; ms = [egg((-.06, 0, .56), (.44, .48, .54)), egg((.02, 0, .42), (.46, .48, .40)), egg((.02, 0, 1.10), (.40, .42, .37)), egg((-.05, 0, .86), (.36, .40, .30)), egg((.06, 0, 1.44), (.16, .15, .09)), egg((.17, .05, 1.41), (.10, .06, .05), (0, .6, 0)), egg((.17, -.06, 1.42), (.10, .06, .05), (0, .6, 0))]
@@ -364,9 +364,9 @@ def mus():
     G, GL, R = '#9a9aa8', '#b9b8c4', '#f0a0ae'; ms = [egg((-.10, 0, .26), (.27, .25, .25)), egg((-.02, 0, .30), (.22, .22, .24)), egg((.10, 0, .56), (.22, .215, .195)), egg((.25, 0, .51), (.15, .13, .115)), egg((.34, 0, .50), (.08, .08, .07))]
     f = stoff(G, GL, .05, .7, .08, 14); farge = lambda p: bland(bland(f(p), lin('#f0ebe4'), .85 * trinn(.04, .14, p.x) * trinn(.42, .32, p.z)), lin('#f08f96'), .6 * trinn(.09, .02, min((p - V((.26, s * .125, .50))).length for s in (1, -1)))); o, t = hud(ms, 850, farge, [], .018); D = [o]
     for s in (1, -1):
-        D.append(flytt(rundtore(.165, .036, G, R, 220, .016), (.05, s * .145, .665), (-s * .52, -.05, s * .30)))
+        D.append(flytt(rundtore(.165, .036, G, R, 170, .016), (.05, s * .145, .665), (-s * .52, -.05, s * .30)))
         D.append(hud([egg((.12, s * .13, .035), (.13, .06, .035)), *[egg((.23, s * .13 + q * .035, .028), (.04, .02, .025)) for q in (-1, 0, 1)]], 100, R, [], .012, 2)[0]); D.append(hud(rekke([(.04, s * .20, .38), (.15, s * .17, .31), (.23, s * .07, .32)], [.055, .045, .04]), 90, f, [], .015, 2)[0]); D.append(L.kule((.255, s * .045, .325), .034, R, seg=7))
-        for k in (-1, 0, 1): D.append(snor([(.35, s * .07, .495 + k * .014), (.38, s * .17, .505 + k * .05), (.36, s * .26, .50 + k * .09)], .006, '#5f5c6c', 3, 2))
+        for k in (-1, 0, 1): D.append(snor([(.35, s * .07, .495 + k * .014), (.38, s * .17, .505 + k * .05), (.36, s * .26, .50 + k * .09)], .006, '#5f5c6c', 3, 1))
     D += oyne(t, (.10, 0, .56), .52, .22, .088, '#5a3a2a', .05, G, inn=.40, bryn=1.05, brynf='#5f5c6c', vink=-.5); D.append(L.kule((.425, 0, .525), .036, '#ee7f92', seg=9, s=(.8, 1.1, .9))); D += smil(t, (.24, 0), .85, .462, .03, .009, n=8, groper=False)
     D += [L.kasse((.395, s * .0165, .435), (.018, .030, .05), '#fffaf0', fas=.006) for s in (1, -1)]; D.append(snor([(-.30, 0, .10), (-.48, .05, .06), (-.60, .16, .08), (-.62, .20, .24), (-.52, .16, .38), (-.56, .10, .50)], lambda u: lerp(.034, .012, u), R, 6, 4)); return D
 def bjorn():
@@ -376,14 +376,14 @@ def bjorn():
     f = stoff(B, BL, .2, 1.8, .15, 9); def_ = lambda p: bland(bland(f(p), lin(LY), .95 * trinn(.86, .98, p.x + .25 * (1.40 - p.z))), lin('#e0705a'), .5 * trinn(.20, .05, min((p - V((.94, s * .40, 1.42))).length for s in (1, -1))))
     o, t = hud(ms, 1450, def_, [], .04, pels=.012, frek=12, tust=.45); D = [o]; D += [flytt(rundtore(.185, .075, B, LY, 170), (.42, s * .36, 1.78), (-s * .55, 0, s * .30)) for s in (1, -1)]
     D.append(hud([egg((1.235, 0, 1.46), (.06, .12, .075)), egg((1.24, 0, 1.42), (.05, .07, .06))], 120, '#33232a', vox=.02, glatt=3)[0]); D += oyne(t, (.56, 0, 1.55), .46, .10, .165, '#6a4020', .22, B, bryn=.92, brynf='#4a2a16', vink=.30); D += glis(t, (.88, 0), .72, 1.225, .115, .015, '#4a2020', tenner=5)
-    for s in (1, -1): D += negler(.22, s * .38, .27, '#33262a', 4, .06, .17) + negler(-.86, s * .38, .27, '#33262a', 4, .06, .17)
+    for s in (1, -1): D += negler(.22, s * .38, .27, '#33262a', 4, .06, .17) + negler(-.86, s * .38, .27, '#33262a', 3, .06, .17)
     D.append(hud([egg((-1.34, 0, 1.22), (.13, .13, .13))], 70, B, [], .036, 2)[0]); return D
 def sjiraff():
     G, GL, FL = '#efc06a', '#f8dca0', '#a8622e'; X = V((.40, 0, 2.52)); h = lambda *p: X + (V(p) - V((.42, 0, 2.86))) * 1.30; ms = [egg((-.42, 0, 1.38), (.62, .46, .44)), egg((-.06, 0, 1.46), (.40, .42, .44)), egg((-.74, 0, 1.36), (.34, .42, .42))]
     for s in (1, -1): ms += stolpe(.04, s * .23, 1.22, .175, .12, 1.3) + stolpe(-.76, s * .25, 1.22, .195, .12, 1.3)
     hals = [(.02, 0, 1.64), (.22, 0, 1.98), (.34, 0, 2.32), (.40, 0, 2.58)]; ms += rekke(hals, [.34, .245, .215, .25]) + [egg(h(.50, 0, 2.94), (.40, .39, .365)), egg(h(.72, 0, 2.82), (.35, .31, .27)), egg(h(.92, 0, 2.74), (.255, .305, .22))]
     q, _ = hud(ms, 900, G); pk = [v.co.copy() for v in q.data.vertices if .50 < v.co.z < 2.42 and v.co.x < .56]; L.D.objects.remove(q); P = [pk[0]]; d = [(p - P[0]).length for p in pk]
-    for _ in range(52): i = max(range(len(pk)), key=lambda j: d[j]); P.append(pk[i]); d = [min(x, (p - pk[i]).length) for x, p in zip(d, pk)]  # flekkene: jevnt spredte celler på huden
+    for _ in range(41): i = max(range(len(pk)), key=lambda j: d[j]); P.append(pk[i]); d = [min(x, (p - pk[i]).length) for x, p in zip(d, pk)]  # flekkene: jevnt spredte celler på huden
     kd = KDTree(len(P)); [kd.insert(p, i) for i, p in enumerate(P)]; kd.balance()
     def flekk(p):
         if p.z < .50 or p.z > 2.46 or p.x > .60: return .1
@@ -424,20 +424,20 @@ def do_():
     for s in (1, -1):
         for k in range(6): D.append(fjol((s * .94, -.80 + k * .32, 1.27), (.07, .305, 2.34), ROD))
         D += [fjol((s * .955, y, 1.27), (.13, .13, 2.40), H, .02) for y in (-.955, .955)]; D.append(fjol((s * .78, -.955, 1.20), (.29, .07, 2.20), ROD)); D.append(fjol((s * .655, -.985, 1.17), (.085, .09, 2.16), H, .02))
-    for k in range(6): D.append(fjol((-.80 + k * .32, .94, 1.27), (.305, .07, 2.34), ROD))
+    D.append(fjol((0, .94, 1.27), (1.90, .07, 2.34), ROD))
     D += [fjol((0, -.955, 2.36), (1.86, .07, .20), ROD), fjol((0, -.985, 2.27), (1.40, .09, .085), H, .02)]
     inn = L.kasse((0, .02, 1.25), (1.78, 1.80, 2.36), I, fas=0); bm = bmesh.new(); bm.from_mesh(inn.data); bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.normal.y < -.5], context='FACES'); bmesh.ops.reverse_faces(bm, faces=bm.faces); bm.to_mesh(inn.data); bm.free(); L.mal(inn, I); D.append(inn)
     D += [fjol((0, 0, .05), (2.02, 2.02, .10), '#8a5a38'), fjol((0, -1.12, .035), (1.5, .30, .07), '#8a5a38')]
     D += [fjol((0, .36, .72), (1.76, 1.0, .07), '#c08a58'), *[fjol((-.72 + k * .29, -.12, .40), (.28, .05, .60), '#a06c42') for k in range(6)]]; D += [L.ring((0, .30, .765), .235, .045, '#e6c9a0', 'Z', 18, 6), flytt(L.dreid([(.19, 0), (.19, .012)], '#1f1418', 16), (0, .30, .757))]
     D += [flytt(L.dreid([(.04, -.09), (.13, -.09), (.13, .09), (.04, .09)], '#fbf7ef', 12), (.62, .02, .87)), snor([(.62, -.02, 1.45), (.62, -.02, 1.25)], .012, '#6a4a34', 4, 1)]
-    for y in (-.955, .955):  # gavlene
-        for k in range(6): x = -.80 + k * .32; h = .62 * (1 - abs(x) / 1.02); D.append(fjol((x, y, 2.45 + h / 2), (.305, .07, max(.08, h)), ROD))
+    for k in range(6): x = -.80 + k * .32; h = .62 * (1 - abs(x) / 1.02); D.append(fjol((x, -.955, 2.45 + h / 2), (.305, .07, max(.08, h)), ROD))  # gavlen
+    D.append(L.objekt('bak', [(-1, .955, 2.4), (1, .955, 2.4), (0, .955, 3.02)], [(0, 2, 1)], ROD, glatt=False))
     a = math.atan2(.72, 1.12); lg = 1.42
     for s in (1, -1):
         D.append(flytt(fjol((0, 0, 0), (lg, 2.36, .07), '#6b4632', .05), (s * .60, 0, 2.74), (0, s * a, 0))); D += [flytt(fjol((0, 0, 0), (lg, .07, .15), H, .02), (s * .60, y, 2.72), (0, s * a, 0)) for y in (-1.20, 1.20)]
     D.append(flytt(hjerte(.115, .05, H), (0, -1.01, 2.62)))
     random.seed(9); ms = [egg((s * u * 1.16, y, 3.09 - .70 * u), (.24, .24, .125), (0, s * a, 0)) for s in (1, -1) for u in (.10, .32, .54, .76, .97) for y in np.linspace(-1.12, 1.12, 9)] + [egg((0, y, 3.12), (.30, .22, .14)) for y in np.linspace(-1.12, 1.12, 9)] + [egg((s * 1.20, y + random.uniform(-.05, .05), 2.36 - random.uniform(0, .04)), (.12, .17, .10)) for s in (1, -1) for y in np.linspace(-1.08, 1.08, 6)]
-    sn, _ = hud(ms, 760, stoff('#cfdcf2', SNO, 2.2, 2.7, .03), [], .06, 5, pels=.012, frek=4, flat=False); D.append(sn)
+    sn, _ = hud(ms, 700, stoff('#cfdcf2', SNO, 2.2, 2.7, .03), [], .06, 5, pels=.012, frek=4, flat=False); D.append(sn)
     for k in range(9): x = lerp(-1.12, 1.12, k / 8); z = 3.0 - .66 * abs(x); l = random.uniform(.12, .30); D.append(L.objekt('t', [(x + math.cos(q / 5 * TAU) * .034, -1.20 + math.sin(q / 5 * TAU) * .034, z - .02) for q in range(5)] + [(x, -1.20, z - .05 - l)], [((q + 1) % 5, q, 5) for q in range(5)], '#dff0ff', 1.12))
     fn = [egg((s * .98, y, .0), (.26, .30, .15)) for s in (1, -1) for y in np.linspace(-.9, .9, 5)] + [egg((x, 1.0, 0), (.30, .24, .16)) for x in np.linspace(-.8, .8, 4)]; D.append(hud(fn, 260, stoff('#cfdcf2', SNO, 0, .15, .03), [], .06, 4)[0])
     D += [L.ror((-.86, -1.04, 2.02), (-.86, -1.20, 2.06), .014, .014, '#33262a', 5), L.kasse((-.86, -1.20, 1.90), (.12, .12, .17), '#ffc25a', glod=1.55, fas=.02), L.kasse((-.86, -1.20, 2.00), (.16, .16, .035), '#33262a', fas=.01), L.kasse((-.86, -1.20, 1.80), (.15, .15, .03), '#33262a', fas=.01)]; return D
@@ -538,8 +538,8 @@ def tegn(alle, mappe):
         if 'ting' in hva and n in TING: bilde(o, f'{n}-skra', (.55, -1, .45), 330)
         if 'portrett' in hva and n in DYR: bilde(o, f'p-{n}', (1, -.72, .20), 400, 1.03)
     if 'scene' in hva:  # do med døra på gløtt og et dyr foran, for å se at målene stemmer
-        for i, (hv, form) in enumerate((('elefant', 'kule'), ('ku', 'klatt'), ('vombat', 'terning'), ('mus', 'perle'))):
+        for i, (hv, form) in enumerate([q.split('+') for q in os.environ.get('BAESJ_FIRE', 'elefant+kule,ku+klatt,vombat+terning,mus+perle').split(',')]):
             x = (i - 1.5) * 3.3; legg = []
             for n, p, r_, st in (('do', (x, 0, 0), 0, 1), ('dor', (x - .61, -1.0, .10), -1.95, 1), (hv, (x + .1, -3.1, 0), -math.pi / 2 + .45, .85), (form, (x + 1.1, -3.9, 0), .4, .5)): q = D.objects.new('v', alle[n].data); q.matrix_world = M4.Translation(p) @ M4.Rotation(r_, 4, 'Z') @ M4.Scale(st, 4); s.collection.objects.link(q)
         g = L.kasse((0, 0, -.05), (60, 60, .1), '#b9c6de', fas=0); g.data.materials.append(m); mi = V((0, -1.5, 1.6)); lampe((-7, -12, 9), 2600, (1, .88, .72), 5, mi); lampe((9, -9, 5), 500, (.7, .8, 1), 5, mi); lampe((3, 7, 8), 1800, (.6, .75, 1), 4, mi)
-        kam.data.type = 'PERSP'; kam.data.lens = 50; kam.location = (0, -17.5, 3.6); kam.rotation_euler = (mi - V(kam.location)).to_track_quat('-Z', 'Y').to_euler(); s.render.resolution_x, s.render.resolution_y = 1280, 640; s.render.filepath = f'{mappe}/scene.png'; bpy.ops.render.render(write_still=True)
+        kam.data.type = 'PERSP'; kam.data.lens = 44; kam.location = (0, -17.5, 3.6); kam.rotation_euler = (mi - V(kam.location)).to_track_quat('-Z', 'Y').to_euler(); s.render.resolution_x, s.render.resolution_y = 1100, 520; s.render.filepath = f'{mappe}/scene.png'; bpy.ops.render.render(write_still=True)

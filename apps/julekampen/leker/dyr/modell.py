@@ -143,7 +143,7 @@ def lag_alt(L, fin, lager, humor=0):  # humor: -1 trist, 0 som i spillet, 1 stol
             if abs(a) < A and v.co.z < zm(a) and v.co.z > zf - dyp * 2.2: v.co.z = lerp(v.co.z, zm(a), trinn(A, A * .93, abs(a)))
         tynn(o, polys); gap = lin(GAP)
         def ff(q, n):
-            a = math.atan2(q.y, q.x - cx); inne = abs(a) < A and abs(q.z - zm(a)) < .016 and n.z < -.35 and (kant(a) - q).length > .022; return gap if inne else f(q, n)
+            a = math.atan2(q.y, q.x - cx); inne = abs(a) < A and abs(q.z - zm(a)) < .016 and n.z < -.6 and (kant(a) - q).length > .030; return gap if inne else f(q, n)
         pels(o, ff); D = []; n = 18 * tett; R0 = kant(0).x - cx; rA = (kant(A * .97) - V((cx, 0, zm(A)))).length; K = V((cx - .03, 0, lerp(zf, zm(A), .6))); P = []
         for k in range(n):
             a = (k / n * 2 - 1) * math.pi
@@ -158,7 +158,7 @@ def lag_alt(L, fin, lager, humor=0):  # humor: -1 trist, 0 som i spillet, 1 stol
         g_ = L.objekt('gp', inn(.90, .004) + inn(.72, -.030), [(k, (k + 1) % n, n + (k + 1) % n, n + k) for k in range(n)] + [tuple(n + k for k in range(n))], GAP); a = g_.data.color_attributes['Col'].data
         for q in range(len(a)): a[q].color = (*(lin(GAP) if q < n else lin(GAP2)), 1)
         D.append(g_); W = max(q.y for q in P)
-        if tunge: D.append(Q((cx + R0 * .37, 0, zf - .014), 1, (R0 * .48, W * .58, .028), seg=8 * tett, farge=TUNGE, glod=1.07))
+        if tunge: D.append(Q((cx + R0 * .44, 0, zf - .010), 1, (R0 * .42, W * .46, .024), seg=8 * tett, farge=TUNGE, glod=1.07))
         for q in D: snu(q, Matrix.Translation(-K))
         S = [kant(a) for a in [lerp(-A * 1.13, A * 1.13, k / 18) for k in range(19)]]; S = [q + V((q.x - cx, q.y, 0)).normalized() * .003 for q in S]
         return o, tre, D, K, tur(S, leppe, '#3a1620', n=4 if tett < 2 else 3, sp=.12), dict(R0=R0, W=W, zf=zf, cx=cx, zm=zm, kant=kant, K=K)
@@ -475,7 +475,7 @@ def tegn(L, ut, MAAL, mappe, lager=None):
     def kle(obs):
         for o in obs: o.data.materials.clear(); o.data.materials.append(m); o.hide_render = True
     kle(ut)
-    s.render.engine = 'CYCLES'; s.cycles.samples = prove; s.cycles.use_denoising = True; s.view_settings.view_transform = 'AgX'; s.view_settings.look = 'AgX - Medium High Contrast'; s.render.film_transparent = True; s.render.image_settings.file_format = 'PNG'; s.render.image_settings.color_mode = 'RGBA'; s.render.threads_mode = 'FIXED'; s.render.threads = 3
+    s.render.engine = 'CYCLES'; s.cycles.samples = prove; s.cycles.use_denoising = True; s.view_settings.view_transform = os.environ.get('DYR_FILM', 'AgX'); s.view_settings.look = os.environ.get('DYR_LOOK', 'AgX - Medium High Contrast'); s.view_settings.exposure = float(os.environ.get('DYR_EKSP', '0')); s.render.film_transparent = True; s.render.image_settings.file_format = 'PNG'; s.render.image_settings.color_mode = 'RGBA'; s.render.threads_mode = 'FIXED'; s.render.threads = 3
     w = s.world; w.use_nodes = True; bg = w.node_tree.nodes['Background']; bg.inputs[0].default_value = (.30, .34, .52, 1); bg.inputs[1].default_value = .9
     def lampe(p, e, f, r, mot=(.2, 0, .9)): l = D.lights.new('l', 'AREA'); l.energy = e; l.color = f; l.size = r; o = D.objects.new('l', l); o.location = p; o.rotation_euler = (V(mot) - V(p)).to_track_quat('-Z', 'Y').to_euler(); s.collection.objects.link(o); return o
     lampe((4.6, -3.0, 4.6), 430, (1, .87, .70), 2.6); lampe((3.5, 4.0, 2.0), 90, (.75, .82, 1), 3); lampe((-3.5, 2.6, 4.2), 420, (.62, .76, 1), 2); lampe((-2.5, -4.2, 2.6), 170, (.80, .84, 1), 2.4)
@@ -527,7 +527,7 @@ def tegn(L, ut, MAAL, mappe, lager=None):
             par_ = []
             for k in (0, 1):
                 os.environ['DYR_BARE_STOR'] = id; obs, mm = lag_alt(L, 3, lager and f'{lager}-stor{k}', (-1, 1)[k]); kle(obs); alle.clear(); alle.update({o.name[4:]: o for o in obs}); MAAL[id] = mm[id]; dyr(id, **{**std[k], **STOR.get(id, {}).get(k, {})}); par_.append((list(pos), obs)); pos.clear()
-            C.view_layer.update(); d = V((5.0, -4.1, 1.15)).normalized(); x = V((0, 0, 1)).cross(d).normalized(); y = d.cross(x); pk = [o.matrix_world @ v.co for vis, _ in par_ for o in vis for v in o.data.vertices[::3]]; hx, hy = [p.dot(x) for p in pk], [p.dot(y) for p in pk]
+            C.view_layer.update(); d = V((5.0, -4.1, 1.15)).normalized(); x = V((0, 0, 1)).cross(d).normalized(); y = d.cross(x); pk = [o.matrix_world @ v.co for vis, _ in par_ for o in vis for v in o.data.vertices]; hx, hy = [p.dot(x) for p in pk], [p.dot(y) for p in pk]
             sd = max(max(hx) - min(hx), max(hy) - min(hy)) * 1.06; c = x * (max(hx) + min(hx)) / 2 + y * (min(hy) - .02 * sd + sd / 2)
             for k in (0, 1):
                 for j, (vis, _) in enumerate(par_): [setattr(o, 'hide_render', j != k) for o in vis]
