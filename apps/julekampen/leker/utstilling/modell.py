@@ -134,7 +134,7 @@ def bygg(L):
         o = []
         for s in (-1, 1):
             P = [(cos(a) * .86 + (.16 if cos(a) > 0 else 0) * max(0, sin(a)), sin(a) * (.62 if sin(a) < 0 else .56) + .30 * max(0, cos(a)) * max(0, sin(a))) for a in np.linspace(0, TAU, 25)[:-1]]; n = len(P); X = lambda q, d: [(s * (x * q + 1.02), d + .10 * (abs(x * q + 1.02) - .4) ** 2, z * q) for x, z in P]
-            G = L.objekt('gl', X(.80, -.10) + [(s * 1.02, -.16 + .04, .02)], [(k, (k + 1) % n, n) if s < 0 else ((k + 1) % n, k, n) for k in range(n)], '#2a1a5e', 1.12); L.farg(G, lambda p, nn, c: [a + (b - a) * min(1, max(0, .5 + p.z * .9)) for a, b in zip(L.lin('#ff4fa0'), L.lin('#3a1a8a'))]); o += [G, L.snor(X(.92, -.10), .115, GULL, 7, lukket=True), L.snor([(s * 1.80, .10, .34), (s * 2.05, .55, .32), (s * 2.05, 1.6, .22), (s * 1.95, 2.3, .1)], .075, GULL, 6), stjerne((s * 1.86, -.02, .50), .24, '#ffffff', .10, 1.3)]
+            G = L.objekt('gl', X(.80, -.10) + [(s * 1.02, -.16 + .04, .02)], [(k, (k + 1) % n, n) if s > 0 else ((k + 1) % n, k, n) for k in range(n)], '#2a1a5e', 1.12); L.farg(G, lambda p, nn, c: [a + (b - a) * min(1, max(0, .5 + p.z * .9)) for a, b in zip(L.lin('#ff4fa0'), L.lin('#3a1a8a'))]); o += [G, L.snor(X(.92, -.10), .115, GULL, 7, lukket=True), L.snor([(s * 1.80, .10, .34), (s * 2.05, .55, .32), (s * 2.05, 1.6, .22), (s * 1.95, 2.3, .1)], .075, GULL, 6), stjerne((s * 1.86, -.02, .50), .24, '#ffffff', .10, 1.3)]
         o.append(L.snor([(-.26, -.10, .18), (0, -.17, .27), (.26, -.10, .18)], .09, GULL, 7)); ferdig('solbriller', [snu(q, fram) for q in o], .3)
     if vil('vipper'):  # lange vipper: tre på hvert øye
         o = []
@@ -166,6 +166,6 @@ def bygg(L):
         m = [snu(dreid([(.62, -.07), (.70, -.03), (.70, .03), (.62, .07), (.56, .05), (.01, .05)], GULL, 26), Ro(pi / 2, 'X')), *pote((0, -.10, .02), .46, '#a8101c', 1.1, .6), L.ring((0, 0, .78), .14, .05, GULL, 'Y', 10, 6)]; o += [snu(q, T(1.42, 0, -.92) @ Ro(-.12, 'Y') @ fram) for q in m]; ferdig('kjede', o, .2, .6)
     if vil('rosett'):
         n = 40; o = []
-        for r0, r1, y, f in ((.30, 1.0, 0, '#c4122e'), (.26, .80, -.06, '#ffd24a'), (.2, .60, -.12, '#fff2dc')): o.append(flate(lambda u, v, r0=r0, r1=r1, y=y: (cos(u * TAU) * (r0 + (r1 - r0) * v), y - .05 * sin(u * TAU * 18) * v, sin(u * TAU) * (r0 + (r1 - r0) * v)), 90, 2, f, 0))
+        for r0, r1, y, f in ((.30, 1.0, 0, '#c4122e'), (.26, .80, -.06, '#ffd24a'), (.2, .60, -.12, '#fff2dc')): o.append(flate(lambda u, v, r0=r0, r1=r1, y=y: (cos(u * TAU) * (r0 + (r1 - r0) * v), y - .05 * sin(u * TAU * 18) * v, -sin(u * TAU) * (r0 + (r1 - r0) * v)), 90, 2, f, 0))
         o += [snu(dreid([(.36, .16), (.38, .20), (.01, .24)], GULL, 20), Ro(pi / 2, 'X')), *pote((0, -.25, .0), .24, '#c4122e')] + [L.kasse((s * .30, .06, -1.15), (.34, .04, 1.4), c, r=s * .20, akse='Y', fas=0) for s, c in ((-1, '#c4122e'), (1, '#ffd24a'))]; ferdig('rosett', [snu(q, fram) for q in o], .2, .6)
     return ut

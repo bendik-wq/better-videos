@@ -55,7 +55,7 @@ function kryss(k, L, t) {
 const naar = (L, i) => L.plan[i].fra; // når vei i begynner, målt fra starten av kryssingen
 const vist = (L, p, u) => { const x = L.res?.ut[p]; return !!x && u >= naar(L, x.vei) + L.plan[x.vei].dom + 350; }; // har TV-en vist hvordan det gikk med p?
 const tissVist = (L, p, u) => L.tiss[p] && u >= naar(L, L.tiss[p]) + L.plan[L.tiss[p]].dom + 350;
-const synlig = (L, p, u) => L.f === 'kryss' ? L.sum[p] - (vist(L, p, u) ? 0 : L.res.ut[p]?.p || 0) - (tissVist(L, p, u) ? 0 : L.res.ut[p]?.tiss || 0) : L.sum[p] || 0; // poengene slik de står på skjermen nå
+const synlig = (L, p, u) => Math.min(P.tak, L.f === 'kryss' ? L.sum[p] - (vist(L, p, u) ? 0 : L.res.ut[p]?.p || 0) - (tissVist(L, p, u) ? 0 : L.res.ut[p]?.tiss || 0) : L.sum[p] || 0); // poengene slik de står på skjermen nå
 
 export default {
   id: 'tog', navn: 'Dyretoget', regel: 'Velg bru til toget ditt i smug. Kommer det flere tog enn brua tåler, ramler alle i elva!',

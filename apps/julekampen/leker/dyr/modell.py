@@ -521,23 +521,29 @@ def tegn(L, ut, MAAL, mappe, lager=None):
             sd = max(x1 - x0, y1 - y0) * 1.03; mx, my = (x0 + x1) / 2, (y0 + y1) / 2 if y1 - y0 >= x1 - x0 else y1 * 1.0 - sd / 2 + (sd - (y1 - y0)) * .25; c = x * mx + y * my + d.normalized() * V((q['nakke'][0], 0, q['nakke'][1])).dot(d.normalized()); bilde(f'portrett-{id}', c + d.normalized() * 6, c, 36 / (2 * math.atan(sd / 2 / 6)) * 1.0, 256, 256); rydd()
         ark('modeller/ut/dyr.webp', [f'{mappe}/portrett-{id}.png' for id in IDER], 4, 88e3)
     if 'stor' in hva:  # hele dyret i 640 x 640, trist (0) og stolt (1) fra nøyaktig samme kamera. Utsnittet regnes ut fra begge stillingene
-        std = {0: dict(nikk=-.46, hale=-.9, vipp=-.04, kjeve=.02), 1: dict(nikk=.16, kjeve=.36, hale=.18, vipp=.09, bein=(-.09, -.09, -.09, -.09))}
+        std = {0: dict(nikk=-.46, vipp=-.04, kjeve=.02), 1: dict(nikk=.16, kjeve=.36, hale=.18, vipp=.09, bein=(-.09, -.09, -.09, -.09))}
         for o in ut: o.name = 'y' + o.name; o.hide_render = True
         for id in hvem:
+            if all(os.path.exists(f'{mappe}/dyr-{id}-{k}.webp') for k in (0, 1)): continue  # ferdig fra før
             par_ = []
             for k in (0, 1):
-                os.environ['DYR_BARE_STOR'] = id; obs, mm = lag_alt(L, 3, lager and f'{lager}-stor{k}', (-1, 1)[k]); kle(obs); alle.clear(); alle.update({o.name[4:]: o for o in obs}); MAAL[id] = mm[id]; dyr(id, **{**std[k], **STOR.get(id, {}).get(k, {})}); par_.append((list(pos), obs)); pos.clear()
+                os.environ['DYR_BARE_STOR'] = id; obs, mm = lag_alt(L, 3, lager and f'{lager}-stor{k}', (-1, 1)[k]); kle(obs); alle.clear(); alle.update({o.name[4:]: o for o in obs}); MAAL[id] = mm[id]; kw = {**std[k], **STOR.get(id, {}).get(k, {})}
+                if not k:  # halen henger så langt ned den kan uten å gå gjennom gulvet
+                    hv = [v.co for v in alle[f'{id}_hale'].data.vertices]; kw['hale'] = next((v / 20 for v in range(round(kw.pop('heng', .8) * 20), 0, -1) if min(c.x * math.sin(v / 20) + c.z * math.cos(v / 20) for c in hv) + mm[id]['hale'][1] > .06), 0); print('lek-hale', id, kw['hale'])
+                dyr(id, **kw); par_.append((list(pos), obs)); pos.clear()
                 for o in obs: o.name = f'z{k}' + o.name  # ellers får den neste utgaven navn med .001
+                for o in par_[-1][0]: o.hide_render = True  # og ellers skygger det første dyret for det neste når skyggene bakes
             C.view_layer.update(); d = V((5.0, -4.1, 1.15)).normalized(); x = V((0, 0, 1)).cross(d).normalized(); y = d.cross(x); pk = [o.matrix_world @ v.co for vis, _ in par_ for o in vis for v in o.data.vertices]; hx, hy = [p.dot(x) for p in pk], [p.dot(y) for p in pk]
             sd = max(max(hx) - min(hx), max(hy) - min(hy)) * 1.10; c = x * (max(hx) + min(hx)) / 2 + y * (min(hy) - .055 * sd + sd / 2)
             for k in (0, 1):
+                if os.path.exists(f'{mappe}/dyr-{id}-{k}.webp'): continue
                 for j, (vis, _) in enumerate(par_): [setattr(o, 'hide_render', j != k) for o in vis]
                 bilde(f'dyr-{id}-{k}', c + d * 9, c, 36 / (2 * math.atan(sd / 2 / 9)), 640, 640); ark(f'{mappe}/dyr-{id}-{k}.webp', [f'{mappe}/dyr-{id}-{k}.png'], 1, 45e3)  # legges i modeller/ut for hånd når bildet er sett og godkjent
                 kj = next(o for o in par_[k][0] if '_kjeve' in o.data.name); vk = sorted((v.co for v in kj.data.vertices), key=lambda q: -q.x)[:30]; pm = kj.matrix_world @ (sum(vk, V()) / len(vk)); from bpy_extras.object_utils import world_to_camera_view as wc; pv = wc(s, kam, pm); print('lek-munn', id, k, [round(pv.x, 3), round(1 - pv.y, 3)])
             for vis, obs in par_: [D.objects.remove(o) for o in vis]; [D.objects.remove(o) for o in obs]
         os.environ.pop('DYR_BARE_STOR', None); alle.clear()
         for o in ut: o.name = o.name[1:]; alle[o.name[4:]] = o
-STOR = dict(hund={0: dict(hale=-1.5)}, katt={0: dict(hale=-1.6)}, rev={0: dict(hale=-1.45)}, pinnsvin={0: dict(nikk=-.34, hale=-.3)}, skunk={0: dict(hale=-2.0)}, elg={0: dict(nikk=-.40, hale=0), 1: dict(nikk=.10)}, gris={0: dict(hale=-.6, nikk=-.40)}, kanin={0: dict(hale=-.2)})
+STOR = dict(hund={0: dict(heng=2.0)}, katt={0: dict(heng=2.1)}, rev={0: dict(heng=2.0)}, pinnsvin={0: dict(nikk=-.34, heng=.4)}, skunk={0: dict(heng=2.0)}, elg={0: dict(nikk=-.40, heng=.3), 1: dict(nikk=.10)}, gris={0: dict(heng=.7, nikk=-.40)}, kanin={0: dict(heng=.3)})
 PORTRETT = dict(kanin=dict(kutt=(.30, 0)), elg=dict(kutt=(.0, .17)), skunk=dict(bryst=.10), pinnsvin=dict(kutt=(.04, 0)), katt=dict(kutt=(.03, .10)))
 def ark(fil, bilder, kol, maks):
     """Setter bildene sammen til ett ark i webp, så skarpt som størrelsen tillater. Pillow ligger ikke i Blender, så det gjøres utenfor."""

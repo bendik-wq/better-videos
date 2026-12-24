@@ -61,7 +61,7 @@ export default {
   tv(k, L, t) {
     const u = t - L.fra, m = { f: L.f, ig: Math.max(0, Math.round(L.til - t)), tot: L.til - L.fra }, finnes = p => k.pids.includes(p) ? p : null;
     if (L.f === 'skriv') return { ...m, per: L.per, ord: Object.fromEntries(k.pids.map(p => [p, L.ord[p]?.length || 0])) };
-    const h = HISTORIER[L.h]; Object.assign(m, { navn: h.navn, sett: h.sett, ting: h.ting, s: L.s, n: h.s.length, leser: finnes(L.leser) });
+    const h = HISTORIER[L.h]; Object.assign(m, { navn: h.navn, sett: h.sett, ting: h.s[L.s]?.[2] ?? h.ting, s: L.s, n: h.s.length, leser: finnes(L.leser) });
     if (L.f === 'les' && L.s >= 0) {
       let i = 0; m.bit = L.biter[L.s].map(b => typeof b === 'string' ? b : i++ < L.popp ? [b[0], b[1], finnes(L.luker[b[1]][0])] : [b[0].length, b[1]]); // et ord som ikke har sprettet fram, er bare en lengde
       m.gjor = {}; for (const x of h.s[L.s][1].split(' ')) { const [hvem, hva] = x.split(':'), p = finnes(L.rolle[hvem]); if (p) m.gjor[p] = hva; } if (L.tatt && L.biter[L.s].some(b => b[1] === L.tyv[0] && typeof b !== 'string')) m.tyv = L.tyv;

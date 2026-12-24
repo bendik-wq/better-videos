@@ -55,7 +55,7 @@ def skjaer(Vl, Fl, tag, f, nr):  # deler trekantene langs f = 0, så fargekanten
     for i, x in enumerate(d):
         if x < 0: tag[i] = nr
     return ny
-def hud(Ms, tri, farge, soner=(), vox=.04, glatt=6, faktor=.55, pels=0, frek=12, form=None, flat=True, ekstra=(), glod=1, fin=.07, tust=1):
+def hud(Ms, tri, farge, soner=(), vox=.04, glatt=6, faktor=.55, pels=0, frek=12, form=None, flat=True, ekstra=(), glod=1, fin=.07, tust=1, runder=2):
     """Smelter klumpene til én hud, tynner den ut og låner normalene fra den fine utgaven, så få trekanter likevel ser runde ut. Gir (objekt, tre).
     soner: [(f, farge)] der f < 0 er inni. fin: lengste kant langs fargekantene. tust: under 1 drar pelsen ut i loddrette tuster."""
     o = L.klumper(Ms, 16, 11) if Ms else None; o = L.slaa([*([o] if o else []), *ekstra], 'm'); L.endre(o, ('REMESH', dict(mode='VOXEL', voxel_size=vox)), ('SMOOTH', dict(factor=faktor, iterations=glatt))); m = o.data
@@ -71,7 +71,7 @@ def hud(Ms, tri, farge, soner=(), vox=.04, glatt=6, faktor=.55, pels=0, frek=12,
     m.update(); fi = [(v.co.copy(), v.normal.copy()) for v in m.vertices]; kd = KDTree(len(fi)); [kd.insert(p, i) for i, (p, _) in enumerate(fi)]; kd.balance(); tre = treet(o)
     n = sum(len(p.vertices) - 2 for p in m.polygons); L.endre(o, ('DECIMATE', dict(ratio=min(1, tri / max(1, n)), use_collapse_triangulate=True))); m = o.data
     Vl = [v.co.copy() for v in m.vertices]; Fl = [(p.vertices[0], p.vertices[k], p.vertices[k + 1]) for p in m.polygons for k in range(1, len(p.vertices) - 1)]; fn = [farge if callable(farge) else stoff(farge)]
-    for f, c in soner: Fl = finere(Vl, Fl, f, tre, fin)
+    for f, c in soner: Fl = finere(Vl, Fl, f, tre, fin, runder)
     tag = [0] * len(Vl)
     for f, c in soner: fn.append(c if callable(c) else stoff(c)); Fl = skjaer(Vl, Fl, tag, f, len(fn) - 1)
     L.D.objects.remove(o); q = L.objekt('hud', Vl, Fl, '#ffffff', glod); a = np.array([(*fn[t](p)[:3], 1 - (glod - 1) / 3) for p, t in zip(Vl, tag)], np.float32); q.data.color_attributes['Col'].data.foreach_set('color', a.ravel())
@@ -143,8 +143,8 @@ def negler(x, y, r, farge, n=3, z=.09, st=.3, s=1):  # halve egg foran på foten
     return D
 def dusk(p, r, farge, n=5, l=2, rot=(0, 0, 0)): return hud([egg((0, 0, -l * r * .4), (r * .8, r * .8, l * r * .6))] + [egg((math.cos(a) * r * .5, math.sin(a) * r * .5, -l * r * (.55 + .12 * (k % 2))), (r * .42, r * .42, l * r * .42)) for k in range(n) for a in [k / n * TAU]], 110, farge, vox=r * .2, glatt=3, flat=False)[0]
 
-def finere(Vl, Fl, f, tre, kant):  # små trekanter der fargekanten går, så den blir myk
-    for _ in range(2):
+def finere(Vl, Fl, f, tre, kant, runder=2):  # små trekanter der fargekanten går, så den blir myk
+    for _ in range(runder):
         d = [f(v) < 0 for v in Vl]; midt = {}; ny = []
         for t in Fl:
             if len({d[i] for i in t}) > 1:
@@ -183,6 +183,8 @@ def ferdig(D, navn, avstand=.7, styrke=.85, etter=None):
     o = L.slaa(D, 'baesj_' + navn); g = L.kasse((0, 0, -.51), (14, 14, 1), '#ffffff', fas=0); L.skygge([o], avstand, styrke, 20, (.30, .20, .42), .046); L.D.objects.remove(g)
     if etter: etter(o)
     o.hide_render = True; return o
+def avrund(o):  # fargene legges på 256 trinn, så pakkingen (12 biter) får tomme lave biter: rundt 100 kB mindre glb
+    m = o.data.color_attributes['Col'].data; c = np.empty(len(m) * 4, np.float32); m.foreach_get('color', c); c = c.reshape(-1, 4); q = np.clip(c[:, :3], 0, 1); c[:, :3] = np.where(q > .0012, np.clip(np.round(q * 4095 / 16) * 16, 16, 4095), 0) / 4095; m.foreach_set('color', c.ravel())
 def blank(o, a=.981, bare=None):  # halvblankt, som sjokolade: alfa rett under 1 er lakk i scene/stoff.js
     m = o.data.color_attributes['Col'].data; n = len(m); c = np.empty(n * 4, np.float32); m.foreach_get('color', c); c = c.reshape(-1, 4); c[:, 3] = np.where(c[:, 3] > .985, a, c[:, 3]); m.foreach_set('color', c.ravel())
 
@@ -388,7 +390,7 @@ def sjiraff():
     def flekk(p):
         if p.z < .50 or p.z > 2.46 or p.x > .60: return .1
         q = kd.find_n(p, 2); return .078 + .015 * noise.noise(p * 9) - (q[1][2] - q[0][2]) + .5 * trinn(.72, .50, p.z) + .5 * trinn(2.34, 2.46, p.z)
-    f = stoff(G, GL, .2, 2.7, .06); farge = lambda p: bland(bland(f(p), lin('#fff0d2'), .7 * trinn(.78, 1.02, p.x)), lin('#ee8a70'), .55 * trinn(.19, .05, min((p - h(.74, s * .25, 2.80)).length for s in (1, -1)))); o, t = hud(ms, 1150, farge, [(flekk, stoff(FL, '#bd7436', .5, 2.6)), (lambda p: p.z - .13, '#6b4632')], .034, fin=.105); D = [o]
+    f = stoff(G, GL, .2, 2.7, .06); farge = lambda p: bland(bland(f(p), lin('#fff0d2'), .7 * trinn(.78, 1.02, p.x)), lin('#ee8a70'), .55 * trinn(.19, .05, min((p - h(.74, s * .25, 2.80)).length for s in (1, -1)))); o, t = hud(ms, 1150, farge, [(flekk, stoff(FL, '#bd7436', .5, 2.6)), (lambda p: p.z - .13, '#6b4632')], .034, fin=.14, runder=1); D = [o]
     D += nesebor(t, h(.88, 0, 2.76), .40, .35, .045, '#8a5a3c', (.8, .8, 1)); D += oyne(t, h(.48, 0, 2.94), .62, .10, .18, '#6a4326', .34, G, bryn=1.0, brynf='#8a5a30', vink=-.3); D += smil(t, h(.76, 0, 0)[:2], 1.0, h(0, 0, 2.665).z, .09, .019, '#7a3f34', n=12)
     for s in (1, -1):
         D.append(flytt(ore(.40, .125, .06, G, '#f2b49a', 130), h(.36, s * .24, 3.0), (-s * 1.25, 0, s * .25))); D += [L.ror(h(.40, s * .12, 3.10), h(.36, s * .15, 3.32), .058, .05, G, 7), L.kule(h(.355, s * .152, 3.35), .088, '#7a4a2a', seg=9)]
@@ -456,9 +458,10 @@ def dor_():
     D += [fjol((B / 2, -t / 2 - .02, z), (B - .02, .045, .13), W, .02) for z in (.24, 1.06, 1.94)]; dx, dz = B - .20, .82 - .14; D.append(flytt(fjol((0, 0, 0), (math.hypot(dx, dz), .04, .11), W, .02), (B / 2, -t / 2 - .018, .65), (0, -math.atan2(dz, dx), 0)))
     D += [L.kule((B - .11, -t / 2 - .085, 1.06), .055, GULL, seg=10), L.ror((B - .11, -t / 2 - .03, 1.06), (B - .11, -t / 2 - .08, 1.06), .022, .022, GULL, 6)]; D += [fjol((.13, -t / 2 - .048, z), (.26, .016, .06), '#33262a', 0, .006) for z in (.24, 1.94)]; D.append(fjol((B / 2, t / 2 + .015, .24), (B - .1, .03, .12), '#8f1c22', .03)); D.append(fjol((B / 2, t / 2 + .015, 1.94), (B - .1, .03, .12), '#8f1c22', .03)); return D
 def planke():
-    m = lambda P, f: (lambda n: jevn(L.mal(L.endre(L.objekt('p', [(x, y, z) for z in (0, .07) for x, y in P], [tuple(range(n))[::-1], tuple(range(n, 2 * n))] + [(k, (k + 1) % n, n + (k + 1) % n, n + k) for k in range(n)], f, glatt=False), ('BEVEL', dict(width=.012, segments=1, limit_method='ANGLE'))), f, f=lambda co, c: [x * (1 + .16 * noise.noise(V((co.x * 2, co.y * 16, 3)))) for x in c])))(len(P))
-    v = [(-.50, .14), (-.60, .14), (-.72, .07), (-.62, .02), (-.80, -.05), (-.70, -.10), (-.75, -.14), (-.50, -.14)]; h = [(.50, -.14), (.62, -.14), (.76, -.07), (.62, -.03), (.80, .03), (.66, .07), (.72, .14), (.50, .14)]
-    return [m([(-.52, -.14), (-.2, -.14), (.2, -.14), (.52, -.14), (.47, -.05), (.53, .04), (.48, .14), (.2, .14), (-.2, .14), (-.50, .14), (-.46, .05), (-.53, -.04)], ROD), m(v, '#d9a878'), m(h, '#d9a878'), *[L.kule((x, y, .072), .022, '#8c8f9a', seg=6, s=(1, 1, .5)) for x in (-.38, .38) for y in (-.065, .065)]]
+    """En løs fjøl: rett ende med en rest av den hvite lista til venstre, brukket ende med lyst treverk til høyre."""
+    m = lambda P, f, z0=0, z1=.075: (lambda n: jevn(L.mal(L.endre(L.objekt('p', [(x, y, z) for z in (z0, z1) for x, y in P], [tuple(range(n))[::-1], tuple(range(n, 2 * n))] + [(k, (k + 1) % n, n + (k + 1) % n, n + k) for k in range(n)], f, glatt=False), ('BEVEL', dict(width=.012, segments=1, limit_method='ANGLE'))), f, f=lambda co, c: [x * (1 + .16 * noise.noise(V((co.x * 2, co.y * 16, 3)))) for x in c])))(len(P))
+    kant = [(.60, -.15), (.68, -.10), (.57, -.05), (.71, .02), (.60, .07), (.66, .15)]; brudd = [(.62, -.142), (.80, -.095), (.655, -.05), (.86, .015), (.675, .07), (.76, .142)]
+    return [m([(-.80, -.15), (-.3, -.15), (.2, -.15), *kant, (.2, .15), (-.3, .15), (-.80, .15)], ROD), m([(.48, -.142), *brudd, (.48, .142)], '#e0b080', .012, .063), m([(-.74, -.165), (-.62, -.165), (-.60, .165), (-.72, .165)], '#f4eee4', .06, .105), *[L.kule((x, y, z), .020, '#5a4a50', seg=6, s=(1, 1, .5)) for x, y, z in ((-.68, -.08, .106), (-.67, .08, .106), (.30, -.07, .076), (.31, .07, .076))]]
 def rull_(gull=False):
     F, M_ = (GULL, '#e0a010') if gull else ('#fbf8f1', '#ddd6ca'); n = 28; Ro, Ri, h = .46, .17, .44; f = lambda a, z: 1 if gull else 1 + .010 * math.sin(a * 12) * math.sin(z * 22); pr = [(Ri, -h), (Ro - .05, -h), (Ro - .01, -h + .03), *[(Ro, lerp(-h + .08, h - .08, k / (1 if gull else 5))) for k in range(2 if gull else 6)], (Ro - .01, h - .03), (Ro - .05, h), (Ri, h)]
     ve = [(math.cos(k / n * TAU) * r * (f(k / n * TAU, z) if r > Ro - .005 else 1), math.sin(k / n * TAU) * r * (f(k / n * TAU, z) if r > Ro - .005 else 1), z + h) for r, z in pr for k in range(n)]; fa = [(j * n + k, j * n + (k + 1) % n, (j + 1) * n + (k + 1) % n, (j + 1) * n + k) for j in range(len(pr) - 1) for k in range(n)]; D = [L.objekt('r', ve, fa, F)]
@@ -510,7 +513,8 @@ def bygg(L_):
         if bare and n not in bare and os.path.exists(fil):
             with bpy.data.libraries.load(fil) as (a, b): b.objects = list(a.objects)
             o = b.objects[0]; bpy.context.scene.collection.objects.link(o); o.name = 'baesj_' + n; o.hide_render = True; ut.append(o); continue
-        random.seed(1); o = ferdig(LAGE[n](), n, *((.7, .85) if n in DYR else (.8, .9) if n == 'do' else (.25, .8)), etter=blank if n in BLANKE else (lambda q, k=SKALA[n]: flytt(q, s=k)) if n in SKALA else None); bpy.data.libraries.write(fil, {o}); ut.append(o); print('laget', n, sum(len(p.vertices) - 2 for p in o.data.polygons), 'trekanter', [round(x, 2) for x in o.dimensions], flush=True)
+        random.seed(1); o = ferdig(LAGE[n](), n, *((.7, .85) if n in DYR else (.8, .9) if n == 'do' else (.25, .8)), etter=blank if n in BLANKE else (lambda q, k=SKALA[n]: flytt(q, s=k)) if n in SKALA else None); bpy.data.libraries.write(fil, {o}); ut.append(o); print('lek-laget', n, sum(len(p.vertices) - 2 for p in o.data.polygons), 'trekanter', [round(x, 2) for x in o.dimensions], flush=True)
+    for o in ut: avrund(o)
     if os.environ.get('BAESJ_BILDE'): tegn({o.name[6:]: o for o in ut}, os.environ['BAESJ_BILDE'])
     return ut
 

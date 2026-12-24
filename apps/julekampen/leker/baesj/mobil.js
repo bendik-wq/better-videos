@@ -12,9 +12,9 @@ export default {
     return { ramme(m) { o.ramme(m); if (Number.isInteger(m.s)) si(m.s); }, slutt: o.slutt };
   },
   resultat(S, hj) {
-    const { valg, den, type } = S.spor.lek, f = S.fasit, i = f.stemmer.findIndex(l => l.includes(hj.meg)), svar = `${stor(den[f.rett])}: ${f.vis[f.rett]} på ett døgn.`;
-    if (i === f.rett) return { under: hj.esc(type === 'mest' ? svar : 'Du kan mye om bæsj!') };
-    if (type === 'mest' && i === f.rekke[1]) return { tittel: 'Nesten!', under: hj.esc(`Nest størst gir trøstepoeng. Størst: ${svar}`) };
-    return { tittel: i < 0 ? 'Du rakk det ikke' : undefined, under: hj.esc(type === 'mest' ? `Størst: ${svar}` : `Riktig svar: ${valg[f.rett]}`) };
+    const { valg, den, type } = S.spor.lek, f = S.fasit, i = f.stemmer.findIndex(l => l.includes(hj.meg)), vant = `${stor(den[f.rett])} vant med ${f.vis[f.rett]} på ett døgn.`;
+    if (i === f.rett) return { under: hj.esc(type === 'mest' ? vant : 'Du kan mye om bæsj!') };
+    if (type === 'mest' && i === f.rekke[1]) return { tittel: 'Nesten!', under: hj.esc(`Nest størst gir trøstepoeng. ${vant}`) };
+    return { tittel: i < 0 ? 'Du rakk det ikke' : undefined, under: hj.esc(type === 'mest' ? vant : `Riktig svar: ${valg[f.rett]}`) };
   },
 };

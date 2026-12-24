@@ -7,7 +7,7 @@ import { VASK, BORST, MAT, KOS, REDSKAP, BIT, PYNT, TALL, STELL, PYNTTID, fint, 
 const { sin, cos, abs, min, max, PI, random } = Math, TAU = PI * 2, klem = (x, a = 0, b = 1) => min(b, max(a, x)), IK = ['vask', 'borst', 'mat', 'kos'];
 const lag = (b, h) => Object.assign(document.createElement('canvas'), { width: b, height: h });
 const STR = 512, NS = 20, NF = 16, FERDIG = ['Skinnende ren!', 'Silkemyk pels!', 'God og mett!', 'Kjempeglad!'];
-const MUNN = { hund: [.70, .44], katt: [.68, .44], rev: [.70, .45], pinnsvin: [.72, .55], skunk: [.68, .46], elg: [.74, .40], gris: [.70, .48], kanin: [.68, .50] };
+const MUNN = { hund: [.70, .68, .70, .38], katt: [.73, .69, .68, .47], rev: [.72, .67, .71, .40], pinnsvin: [.74, .74, .74, .52], skunk: [.70, .68, .69, .40], elg: [.76, .58, .74, .36], gris: [.72, .66, .71, .42], kanin: [.70, .70, .68, .48] }; // munnen på det triste og det stolte bildet
 
 // Bilder som tegnes én gang: gjørmeklatter, skum, stjerner og hjerter
 let stempel = null; function stempler() {
@@ -37,9 +37,10 @@ function stelle(rot, hj, m0) {
   const mal = () => { W = flate.clientWidth; H = flate.clientHeight; pr = min(2, devicePixelRatio || 1); lerret.width = W * pr; lerret.height = H * pr; Z = min(W * 1.04, H * 1.02); ox = (W - Z) / 2; oy = H - Z * .985; }, obs = new ResizeObserver(mal); obs.observe(flate); mal();
 
   // Plassene til møkka og flokene trekkes fra selve bildet, så de alltid sitter på dyret
-  function plasser() {
-    const n = 48, l = lag(n, n), x = l.getContext('2d', { willReadFrequently: true }), b = B[pen].klar ? B[pen] : B[1 - pen]; x.drawImage(b.lag || b.im, 0, 0, n, n); let d; try { d = x.getImageData(0, 0, n, n).data; } catch { return; }
+  function plasser(bareFlytt) {
+    const n = 48, l = lag(n, n), x = l.getContext('2d', { willReadFrequently: true }), b = B[pen].klar ? B[pen] : B[1 - pen]; if (!b.klar) return; x.drawImage(b.lag || b.im, 0, 0, n, n); let d; try { d = x.getImageData(0, 0, n, n).data; } catch { return; }
     const fast = (a, e) => a >= 0 && e >= 0 && a < n && e < n && d[(e * n + a) * 4 + 3] > 200, pkt = []; for (let y = 2; y < n - 2; y++) for (let a = 2; a < n - 2; a++) if (fast(a, y) && fast(a - 2, y) && fast(a + 2, y) && fast(a, y - 2) && fast(a, y + 2)) pkt.push([a / n, y / n]); if (pkt.length < 40) return;
+    if (bareFlytt) { for (const o of [...skitt, ...flok]) if (!fast(o.x * n | 0, o.y * n | 0)) { const k = pkt[random() * pkt.length | 0]; o.x = k[0]; o.y = k[1]; } skitten = true; return; } // dyret løftet hodet: det som ville hengt i lufta, flyttes inn på pelsen igjen
     const trekk = (liste, antall, r0) => { const gml = liste.map(o => o.v); liste.length = 0; for (let i = 0; i < antall; i++) { let best = null, bd = -1; for (let j = 0; j < 14; j++) { const k = pkt[random() * pkt.length | 0], a = liste.reduce((u, o) => min(u, (o.x - k[0]) ** 2 + (o.y - k[1]) ** 2), 9); if (a > bd) { bd = a; best = k; } } liste.push({ x: best[0], y: best[1], r: r0 * (.8 + random() * .55), a: random() * TAU, n: i % 4, v: gml[i] ?? 1 }); } };
     trekk(skitt, NS, .092); trekk(flok, NF, .09); masse = pkt; skitten = true;
   }
@@ -63,7 +64,7 @@ function stelle(rot, hj, m0) {
   }
   const inni = (x, y) => x > .02 && x < .98 && y > .02 && y < 1, pos = e => { const r = lerret.getBoundingClientRect(); return [(e.clientX - r.left - ox) / Z, (e.clientY - r.top - oy) / Z]; };
   function mat(x, y) {
-    const n = performance.now(); if (n - sistMat < 590) return; sistMat = n; const [mx, my] = MUNN[D.id]; nyBit({ k: 'kjeks', x, y, x0: x, y0: y, mx, my, l: .34, r: .085, va: 9 }); s[MAT]++; hj.send({ s }); hj.vibrer(15);
+    const n = performance.now(); if (n - sistMat < 590) return; sistMat = n; const [mx, my] = B[pen].lag ? [.73, .46] : MUNN[D.id].slice(pen * 2); nyBit({ k: 'kjeks', x, y, x0: x, y0: y, mx, my, l: .34, r: .085, va: 9 }); s[MAT]++; hj.send({ s }); hj.vibrer(15);
     setTimeout(() => { tygg = 1; klemV += 2.4; hj.vibrer([18, 60, 18]); const v = anslag(MAT); if (v > 140) { brol('Den sprekker snart!'); si('Nå må du slutte! Den er en ball.'); } else if (v > 104) { brol('Stappmett!'); si('Ikke mer mat nå, da ruller den på catwalken.'); } else if (v < 96) brol(['Nam!', 'Mmm!', 'Nam nam!'][s[MAT] % 3]); }, 330);
   }
   lerret.onpointerdown = e => { e.preventDefault(); if (finger !== null) return; finger = e.pointerId; try { lerret.setPointerCapture(finger); } catch {} [fx, fy] = pos(e); fart = 0; sistFlytt = performance.now(); gnidd = true; if (verktoy === MAT) mat(fx, fy); };
@@ -88,7 +89,7 @@ function stelle(rot, hj, m0) {
   };
 
   function tegnDyret(x, dt) { // dyret med møkk, floker og glans, ferdig på sin egen flate
-    const mal_ = fint(x); if (pen ? mal_ < .5 : mal_ > .6) { pen = 1 - pen; if (pen) { stjerner(.5, .5, 16, .42); klemV += 3; hj.vibrer([30, 40, 30]); brol('Så fin!'); } }
+    const mal_ = fint(x); if (pen ? mal_ < .5 : mal_ > .6) { pen = 1 - pen; plasser(true); if (pen) { stjerner(.5, .5, 16, .42); klemV += 3; hj.vibrer([30, 40, 30]); brol('Så fin!'); } }
     if (penU !== pen) { penU = penU < pen ? min(1, penU + dt * 3.2) : max(0, penU - dt * 3.2); skitten = true; } if (B[0].ny || B[1].ny) { B[0].ny = B[1].ny = false; skitten = true; }
     if (!skitten) return; skitten = false; p.globalCompositeOperation = 'source-over'; p.globalAlpha = 1; p.clearRect(0, 0, STR, STR); const im = i => B[i].klar ? B[i].lag || B[i].im : null, a = im(0), b = im(1); if (!a && !b) { skitten = true; return; }
     if (penU < 1 || !b) p.drawImage(a || b, 0, 0, STR, STR); if (penU > 0 && b) { p.globalAlpha = a ? penU : 1; if (penU < 1) { p.globalAlpha = 1 - penU; p.globalCompositeOperation = 'source-over'; p.clearRect(0, 0, STR, STR); if (a) p.drawImage(a, 0, 0, STR, STR); p.globalAlpha = penU; } p.drawImage(b, 0, 0, STR, STR); p.globalAlpha = 1; }
