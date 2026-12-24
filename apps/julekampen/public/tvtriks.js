@@ -2,12 +2,13 @@
 import { esc, tall, figur, fullt, medAdj } from '/delt.js';
 import { KORT, kortHtml, myntHtml } from '/kort.js';
 import { stikk } from '/lyd.js';
-const TREFF = { tyv: 900, snylter: 700, dobbel: 700, mynt: 2150, storm: 800, bytte: 900, robin: 900, skatt: 900, lodd: 700, vedd: 1100, kvitt: 1700, pott: 600 }; // ms fra start til poengene flytter seg
+const TREFF = { tyv: 900, snylter: 700, dobbel: 700, mynt: 2150, storm: 800, bytte: 900, robin: 900, skatt: 900, lodd: 700, vedd: 1100, kvitt: 1700, pott: 600, kastet: 2700 }; // ms fra start til poengene flytter seg
 
 export function lagTriks({ S, lyd, regi, verden, poeng }) {
   const rot = document.querySelector('#triks'); let sett = 0, venter = [], tider = [], rom = '', pottVist = null;
   const om = (ms, f) => { const id = setTimeout(() => { tider = tider.filter(x => x !== id); f(); }, ms); tider.push(id); };
   const p = pid => S().spillere.find(x => x.pid === pid), navn = pid => esc(p(pid)?.navn || 'noen'), hele = pid => esc(p(pid) ? fullt(p(pid), 19) : 'noen'), navner = l => { const n = l.map(navn); return n.length > 1 ? n.slice(0, -1).join(', ') + ' og ' + n.at(-1) : n[0] || ''; };
+  const lag = i => S().lag?.[i] || { navn: 'Laget', farge: '#ffc23a' }, lagNaa = q => venter.find(e => e.k === 'kastet' && e.paa === q.pid)?.fra ?? q.lag; // den som er stemt ut, står på det gamle laget til det er avslørt
   const uvist = pid => venter.reduce((s, e) => s + (e.d?.[pid] || 0), 0);
 
   function motta() {
@@ -38,13 +39,15 @@ export function lagTriks({ S, lyd, regi, verden, poeng }) {
       kvitt: () => ({ slag: 'sats', k: myntHtml(e.vant), t: `${A}: dobbelt eller kvitt?`, u: `${n} poeng står på spill.` }),
       pott: () => ({ slag: 'jackpot', k: '<img class="stripott" src="/kort-pott.webp" alt="">', t: 'JULEPOTTEN!', u: `${navner(e.til)} tar ${tall(e.n)}${e.til.length > 1 ? ' hver' : ''}!`, figurer: e.til.slice(0, 4) }),
       vedd: () => veddet(e),
+      kastet: () => ({ slag: 'luring', k: `<div class="lagkort" style="--lag:${lag(e.fra).farge}">${lag(e.fra).navn}</div>`, t: `${lag(e.fra).navn} har stemt …`, u: 'Flertallet er enige. En av dem må ut.', figurer: [] }),
     }[e.k] || (() => ({ t: '' })))() }, e.ms);
-    if (e.k === 'mynt' || e.k === 'kvitt') { lyd.sus?.(); om(f * .35, () => lyd.hjul?.()); om(f * .7, () => lyd.hjul?.()); }
+    if (e.k === 'kastet') lyd.virvel?.(f / 1000); if (e.k === 'mynt' || e.k === 'kvitt') { lyd.sus?.(); om(f * .35, () => lyd.hjul?.()); om(f * .7, () => lyd.hjul?.()); }
     om(f, () => {
       const i = venter.indexOf(e); if (i >= 0) venter.splice(i, 1); poeng();
       if (e.bitt) { lyd.hund?.(); lyd.feil?.(); bytt(d, 'Vakthunden beit!', { tyv: `${A} må betale ${B} ${n}.`, snylter: `Nå er det ${B} som snylter på ${A}.`, storm: `Nå er det ${A} som snør ned.`, bytte: `${A} må betale ${B} ${n}.`, robin: `${A} må betale ${B} ${n}.` }[e.k], 'bitt'); d.querySelector('.kort')?.insertAdjacentHTML('afterend', kortHtml('vakt', 'smekk')); return; }
       if (e.k === 'mynt') { bytt(d, e.vant ? `Kron! +${n} til ${A}` : `Mynt! ${A} taper ${n}`, e.vant ? 'Nissen smiler.' : 'Halvparten går i Julepotten.', e.vant ? 'jackpot' : 'kull'); return utfall(e.vant); }
       if (e.k === 'kvitt') { bytt(d, e.vant ? `DOBBELT! +${n} til ${A}` : `KVITT! ${A} taper ${n}`, e.vant ? 'Den satt!' : 'Alt fra runden er borte.', e.vant ? 'jackpot' : 'kull'); regi.si(e.vant ? 'doblet' : 'tapte', { etter: .8, hvil: 14 }); return utfall(e.vant); }
+      if (e.k === 'kastet') { bytt(d, `${B} er stemt ut!`, `${e.n ? `Får ${n} i sluttpakke, og` : ''} ${e.n ? 'spiller' : 'Spiller'} nå for ${lag(e.til).navn}.`, 'bitt'); const kort = d.querySelector('.lagkort'); if (kort && p(e.paa)) { kort.classList.add('apnet'); kort.style.setProperty('--lag', lag(e.til).farge); kort.innerHTML = `${figur(p(e.paa).fig)}${lag(e.til).navn}`; } lyd.buu?.(); stikk('tyveri'); return regi.si('kastet', { etter: .5, viktig: true }); }
       if (e.k === 'pott' || e.pott) { stikk('jackpot'); lyd.jubel?.(); return regi.si('jackpot', { etter: 1.2, viktig: true }); }
       if (e.k === 'storm') return lyd.vind?.(); if (e.k === 'dobbel') return lyd.pling?.(); if (e.k === 'lodd') return e.n ? lyd.kasse?.() : lyd.kull(); if (e.k === 'vedd') return utfall(e.rett.length);
       stikk('tyveri'); lyd.mynter?.(); if (e.k !== 'snylter') regi.si('stjalet', { etter: .9, hvil: 12 });
@@ -68,5 +71,5 @@ export function lagTriks({ S, lyd, regi, verden, poeng }) {
     for (const el of app.querySelectorAll('.odds')) { const l = v.lagt.filter(x => x[1] === el.dataset.p), h = el.lastElementChild; if (h.children.length !== l.length) { h.innerHTML = l.map(([pid, , n]) => `<span>${figur(p(pid)?.fig ?? 0)}<i>${tall(n)}</i></span>`).join(''); el.classList.remove('hopp'); void el.offsetWidth; el.classList.add('hopp'); } }
     if (v.lagt.length > forLagt) { lyd.sjetong?.(); lyd.mynt?.(v.lagt.length); const [av, paa] = v.lagt.at(-1); verden()?.sjetonger?.(av, paa); } forLagt = v.lagt.length;
   }
-  return { motta, uvist, strek, pott, tavle, get opptatt() { return venter.length > 0; } };
+  return { motta, uvist, lagNaa, strek, pott, tavle, get opptatt() { return venter.length > 0; } };
 }

@@ -7,7 +7,7 @@ const r10 = x => Math.round(x / 10) * 10, klem = (x, a, b) => Math.max(a, Math.m
 // Sjansen for hvert kort når du ligger foran, i midten og bak. De som ligger bak får de sterkeste kortene.
 const VEKT = { tyv: [3, 4, 5], vakt: [5, 4, 2], mynt: [5, 4, 3], lodd: [4, 4, 4], storm: [4, 3, 3], dobbel: [2, 3, 4], snylter: [2, 3, 4], skatt: [0, 2, 4], robin: [0, 2, 3], bytte: [0, 1, 3] };
 // Hvor lenge TV-en bruker på hver hendelse, i ms. Rommet venter så lenge før det går videre.
-export const VARER = { tyv: 3200, snylter: 2800, dobbel: 2600, mynt: 3800, storm: 2800, bytte: 3600, robin: 3600, skatt: 3200, lodd: 3000, vedd: 5200, kvitt: 2400, pott: 3600 };
+export const VARER = { tyv: 3200, snylter: 2800, dobbel: 2600, mynt: 3800, storm: 2800, bytte: 3600, robin: 3600, skatt: 3200, lodd: 3000, vedd: 5200, kvitt: 2400, pott: 3600, kastet: 5200 };
 export const POTT_START = 500, POTT_TAK = 3000;
 
 const UTEN = ['kupp', 'premier', 'finale']; // runder der triks fra pausen ikke virker, så de venter til neste
@@ -35,7 +35,7 @@ export function delUt(S, tilfeldig, lek = () => null) {
 const LODD = [[0, 12], [100, 24], [200, 24], [300, 18], [500, 12], [1000, 6], ['pott', 4]];
 function trekkLodd(tilfeldig) { let v = tilfeldig(100); for (const [p, w] of LODD) if ((v -= w) < 0) return p; return 100; }
 
-function hendelse(S, e) { e.id = S.triksNr = (S.triksNr || 0) + 1; (S.triks ||= []).push(e); for (const [p, n] of Object.entries(e.d || {})) if (S.spillere[p]) S.spillere[p].poeng = Math.max(0, S.spillere[p].poeng + n); return e; }
+export function hendelse(S, e) { e.id = S.triksNr = (S.triksNr || 0) + 1; (S.triks ||= []).push(e); for (const [p, n] of Object.entries(e.d || {})) if (S.spillere[p]) S.spillere[p].poeng = Math.max(0, S.spillere[p].poeng + n); return e; }
 const stj = (S, p, n) => { const s = S.spillere[p]?.stat; if (s) s.stj += n; }, tapt = (S, p, n) => { const s = S.spillere[p]?.stat; if (s) s.tapt += n; };
 
 // Spiller et kort. Gir { feil } når det ikke går, ellers hendelsen TV-en skal vise.

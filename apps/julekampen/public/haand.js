@@ -65,11 +65,12 @@ export function lagHaand({ send, regn }) {
   }
   // --- Rop på mobilen når noen gjør noe med deg ---
   function hendelser() {
-    for (const e of S.triks || []) { if (e.id <= sett) continue; sett = e.id; if (e.om < -2500) continue; const t = tekst(e); if (t) setTimeout(() => ropUt(t[0], t[1], t[2]), Math.max(0, e.om) + 500); }
+    for (const e of S.triks || []) { if (e.id <= sett) continue; sett = e.id; if (e.om < -2500) continue; const t = tekst(e); if (t) setTimeout(() => ropUt(t[0], t[1], t[2]), Math.max(0, e.om) + (e.k === 'kastet' ? 2900 : 500)); }
   }
   function tekst(e) {
     const m = S.meg.pid, n = e.d?.[m], a = navn(e.av), jeg = e.av === m;
     if (e.k === 'vedd') return n > 0 ? [`Veddemålet gikk inn: +${tall(n)}!`, 'bra', e.vinnere[0]] : n < 0 ? [`Veddemålet røk. ${tall(n)}`, 'au', e.vinnere[0]] : null;
+    if (e.k === 'kastet') { const l = S.lag?.[e.til]?.navn; return e.paa === m ? [`Laget stemte deg ut! Nå er du på ${l}${n ? `, med ${tall(n)} i sluttpakke` : ''}.`, 'au', m] : n ? [`Sluttpakke til ${navn(e.paa)}: ${tall(-n)} fra deg`, 'au', e.paa] : null; }
     if (jeg) return e.bitt ? [`Vakthunden til ${navn(e.paa)} beit deg!${e.n ? ` −${tall(e.n)}` : ''}`, 'au', e.paa] : null;
     if (e.bitt && e.paa === m) return [`Vakthunden din beit ${a}!${n ? ` +${tall(n)}` : ''}`, 'bra', e.av];
     if (e.k === 'snylter' && e.paa === m) return [`${a} snylter på deg i neste runde!`, 'au', e.av];

@@ -72,15 +72,15 @@ function lobby() {
   const adr = `${location.origin}/?k=${S.kode}`;
   const qr = qrcode(0, 'M'); qr.addData(adr); qr.make();
   app.innerHTML = `${scene}<div class="lob"><div class="v"><h1>Julekampen</h1><p>Quiz, kupp, lykkehjul, rakett og over tretti andre leker. Ta opp mobilen og bli med!</p>
-  <div class="start"><div class="bryter" role="group" aria-label="Lengde"><button data-l="kort">Kort<small>12 min</small></button><button data-l="full">Hele showet<small>25 min</small></button><button data-l="maraton">Maraton<small>45 min</small></button><button data-l="egen">Velg selv<small>egen miks</small></button></div><button class="knapp" id="go">Start showet</button><span id="hint"></span></div><div id="egen" hidden></div><div id="gjeng"></div></div>
-  <aside>${qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true })}<span>Skann koden, eller gå til <b>${esc(location.host)}</b> og skriv</span><span class="rk">${S.kode}</span><button id="robot" type="button">+ Robot<small>når dere er for få</small></button></aside></div>`;
+  <div class="start"><div class="bryter" role="group" aria-label="Lengde"><button data-l="kort">Kort<small>12 min</small></button><button data-l="full">Hele showet<small>25 min</small></button><button data-l="maraton">Maraton<small>45 min</small></button><button data-l="egen">Velg selv<small>egen miks</small></button></div><button class="knapp" id="go">Start showet</button><span id="hint"></span></div><div id="egen" hidden></div><div id="lagene"></div><div id="gjeng"></div></div>
+  <aside>${qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true })}<span>Skann koden, eller gå til <b>${esc(location.host)}</b> og skriv</span><span class="rk">${S.kode}</span><button id="robot" type="button">+ Robot<small>når dere er for få</small></button><div class="lagbryter" role="group" aria-label="Spill på lag"><span>Lag</span>${[0, 2, 3, 4].map(n => `<button type="button" data-lag="${n}">${n || 'Av'}</button>`).join('')}</div></aside></div>`;
   const vis = () => app.querySelectorAll('[data-l]').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === lengde)); egne = () => { $('#egen').hidden = lengde !== 'egen'; app.classList.toggle('egen', lengde === 'egen'); const gr = (S.grupper || ['Leker']).map((g, i) => { const l = (S.leker || []).filter(l => (l.g || 0) === i); return l.length && { i, n: l.length + 1, h: `<div class="gruppe g${i}"><button data-g="${i}">${g}</button>${l.map(l => `<button data-e="${l.id}" title="${esc(l.regel)}" aria-pressed="${egneLeker.includes(l.id)}" ${l.navn.length > 15 ? 'class="lang"' : ''}>${esc(l.navn)}${l.min > Math.max(1, S.spillere.length) ? `<i>${l.min}+</i>` : ''}</button>`).join('')}</div>` }; }).filter(Boolean), kol = [];
     [...gr].sort((a, b) => b.n - a.n || a.i - b.i).forEach(g => { const h = k => k.reduce((s, g) => s + g.n, 0); kol.length < 6 ? kol.push([g]) : kol.reduce((a, b) => h(b) < h(a) ? b : a).push(g); }); // de største gruppene først, så de små der det er mest plass: da får alt plass uten å rulle
     $('#egen').innerHTML = kol.map(k => k.sort((a, b) => a.i - b.i)).sort((a, b) => a[0].i - b[0].i).map(k => `<div class="kol">${k.map(g => g.h).join('')}</div>`).join('');
     $('#egen').querySelectorAll('[data-e]').forEach(b => b.onclick = () => { const i = egneLeker.indexOf(b.dataset.e); i < 0 ? egneLeker.push(b.dataset.e) : egneLeker.splice(i, 1); egne(); gjeng(); });
     $('#egen').querySelectorAll('[data-g]').forEach(b => b.onclick = () => { const l = S.leker.filter(l => (l.g || 0) === +b.dataset.g).map(l => l.id), alle = l.every(x => egneLeker.includes(x)); egneLeker = alle ? egneLeker.filter(x => !l.includes(x)) : [...new Set([...egneLeker, ...l])]; egne(); gjeng(); }); };
   app.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { lengde = b.dataset.l; vis(); egne(); gjeng(); }); vis(); egne();
-  $('#robot').onclick = nyRobot;
+  $('#robot').onclick = nyRobot; app.querySelectorAll('[data-lag]').forEach(b => b.onclick = () => nett.send({ t: 'lag', n: +b.dataset.lag })); lagS = '';
   $('#go').onclick = () => { if (!mennesker().length) { husValg(); location.href = '/her' + location.search; return; } vekk(); startShow(); };
 }
 // Robotvenner spiller mot den som er alene. De huskes så lenge fanen er åpen, og fjernes som andre spillere: trykk på figuren.
@@ -98,8 +98,20 @@ let egneLeker = [], egne = () => {}, varMed = 0; const alene = window.parent ===
 const husValg = () => { try { sessionStorage.setItem('jk-valg', JSON.stringify([lengde, egneLeker])); } catch {} }; // valgene følger med til /her
 try { const v = JSON.parse(sessionStorage.getItem('jk-valg')); if (v) { [lengde, egneLeker] = v; sessionStorage.removeItem('jk-valg'); } } catch {}
 const startShow = () => nett.send(lengde === 'egen' ? { t: 'start', leker: egneLeker } : { t: 'start', lengde });
+// Lagene i lobbyen: én boks per lag, med alle som er med. Trykk på en figur for å fjerne spilleren, som ellers.
+let lagS = '';
+function lagene() {
+  const n = S.lag?.length || 0, s = JSON.stringify([n, S.spillere.map(p => [p.pid, p.navn, p.lag, p.på])]); app.classList.toggle('paalag', n > 0); if (s === lagS) return; lagS = s;
+  app.querySelectorAll('[data-lag]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.lag === n)); const el = $('#lagene'); el.style.setProperty('--n', n || 1);
+  el.innerHTML = (S.lag || []).map((l, i) => { const m = S.spillere.filter(p => p.lag === i); return `<div class="lagboks ${m.length > 6 ? 'mange' : ''}" style="--lag:${l.farge}"><h3>${l.navn}</h3><div>${m.map(p => `<button data-p="${p.pid}" title="Trykk for å fjerne" style="opacity:${p.på ? 1 : .4}">${figur(p.fig)}${esc(p.navn)}</button>`).join('') || '<p>Bytt lag på mobilen</p>'}</div></div>`; }).join('');
+  el.querySelectorAll('[data-p]').forEach(b => b.onclick = () => nett.send({ t: 'fjern', pid: b.dataset.p }));
+}
+// Lagplatene over stillingen: det beste laget først, med snittet til dem som er med.
+const lagFarge = p => S.lag?.[triks.lagNaa(p)] ? `--lag:${S.lag[triks.lagNaa(p)].farge}` : '';
+function lagRekke() { return (S.lag || []).map((l, i) => { const m = S.spillere.filter(p => triks.lagNaa(p) === i); return { ...l, i, m, poeng: m.length ? Math.round(m.reduce((s, p) => s + p.poeng, 0) / m.length / 10) * 10 : 0 }; }).sort((a, b) => b.poeng - a.poeng); }
+const lagTavle = () => S.lag ? `<div class="lagtavle">${lagRekke().map((l, i, a) => `<div class="lagplate ${!i && l.poeng > a[1]?.poeng ? 'leder' : ''}" style="--lag:${l.farge};animation-delay:${i * .12}s"><b>${l.navn}</b><i>${tall(l.poeng)}</i><span>${l.m.slice(0, 8).map(p => figur(p.fig)).join('')}</span></div>`).join('')}</div>` : '';
 function gjeng() {
-  const g = $('#gjeng'), sp = S.spillere;
+  lagene(); const g = $('#gjeng'), sp = S.spillere;
   g.className = sp.length > 14 ? 'mange' : '';
   const ids = new Set(sp.map(p => p.pid));
   [...g.children].forEach(b => ids.has(b.dataset.p) || b.remove());
@@ -201,7 +213,7 @@ function tegn() { verden?.vis(S); oppdater(); passInn(); }
 const triks = lagTriks({ S: () => S, lyd, regi, verden: () => verden, poeng: () => { poengNaa(); if (vipeTimer) return; verden?.vis(S); radPoeng(); } });
 const marsvin = lagMarsvin({ S: () => S, lyd, regi });
 const poengNaa = () => { for (const p of S.spillere) p.poeng = Math.max(0, p.rent - triks.uvist(p.pid)); };
-function radPoeng() { for (const p of S.spillere) { const b = app.querySelector(`.rad[data-p="${p.pid}"] b`); if (b) b.textContent = tall(p.poeng); } }
+function radPoeng() { const lt = app.querySelector('.lagtavle'); if (lt) lt.outerHTML = lagTavle(); for (const p of S.spillere) { const b = app.querySelector(`.rad[data-p="${p.pid}"] b`); if (b) b.textContent = tall(p.poeng); } }
 function oppdater() {
   const { fase, type, spor, fasit } = S;
   document.body.classList.toggle('lobby', fase === 'lobby'); document.body.classList.toggle('pause', S.pause); document.body.classList.toggle('apner', fase === 'apning');
@@ -215,7 +227,7 @@ function oppdater() {
   svartFor = svart;
   const ber = ['spor', 'stem', 'innsats', 'vedd'].includes(fase);
   fot.className = S.spillere.length > 9 ? 'mange' : '';
-  fot.innerHTML = S.spillere.map(p => `<div class="sp ${ber && p.svart ? 'svart' : ''} ${p.på ? '' : 'av'}" ${ber ? '' : 'style="opacity:1"'}>${figur(p.fig)}<span>${esc(p.navn)}</span></div>`).join('');
+  fot.innerHTML = S.spillere.map(p => `<div class="sp ${ber && p.svart ? 'svart' : ''} ${p.på ? '' : 'av'}" style="${lagFarge(p)}${ber ? '' : ';opacity:1'}">${figur(p.fig)}<span>${esc(p.navn)}</span></div>`).join('');
   if (fase === 'lobby') { if (skifte) { lobby(); regi.fase(S); } return gjeng(); }
   if (fase === 'vedd') { triks.tavle(app, skifte); }
   if (!skifte) return;
@@ -250,11 +262,11 @@ function oppdater() {
     const alle = [...S.spillere].sort((a, b) => b.poeng - a.poeng), s = alle.slice(0, 14), to = s.length > 7, { linje } = stilt; if (linje) om(1.5, () => lyd.stas(3));
     const naar = S.runde === 1 ? [1.6, 7, 9.4] : [1.9, 4.3, 6.7, 9.1]; // etter første runde må «Nye trikskort!» få stå i fred fra 4,2 til 6,8
     (S.tilnavn || []).slice(0, naar.length).forEach(([pid, fordi], i) => om(naar[i], () => { const p = fs([pid])[0]; if (!p) return; $('#stas').replaceChildren(); stas(`${figur(p.fig)}<span>${esc(p.navn)} ${esc(fordi)}<b>${esc(p.adj)} ${esc(p.navn)}!</b></span>`, 'nyttnavn', 2350); lyd.stas(i + 1); })); // nye adjektiver ropes opp ett og ett: først grunnen, så ordet
-    app.innerHTML = `<div class="sporsmal" style="gap:1.2rem"><h2>Slik står det</h2><div class="tavle ${to ? 'to' : ''}" style="--rader:${Math.ceil(s.length / 2)}">${s.map((p, i) => `<div class="rad" data-p="${p.pid}" style="animation-delay:${(s.length - i) * .08}s"><span class="n">${1 + s.findIndex(x => x.poeng === p.poeng)}</span>${figur(p.fig)}<span>${p.adj ? `<em>${esc(p.adj)}</em> ` : ''}${esc(p.navn)}</span><b>${tall(p.poeng)}</b></div>`).join('')}</div>${linje ? `<p class="fordi drama">${linje}</p>` : '<p></p>'}</div>`;
+    app.innerHTML = `<div class="sporsmal" style="gap:1.2rem"><h2>Slik står det</h2>${lagTavle()}<div class="tavle ${to ? 'to' : ''}" style="--rader:${Math.ceil(s.length / 2)}">${s.map((p, i) => `<div class="rad" data-p="${p.pid}" style="${lagFarge(p)};animation-delay:${(s.length - i) * .08}s"><span class="n">${1 + s.findIndex(x => x.poeng === p.poeng)}</span>${figur(p.fig)}<span>${p.adj ? `<em>${esc(p.adj)}</em> ` : ''}${esc(p.navn)}</span><b>${tall(p.poeng)}</b></div>`).join('')}</div>${linje ? `<p class="fordi drama">${linje}</p>` : '<p></p>'}</div>`;
   } else if (fase === 'slutt') {
     const s = [...S.spillere].sort((a, b) => b.poeng - a.poeng), plass = p => 1 + s.findIndex(x => x.poeng === p.poeng);
     const t = (i, b, h) => s[i] ? `<div style="--b:${b}rem;--h:${h}rem">${figur(s[i].fig)}${medAdj(s[i])}<div class="trinn">${plass(s[i])}<small>${tall(s[i].poeng)}</small></div></div>` : '';
-    app.innerHTML = `<div class="sporsmal" style="gap:1.2rem"><h2>${s[0] ? `${esc(s.filter(p => p.poeng === s[0].poeng).map((p, i, l) => fullt(p, l.length > 1 ? 16 : 26)).join(' og '))} vinner Julekampen!` : 'God jul!'}</h2><div class="pall">${t(1, 7, 8)}${t(0, 9.5, 11)}${t(2, 6, 6)}</div><p class="resten">${s.slice(3, 12).map(p => `${plass(p)}. ${esc(p.navn)} (${tall(p.poeng)})`).join(' &nbsp; ')}</p><div class="start" style="justify-content:center"><button class="knapp" id="igjen">Spill igjen med nye spørsmål</button></div></div>${matchMedia('(prefers-reduced-motion:reduce)').matches ? '' : Array.from({ length: 40 }, (_, i) => `<i class="sno" style="left:${i * 2.5}vw;animation-duration:${4 + i * 7 % 5}s;animation-delay:-${i * 13 % 9}s"></i>`).join('')}`;
+    app.innerHTML = `<div class="sporsmal" style="gap:1.2rem"><h2>${S.lag ? (l => `${l.filter(x => x.poeng === l[0].poeng).map(x => x.navn).join(' og ')} vinner Julekampen!`)(lagRekke()) : s[0] ? `${esc(s.filter(p => p.poeng === s[0].poeng).map((p, i, l) => fullt(p, l.length > 1 ? 16 : 26)).join(' og '))} vinner Julekampen!` : 'God jul!'}</h2>${lagTavle()}<div class="pall">${t(1, 7, 8)}${t(0, 9.5, 11)}${t(2, 6, 6)}</div><p class="resten">${s.slice(3, 12).map(p => `${plass(p)}. ${esc(p.navn)} (${tall(p.poeng)})`).join(' &nbsp; ')}</p><div class="start" style="justify-content:center"><button class="knapp" id="igjen">Spill igjen med nye spørsmål</button></div></div>${matchMedia('(prefers-reduced-motion:reduce)').matches ? '' : Array.from({ length: 40 }, (_, i) => `<i class="sno" style="left:${i * 2.5}vw;animation-duration:${4 + i * 7 % 5}s;animation-delay:-${i * 13 % 9}s"></i>`).join('')}`;
     $('#igjen').onclick = startShow; if (S.historie?.logg.length > 3 && S.spillere.length > 1) om(valg3d.has('frys') ? 0 : 9.5, visHistorie);
   }
 }

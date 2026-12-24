@@ -11,7 +11,7 @@ export class Motor {
       q: nr, antall, tilfeldig, rnd: () => tilfeldig(1e9) / 1e9,
       stokk: a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = tilfeldig(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; },
       get pids() { const s = S(); return (s.lekMed || []).filter(p => s.spillere[p]); },
-      spiller: p => { const x = S().spillere[p]; return x && { navn: x.navn, fig: x.fig, poeng: x.poeng }; },
+      spiller: p => { const x = S().spillere[p]; return x && { navn: x.navn, fig: x.fig, poeng: x.poeng, ...(x.lag >= 0 && { lag: x.lag }) }; }, // lag: 0 til 3 når kvelden spilles på lag
       paa: p => vert.tilkoblet().has(p),
       // Hvor mye en spiller får satse: en andel av egne poeng, men alltid minst litt, så også den som ligger sist kan være med. Man taper aldri mer enn man har.
       tak: (p, andel = .5, { minst = 300, maks = 2000 } = {}) => Math.round(Math.min(maks, Math.max(minst, andel * (S().spillere[p]?.poeng || 0))) / 10) * 10,
