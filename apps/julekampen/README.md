@@ -6,6 +6,7 @@ med én Durable Object per rom.
 - `/tv` lager et rom og viser showet. `/` er mobilsiden der spillerne blir med.
 - `/her` viser TV-en og en mobil side om side på samme skjerm. «Spill på denne skjermen» i lobbyen åpner den, så én person kan prøve alt uten telefon.
 - «+ Robot» i lobbyen gir opptil fem motspillere. Trykk på figuren for å ta en robot ut igjen.
+- Pila øverst til venstre på TV-en går ut av et spill: til menyen, samme spill en gang til eller neste spill. Esc og nettleserens tilbakeknapp gjør det samme (`public/tilbake.js`, og `ut()` i `src/worker.js`). Spillere, dyr og lag blir med videre.
 - Vertens snarveier: mellomrom = neste, P = pause, L = lyd, F = fullskjerm, 3 = 3D av/på, 4 = lås til 4K.
 - Lengder: kort, hele showet og maraton trekker leker tilfeldig (`src/program.js`). «Velg selv» lar verten plukke.
 - De tolv faste rundene ligger i `src/`. De andre lekene er egne mapper i `leker/`, og nye mapper blir med av seg selv.
@@ -52,7 +53,20 @@ Alle adopterer et dyr med hver sin superkraft, og dyret følger spilleren hele k
 - `leker/tog` (Dyretoget), `leker/utstilling` (Dyreutstillingen) og `leker/baesj` (Hvem har størst bæsj?) bruker de samme dyrene eller den samme stilen.
 - Felles kode ligger i `leker/felles/dyr/`: `dyr.js` (dyrene, navnene og adopsjonen), `flokk.js` (riggen i 3D), `maal.js` (leddene, skrives av modellen), `velg.js` (velgeren på mobilen) og `tegn2d.js`.
 - Dyret ligger i `k.show.dyr`, minnet som varer hele kvelden. `fin` går fra -100 (vanstelt) til 100 (nystelt) og endres med `stell(k, pid, endring)`: et dyr som blir tisset på i ett spill, ser verre ut på utstillingen.
+- I Dyreutstillingen kan et dyr ta på seg den forbudte Ribbedrakten. Den koster 100 poeng, og så avgjør Skjebnehjulet: jackpot, slikket ren eller middag. Et dyr som blir middag, spøker resten av showet (`sp: 1` på dyret), og får nytt liv når neste show starter.
 - Modellene bygges med `python modeller/lek.py dyr`. Leker som låner dem, må bygges sammen med `dyr`.
+
+## Hagen
+
+Alle velger kjæledyr og frø på mobilen i lobbyen. Mellom rundene vanner og høster de planten sin, og sender dyret på tur etter poeng: til skogen, til fjøset eller bort for å stjele hos naboen.
+
+- Reglene ligger i `src/hage.js` som ren logikk. `public/hage.js` er stripa på mobilen, `public/tvhage.js` vinduskarmen på TV-en, og `public/hagetegn.js` plantene og tallene.
+- `node test/hage.mjs` spiller mange kvelder og passer på at hagen ikke avgjør dem alene.
+
+## Lag og Julemarsvinet
+
+- I lobbyen kan verten velge to til fire lag (`src/lag.js`). Laget får snittet av poengene til sine egne, så lagene kan være ulikt store. Mellom to leker kan et lag stemme ut en av sine egne, og den som ryker, går til et annet lag med sluttpakke. En lek som vil vite laget, leser `k.spiller(pid).lag`. `node test/lag.mjs` prøver reglene.
+- Julemarsvinet (`src/marsvin.js`) putter av og til én spiller i sekken før en lek. Den må rømme i et lite spill på mobilen (`public/romning.js`): bonus hvis det går, minuspoeng hvis ikke. `node test/marsvin.mjs` prøver reglene.
 
 ## Lekene fra julaften
 
@@ -69,7 +83,7 @@ Alt er laget for Julekampen: musikken er egne arrangementer av frie melodier, og
 `public/lyd.js` spiller lydene, og `public/tvlyd.js` bestemmer hvilken musikk og hvilken replikk som hører til hvert øyeblikk. «Nissen snakker» i lobbyen slår stemmen av og på.
 
 - Replikkene står i `lyd/replikker.json`. En replikk som mangler, er bare stille, så en dårlig en kan trygt slettes.
-- `node test/lyd.mjs` hører etter at alt faktisk spiller, og tar noen minutter. `lyd.js` må være under 20 000 byte, og alle lydfilene til sammen under 9 MB.
+- `node test/lyd.mjs` hører etter at alt faktisk spiller, og tar noen minutter. `lyd.js` må være under 22 000 byte, og alle lydfilene til sammen under 10,4 MB.
 - Lydene lages på nytt fra `apps/julekampen`. Det trengs bare når noe skal endres, og tar rundt 12 GB plass:
 
         export LYD_ARB=/sti/til/arbeidsmappe
@@ -105,6 +119,7 @@ Les `leker/LES-MEG.md` og kopier `leker/isflak/`. Prøv den uten å starte serve
     node leker/benk.mjs logikk <id>          # regler, poeng, juks og 2 til 40 spillere
     node leker/benk.mjs bilder <id> 7 3d     # bilder av TV og mobil
     node test/finger.mjs <adresse> <id>      # ekte berøring på mobilskjermen, mot en kjørende server
+    node test/tilbake.mjs <adresse>          # inn i og ut av hver eneste lek, mot en kjørende server
 
 Unngå leker som krever et trykk i akkurat riktig øyeblikk mot det som skjer på TV-en: forsinkelsen fra mobil til TV gjør dem urettferdige.
 

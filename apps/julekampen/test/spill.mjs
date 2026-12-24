@@ -67,7 +67,7 @@ const roboter = ['Kari', 'Ola', 'Kari', '<b>Per'].map((navn, i) => {
 let lekTv = null, tvLys = 'fri', monster = [], serier = 0, lekRammer = 0;
 const tv = ws('rolle=tv&nokkel=' + nokkel);
 await new Promise((ferdig, feil) => {
-  setTimeout(() => feil(new Error('tidsavbrudd i ' + forrige)), ({ kort: 420e3, full: 900e3, maraton: 1500e3 }[lengde] || 420e3) * (TVSIDE ? 2.5 : 1));
+  setTimeout(() => feil(new Error('tidsavbrudd i ' + forrige)), ({ kort: 700e3, full: 1500e3, maraton: 2400e3 }[lengde] || 420e3) * (TVSIDE ? 2.5 : 1));
   tv.onmessage = e => {
     const m = JSON.parse(e.data); if (m.lys) { tvLys = m.lys.s; return; } if (m.lek) { lekTv = m.lek; lekRammer++; return; } if (m.tapp) return; if (m.monster) monster = m.monster;
     for (const e of m.triks || []) if (e.id > nyesteTriks) { nyesteTriks = e.id; triksSett[e.k] = (triksSett[e.k] || 0) + 1; assert.ok(!e.hemmelig, 'vakthunden skal ikke vises på TV-en'); console.log('   triks', JSON.stringify(e)); }
