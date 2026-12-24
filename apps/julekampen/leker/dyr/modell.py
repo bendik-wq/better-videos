@@ -533,8 +533,9 @@ def tegn(L, ut, MAAL, mappe, lager=None):
                 dyr(id, **kw); par_.append((list(pos), obs)); pos.clear()
                 for o in obs: o.name = f'z{k}' + o.name  # ellers får den neste utgaven navn med .001
                 for o in par_[-1][0]: o.hide_render = True  # og ellers skygger det første dyret for det neste når skyggene bakes
-            C.view_layer.update(); d = V((5.0, -4.1, 1.15)).normalized(); x = V((0, 0, 1)).cross(d).normalized(); y = d.cross(x); pk = [o.matrix_world @ v.co for vis, _ in par_ for o in vis for v in o.data.vertices]; hx, hy = [p.dot(x) for p in pk], [p.dot(y) for p in pk]
-            sd = max(max(hx) - min(hx), max(hy) - min(hy)) * 1.10; c = x * (max(hx) + min(hx)) / 2 + y * (min(hy) - .055 * sd + sd / 2)
+            C.view_layer.update(); d = V((5.0, -4.1, 1.15)).normalized(); x = V((0, 0, 1)).cross(d).normalized(); y = d.cross(x); pk = [o.matrix_world @ v.co for vis, _ in par_ for o in vis for v in o.data.vertices]; c = V((0, 0, .8)); sd = 1
+            for _ in range(4):  # utsnittet regnes med perspektiv, så ingen nese stikker utenfor
+                f = [(p.dot(x) - c.dot(x), p.dot(y) - c.dot(y), 9 / (9 - (p - c).dot(d))) for p in pk]; hx, hy = [a * g for a, _, g in f], [a * g for _, a, g in f]; sd = max(max(hx) - min(hx), max(hy) - min(hy)) * 1.075; c = c + x * (max(hx) + min(hx)) / 2 + y * (min(hy) - .035 * sd + sd / 2)
             for k in (0, 1):
                 if os.path.exists(f'{mappe}/dyr-{id}-{k}.webp'): continue
                 for j, (vis, _) in enumerate(par_): [setattr(o, 'hide_render', j != k) for o in vis]

@@ -8,7 +8,7 @@ const kort = (v) => v.kort.replace('-', '\u00ad'), DRYPP = { tran: 'Tran', salt:
 export default {
   start(rot, S, hj) {
     const V = VERKBILDE, knapp = (a, bilde, tekst, x = '') => `<button class="vk ${x}" data-a="${a}">${bilde}<span>${tekst}</span></button>`;
-    rot.innerHTML = `<div class="ordre"><b></b><span></span><i></i></div><div class="benk"><div class="flate"><canvas></canvas><div class="maalet"></div></div><div class="verk">${knapp('is', V.is, 'Is')}${knapp('rist', V.rist, 'Rist')}${knapp('ror', V.ror, 'Rør')}${knapp('glass', GLASSBILDE[1], 'Glass')}${knapp('pynt', PYNTBILDE[0], 'Pynt')}${knapp('drypp', V.drypp, 'Drypp')}${knapp('tom', V.tom, 'Hell ut')}<button class="knapp serv" data-a="server">Server!</button></div></div><div class="under"><div class="hylle"></div><div class="ark" hidden></div></div><div class="melding" hidden></div>`;
+    rot.innerHTML = `<div class="ordre"><b></b><span></span><i></i></div><div class="benk"><div class="flate"><canvas></canvas><div class="maalet"></div></div><div class="verk">${knapp('is', V.is, 'Is')}${knapp('rist', V.rist, 'Rist')}${knapp('ror', V.ror, 'Rør')}${knapp('glass', GLASSBILDE[1], 'Glass')}${knapp('pynt', PYNTBILDE[0], 'Pynt')}${knapp('drypp', V.drypp, 'Drypp')}${knapp('tom', V.tom, 'Hell ut')}<button class="knapp serv" data-a="server">Server!</button></div></div><div class="under"><div class="hylle"></div></div><div class="melding" hidden></div><div class="ark" hidden></div>`;
     const q = (s) => rot.querySelector(s), c = q('canvas'), cx = c.getContext('2d'), hylla = q('.hylle'), ark = q('.ark'), meld = q('.melding'); let X = { a: [], is: 0, mk: 0, mx: 0, gl: 1, py: -1, kl: 0 }, nr = 0, sendt = 0, M = null, forst = true, hylleNr = -1, gift = null, stopp = false, nokkel = '', bilde = 0, sist = 0, nivaa = 0, skv = 0, straale = [], prikk = [], gjor = null, gammel = null, tid0 = performance.now(), tips = 0;
     const send = (v) => { nr++; sendt = performance.now(); hj.send({ ...v, nr }); }, antall = () => X.a.reduce((s, x) => s + x[1], 0), lagene = () => lag(X.a, { miks: X.mk, mx: X.mx }), spill = () => hj.S.spor?.lek || {};
 
@@ -40,16 +40,19 @@ export default {
 
     // --- Arket over hylla: glass, pynt og drypp ---
     let valg = '', hva = ''; const lukk = () => { ark.hidden = true; valg = ''; };
-    const apne = (tittel, ting, slag) => { valg = slag; ark.className = 'ark a-' + slag; ark.innerHTML = `<div class="arktopp"><b>${tittel}</b><button data-v="x" aria-label="Lukk">×</button></div><div class="arkvalg">${ting.map(([v, b, t, paa]) => `<button data-v="${v}" class="${paa ? 'paa' : ''}">${b}<span>${t}</span></button>`).join('')}</div>`; ark.hidden = false; };
+    const apne = (tittel, ting, slag) => { valg = slag; ark.className = 'ark a-' + slag; ark.innerHTML = `<div class="arktopp"><b>${tittel}</b><button data-v="x" aria-label="Lukk">×</button></div><div class="arkvalg">${ting.map(([v, b, t, paa]) => `<button data-v="${v}" class="${paa ? 'paa' : ''}">${b}<span>${t}</span></button>`).join('')}</div>`; const h = q('.under').offsetHeight; ark.style.height = h ? h + 'px' : ''; ark.hidden = false; };
     const apneDrypp = () => { if (gift || M?.f !== 'miks') return; apne('Hva vil du dryppe?', [['tran', V.tran, 'Tran'], ['salt', V.salt, 'Salt'], ['chili', V.chili, 'Chili']], 'hva'); };
     const arkvalg = (b) => {
       const v = b.dataset.v; if (v === undefined) return; if (v === 'x') return lukk(); hj.vibrer(20);
       if (valg === 'glass') { X.gl = +v; send({ a: 'glass', v: X.gl }); skv = .7; lukk(); } else if (valg === 'pynt') { X.py = X.py === +v ? -1 : +v; send({ a: 'pynt', v: X.py }); lukk(); }
       else if (valg === 'hva') { hva = v; const med = hj.S.spor?.med || [], l = hj.S.spillere.filter((p) => p.pid !== hj.meg && med.includes(p.pid)).sort((x, y) => y.poeng - x.poeng); apne(`${DRYPP[v]} i glasset til hvem?`, l.map((p) => [p.pid, hj.figur(p.fig), hj.esc(p.navn), 0]), 'hvem'); }
-      else if (valg === 'hvem') { gift = [v, hva]; send({ a: 'gift', hva, til: v }); lukk(); hj.vibrer([20, 50, 20, 50, 90]); si(`Hysj! ${DRYPP[hva]} i glasset til ${hj.spiller(v)?.navn || 'noen'}`); nokkel = ''; skjerm(); }
+      else if (valg === 'hvem') { gift = [v, hva]; send({ a: 'gift', hva, til: v }); lukk(); hj.vibrer([20, 50, 20, 50, 90]); nokkel = ''; skjerm(); si(hysj()); }
       vis();
     };
-    const si = (t) => { rot.querySelector('.si')?.remove(); const d = document.createElement('div'); d.className = 'si'; d.textContent = t; rot.append(d); setTimeout(() => d.remove(), 1900); };
+    // Beskjeder står i lappen øverst, aldri over knappene. Hjelpen fra Nissen blir stående
+    let siT = 0; const navnene = (l) => l.map((id) => VARE[id].navn.toLowerCase()).join(' og '), hysj = () => (gift ? `Hysj! ${DRYPP[gift[1]]} i glasset til ${hj.spiller(gift[0])?.navn || 'noen'}` : '');
+    const lapp = () => { const o = spill().bestilling, t = M?.f === 'miks' ? M.tips || [] : [], n = q('.ordre'); q('.ordre b').textContent = o ? o.setning : 'Finn på din egen drink!'; q('.ordre span').textContent = t.length ? `Nissen hvisker: ${navnene(t)} ${o ? 'skal i' : 'er bestevenner'}` : o ? `${o.antall} skal i. ${o.ord}` : 'Klassikere gir bonus.'; n.classList.toggle('hint', !!t.length); };
+    const si = (t) => { q('.ordre span').textContent = t; const n = q('.ordre'); n.classList.remove('nytt'); void n.offsetWidth; n.classList.add('nytt'); clearTimeout(siT); siT = setTimeout(() => { if (!stopp) lapp(); }, 2600); };
 
     // Gni på glasset: opp og ned rister, rundt og rundt rører. Et trykk åpner glassvalget.
     const flate = q('.flate'); let gni = null; flate.onpointerdown = (e) => { if (X.kl || M?.f !== 'miks') return; e.preventDefault(); gni = { x: e.clientX, y: e.clientY, dx: 0, dy: 0 }; try { flate.setPointerCapture(e.pointerId); } catch {} };
@@ -60,11 +63,11 @@ export default {
     const skjerm = () => {
       const m = M; if (!m) return; const mine = m.d ? 'd' : m.i === m.min ? 'na' : '', nk = [m.f, m.r, X.kl, m.f === 'smak' ? m.p + mine : '', !!gift, spill().r].join('|'); if (nk === nokkel) return; const forrige = nokkel; nokkel = nk;
       const mikser = m.f === 'miks' && !X.kl; for (const s of ['.ordre', '.benk', '.under']) q(s).hidden = !mikser; meld.hidden = mikser; const o = spill().bestilling;
-      if (spill().r === m.r) { q('.ordre b').textContent = o ? o.setning : 'Finn på din egen drink!'; q('.ordre span').textContent = o ? `${o.antall} skal i. ${o.ord}` : 'Klassikere gir bonus.'; if (hylleNr !== m.r) tegnHylle(); }
+      if (spill().r === m.r) { lapp(); if (hylleNr !== m.r) tegnHylle(); }
       if (mikser) { flate.prepend(c); if (!forrige.startsWith('miks')) hj.vibrer([40, 60, 120]); return vis(); } lukk();
       let h = '', glass = false; const figur = (p) => { const s = hj.spiller(p); return s ? `<div class="hvem">${hj.figur(s.fig)}</div>` : ''; };
       if (m.f === 'bestill') h = m.r ? '<h2>Nå er du sjefen!</h2><p>Finn på din egen drink. Nissen smaker på alt, også det du ikke burde ha oppi.</p>' : `<p class="sitat">Gjesten vil ha</p><h2>${hj.esc(o?.setning || '')}</h2><p>${hj.esc(o?.ord || '')}</p>`;
-      else if (m.f === 'miks') { glass = true; h = `<h2>Servert!</h2><p>${m.r ? 'Nå kan du bare håpe' : 'Så får vi se om du husket riktig'}</p>${!gift && (hj.S.spor?.med || []).length > 1 ? `<button class="knapp stille" data-a="drypp">Drypp noe i et annet glass</button>` : ''}`; }
+      else if (m.f === 'miks') { glass = true; h = `<h2>Servert!</h2><p>${m.r ? 'Nå kan du bare håpe' : 'Så får vi se om du husket riktig'}</p>${gift ? `<p class="hysj">${hj.esc(hysj())}</p>` : (hj.S.spor?.med || []).length > 1 ? `<button class="knapp stille" data-a="drypp">Drypp noe i et annet glass</button>` : ''}`; }
       else if (m.f === 'mellom') h = m.d ? '' : '<h2>Neste runde</h2><p>Nå skal du finne på noe helt selv.</p>';
       else if (m.d) { const d = m.d, sab = (d.sab || []).map(([p, x]) => `<p class="sab">${hj.esc(hj.spiller(p)?.navn || 'Noen')} ${{ tran: 'dryppet tran i', salt: 'strødde salt i', chili: 'gjemte chili i' }[x]} glasset ditt${d.tapt ? '' : ', men det ble bare bedre'}!</p>`).join(''); h = `<p class="sitat">Din drink</p><h2 class="dnavn">${hj.esc(d.navn)}</h2><div class="dom ${d.poeng >= 62 ? 'bra' : d.poeng >= 40 ? '' : 'daarlig'}">${d.poeng}</div><p>${hj.esc(d.grunn)}</p>${sab}`; if (!forrige.includes('|' + m.p + 'd')) { hj.vibrer(d.poeng >= 62 ? [30, 40, 60, 40, 120] : d.poeng >= 40 ? 60 : [200, 80, 200]); if (d.poeng >= 62) hj.regn(24); } }
       else if (m.min < 0) h = '<h2>Tomt glass</h2><p>Du rakk ikke å helle noe i. Se på de andre, og pass på neste gang!</p>';
@@ -93,7 +96,7 @@ export default {
         M = m; if (m.f === 'miks') { const n = Math.ceil(m.ig / 1000), i = q('.ordre i'); if (i.textContent !== '' + n) { i.textContent = n; i.className = n <= 8 ? 'snart' : ''; if (n <= 3 && n > 0 && !X.kl) hj.vibrer(35); } }
         if (m.gift && !gift) gift = m.gift; if (m.a) { if (forst || m.nr >= nr || performance.now() - sendt > 1600) { const ny = JSON.stringify([m.a, m.is, m.mk, m.mx, m.gl, m.py, m.kl]), gml = JSON.stringify([X.a, X.is, X.mk, X.mx, X.gl, X.py, X.kl]); nr = forst ? m.nr : Math.max(m.nr, performance.now() - sendt > 1600 ? 0 : nr); if (ny !== gml) { X = { a: m.a.map((x) => [...x]), is: m.is, mk: m.mk, mx: m.mx, gl: m.gl, py: m.py, kl: m.kl }; vis(); } forst = false; } }
         if (hylleNr !== spill().r && spill().r === m.r) { hylleNr = spill().r; tegnHylle(); nokkel = ''; } skjerm();
-        if (m.tips && m.tips.length > tips && !X.kl) { const nye = m.r ? m.tips : m.tips.slice(-1), ord = nye.map((id) => VARE[id].navn.toLowerCase()).join(' og '); for (const id of nye) { const b = hylla.querySelector(`[data-i="${(spill().hylle || []).indexOf(id)}"]`); if (b) { b.classList.add('tips'); setTimeout(() => b.classList.remove('tips'), 4500); } } si(`Nissen hvisker: ${ord} ${m.r ? 'er bestevenner' : 'skal i'}`); hj.vibrer([15, 40, 15]); } if (m.f === 'miks') tips = m.tips?.length || 0;
+        if (m.tips && m.tips.length > tips && !X.kl) { const nye = m.r ? m.tips : m.tips.slice(-1); for (const id of nye) { const b = hylla.querySelector(`[data-i="${(spill().hylle || []).indexOf(id)}"]`); if (b) { b.classList.add('tips'); setTimeout(() => b.classList.remove('tips'), 4500); } } lapp(); const n = q('.ordre'); n.classList.remove('nytt'); void n.offsetWidth; n.classList.add('nytt'); hj.vibrer([15, 40, 15]); } if (m.f === 'miks') tips = m.tips?.length || 0;
       },
       slutt() { stopp = true; cancelAnimationFrame(bilde); },
     };

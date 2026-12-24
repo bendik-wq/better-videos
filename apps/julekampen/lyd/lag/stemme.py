@@ -94,7 +94,7 @@ if __name__ == '__main__':
     logg = UT / 'opptak.jsonl'; gjort = [json.loads(l) for l in logg.read_text().splitlines()] if logg.exists() else []; [g.update(feil=avstand(ren(g['mal']), ren(g['hort']))) for g in gjort]; paa_vei, bolk, ko, laas = [], [], queue.Queue(2), threading.Lock()
     def godt(i, t): return sum(g['id'] == i and g['mal'] == t and g['feil'] == 0 for g in gjort)
     def prover(i, t): return sum(g['id'] == i and g['mal'] == t for g in gjort + paa_vei)
-    tunge = threading.Semaphore(2)  # aldri mer enn to tunge regnestykker på én gang
+    tunge = threading.Semaphore(int(os.environ.get('TUNGE', '2')))  # aldri mer enn to tunge regnestykker på én gang, eller ett på en travel maskin
     def sjekk():
         with laas: d = bolk[:]; bolk.clear()
         if not d: return

@@ -4,8 +4,9 @@
 Sløyfefilene: MARG sekunder av slutten, hele sløyfa, så litt av starten på nytt. Da kan mp3-dekoderen forskyve alt noen millisekunder uten at skjøten høres.
 Samlefilene: et knepp på nøyaktig 0,1 sekund (så avspilleren ser forskyvningen), første klipp på 0,3 sekunder, og HULL sekunder stille mellom klippene.
 Lista over klipp («navn hundredeler …») ligger i mp3-fila som ID3-merket «klipp».
+Alt skrives ferdig i arbeidsmappa først og flyttes så på plass, så ingen som henter fra lyd/ imens, får en halv fil.
 """
-import json, re, subprocess, sys
+import json, os, re, shutil, subprocess, sys
 from motor import *
 
 APP = Path(__file__).resolve().parents[2]; LYD, UT, MARG, ETTER, HULL = APP / 'lyd', ARB / 'ut', .1, .25, .1
@@ -13,11 +14,21 @@ KVAL = json.loads((Path(__file__).parent / 'kvalitet.json').read_text())  # kilo
 MUSIKK = dict(lobby='lobby', tenk='tenk-1 tenk-2 tenk-3', fort1='fort1', fort2='fort2', fort3='fort3', rolig='rolig', kupp='kupp', kasino='kasino', vedde='vedde', stilling='stilling', finale='finale', seier='seier', rom='rom'); ENGANG = ['stilling']
 
 HUSKF = ARB / 'mellom/pakk.json'; HUSK = json.loads(HUSKF.read_text()) if HUSKF.exists() else {}
+KLAR = []  # (ferdig fil i arbeidsmappa, der den skal ligge)
+def paa_plass():
+    """Bytter fil for fil på ett øyeblikk hver. Ligger arbeidsmappa på en annen disk, kopieres fila først til en skjult nabo."""
+    for fra, til in KLAR:
+        try: os.replace(fra, til)
+        except OSError: t = til.with_name(f'.{til.name}.ny'); shutil.copyfile(fra, t); os.replace(t, til)
+    KLAR.clear()
+def tekst(til, s):
+    if til.exists() and til.read_text() == s: return
+    t = UT / f'_ny-{til.name}'; t.write_text(s); KLAR.append((t, til))
 def mp3(navn, x, r=SR, mono=False, klipp=''):
-    k = KVAL.get(navn, KVAL['*']); f = LYD / f'{navn}.mp3'; tmp = UT / '_tmp.wav'; sett = hashlib.md5(np.ascontiguousarray(x, 'float32').tobytes() + f'{k}{r}{mono}{klipp}'.encode()).hexdigest()
+    k = KVAL.get(navn, KVAL['*']); f = LYD / f'{navn}.mp3'; ny = UT / f'_ny-{navn}.mp3'; tmp = UT / '_tmp.wav'; sett = hashlib.md5(np.ascontiguousarray(x, 'float32').tobytes() + f'{k}{r}{mono}{klipp}'.encode()).hexdigest()
     if f.exists() and HUSK.get(navn) == sett: return f.stat().st_size  # uendret siden sist
     sf.write(tmp, x, r, subtype='PCM_24'); HUSK[navn] = sett
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(tmp), '-map_metadata', '-1', '-fflags', '+bitexact', *(['-metadata', f'klipp={klipp};'] if klipp else []), '-c:a', 'libmp3lame', '-abr', '1', '-b:a', f'{k}k', '-compression_level', '0', *(['-ac', '1'] if mono else ['-joint_stereo', '1']), str(f)], check=True); return f.stat().st_size
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(tmp), '-map_metadata', '-1', '-fflags', '+bitexact', *(['-metadata', f'klipp={klipp};'] if klipp else []), '-c:a', 'libmp3lame', '-abr', '1', '-b:a', f'{k}k', '-compression_level', '0', *(['-ac', '1'] if mono else ['-joint_stereo', '1']), str(ny)], check=True); KLAR.append((ny, f)); return ny.stat().st_size
 def les(navn): return sf.read(UT / f'{navn}.wav', dtype='float32', always_2d=True)
 def opp(l, r): return int(np.ceil(l / r * 100 - 1e-6)) / 100
 def samle(navn, deler, r=SR, mono=False):
@@ -52,7 +63,7 @@ def pakk():
     for n, d, r, mono in grupper:
         stor[n], plan = samle(n, d, r, mono); js['samlinger'][n] = dict(fil=n + '.mp3', knepp=.1, klipp={i: [a, l] for i, a, l in plan}); F['s'].append(n)
     F = {k: ' '.join(v) for k, v in F.items()}
-    (LYD / 'lyd.json').write_text(json.dumps(js, ensure_ascii=False, indent=1)); s = (APP / 'public/lyd.js').read_text(); s2 = re.sub(r'^const F = .*?;$', lambda _: 'const F = ' + json.dumps(F, ensure_ascii=False, separators=(',', ':')) + ';', s, count=1, flags=re.M); (APP / 'public/lyd.js').write_text(s2)
+    tekst(LYD / 'lyd.json', json.dumps(js, ensure_ascii=False, indent=1)); s = (APP / 'public/lyd.js').read_text(); s2 = re.sub(r'^const F = .*?;$', lambda _: 'const F = ' + json.dumps(F, ensure_ascii=False, separators=(',', ':')) + ';', s, count=1, flags=re.M); tekst(APP / 'public/lyd.js', s2); paa_plass()
     for f, b in stor.items(): print(f'{f:10s} {b / 1e3:7.0f} kB')
     print('sum mp3 %.2f MB' % (sum(f.stat().st_size for f in LYD.glob('*.mp3')) / 1e6), 'størst', max(LYD.glob('*.mp3'), key=lambda f: f.stat().st_size).name, 'lyd.js', len(s2.encode()), 'B', 'F', len(json.dumps(F, separators=(',', ':'))))
 if __name__ == '__main__': pakk(); HUSKF.write_text(json.dumps(HUSK))

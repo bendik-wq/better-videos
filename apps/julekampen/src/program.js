@@ -4,10 +4,12 @@ const FART = ['isflak', 'regn', 'tikk', 'lys', 'slede', 'kanon'], HODE = ['husk'
 const STJEL = ['tyver', 'pakke', 'delstjel', 'duell'], SATS = ['rakett', 'hjul', 'bank', 'rein', 'auksjon', 'lykke']; // poengene skifter eier
 const BYGG = ['skrot', 'skihopp', 'flaate']; // bygg noe av skrot, og se hvor langt det kommer
 const DYR = ['dyr', 'tog', 'utstilling', 'baesj'], FEST = ['drink', 'adjektiv']; // kjæledyrene følger spillerne hele kvelden, så «dyr» kommer helst først
+// Ferske leker: har rommet ikke spilt dem før, tar de plassene merket ny(…) først. Etterpå går plassen tilbake til den vanlige gruppa.
+const NYE = [...DYR, ...FEST], ny = l => Object.assign([...l], { ny: true });
 const VET = ['kart', 'delen', 'bilde', 'tema', 'laat'], KUPP = ['kupp', 1], SLUTT = [KUPP, ['premier', 1], ['finale', 1]];
 export const PROGRAM = {
-  kort: [VET, DYR, STJEL, BYGG, FEST, SATS, ...SLUTT],
-  full: [['quiz', 3], DYR, STJEL, BYGG, VET, SATS, FEST, KUPP, VET, DYR, HODE, STJEL, SOSIAL, SATS, FART, VET, ...SLUTT],
+  kort: [VET, DYR, ny(BYGG), STJEL, FEST, ny(SATS), ...SLUTT],
+  full: [['quiz', 3], DYR, STJEL, ny(BYGG), VET, SATS, FEST, KUPP, ny(HODE), DYR, STJEL, ny(SOSIAL), SATS, FART, VET, ...SLUTT],
   maraton: [['quiz', 3], DYR, STJEL, BYGG, VET, SATS, FEST, KUPP, VET, DYR, SOSIAL, BYGG, STJEL, ['sant', 3], SATS, FART, VET, DYR, KUPP, HODE, STJEL, FEST, VET, SATS, DYR, FART, ['quiz', 3], SOSIAL, BYGG, SATS, ...SLUTT],
 };
 // Slik er lekene sortert i menyen på TV-en.
@@ -22,7 +24,7 @@ export function lagProgram(valg, finnes, spillere, brukt, stokk) {
   for (const p of PROGRAM[valg] || PROGRAM.full) {
     if (typeof p[1] === 'number') { if (kan(p[0])) ut.push(p); continue; }
     if (egne && p === VET) { egne = false; ut.push(post('egne')); continue; }
-    const mulige = stokk(p.filter(id => kan(id) && !naa.has(id))), id = p === DYR && mulige.includes('dyr') && !brukt.includes('dyr') ? 'dyr' : mulige.find(id => !brukt.includes(id)) || mulige[0]; if (!id) continue;
+    const fersk = p.ny && naa.has('dyr') ? NYE.filter(id => kan(id) && !naa.has(id) && !brukt.includes(id)) : [], mulige = stokk((fersk.length ? fersk : p).filter(id => kan(id) && !naa.has(id))), id = p === DYR && mulige.includes('dyr') && !brukt.includes('dyr') ? 'dyr' : mulige.find(id => !brukt.includes(id)) || mulige[0]; if (!id) continue;
     naa.add(id); ut.push(post(id));
   }
   const trukket = [...naa]; for (const id of trukket) { const i = brukt.indexOf(id); if (i >= 0) brukt.splice(i, 1); brukt.push(id); }

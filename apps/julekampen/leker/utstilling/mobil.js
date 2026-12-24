@@ -7,7 +7,7 @@ import { VASK, BORST, MAT, KOS, REDSKAP, BIT, PYNT, TALL, STELL, PYNTTID, fint, 
 const { sin, cos, abs, min, max, PI, random } = Math, TAU = PI * 2, klem = (x, a = 0, b = 1) => min(b, max(a, x)), IK = ['vask', 'borst', 'mat', 'kos'];
 const lag = (b, h) => Object.assign(document.createElement('canvas'), { width: b, height: h });
 const STR = 512, NS = 20, NF = 16, FERDIG = ['Skinnende ren!', 'Silkemyk pels!', 'God og mett!', 'Kjempeglad!'];
-const MUNN = { hund: [.70, .68, .70, .38], katt: [.73, .69, .68, .47], rev: [.72, .67, .71, .40], pinnsvin: [.74, .74, .74, .52], skunk: [.70, .68, .69, .40], elg: [.76, .58, .74, .36], gris: [.72, .66, .71, .42], kanin: [.70, .70, .68, .48] }; // munnen på det triste og det stolte bildet
+const MUNN = { hund: [.70, .68, .70, .38], katt: [.73, .69, .68, .47], rev: [.80, .71, .78, .46], pinnsvin: [.86, .72, .82, .48], skunk: [.81, .71, .77, .48], elg: [.68, .72, .66, .51], gris: [.72, .66, .71, .42], kanin: [.70, .70, .68, .48] }; // munnen på det triste og det stolte bildet
 
 // Bilder som tegnes én gang: gjørmeklatter, skum, stjerner og hjerter
 let stempel = null; function stempler() {
@@ -46,7 +46,8 @@ function stelle(rot, hj, m0) {
   }
   // Serveren har fasiten på hvor mye som er igjen. Stemmer det ikke med det som sitter på bildet, vokser eller krymper flekkene
   function avstem(liste, igjen, fort) {
-    if (!liste.length) return; const n = liste.length, sum = liste.reduce((a, o) => a + o.v, 0) / n; let d = igjen - sum; if (abs(d) < (fort ? .002 : .035)) return; d *= n; skitten = true;
+    if (!liste.length) return; if (igjen < .035) { for (const o of liste) if (o.v) { o.v = 0; skitten = true; stjerner(o.x, o.y, 2, .04); } return; } // ferdig er ferdig: ingen glemte flekker
+    const n = liste.length, sum = liste.reduce((a, o) => a + o.v, 0) / n; let d = igjen - sum; if (abs(d) < (fort ? .002 : .035)) return; d *= n; skitten = true;
     const l = [...liste].sort(d > 0 ? () => random() - .5 : (a, b) => a.v - b.v); for (const o of l) { if (abs(d) < .01) break; const k = d > 0 ? min(d, 1 - o.v) : -min(-d, o.v); o.v += k; d -= k; }
   }
   const nyBit = o => { if (biter.length < 130) biter.push({ t: 0, vx: 0, vy: 0, g: 0, a: 0, va: 0, ...o }); };
@@ -150,16 +151,20 @@ function pynte(rot, hj, m0) {
   return { ramme(m) { if (m.v === trykt) trykt = -1; vis(trykt >= 0 ? { ...m, v: trykt } : m); }, slutt() {} };
 }
 
+// Hele dyret slik det ser ut nå: trist eller nydelig. Hodet vises til bildet er hentet, og blir stående hvis det mangler
+const portrett = (d, x) => `<i class="portrett" data-d="${d}" data-k="${x && fint(x) > .6 ? 1 : 0}">${hode(d)}</i>`, hentPortrett = rot => rot.querySelectorAll('.portrett').forEach(e => { const im = new Image(); im.alt = ''; im.onload = () => e.replaceChildren(im); im.src = `/dyr-${DYR[e.dataset.d].id}-${e.dataset.k}.webp`; });
+
 function vise(rot, hj) {
-  let nokkel = ''; const dyr = p => hj.S.spor?.lek?.dyr?.[p], navn = p => hj.esc(hj.spiller(p)?.navn || '');
+  let nokkel = ''; const dyr = p => hj.S.spor?.lek?.dyr?.[p], stelt = p => hj.S.spor?.lek?.x?.[p], navn = p => hj.esc(hj.spiller(p)?.navn || '');
   const mitt = m => m.dom ? `<p class="min">Dommerne ga deg <b>${m.dom.join(', ')}</b></p>` : m.min > m.g ? `<p class="min">${m.min - m.g === 1 ? 'Du er neste! Gjør deg klar.' : `${m.min - m.g - 1} før deg på catwalken.`}</p>` : '';
   rot.addEventListener('pointerdown', e => { const b = e.target.closest('[data-k],[data-pos]'); if (!b || b.disabled) return; e.preventDefault(); if (b.dataset.pos) { hj.send({ pos: +b.dataset.pos }); hj.vibrer(30); } else { hj.send({ k: b.dataset.k, p: b.dataset.p }); hj.vibrer([15, 25, 45]); } b.classList.remove('na'); void b.offsetWidth; b.classList.add('na'); });
   return {
     ramme(m) {
       const jeg = m.paa.includes(hj.meg), k = [m.g, jeg, m.har.join(), !!m.dom, m.kast?.join()].join('|'); if (k === nokkel) return; nokkel = k; rot.classList.toggle('scene', jeg);
-      if (!m.paa.length) rot.innerHTML = `<div class="midt"><div class="stort">${hode(m.d[0])}</div><h2>${m.g < 0 ? 'Showet starter!' : 'Dommerne regner …'}</h2><p>Se på TV-en.</p>${mitt(m)}</div>`;
+      if (!m.paa.length) rot.innerHTML = `<div class="midt"><div class="stort">${portrett(m.d[0], stelt(hj.meg))}</div><h2>${m.g < 0 ? 'Showet starter!' : 'Dommerne regner …'}</h2><p>Se på TV-en.</p>${mitt(m)}</div>`;
       else if (jeg) { rot.innerHTML = `<h2>${hj.esc(kjeledyrnavn(m.d))} er på catwalken!</h2><p class="hjelp">Nå gjelder det. Trykk for å imponere:</p><div class="pos"><button data-pos="0">Snurr rundt</button><button data-pos="1">Blunk til dommerne</button><button data-pos="2">Slipp en promp</button></div>${m.dom ? mitt(m) : ''}`; if (!this.varslet) { this.varslet = 1; hj.vibrer([80, 50, 80, 50, 200]); } }
-      else rot.innerHTML = `<h2>${m.paa.length > 1 ? 'Hvem fortjener hva?' : 'Hva fortjener den?'}</h2><div class="kast n${m.paa.length}">${m.paa.filter(p => dyr(p) && hj.spiller(p)).map(p => `<div class="rad">${hode(dyr(p)[0])}<span><b>${hj.esc(kjeledyrnavn(dyr(p)))}</b>${navn(p)}</span>${[['h', 'hjerte', 'Hjerte', 0], ['t', 'tomat', 'Råtten tomat', 1]].map(([a, i, t, j]) => `<button data-k="${a}" data-p="${hj.esc(p)}" ${m.har[j] ? '' : 'disabled'}>${IKON[i]}<b>${t}</b><em>${m.har[j]} igjen</em></button>`).join('')}</div>`).join('')}</div><p class="hjelp">Hjerte til vinneren gir deg 50 poeng.</p>${mitt(m)}`;
+      else rot.innerHTML = `<h2>${m.paa.length > 1 ? 'Hvem fortjener hva?' : 'Hva fortjener den?'}</h2><div class="kast n${m.paa.length}">${m.paa.filter(p => dyr(p) && hj.spiller(p)).map(p => `<div class="rad">${portrett(dyr(p)[0], stelt(p))}<span><b>${hj.esc(kjeledyrnavn(dyr(p)))}</b>${navn(p)}</span>${[['h', 'hjerte', 'Hjerte', 0], ['t', 'tomat', 'Råtten tomat', 1]].map(([a, i, t, j]) => `<button data-k="${a}" data-p="${hj.esc(p)}" ${m.har[j] ? '' : 'disabled'}>${IKON[i]}<b>${t}</b><em>${m.har[j]} igjen</em></button>`).join('')}</div>`).join('')}</div><p class="hjelp">Hjerte til vinneren gir deg 50 poeng.</p>${mitt(m)}`;
+      hentPortrett(rot);
     },
     fikk(h) { if (h.fikk == null) return; const e = document.createElement('div'); e.className = 'melding ' + (h.fikk ? 'tomat' : 'hjerte'); e.innerHTML = `${IKON[h.fikk ? 'tomat' : 'hjerte']}<span>${h.fikk ? 'Tomat fra' : 'Hjerte fra'} <b>${navn(h.av)}</b></span>`; rot.append(e); setTimeout(() => e.remove(), 1700); hj.vibrer(h.fikk ? [100, 40, 60] : [20, 40, 20]); nokkel = ''; }, slutt() {},
   };
