@@ -67,7 +67,7 @@ async function logikk() {
 
 async function bilder() {
   const n = +(resten[0] || 7), tre = resten[1] !== '2d', tatt = [], prove = await last('test'), def = { ...await last('server'), prove: prove.rom }, ut = resten[2] || `/tmp/lek-benk/bilder/${id}`; mkdirSync(ut, { recursive: true });
-  const { bygg } = await import('../bygg.mjs'), filer = await bygg(['skihopp', 'flaate'].includes(id) ? [id, 'skrot'] : [id]);
+  const { bygg } = await import('../bygg.mjs'), filer = await bygg([id, ...(['skihopp', 'flaate'].includes(id) ? ['skrot'] : ['tog', 'baesj', 'utstilling'].includes(id) ? ['dyr'] : [])]); // leker som låner modeller av en annen
   const { chromium } = createRequire('/tmp/pw/package.json')('playwright-core'), feil = [];
   await plass(async () => {
     const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
@@ -85,7 +85,7 @@ async function bilder() {
       const knips = async (navn, tilMobil = true) => { if (tre) await tv.evaluate(() => window.verden.spol(1 / 60, true)); await tv.waitForTimeout(120); await tv.screenshot({ path: `${ut}/tv-${navn}.png` }); tatt.push(navn); if (tilMobil) await mob.screenshot({ path: `${ut}/mobil-${navn}.png` });
         const ov = await tv.evaluate(() => { const a = document.querySelector('#app'); return [a.scrollHeight - a.clientHeight, a.scrollWidth - a.clientWidth]; }), mo = await mob.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (ov.some(x => x > 2)) feil.push(`TV flyter over ved ${navn}: ${ov}`); if (mo > 0) feil.push(`mobil for bred ved ${navn}: ${mo}`); console.log(navn, `bilde ${Math.round(+performance.now())} ms`, tre ? await tv.evaluate(() => JSON.stringify(window.verden.info())) : ''); };
       mob.til({ ...rom.melding('lobby'), type: undefined, spor: undefined, meg: { pid: meg, svar: null } }); await sov(100);
-      await full('spor'); await sov(250); const stunder = prove.stunder || [.08, .35, .65, .92].map(f => f * S.varighet), igjen = [...stunder]; let t = 0;
+      await full('spor'); await sov(250); const stunder = process.env.STUNDER?.split(',').map(Number) || prove.stunder || [.08, .35, .65, .92].map(f => f * S.varighet), igjen = [...stunder]; let t = 0;
       while (!rom.ferdig && t < S.varighet) {
         rom.frem(1000 / hz); t += 1000 / hz; rob.steg(t); rom.motor.tikk();
         for (const [p, o] of ko.splice(0)) p.til(o); if (maFull) { maFull = false; await full('spor'); }

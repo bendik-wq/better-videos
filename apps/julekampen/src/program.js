@@ -3,14 +3,15 @@
 const FART = ['isflak', 'regn', 'tikk', 'lys', 'slede', 'kanon'], HODE = ['husk', 'finn', 'tegn', 'bloff', 'naermest'], SOSIAL = ['rampe', 'snoball', 'hvem', 'flertall'];
 const STJEL = ['tyver', 'pakke', 'delstjel', 'duell'], SATS = ['rakett', 'hjul', 'bank', 'rein', 'auksjon', 'lykke']; // poengene skifter eier
 const BYGG = ['skrot', 'skihopp', 'flaate']; // bygg noe av skrot, og se hvor langt det kommer
+const DYR = ['dyr', 'tog', 'utstilling', 'baesj'], FEST = ['drink', 'adjektiv']; // kjæledyrene følger spillerne hele kvelden, så «dyr» kommer helst først
 const VET = ['kart', 'delen', 'bilde', 'tema', 'laat'], KUPP = ['kupp', 1], SLUTT = [KUPP, ['premier', 1], ['finale', 1]];
 export const PROGRAM = {
-  kort: [VET, FART, STJEL, BYGG, VET, SATS, ...SLUTT],
-  full: [['quiz', 3], FART, STJEL, BYGG, VET, SATS, HODE, KUPP, VET, STJEL, BYGG, SOSIAL, SATS, FART, VET, ...SLUTT],
-  maraton: [['quiz', 3], FART, STJEL, BYGG, VET, SATS, HODE, KUPP, VET, SOSIAL, BYGG, STJEL, ['sant', 3], SATS, FART, VET, KUPP, HODE, STJEL, BYGG, VET, SATS, FART, ['quiz', 3], SOSIAL, SATS, ...SLUTT],
+  kort: [VET, DYR, STJEL, BYGG, FEST, SATS, ...SLUTT],
+  full: [['quiz', 3], DYR, STJEL, BYGG, VET, SATS, FEST, KUPP, VET, DYR, HODE, STJEL, SOSIAL, SATS, FART, VET, ...SLUTT],
+  maraton: [['quiz', 3], DYR, STJEL, BYGG, VET, SATS, FEST, KUPP, VET, DYR, SOSIAL, BYGG, STJEL, ['sant', 3], SATS, FART, VET, DYR, KUPP, HODE, STJEL, FEST, VET, SATS, DYR, FART, ['quiz', 3], SOSIAL, BYGG, SATS, ...SLUTT],
 };
 // Slik er lekene sortert i menyen på TV-en.
-export const GRUPPER = [['Kunnskap', ['quiz', 'sant', 'naermest', 'egne', ...VET]], ['Bygg av skrot', BYGG], ['Fart og treff', FART], ['Hode og luring', ['husk', 'finn', 'tegn', 'bloff', 'rampe', 'flertall', 'hvem', 'snoball']], ['Stjel', ['kupp', 'tyver', 'pakke', 'delstjel', 'duell', 'premier']], ['Sats', ['rakett', 'hjul', 'bank', 'rein', 'auksjon', 'lykke', 'finale']]];
+export const GRUPPER = [['Kunnskap', ['quiz', 'sant', 'naermest', 'egne', ...VET]], ['Kjæledyr', DYR], ['Fest', FEST], ['Bygg av skrot', BYGG], ['Fart og treff', FART], ['Hode og luring', ['husk', 'finn', 'tegn', 'bloff', 'rampe', 'flertall', 'hvem', 'snoball']], ['Stjel', ['kupp', 'tyver', 'pakke', 'delstjel', 'duell', 'premier']], ['Sats', ['rakett', 'hjul', 'bank', 'rein', 'auksjon', 'lykke', 'finale']]];
 const ANTALL = { quiz: 4, sant: 4, flertall: 2, finale: 1, lys: 1, slede: 1, husk: 3, snoball: 3, bloff: 2, naermest: 2, lykke: 5 };
 
 // valg: 'kort', 'full', 'maraton' eller en liste med id-er. finnes: { id: { antall?, minSpillere? } }. brukt: leker fra tidligere show i samme rom.
@@ -21,10 +22,10 @@ export function lagProgram(valg, finnes, spillere, brukt, stokk) {
   for (const p of PROGRAM[valg] || PROGRAM.full) {
     if (typeof p[1] === 'number') { if (kan(p[0])) ut.push(p); continue; }
     if (egne && p === VET) { egne = false; ut.push(post('egne')); continue; }
-    const mulige = stokk(p.filter(id => kan(id) && !naa.has(id))), id = mulige.find(id => !brukt.includes(id)) || mulige[0]; if (!id) continue;
+    const mulige = stokk(p.filter(id => kan(id) && !naa.has(id))), id = p === DYR && mulige.includes('dyr') && !brukt.includes('dyr') ? 'dyr' : mulige.find(id => !brukt.includes(id)) || mulige[0]; if (!id) continue;
     naa.add(id); ut.push(post(id));
   }
   const trukket = [...naa]; for (const id of trukket) { const i = brukt.indexOf(id); if (i >= 0) brukt.splice(i, 1); brukt.push(id); }
-  while (brukt.length > 14) brukt.shift();
+  while (brukt.length > 18) brukt.shift();
   return ut;
 }

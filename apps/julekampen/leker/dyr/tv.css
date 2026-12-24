@@ -1,0 +1,4 @@
+.lek-dyr #dtopp{transition:color .2s}.lek-dyr #dtopp.nytt{animation:lekdyrinn .32s}.lek-dyr #dtopp.rod{color:#ff9d92}.lek-dyr #dtopp.blaa{color:#a9d4ff}.lek-dyr #dtopp.gul{color:#fff06a}
+.lek-dyr .dned{display:grid;justify-items:center;gap:.7rem}
+.lek-dyr .regel{display:flex;align-items:center;gap:.7rem;background:#0c1036e6;border-radius:1.6rem;padding:.55rem 1.4rem .6rem;font:400 1.55rem/1 var(--tittel);color:#fff}.lek-dyr .regel svg{width:2.5rem;height:2.5rem}.lek-dyr .regel span{display:flex;align-items:center;gap:.45rem}.lek-dyr .regel i{font:700 1.2rem/1 Figtree,sans-serif;color:#b9c4f2}
+@keyframes lekdyrinn{0%{transform:scale(.86);opacity:.2}60%{transform:scale(1.04)}100%{transform:none;opacity:1}}

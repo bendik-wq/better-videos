@@ -1,0 +1,9 @@
+.dyrhode{display:inline-block;flex:none;width:56px;height:56px;background:url(/dyr.webp) 0 0/400% 200% no-repeat;vertical-align:middle}
+.dyrvelg{display:flex;flex-direction:column;height:100%;padding:0 10px 10px;gap:6px;text-align:left}
+.dyrvelg h2{font:400 clamp(21px,6.2vw,28px)/1.05 var(--tittel);text-align:center;margin:0}.dyrvelg>p{margin:0;text-align:center;font-size:14.5px;line-height:1.25;min-height:18px;opacity:.95}.dyrvelg>p b{color:var(--gul)}
+.dyrkort{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(0,1fr);gap:7px}
+.dyrkort button{display:flex;align-items:center;gap:6px;min-width:0;padding:4px 7px 4px 3px;border:3px solid transparent;border-radius:16px;background:linear-gradient(160deg,color-mix(in srgb,var(--f) 62%,#241a52),color-mix(in srgb,var(--m) 74%,#150e33));color:#fff;text-align:left;box-shadow:inset 0 1px 0 #ffffff38,0 4px 0 #0c0722;touch-action:manipulation;transition:transform .12s}
+.dyrkort button:active{transform:translateY(3px)}.dyrkort button.valgt{border-color:var(--gul);box-shadow:0 0 0 3px #ffd25755,0 0 26px #ffd25766}
+.dyrkort span{min-width:0;display:block}.dyrkort b{display:block;font:400 17px/1.05 var(--tittel)}.dyrkort i{display:block;font-style:normal;font-weight:700;font-size:12.5px;line-height:1.15;color:#ffe08a}.dyrkort small{display:block;font-size:12px;line-height:1.18;opacity:.96;margin-top:1px}
+.dyrvelg.kort .dyrkort button{justify-content:center;gap:10px}.dyrvelg.kort .dyrkort b{font-size:20px}
+@media(max-height:640px){.dyrhode{width:46px;height:46px}.dyrkort{gap:5px}.dyrkort b{font-size:15px}.dyrkort small{font-size:11px}.dyrkort i{font-size:11.5px}}
