@@ -2,6 +2,7 @@
 import { MORO } from './ord.js';
 const FEIL = { tomt: ['Skriv et ord med bokstaver', 'feil'], stygt: ['Prøv et annet ord', 'feil'], ditt: ['Det ordet har du alt brukt', 'feil'], tatt: ['Allerede tatt! Finn et annet, eller send det likevel', 'tatt'] };
 const ROS = ['Den er god!', 'Nydelig ord!', 'Æsj, så fint!', 'Ha ha, ja!', 'Perfekt!', 'Den tar vi!'], LATTER = [['haha', 'Ha ha!'], ['æsj', 'Æsj!'], ['åh', 'Åååh!']];
+const snovl = t => t.replace(/~([^~]+)~/g, '<i class="snovl">$1</i>'); // dette skal leseren snøvle
 const ordet = (x, hj) => `<b>${hj.esc(x)}</b>`, frase = ([, a, o, b], hj) => `${hj.esc(a)}${ordet(o, hj)}${hj.esc(b)}`;
 
 export default {
@@ -21,10 +22,10 @@ export default {
       q('.mine').innerHTML = Array.from({ length: m.per }, (_, i) => `<li class="${m.ord[i] ? 'har' : ''}">${m.ord[i] ? hj.esc(m.ord[i]) : '…'}</li>`).join('');
     };
     const les = m => {
-      if (m.s < 0) { bytt('tittel', `<div class="midt">${fig(m.leser)}<h2>${m.leser === hj.meg ? 'Du leser høyt!' : `${navn(m.leser)} leser høyt!`}</h2><p>${m.leser === hj.meg ? 'Teksten kommer her og på TV-en. Bruk den beste eventyrstemmen din!' : `Nå kommer historien «${hj.esc(m.navn)}».`}</p></div>`); return; }
+      if (m.s < 0) { bytt('tittel', `<div class="midt">${fig(m.leser)}<h2>${m.leser === hj.meg ? 'Du leser høyt!' : `${navn(m.leser)} leser høyt!`}</h2><p>${m.leser === hj.meg ? 'Teksten kommer her og på TV-en. Bruk eventyrstemmen, og snøvle alt som bølger!' : `Nå kommer historien «${hj.esc(m.navn)}».`}</p></div>`); return; }
       if (m.leser === hj.meg) {
         if (bytt('leser', '<div class="side"></div><button class="neste knapp">Neste</button>')) q('.neste').onpointerdown = e => { e.preventDefault(); const s = +rot.dataset.s; if (!q('.neste').disabled) { hj.send({ neste: s }); hj.vibrer(25); } };
-        rot.dataset.s = m.s; const html = m.bit.map(b => typeof b === 'string' ? hj.esc(b) : b[0] ? ordet(b[0], hj) : '<i>…</i>').join(''); if (html !== forrige) { forrige = html; q('.side').innerHTML = html; }
+        rot.dataset.s = m.s; const html = m.bit.map(b => typeof b === 'string' ? snovl(hj.esc(b)) : b[0] ? ordet(b[0], hj) : '<i>…</i>').join(''); if (html !== forrige) { forrige = html; q('.side').innerHTML = html; }
         q('.neste').disabled = !m.kan; q('.neste').textContent = m.s === m.n - 1 ? 'Ferdig!' : 'Neste'; return;
       }
       if (bytt('hor', `<div class="midt lytt">${fig(m.leser)}<h2>${m.leser ? navn(m.leser) + ' leser' : 'Les høyt sammen'}</h2><p class="mitt"></p></div><div class="latter">${LATTER.map(([r, t]) => `<button data-r="${r}">${t}</button>`).join('')}</div>`)) for (const b of rot.querySelectorAll('[data-r]')) b.onpointerdown = e => { e.preventDefault(); hj.send({ reak: b.dataset.r }); hj.vibrer(12); b.classList.remove('na'); void b.offsetWidth; b.classList.add('na'); };

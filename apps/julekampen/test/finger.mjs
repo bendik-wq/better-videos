@@ -138,6 +138,16 @@ const GEST = {
     const svar = q ? i % 4 === 3 ? 'elefant' : q.svar[i % 6].x.replace(/[«»!]/g, '').toLowerCase() : 'nisse'; await trykk('form input'); await mob.keyboard.type(svar, { delay: 10 }); if (i % 2) await mob.keyboard.press('Enter'); else await trykk('form button'); await vent(350);
     const s = (await mob.textContent('.hsvar').catch(() => '')) || ''; if (/poeng til laget/.test(s)) minne.rett = 1; else if (/niss|Null|alt funnet/.test(s)) minne.svar = 1; if (i < 4) await mob.screenshot({ path: `${ut}/m-hundre-skriv${i}.png` }); await vent(700);
   },
+  oppuss: async () => { // riv, kjøp i alle fanene, loppekassa, krangel, klapp og stem
+    if (await mob.$('.klapp:not([hidden])')) { await trykk('.klapp'); return vent(600); }
+    if (await mob.$('.rom[style] button[data-p]') || await mob.$('.lek .rom > button[data-p]')) { await trykk('.rom button[data-p]', n++ % 3); await mob.screenshot({ path: `${ut}/m-oppuss-stem.png` }); return vent(900); }
+    if (await mob.$('.stygt button')) { await trykk('.stygt button', 2); await vent(200); await mob.screenshot({ path: `${ut}/m-oppuss-krangel.png` }); await trykk('.hvem button', 1); return vent(700); }
+    if (await mob.$('.faner button')) {
+      const i = n++; await trykk('.faner button', i % 7); await vent(180); await trykk('.valg button', [1, 0, 2, 1, 3, 0, 1][i % 7]); await vent(200); if (i % 3 === 0) await mob.screenshot({ path: `${ut}/m-oppuss-kjop${i}.png` });
+      if (i === 3) await trykk('.loppe'); if (i === 5) await trykk('.krang'); return vent(450);
+    }
+    const q = await boks('.flate'); if (!q) return vent(200); for (let j = 0; j < 4; j++) { const y = q.y0 + q.h * (.2 + j * .2); await dra([q.x0 + 20, y], [q.x0 + q.w - 20, y + 20], 8, 14); await opp(); } if (!minne.riv) { minne.riv = 1; await mob.screenshot({ path: `${ut}/m-oppuss-riv.png` }); }
+  },
   premier: async () => { const q = await boks('.lek button') || await boks('.lek'); if (q) { await ned(q.x, q.y); await vent(40); await opp(); } await vent(500); },
 };
 for (const l of ['delen', 'bilde', 'laat', 'baesj']) GEST[l] = GEST.kviss; for (const l of ['skihopp', 'flaate']) GEST[l] = GEST.skrot;

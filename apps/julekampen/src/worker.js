@@ -144,6 +144,10 @@ export class Rom extends DurableObject {
     if (opptatt.size < 12) while (opptatt.has(fig)) fig = (fig + 1) % 12;
     const pid = 'p' + ++S.nr;
     sp[pid] = { hem: a.hem, navn, fig, poeng: 0, pluss: 0, rekke: 0, kort: [], brukt: 0, kastet: -1 }; G.nyttMedlem(S, pid);
+    if (!['lobby', 'slutt'].includes(S.fase)) { // den som kommer midt i showet, starter med snittet av de andre, eller av laget sitt
+      const andre = Object.keys(sp).filter(p => p !== pid), lag = andre.filter(p => S.lagN && sp[p].lag === sp[pid].lag), l = lag.length ? lag : andre;
+      if (l.length) sp[pid].poeng = sp[pid].inn = Math.round(l.reduce((s, p) => s + sp[p].poeng, 0) / l.length / 10) * 10;
+    }
     ws.serializeAttachment({ ...a, pid });
     await this.lagre();
     this.sendAlle();
