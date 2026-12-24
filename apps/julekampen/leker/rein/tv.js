@@ -9,7 +9,7 @@ const NAVN = d => DYR[d].navn, SI = { // speakeren. {n} er dyret
 };
 const lapp = (hj, h, d, ting) => { const p = hj.spiller(h.p); return p ? `${hj.figur(p.fig)}<b>${hj.esc(p.navn)}</b>${ting}${hode(d)}` : ''; };
 // Speakeren sier én ting om gangen. Det som er viktigst, får avbryte.
-function si(hj, tekst, vekt = 1, klasse = '') { const M = hj.minne, n = performance.now(), h = hj.q('#rtopp'); if (!h || (M.sagt === tekst) || (n < (M.fri || 0) && vekt <= (M.vekt || 0))) return false; M.sagt = tekst; M.vekt = vekt; M.fri = n + 1500 + vekt * 350; h.innerHTML = tekst; h.className = klasse; void h.offsetWidth; h.classList.add('nytt'); return true; }
+function si(hj, tekst, vekt = 1, klasse = '') { const M = hj.minne, n = M.naa || 0, h = hj.q('#rtopp'); if (!h || (M.sagt === tekst) || (n < (M.fri || 0) && vekt <= (M.vekt || 0))) return false; M.sagt = tekst; M.vekt = vekt; M.fri = n + 1500 + vekt * 350; h.innerHTML = tekst; h.className = klasse; void h.offsetWidth; h.classList.add('nytt'); return true; }
 const velg = (hj, q, d) => { const M = hj.minne; M.nr = (M.nr || 0) + 1; return SI[q][M.nr % SI[q].length].replace('{n}', NAVN(d)); };
 function meld(hj, html, klasse) { const m = hj.q('#rmeld'); if (!html || !m) return; const e = document.createElement('div'); e.className = 'rkast ' + klasse; e.innerHTML = html; m.append(e); while (m.children.length > 4) m.firstChild.remove(); setTimeout(() => e.remove(), 2700); }
 // Hvem som har satset på hvert dyr: [[pid, …], …]
@@ -21,14 +21,15 @@ export default {
   musikk: 'fort',
   spor: (S, hj) => ({
     topp: `<h2 id="rtopp">${S.spor.lek.nr ? 'Gulløpet! ' : ''}Hvem vinner? Sats på mobilen <i class="sek"></i></h2><div id="rmeld"></div><div id="rfoto"><i class="strek"></i><b>MÅLFOTO</b><span></span></div>`,
-    ned: `<div class="pille" id="rhjelp"><span>Vinner det, får du <b>innsatsen × tallet på tavla</b>. Nummer to gir pengene tilbake.</span></div><div class="stilling vent">${DYR.map((q, d) => `<div class="brikke" data-d="${d}" style="--i:${d};--f:${q.farge};--m:${q.mork}"><b class="pl">${d + 1}</b>${hode(d)}<span class="hv"><u>${q.kort}</u><span class="fans"></span></span></div>`).join('')}</div>`,
+    ned: `<div class="pille" id="rhjelp"><span>Vinner det, får du <b>innsatsen × tallet på tavla</b>. Nummer to gir pengene tilbake.</span></div><div class="stilling vent">${DYR.map((q, d) => `<div class="brikke" data-d="${d}" style="--i:${d};--f:${q.farge};--m:${q.mork}"><b class="pl">${d + 1}</b>${hode(d)}<span class="fans"></span><u>${q.kort}</u></div>`).join('')}</div>`,
   }),
   klar(el, S, hj) { const M = hj.minne; M.br = [...el.querySelectorAll('.brikke')]; M.fans = []; hj.om(0, () => { const k = document.querySelector('#klokke'); if (k) k.style.visibility = 'hidden'; }); void S; }, // klokka i toppen teller hele leken. Vi teller selv til løpet starter
   ramme(m, S, hj) {
-    const M = hj.minne, l = hj.lyd, n = performance.now(), ny = M.d !== m.d, forst = M.d == null; M.d = m.d; const kl = document.querySelector('#klokke'); if (kl && kl.style.visibility !== 'hidden') kl.style.visibility = 'hidden';
+    const M = hj.minne, l = hj.lyd, n = performance.now(), naa = M.naa = m.t, ny = M.d !== m.d, forst = M.d == null; M.d = m.d; const kl = document.querySelector('#klokke'); if (kl && kl.style.visibility !== 'hidden') kl.style.visibility = 'hidden';
     if (ny) { hj.q('.stilling')?.classList.toggle('vent', m.d === 0); hj.q('#rhjelp')?.classList.toggle('vekk', m.d > 0); if (m.d === 2) M.slag = n + 60; }
-    const F = folk(m), kart = F.map(x => x.join()).join('|'); if (M.kart !== kart) { M.kart = kart; F.forEach((x, d) => { const e = M.br?.[d]?.querySelector('.fans'); if (e) e.innerHTML = fans(hj, x); }); }
+    const F = folk(m), kart = F.map(x => x.join()).join('|'); if (M.kart !== kart) { M.kart = kart; F.forEach((x, d) => { const e = M.br?.[d]?.querySelector('.fans'); if (e) e.innerHTML = fans(hj, x, 3); }); }
     if (m.d === 0) {
+      if (m.i < 8500) hj.q('#rhjelp')?.classList.add('vekk'); // forklaringen har stått lenge nok, nå skal hele stallen synes
       const sek = Math.ceil(m.i / 1000), e = hj.q('.sek'), satt = Object.keys(m.p).length, sig = JSON.stringify(m.p); if (e && e.textContent !== String(sek)) { e.textContent = sek; e.classList.toggle('snart', sek < 5); if (sek < 5 && sek > 0) { l.tikk?.(); e.animate?.([{ transform: 'scale(1.5)' }, { transform: 'none' }], 260); } }
       if (sig !== M.sig) { if (!forst && n > (M.sj || 0)) { M.sj = n + 130; l.sjetong?.(); if (satt > (M.satt || 0)) l.klokke(72 + satt % 8 * 2, .04, .3, .12, 'triangle'); } M.sig = sig; M.satt = satt; }
       if (forst) [0, .12, .24, .44].forEach((t, i) => l.klokke([67, 67, 67, 72][i], t, i === 3 ? .7 : .14, .2, 'triangle')); // løpsfanfaren
@@ -56,13 +57,14 @@ export default {
       if (h.t === 'mal') { if (h.n === 1) { if (!m.foto) { M.fri = 0; si(hj, `${NAVN(d)} vinner!`, 9, 'stor vinner'); l.mal(); l.gull(); l.applaus?.(3); } } else if (n > (M.maal || 0)) { M.maal = n + 200; l.klokke(76 - h.n * 2, 0, .3, .12, 'triangle'); } }
       if (h.t === 'foto') foto(hj, d);
     }
-    if (ute && m.f && n > (M.fri || 0) + 500 && r.length) { const gap = m.x[r[0]] - m.x[r[1]], sist = r[5], igjen = LENGDE - m.x[r[0]]; si(hj, gap < .5 ? `${NAVN(r[0])} og ${NAVN(r[1])} side om side!` : m.x[r[0]] - m.x[sist] > 11 ? `${NAVN(sist)} trenger en gulrot!` : igjen > 60 ? `${NAVN(r[0])} leder feltet` : `${NAVN(r[0])} leder, ${Math.round(igjen / 10) * 10} meter igjen`, 0); }
+    if (m.n && (!m.foto || m.f > 0) && M.vinner == null) { M.vinner = r[0]; M.fri = 0; si(hj, `${NAVN(r[0])} vinner!`, 9, 'stor vinner'); } // uansett hva som ble sagt sist: når første dyr er i mål, står vinneren øverst
+    if (ute && m.f && naa > (M.fri || 0) + 500 && r.length) { const gap = m.x[r[0]] - m.x[r[1]], sist = r[5], igjen = LENGDE - m.x[r[0]]; si(hj, gap < .5 ? `${NAVN(r[0])} og ${NAVN(r[1])} side om side!` : m.x[r[0]] - m.x[sist] > 11 ? `${NAVN(sist)} trenger en gulrot!` : igjen > 60 ? `${NAVN(r[0])} leder feltet` : `${NAVN(r[0])} leder, ${Math.round(igjen / 10) * 10} meter igjen`, 0); }
     if (n > (M.hov || 0) && m.f > .3 && ute) { M.hov = n + 330; const v = Math.max(...m.v); if (v > 3) { l.stoy({ l: .05, f: 210, til: 120, v: .15, q: .7 }); l.stoy({ t: .1, l: .05, f: 180, til: 110, v: .12, q: .7 }); } }
   },
   tegn2d: tegn,
   fasit(S, hj) {
-    const F = S.fasit, v = F.rekke[0], hvem = d => Object.keys(F.valg).filter(p => F.valg[p][0] === d).sort((a, b) => F.valg[b][1] - F.valg[a][1]), vant = hvem(v), best = vant.map(p => hj.spiller(p)).filter(Boolean).sort((a, b) => (F.gi[b.pid] || 0) - (F.gi[a.pid] || 0));
-    return { topp: `<h2 class="vinnerord">${hode(v)}<span>${NAVN(v)} vant${F.cm ? ` med ${meter(F.cm)}` : ''}!</span></h2>`, ned: `<div class="premier">${F.rekke.slice(0, 3).map((d, i) => { const h = hvem(d); return `<div class="premie p${i}" style="--f:${DYR[d].farge};--m:${DYR[d].mork}"><b>${i + 1}</b>${hode(d)}<span><u>${DYR[d].kort}</u><em>${i === 0 ? `Innsatsen × ${od(F.odds[d])}` : i === 1 ? 'Pengene tilbake' : 'Innsatsen tapt'}</em></span><span class="fans">${fans(hj, h, 3)}</span></div>`; }).join('')}</div>${hj.tre ? '' : hj.lapper(best.slice(0, 6), p => '+' + hj.tall(F.gi[p.pid] || 0))}` };
+    const F = S.fasit, v = F.rekke[0], hvem = d => Object.keys(F.valg).filter(p => F.valg[p][0] === d).sort((a, b) => F.valg[b][1] - F.valg[a][1]), vant = hvem(v), best = vant.map(p => hj.spiller(p)).filter(Boolean).sort((a, b) => b.pluss - a.pluss);
+    return { topp: `<h2 class="vinnerord">${hode(v)}<span>${NAVN(v)} vant${F.cm ? ` med ${meter(F.cm)}` : ''}!</span></h2>`, ned: `<div class="premier">${F.rekke.slice(0, 3).map((d, i) => { const h = hvem(d); return `<div class="premie p${i}" style="--f:${DYR[d].farge};--m:${DYR[d].mork}"><b>${i + 1}</b>${hode(d)}<span><u>${DYR[d].kort}</u><em>${i === 0 ? `Innsatsen × ${od(F.odds[d])}` : i === 1 ? 'Penger tilbake' : 'Innsatsen tapt'}</em></span><span class="fans">${fans(hj, h, 3)}</span></div>`; }).join('')}</div>${hj.tre ? '' : hj.lapper(best.slice(0, 6), p => '+' + hj.tall(p.pluss))}` };
   },
 };
 

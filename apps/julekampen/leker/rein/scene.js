@@ -35,11 +35,11 @@ export default (k, S) => {
   const paere = inst(stall, new T.SphereGeometry(.075, 10, 8), PP.length, false, new T.MeshBasicMaterial({ fog: false })); PP.forEach(([x, y], i) => { sett(paere, i, SX + x, 4.84 + y, SZ + .40); paere.setColorAt(i, F1.set('#ffb648')); });
 
   // --- Løypa: skinner, fakler, portaler, målstrek og de fristende mosetuene ---
-  const gjenta = (geo, n, per, forst, legg, skygge = true, stoff = mat) => { const I = inst(bane, geo, n, skygge, stoff); let sist = null; return cx => { const o = Math.round((cx - forst) / per); if (o === sist) return; sist = o; for (let i = 0; i < n; i++) { const q = o + i - (n >> 1); legg(I, i, forst + q * per, q & 1); } }; }; // rekvisitter langs løypa flyttes med kameraet, så noen få rekker til alt
+  const gjenta = (geo, n, per, forst, legg, skygge = true, stoff = mat) => { const I = inst(bane, geo, n, skygge, stoff); let sist = null; return cx => { const o = Math.round((cx - forst) / per); if (o === sist) return; sist = o; for (let i = 0; i < n; i++) { legg(I, i, forst + (o + i - (n >> 1)) * per); } }; }; // rekvisitter langs løypa flyttes med kameraet, så noen få rekker til alt
   const skinne = new T.Mesh(smelt([-.55, .55].map(z => del(new T.BoxGeometry(210, .11, .09), '#6d7390', [70, .17, SKINNER + z]))), mat); skinne.receiveShadow = true; bane.add(skinne);
   const glans = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,170,80,.75)'); g.addColorStop(.4, 'rgba(255,130,50,.28)'); g.addColorStop(1, 'rgba(255,110,40,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), transparent: true, depthWrite: false, blending: T.AdditiveBlending, fog: false }); })();
-  const lysflekk = new T.PlaneGeometry(8.4, 8.4).rotateX(-PI / 2), FP = 12, F0 = MAL + 6, sider = [99.3, 81.6];
-  const ruller = [gjenta('sville', svak ? 40 : 64, .92, 0, (I, i, x) => sett(I, i, x, 0, SKINNER), false), gjenta('fakkel', 16, FP / 2, F0, (I, i, x, q) => sett(I, i, x, 0, sider[q])), gjenta('flamme', 16, FP / 2, F0, (I, i, x, q) => sett(I, i, x, 1.86, sider[q], { s: 1.25 }), false), gjenta(lysflekk, 16, FP / 2, F0, (I, i, x, q) => sett(I, i, x, .09, sider[q] + (q ? 1.2 : -1.2)), false, glans),
+  const lysflekk = new T.PlaneGeometry(8.4, 8.4).rotateX(-PI / 2), FP = 9, F0 = MAL + 6, FZ = 81.6; // faklene står bare bak løypa, for foran ville de stått midt i bildet
+  const ruller = [gjenta('sville', svak ? 40 : 64, .92, 0, (I, i, x) => sett(I, i, x, 0, SKINNER), false), gjenta('fakkel', 12, FP, F0, (I, i, x) => sett(I, i, x, 0, FZ)), gjenta('flamme', 12, FP, F0, (I, i, x) => sett(I, i, x, 1.86, FZ, { s: 1.25 }), false), gjenta(lysflekk, 12, FP, F0, (I, i, x) => sett(I, i, x, .09, FZ + 1.2), false, glans),
     gjenta(del(new T.CylinderGeometry(.06, .08, 4.2, 8), '#8a4a24', [0, 2.1, 0]), 10, 8, 2, (I, i, x) => sett(I, i, x, 0, 81.9), false), gjenta(del(new T.SphereGeometry(.17, 12, 9), '#ffc93c', [0, 4.25, 0]), 10, 8, 2, (I, i, x) => sett(I, i, x, 0, 81.9), false), gjenta('vimpel', 10, 8, 2, (I, i, x) => sett(I, i, x, 4.1, 81.95, { s: [2, 1.9, 1.9] }), false)]; // stolper med vimpler bak toget;
   const buer = inst(bane, 'portal', 4), skilter = inst(bane, 'skilt', 2); sett(buer, 0, START - 3.4, 0, 90, { s: [.85, .74, 1] }); sett(buer, 1, START - 3.4, 0, 90, { ry: PI, s: [.85, .74, 1] }); sett(buer, 2, PORTAL, 0, 90); sett(buer, 3, PORTAL, 0, 90, { ry: PI });
   sett(skilter, 0, START - 3.4, 5.1, 90, { ry: PI / 2, s: .9 }); sett(skilter, 1, PORTAL, 7.0, 90, { ry: PI / 2 });
@@ -82,6 +82,7 @@ export default (k, S) => {
   let M = null, naa = 0, klokke = 0, fase = '', skudd = '', skuddT = 0, delT = 0, fx = START, W = 13, vr = 6, moseT = -9, moseX = 0, r0 = null, tent = -1, tavT = 0, malT = 0; const ivrig = [0, 0, 0, 0, 0, 0], FOK = V3(0, 1, MIDT), pris = V3(PX, 2.6, PZ + .4);
   const klipp = n => { skudd = n; skuddT = k.tid; nyttKlipp = true; }; let nyttKlipp = false;
   const kam = (p, l, fov, treg = 30) => { k.kamera(p, l, fov, treg); if (nyttKlipp) { nyttKlipp = false; k.klippTil(); } };
+  const hoydeIBildet = q => { const { p, l, fov } = k.bilde, dx = l.x - p.x, dy = l.y - p.y, dz = l.z - p.z, h = Math.hypot(dx, dz), n = Math.hypot(h, dy), fram = ((q.x - p.x) * dx + (q.z - p.z) * dz) / h, opp = q.y - p.y; return (opp * h - fram * dy) / n / Math.max(.1, (fram * h + opp * dy) / n) / Math.tan(fov * PI / 360); }; // -1 nederst, 1 øverst
   const bredde = (b, avst) => Math.min(75, 2 * Math.atan(b / 2 / k.aspekt / avst) * 180 / PI); // synsvinkelen som gir en bestemt bredde i bildet, uansett skjermform
   const vis = (a, b, c, d) => { stall.visible = a; bane.visible = b; tog.visible = c; pall.visible = d; };
   const lyslinje = (i, f, s = 1) => { lampe.setColorAt(i, F1.set(f).multiplyScalar(s)); lampe.instanceColor.needsUpdate = true; };
@@ -90,13 +91,13 @@ export default (k, S) => {
   const nr0 = new Map(), feltA = () => k.liste();
   const foranStallen = straks => {
     const L = feltA(), n = L.length, s = n <= 8 ? .74 : n <= 14 ? .62 : n <= 24 ? .52 : .42, kol = Array.from({ length: 6 }, () => []), ute = [];
-    for (const a of L) { const v = M?.p?.[a.p.pid]; if (v && !nr0.has(a.p.pid)) nr0.set(a.p.pid, nr0.size); a.skala = s; a.visSkilt = n <= 14; v ? kol[v[0]].push(a) : ute.push(a); const ny = v ? v[0] : -1; if (a.dyr !== ny) { a.dyr = ny; if (v) a.landet = 0; } a.linjer = v && n <= 14 ? [a.p.navn, k.nb(v[1])] : null; }
+    for (const a of L) { const v = M?.p?.[a.p.pid]; if (v && !nr0.has(a.p.pid)) nr0.set(a.p.pid, nr0.size); a.skala = s; a.visSkilt = false; v ? kol[v[0]].push(a) : ute.push(a); const ny = v ? v[0] : -1; if (a.dyr !== ny) { a.dyr = ny; if (v) a.landet = 0; } a.linjer = null; } // hvem som har satset på hva, står i fanene nederst
     kol.forEach((K, d) => { K.sort((a, b) => nr0.get(a.p.pid) - nr0.get(b.p.pid)); const per = s > .6 ? 2 : s > .5 ? 3 : 4, bb = Math.min(.92, 1.7 / per); K.forEach((a, i) => { const rad = Math.floor(i / per), ir = Math.min(per, K.length - rad * per); a.sk.mal.set(bx(d) + (i % per - (ir - 1) / 2) * bb, 0, SZ + 2.0 + rad * (.7 + s * .5)); a.sk.vend = 0; a.sk.fart = 8; if (!a.landet && Math.hypot(a.sk.mal.x - a.sk.pos.x, a.sk.mal.z - a.sk.pos.z) < .3) { a.landet = 1; a.sk.hoppOpp(5.5); } a.sk.modus = k.tid % 5 < 1.4 && a.landet ? 'jubel' : 'ro'; }); });
     ute.forEach((a, i) => { const b = Math.min(1.25, 10.8 / Math.max(1, ute.length - 1)); a.sk.mal.set(SX + (i - (ute.length - 1) / 2) * b, 0, SZ + 4.1); a.sk.vend = PI - .5 * Math.sign(a.sk.mal.x - SX || 1); a.sk.modus = 'ro'; });
     if (straks) for (const a of L) { a.sk.pos.copy(a.sk.mal); a.sk.rot.rotation.y = a.sk.vend; }
   };
   const iToget = t => feltA().forEach((a, i) => {
-    const [x, y, z] = sete(i), d = M?.p?.[a.p.pid], heier = M?.hei?.includes(a.p.pid), plass = d >= 0 && M?.r ? M.r.indexOf(d) : 9; a.skala = FS; a.visSkilt = antall <= 14 || a.kaster > k.tid; a.linjer = null;
+    const [x, y, z] = sete(i), d = M?.p?.[a.p.pid], heier = M?.hei?.includes(a.p.pid), plass = d >= 0 && M?.r ? M.r.indexOf(d) : 9; a.skala = FS; a.visSkilt = false; a.linjer = null;
     a.sk.pos.x = tx + x; a.sk.pos.z = SKINNER + z; a.sk.pos.y = y + .12 + Math.abs(Math.sin(rull * 1.7 + i)) * .03; a.sk.mal.copy(a.sk.pos); a.sk.vend = .38;
     const m = M?.s?.[d]; a.sk.modus = m === 'm' || m === 'n' ? 'skrem' : heier && plass < 6 ? 'jubel' : plass === 0 ? 'dans' : 'ro'; if (heier && Math.random() < .03) a.sk.hoppOpp(3.4);
   });
@@ -119,26 +120,32 @@ export default (k, S) => {
 
   const kamVelg = t => { // sveip langs hodene, og så hele tavla
     const u = t - delT, a = k.klem((u - .1) / 3.5), e = a * a * (3 - 2 * a), b = klem((u - 3.5) / 1.3), w = b * b * (3 - 2 * b), x = SX - 4.9 + 9.8 * e, bl = (p, q) => p.map((v, i) => v + (q[i] - v) * w), pust = klem((u - 4.8) / 10);
-    kam(bl([x + .9, 2.75, SZ + 5.6], [SX, 4.35 - .1 * pust, SZ + 17 - .7 * pust]), bl([x, 2.35, SZ], [SX, 2.85, SZ]), (1 - w) * bredde(5.4, 5.6) + w * bredde(13.9, 17)); FOK.set(x * (1 - w) + SX * w, 2, SZ + .6 + w * .6); D.forEach((q, d) => { const s = klem(1 - Math.abs(q.x - x) / 1.6) * (1 - w); q.nikk = .16 * s - .06; q.se = -.26 * (q.x - SX) / 5 * w + .3 * Math.sin(t * .8 + d * 2.1) * (1 - s) * (.4 + .6 * w); });
+    kam(bl([x + .9, 2.75, SZ + 5.6], [SX, 4.35 - .1 * pust, SZ + 17 - .7 * pust]), bl([x, 2.35, SZ], [SX, 3.95, SZ]), (1 - w) * bredde(5.4, 5.6) + w * bredde(14.3, 17)); FOK.set(x * (1 - w) + SX * w, 2, SZ + .6 + w * .6); D.forEach((q, d) => { const s = klem(1 - Math.abs(q.x - x) / 1.6) * (1 - w); q.nikk = .16 * s - .06; q.se = -.26 * (q.x - SX) / 5 * w + .3 * Math.sin(t * .8 + d * 2.1) * (1 - s) * (.4 + .6 * w); });
   };
+  // Klippene følger hvor langt dyrene er kommet, ikke bare klokka, så kameraet aldri blir stående igjen på en treg TV
   const kamLop = (dt, t) => {
-    const ute = M ? D.map((q, d) => q.x) : D.map(q => q.x), f = M ? M.f : 1, sort = [...ute].sort((a, b) => b - a), forst = sort[0], u = t - skuddT, naer = sort.filter(x => x > forst - (skudd === 'spurt' ? 6 : 10)).slice(0, skudd === 'spurt' ? 3 : 5), sp = naer.length > 1 ? forst - naer.at(-1) : 0;
-    vr = mot(vr, M && !M.n ? Math.max(3, D.reduce((s, q) => s + q.v, 0) / 6) : 0, dt, 3); fx = mot(fx + vr * f * dt, Math.min(MAL, forst - sp * .5 - 1.3), dt, 2.6); W = mot(W, (sp + 2.5) * .92 + (skudd === 'spurt' ? 4.4 : 5.6), dt, 1.6);
-    const P = M?.spurt || 0; if (fase === 'klar') { const e = klem(u / 2.4); kam([START + 9.6 - 1.7 * e, 1.75 - .25 * e, 93.2], [START - .6, 1.95, 91.2], bredde(13.4, 10.6), 30); FOK.set(START - .6, 1, 91.4); return; }
-    if (skudd === 'klar' && u > 2.4 + 1.55) klipp('side');
-    if (skudd === 'mose' && u > 1.45) klipp('side'); if (skudd === 'side' && !P && u > 2.6 && forst - START > 50 && forst - START < 62 && !frontT) { frontT = t; klipp('front'); } if (skudd === 'front' && u > 3.1) klipp('side');
-    if (P && !['spurt', 'mal', 'etter'].includes(skudd)) klipp('spurt'); if (M?.las && !['mal', 'etter'].includes(skudd)) klipp('mal'); if (skudd === 'mal' && malT && t - malT > (M.foto ? 2.15 : .75) && f > .5) klipp('etter');
-    if (skudd === 'klar') { const e = klem((u - 2.4) / 1.5); kam([START + 7.9 + 2.2 * e, 1.5, 93.2 + 3.6 * e], [START - .6 + (forst - START) * .85, 1.5, 91.4], bredde(13.4, 10.6), 30); FOK.set(forst - 1, 1, 91.4); return; }
+    const f = M ? M.f : 1, sort = [...D].sort((a, b) => b.x - a.x), forst = sort[0].x, u = t - skuddT, sp1 = skudd === 'spurt', naer = sort.filter(q => q.x > forst - (sp1 ? 5 : 6.5)).slice(0, sp1 ? 3 : 4), sp = forst - naer.at(-1).x, lopt = forst - START;
+    vr = mot(vr, M && !M.n ? Math.max(3, D.reduce((s, q) => s + q.v, 0) / 6) : 0, dt, 3); const fm = Math.min(MAL, forst - sp * .5 - 1.2); fx = klem(mot(fx + vr * f * dt, fm, dt, 2.6), fm - 1.5, fm + 1.5); W = mot(W, sp + (sp1 ? 5.8 : 7), dt, 1.6); fz = mot(fz, naer.reduce((s, q) => s + q.z, 0) / naer.length * .45 + Math.max(...naer.map(q => q.z)) * .55, dt, 1.8); // sikter mest på det nærmeste dyret i tetgruppa, så det ikke havner under fanene
+   
+    if (fase === 'klar') { const e = klem(u / 2.4); kam([START + 9.6 - 1.7 * e, 1.75 - .25 * e, 93.2], [START - .6, 1.95, 91.2], bredde(13.4, 10.6), 30); FOK.set(START - .6, 1, 91.4); return; }
+    if (M?.las) { if (!['mal', 'etter'].includes(skudd)) klipp('mal'); if (skudd === 'mal' && M.n && f > .5 && lopt > LENGDE + 3.2) klipp('etter'); }
+    else if (M?.spurt) { if (skudd !== 'spurt') klipp('spurt'); }
+    else if (skudd === 'klar') { if (lopt > 15) klipp('side'); }
+    else if (skudd === 'mose') { if (u > 1.45 || forst > moseF + 12) klipp('side'); else moseF ||= forst; }
+    else if (skudd === 'front') { if (u > 2.8 || lopt > 80) klipp('side'); }
+    else if (u > 2.2 && lopt > 50 && lopt < 64 && !frontT) { frontT = t; klipp('front'); }
+    if (skudd !== 'mose') moseF = 0;
+    if (skudd === 'klar') { const e = klem(lopt / 12); kam([forst + 7.9 - .5 * e, 1.5 + .4 * e, 93.2 + 1.2 * e], [forst - .6 - .8 * e, 1.5, 91.4], bredde(13.4 - 1.6 * e, 10.6 - 1.2 * e), 60); FOK.set(forst - 1, 1, 91.4); return; } // rygger foran feltet ut fra start
     if (skudd === 'mose') { kam([moseX + 2.7, 1.35, BZ(MOSE) + 5.2], [moseX - .25, .95, BZ(MOSE)], bredde(4.8, 5.8), 30); FOK.set(moseX, .8, BZ(MOSE)); return; }
-    if (skudd === 'front') { kam([forst + 9.2 - u * .5, 2.5, 95.2 - u * .7], [forst - 2.6, 1.55, 91.2], bredde(12.4, 11.5), 30); FOK.set(forst - 1.4, 1, 91.6); return; }
-    if (skudd === 'mal') { const sv = Math.sin(k.tid * .23) * .7; if (M.foto) kam([MAL - sv, 1.95, MIDT + 14.6], [MAL, 1.3, MIDT], bredde(10.2, 14.6), 60); else kam([MAL + 6.6, 2.7, MIDT + 11.6], [MAL - 1.6, 1.4, MIDT - .4], bredde(13.5, 14), 60); FOK.set(MAL, 1, MIDT); return; }
-    if (skudd === 'etter') { kam([MAL + 13.2 - u * .3, 2.5, 95.6], [MAL + 1.6, 1.75, 91], bredde(14, 11.8), 60); FOK.set(MAL + 3.5, 1, MIDT); return; }
-    const sp1 = skudd === 'spurt', gir = sp1 ? .60 : .40, hel = sp1 ? .25 : .33, fov = sp1 ? 30 : 33, R = Math.max(sp1 ? 10.5 : 13.2, W / (2 * Math.tan(fov * PI / 360) * k.aspekt)); kam([fx + Math.sin(gir) * Math.cos(hel) * R, 1.35 + Math.sin(hel) * R, MIDT + Math.cos(gir) * Math.cos(hel) * R], [fx, sp1 ? 1.35 : 1.45, MIDT], fov, 30); FOK.set(fx, 1, MIDT);
+    if (skudd === 'front') { kam([forst + 7.6 - u * .3, 2.3, fz + 3.4 - u * .6], [forst - 2, 1.45, fz], bredde(10.6, 9.8), 60); FOK.set(forst - 1.2, 1, fz); return; }
+    if (skudd === 'mal') { const sv = Math.sin(k.tid * .23) * .7; if (M.foto) kam([MAL - sv, 6.6, MIDT + 12.8], [MAL - .9, 1.35, MIDT], bredde(10.2, 13.8), 60); else { const fx1 = Math.min(MAL + .4, forst); kam([fx1 + 9.4, 2.7, 92.4], [fx1 - 1.4, 1.45, MIDT], bredde(11.4, 10.6), 60); }; FOK.set(MAL, 1, MIDT); return; } // målfotoet tas fra siden, høyt nok til at alle seks banene synes. Ellers rygger vi foran dem over streken, midt i løypa, uten noe foran linsa
+    if (skudd === 'etter') { const v = D[+M.r[0]], inn = v.z < MIDT ? 1 : -1, a = 6.4 - Math.min(1, u * .25); kam([v.x + a, 1.95, v.z + inn * .9], [v.x - .9, 1.5, v.z + inn * .7], bredde(6.6, a), 60); FOK.set(v.x - .6, 1.3, v.z); return; } // seierherren alene i bildet
+    const gir = sp1 ? .44 : .36, hel = sp1 ? .21 : .24, fov = sp1 ? 30 : 33, R = Math.max(sp1 ? 10.6 : 11.6, W / (2 * Math.tan(fov * PI / 360) * k.aspekt)); kam([fx + Math.sin(gir) * Math.cos(hel) * R, 1.35 + Math.sin(hel) * R, fz + Math.cos(gir) * Math.cos(hel) * R], [fx, sp1 ? 1.5 : 1.7, fz - 1.2], fov, 60); FOK.set(fx, 1, fz);
   };
-  let frontT = 0;
+  let frontT = 0, moseF = 0, fz = MIDT;
 
   // Plasser en gruppe figurer i rader
-  const still = (A, x, z, b, s, modus, vend = 0) => { const per = Math.max(1, Math.floor(b / (1.36 * s))); A.forEach((a, i) => { const rad = Math.floor(i / per), ir = Math.min(per, A.length - rad * per); a.skala = s; a.sk.mal.set(x + (i % per - (ir - 1) / 2) * Math.min(1.5 * s, b / ir), 0, z - rad * 1.05 * s); a.sk.pos.copy(a.sk.mal); a.sk.vend = vend; a.sk.rot.rotation.y = vend; a.etterpaa = modus; a.sk.modus = 'ro'; a.visSkilt = antall <= 14; a.linjer = [a.p.navn, '…']; }); };
+  const still = (A, x, z, b, s, modus, vend = 0) => { const per = Math.max(1, Math.floor(b / (1.36 * s))); A.forEach((a, i) => { const rad = Math.floor(i / per), ir = Math.min(per, A.length - rad * per); a.skala = s; a.sk.mal.set(x + (i % per - (ir - 1) / 2) * Math.min(1.5 * s, b / ir), 0, z - rad * 1.05 * s); a.sk.pos.copy(a.sk.mal); a.sk.vend = vend; a.sk.rot.rotation.y = vend; a.etterpaa = modus; a.sk.modus = 'ro'; const g = F.gi[a.p.pid] || 0; a.visSkilt = false; a.linjer = [a.p.navn, g > 0 ? '+' + k.nb(g) : g < 0 ? '−' + k.nb(-g) : '0']; }); };
   let F = null, kr = null, delt = false;
 
   return {
@@ -150,7 +157,8 @@ export default (k, S) => {
     steg(dt, tid, S) {
       const f = M && M.d === 2 && fase === 'lop' ? M.f : 1; klokke += dt * f; const t = tid;
       if (fase === 'velg') {
-        foranStallen(false); kamVelg(t); const u = t - delT, n = PP.length, L = svak ? 0 : 1; if (t > tavT) { let ny = false; for (let d = 0; d < 6; d++) { const klar = 1.0 + d * .42; const v = u > klar ? info.odds[d] : L && u > .3 ? [2, 5, 3.5, 8, 11, 4, 6.5][Math.floor(t * 14 + d * 3) % 7] : 0; if (v !== vist[d]) { vist[d] = v; ny = true; } } if (ny) tavle.ny(tegnTavle); tavT = t + .07; }
+        foranStallen(false); for (const a of feltA()) a.skjul = t - delT < 3.7; kamVelg(t); // ingen går foran linsa mens vi sveiper langs hodene
+        const u = t - delT, n = PP.length, L = svak ? 0 : 1; if (t > tavT) { let ny = false; for (let d = 0; d < 6; d++) { const klar = 1.0 + d * .42; const v = u > klar ? info.odds[d] : L && u > .3 ? [2, 5, 3.5, 8, 11, 4, 6.5][Math.floor(t * 14 + d * 3) % 7] : 0; if (v !== vist[d]) { vist[d] = v; ny = true; } } if (ny) tavle.ny(tegnTavle); tavT = t + .07; }
         for (let i = 0; i < n; i++) { const p = (i / n * 6 + t * .9) % 1, s = u < 3.4 ? (Math.sin(t * 9 + i * 1.7) > 0 ? 1.7 : .4) : .55 + 1.5 * Math.pow(Math.max(0, Math.cos(p * PI * 2)), 3); paere.setColorAt(i, F1.set(i % 2 ? '#ffb648' : '#ff7a4a').multiplyScalar(s)); } paere.instanceColor.needsUpdate = true;
       } else if (fase === 'klar' || fase === 'lop') {
         if (fase === 'klar') { const u = t - delT, n = Math.floor(u / .8); if (n !== tent && n < 3) { tent = n; for (let i = 0; i <= n; i++) lyslinje(i, ['#ff3b30', '#ffb02e', '#ffb02e'][n], 2.2); } if (Math.random() < dt * 9) { const q = D[Math.floor(Math.random() * 6)]; q.mule(MU, .05); k.sprut(MU, 2, { farger: ['#eef4ff'], fart: .4, opp: .4, liv: .9, tyngde: -.4, str: .45, glod: .7 }); } }
@@ -161,22 +169,24 @@ export default (k, S) => {
         }
         const forst = Math.max(...D.map(q => q.x)); if (fase === 'lop') { const m0 = Math.min(MAL - 3.4, (['spurt', 'mal', 'etter'].includes(skudd) ? forst - 1.5 : fx) - 2.6), g = tx; tx = Math.max(tx, mot(tx + vr * f * dt * (tx < MAL - 5 ? 1 : 0), m0, dt, 2)); rull += tx - g; }
         kamLop(dt, t); iToget(t); stegTog(dt * f, t); stegKast(t);
-        const l = M?.r ? +M.r[0] : -1; plate.forEach((s, d) => { const q = D[d], pa = fase === 'lop' && !M?.n && !['mose', 'mal'].includes(skudd) && t - delT > .3; s.visible = pa; if (!pa) return; const av = k.bilde.p.distanceTo(q.g.position), z = klem(av / 17, .55, 1.4) * .5; s.position.set(q.x - .75, q.y + (q.spiser ? 1.9 : 2.95) * q.s + q.kropp.position.y, q.z); s.scale.set(z * 3.85, z, 1); });
+        const l = M?.r ? +M.r[0] : -1; plate.forEach((s, d) => { const q = D[d], pa = fase === 'lop' && (skudd === 'etter' ? d === l : !M?.n && !['mose', 'mal'].includes(skudd) && t - delT > .3); s.visible = pa; if (!pa) return; const av = k.bilde.p.distanceTo(q.g.position), z = klem(av / 17, .55, 1.4) * .5; s.position.set(q.x - .75, q.y + (q.spiser ? 1.9 : 2.95) * q.s + q.kropp.position.y, q.z); s.scale.set(z * 3.85, z, 1); if (skudd !== 'etter') { s.visible = hoydeIBildet(s.position) < .47; } });
         const vl = l >= 0 && fase === 'lop' && t - delT > 2.4 && !M.n && !['mose', 'mal'].includes(skudd), ls = leder.scale.x; leder.scale.setScalar(mot(ls, vl ? .30 : .001, dt, 9)); if (vl) { const q = D[l], p = leder.position; p.x = mot(p.x, q.x - .75, dt, 14); p.y = mot(p.y, 3.75 * q.s + Math.sin(t * 5) * .07, dt, 14); p.z = mot(p.z, q.z, dt, 14); leder.rotation.y = t * 2.6; }
       } else if (F) {
-        const u = t - delT, v = F.rekke[0]; k.lyskaster(0, V3(PX, 0, PZ), { bredde: 2.6, styrke: .9 });
-        const a = klem((u - .1) / 1.2), b = klem((u - 1.15) / 1.5), w = b * b * (3 - 2 * b), n0 = [PX + 4.4 - a * .8, 2.7, PZ + 5.4], n1 = [PX - .4, 3.5, PZ + 14.6 - klem((u - 2.6) / 8) * .9], l0 = [PX + .9, 2.55, PZ], l1 = [PX, 2.15, PZ]; kam(n0.map((q, i) => q + (n1[i] - q) * w), l0.map((q, i) => q + (l1[i] - q) * w), (1 - w) * bredde(5.8, 6.6) + w * bredde(14.4, 14.6)); FOK.set(PX, 1.5, PZ + 1 + w);
-        if (!delt && u > 1.9) { delt = true; for (const a of feltA()) { a.sk.modus = a.etterpaa || 'ro'; const g = F.gi[a.p.pid] || 0; a.linjer = [a.p.navn, g > 0 ? '+' + k.nb(g) : g < 0 ? '−' + k.nb(-g) : '0']; if (g > 0) { k.mynter(pris, a, Math.min(26, 8 + Math.round(g / 130)), { tid: .95, hoyde: 2.2, spre: 1 }); a.sk.hoppOpp(6); } } if (F.vant) { k.konfetti(V3(PX - 5, 1, PZ + 1)); k.konfetti(V3(PX + 5, 1, PZ + 1)); } }
+        const u = t - delT, v = F.rekke[0]; k.lyskaster(0, V3(PX, 0, PZ), { bredde: 2.6, styrke: .35 });
+        const a = klem((u - .1) / 1.2), b = klem((u - 1.15) / 1.5), w = b * b * (3 - 2 * b), n0 = [PX + 4.4 - a * .8, 2.7, PZ + 5.4], n1 = [PX - .3, 3.0, PZ + 13 - klem((u - 2.6) / 8) * .9], l0 = [PX + .9, 2.55, PZ], l1 = [PX, 1.95, PZ]; kam(n0.map((q, i) => q + (n1[i] - q) * w), l0.map((q, i) => q + (l1[i] - q) * w), (1 - w) * bredde(5.8, 6.6) + w * bredde(12.8, 13)); FOK.set(PX, 1.5, PZ + 1 + w);
+        if (!delt && u > 1.9) { delt = true; for (const a of feltA()) { a.sk.modus = a.etterpaa || 'ro'; const g = F.gi[a.p.pid] || 0; a.visSkilt = g > 0 && F.skilt; if (g > 0) { k.mynter(pris, a, Math.min(26, 8 + Math.round(g / 130)), { tid: .95, hoyde: 2.2, spre: 1 }); a.sk.hoppOpp(6); } } if (F.vant) { k.konfetti(V3(PX - 5, 1, PZ + 1)); k.konfetti(V3(PX + 5, 1, PZ + 1)); } }
         if (F.vant && delt && Math.random() < dt * 14) k.sprut(V3(PX + (Math.random() - .5) * 9, 7.5, PZ + Math.random() * 3), 1, { farger: GULL, fart: .5, opp: 0, liv: 3, tyngde: 1.6, str: .22, glod: 2 }); D[v].glad = mot(D[v].glad, 1, dt, 3); stegTog(0, t);
       }
       ruller.forEach(r => bane.visible && r(k.bilde.l.x)); for (const q of D) q.steg(dt, klokke, f); void S;
     },
     fasit(S) {
-      F = { ...S.fasit, vant: Object.values(S.fasit.gi).some(g => g > 0) }; fase = 'fasit'; delT = k.tid; delt = false; vis(false, true, true, true); const [a, b, c] = F.rekke, sist = F.rekke.slice(3); klipp('fasit'); k.fokus(FOK, { bredde: 6, styrke: .8 }); leder.scale.setScalar(.001); plate.forEach(s => { s.visible = false; }); tx = Math.max(tx, MAL - 3.4); luft.fill(null); ALT.forEach(I => { for (let i = 0; i < KN; i++) sett(I, i, 0, -9, 0, { s: .001 }); });
+      const gi = Object.fromEntries(S.spillere.map(p => [p.pid, p.pluss || 0])); F = { ...S.fasit, gi, vant: Object.values(gi).some(g => g > 0) }; // motoren sender gevinsten som pluss på spillerne, ikke i fasiten
+      fase = 'fasit'; delT = k.tid; delt = false; vis(false, true, true, true); const [a, b, c] = F.rekke, sist = F.rekke.slice(3); klipp('fasit'); k.fokus(FOK, { bredde: 6, styrke: .8 }); leder.scale.setScalar(.001); plate.forEach(s => { s.visible = false; }); tx = Math.max(tx, MAL - 3.4); luft.fill(null); ALT.forEach(I => { for (let i = 0; i < KN; i++) sett(I, i, 0, -9, 0, { s: .001 }); });
       D.forEach(q => Object.assign(q, { fri: true, v: 0, gal: 0, iver: 0, spis: 0, spiser: false, skrap: 0, glad: 0, trist: 0, y: .04, se: 0, nikk: 0, snubl: -9, byks: -9, hopp: -9 }));
-      Object.assign(D[a], { x: PX - .15, y: .72, z: PZ, vend: -.85, se: -.25 }); Object.assign(D[b], { x: PX - 4.7, z: PZ - 1.5, vend: -1.0, glad: .25 }); Object.assign(D[c], { x: PX + 4.5, z: PZ - 1.7, vend: -2.0 }); sist.forEach((d, i) => Object.assign(D[d], { x: PX - 3.6 + i * 3.4, z: PZ - 5.2, vend: [-.9, -1.4, -2.1][i], trist: 1 }));
+      Object.assign(D[a], { x: PX - .15, y: .72, z: PZ, vend: -.85, se: -.25 }); Object.assign(D[b], { x: PX - 3.7, z: PZ - 1.7, vend: -1.0, glad: .25 }); Object.assign(D[c], { x: PX + 3.6, z: PZ - 1.9, vend: -2.0 }); sist.forEach((d, i) => Object.assign(D[d], { x: PX - 3.6 + i * 3.4, z: PZ - 5.2, vend: [-.9, -1.4, -2.1][i], trist: 1 }));
       kr ||= krans(k, D[a]); const A = feltA(), n = A.length, s = n <= 8 ? .82 : n <= 14 ? .68 : n <= 24 ? .55 : .45, hvem = d => A.filter(x => F.valg[x.p.pid]?.[0] === d), V = hvem(a), B = hvem(b), T_ = A.filter(x => !V.includes(x) && !B.includes(x)), h = Math.ceil(T_.length / 2);
-      still(V, PX, PZ + 4.3, 7.4, s, 'jubel'); still(B, PX - 5.1, PZ + 2.5, 2.8, s * .94, 'ro', .3); still(B.length ? T_ : T_.slice(0, h), B.length ? PX + 5.1 : PX - 5.1, PZ + 2.5, 2.9, s * .94, 'trist', B.length ? -.3 : .3); if (!B.length) still(T_.slice(h), PX + 5.1, PZ + 2.5, 2.9, s * .94, 'trist', -.3);
+      const hV = Math.ceil(V.length / 2); F.skilt = V.length <= 4; still(V.slice(0, hV), PX - 3.1, PZ + 3.3, 2.6, s, 'jubel', .2); still(V.slice(hV), PX + 3.1, PZ + 3.3, 2.6, s, 'jubel', -.2); // de som vant, jubler på hver sin side, så seierherren står fritt
+      still(B, PX - 5.6, PZ + .9, 2.2, s * .94, 'ro', .3); still(B.length ? T_ : T_.slice(0, h), B.length ? PX + 5.6 : PX - 5.6, PZ + .9, 2.2, s * .94, 'trist', B.length ? -.3 : .3); if (!B.length) still(T_.slice(h), PX + 5.6, PZ + .9, 2.2, s * .94, 'trist', -.3);
       if (siste) k.stemning('gull'); else k.stemning('fest');
     },
     rydd() { for (const a of k.spillere.values()) { a.dyr = a.landet = a.kaster = a.etterpaa = undefined; } apparat.visible = false; },
