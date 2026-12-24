@@ -19,7 +19,7 @@ const rader = []; async function steg(navn, m, ms = 200) { await p.evaluate(() =
 const har = (l, h, n) => l.some(x => x[0] === h && (!n || x[1].startsWith(n)));
 assert.ok(har(await steg('lobby', { fase: 'lobby', leker: [], grupper: [] }), 'musikk', 'lobby'));
 { const l = await steg('apning', { fase: 'apning' }); assert.ok(har(l, 'stikk', 'apning') && har(l, 'stemme', 'velkommen')); }
-const ids = ['quiz', 'sant', 'flertall', 'naermest', 'husk', 'bloff', 'snoball', 'lykke', 'slede', 'finale', ...readdirSync('leker').filter(d => existsSync(`leker/${d}/server.js`))];
+const ids = ['quiz', 'sant', 'flertall', 'naermest', 'husk', 'bloff', 'snoball', 'lykke', 'lys', 'slede', 'finale', ...readdirSync('leker').filter(d => existsSync(`leker/${d}/server.js`))];
 for (const type of ids) { runde++; const l = await steg('intro ' + type, { fase: 'intro', type }, 60); assert.ok(har(l, 'stikk', 'runde') && har(l, 'stemme', 'lek-' + type), 'intro uten fanfare eller replikk: ' + type); }
 for (const type of ['quiz', 'sant', 'flertall', 'naermest', 'lykke', 'finale']) { runde++; const l = await steg('spor ' + type, { fase: 'spor', type, spor }, 90); assert.ok(har(l, 'musikk'), 'uten musikk: ' + type); }
 runde++; assert.ok(har(await steg('gullspørsmål', { fase: 'spor', spor, gull: true }), 'stikk', 'gull')); runde++; assert.ok(har(await steg('ran', { fase: 'spor', spor, ran: true }), 'stikk', 'ran'));
