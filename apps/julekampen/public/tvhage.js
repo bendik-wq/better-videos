@@ -27,7 +27,7 @@ export function lagTvHage({ lyd }) {
     if (!tre || S.lag) for (const b of document.querySelectorAll('#gjeng [data-p],#lagene [data-p]')) { const a = v[b.dataset.p], k = har(a) ? a.join() : ''; if (b.dataset.hage === k) continue; b.dataset.hage = k; b.querySelector('.hpar')?.remove(); if (k) b.insertAdjacentHTML('beforeend', `<span class="hpar">${a[0] >= 0 ? hode(a[0]) : ''}${a[3] ? valgt(a[3]) : ''}</span>`); }
     const sp = S.spillere.filter(p => har(v[p.pid])).slice(0, MAKS); if (!tre || S.lag || !sp.length) return lukk();
     const par = p => v[p.pid].slice(0, 4).join(), k = 'lobby' + sp.map(p => p.pid + par(p)).join('|'); if (k === nokkel) return; const for_ = vist, ny = !nokkel.startsWith('lobby'); nokkel = k; vist = {};
-    if (ny) el.innerHTML = '<div class="hliste"></div>'; el.className = 'lobby'; el.hidden = false; const l = el.firstChild; l.className = 'hliste ' + (sp.length > 12 ? 'fire' : sp.length > 5 ? 'tre' : '');
+    if (ny) { rydd(); document.body.classList.remove('medhage'); el.innerHTML = '<div class="hliste"></div>'; } el.className = 'lobby'; el.hidden = false; const l = el.firstChild; l.className = 'hliste ' + (sp.length > 12 ? 'fire' : sp.length > 5 ? 'tre' : '');
     sp.forEach((p, i) => { vist[p.pid] = par(p); let r = l.querySelector(`[data-p="${p.pid}"]`); if (!r) { r = document.createElement('div'); r.className = 'hlr'; r.dataset.p = p.pid; } if (for_[p.pid] !== vist[p.pid]) { r.innerHTML = `${figur(p.fig)}${kropp(v[p.pid])}${v[p.pid][3] ? valgt(v[p.pid][3]) : ''}<span>${esc(p.navn)}</span>`; igjen(r, 'hlr'); if (!ny) tone(4 + i % 5, .1); } l.append(r); });
     for (const r of [...l.children]) if (!vist[r.dataset.p]) r.remove();
   }

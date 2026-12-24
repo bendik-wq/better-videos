@@ -26,7 +26,7 @@ export function lagHage({ send, regn }) {
       el.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { const d = +b.dataset.d; if (!g.fro && el.classList.contains('trang')) setTimeout(() => apne(1), 1100); if (g.d === d || !sendt({ dyr: d })) return; if (g.d == null) regn(12); gjett({ d }); g.n = null; vibrer([20, 30, 40]); merk(el); spretter(b); });
       el.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { if (g.fro === b.dataset.f || !sendt({ fro: b.dataset.f })) return; if (!g.fro) regn(12); gjett({ fro: b.dataset.f }); vibrer([20, 30, 40]); merk(el); spretter(b); });
     }
-    el.classList.toggle('trang', !!m.lag && innerHeight < 700); merk(el);
+    el.classList.toggle('trang', !!m.lag && innerHeight < (m.lag.length > 2 ? 830 : 700)); merk(el);
   }
   function merk(el) {
     el.querySelectorAll('[data-d]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.d === g.d)); el.querySelectorAll('[data-f]').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === g.fro));
