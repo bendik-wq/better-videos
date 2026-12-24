@@ -173,6 +173,7 @@ export class Rom extends DurableObject {
       S.laater = l; delete S.brukt['egne:']; await this.lagre(); return this.sendAlle();
     }
     if (m.t === 'neste' && !['lobby', 'slutt'].includes(S.fase)) { S.pause = false; return this.neste(); }
+    if (m.t === 'ut' && S.plan && S.fase !== 'lobby') return this.ut(m.til);
     if (m.t === 'pause' && S.frist) {
       if (S.pause) { S.frist = Date.now() + S.igjen; S.pause = false; if (S.marsvin && S.pauset) { S.marsvin.til += Date.now() - S.pauset; this.vaktMarsvin(); } }
       else { S.igjen = Math.max(0, S.frist - Date.now()); S.pause = true; S.pauset = Date.now(); }
@@ -245,6 +246,17 @@ export class Rom extends DurableObject {
         { H.pause(S, tilfeldig); const e = T.gjorOpp(S); loggfor(S); this.giTilnavn(); if (T.vanlig(type, LEK[type])) T.ryddRunde(S); T.leggIPotten(S, 50); G.nyPause(S); await this.tilFase('stilling'); T.delUt(S, tilfeldig, lekAv); return this.visTriks(e); }
       case 'stilling': S.r++; S.q = 0; return this.tilFase('intro');
     }
+  }
+
+  // Verten går ut av spillet. 'igjen' starter det på nytt med nye spørsmål, 'neste' hopper over resten av det, og ellers er det tilbake til lobbyen med de samme spillerne, dyrene og lagene.
+  ut(til) {
+    const S = this.S, runde = S.plan[S.r], slutt = S.fase === 'slutt'; this.motor?.stopp(); this.motor = null; clearTimeout(this.lysTid); this.lys = null;
+    Object.assign(S, { pause: false, svar: {}, fasit: null, vedd: null, lek: null, lekMed: null, ekstra: {}, gull: false, ran: false });
+    if (til === 'neste' && !slutt) { if (['apning', 'stilling'].includes(S.fase)) return this.neste(); S.q = runde.sp.length - 1; S.fase = 'fasit'; return this.neste(); }
+    clearTimeout(this.marsvinTid); S.marsvin = null;
+    if (til === 'igjen' && !slutt) { S.q = 0; runde.sp = this.trekk(runde.type, runde.sp.length); return this.tilFase('intro'); }
+    S.plan = null; S.r = S.q = 0; T.nullstill(S); G.nyPause(S); for (const p of Object.values(S.spillere)) { p.poeng = p.pluss = p.rekke = 0; delete p.adj; }
+    return this.tilFase('lobby');
   }
 
   // Rekker ikke den som er tatt å rømme, vinner marsvinet.

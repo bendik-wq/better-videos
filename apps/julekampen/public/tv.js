@@ -3,6 +3,7 @@ import * as LYD from '/lyd.js';
 import { lagTriks } from '/tvtriks.js';
 import { lagMarsvin } from '/tvmarsvin.js';
 import { lagTvHage } from '/tvhage.js';
+import { lagTilbake } from '/tilbake.js';
 import { lagRegi } from '/tvlyd.js';
 import { lagGraf } from '/graf.js';
 import LEK from '/leker-tv.js';
@@ -57,7 +58,7 @@ async function start() {
   });
 }
 // Sceneteppet: sukkerstenger og en stjerne feier over skjermen, og alt byttes ut mens de dekker den.
-let faseSist = '', vipeTimer = 0; const VIPES = ['apning', 'intro', 'stilling', 'slutt'], stilleVipe = matchMedia('(prefers-reduced-motion:reduce)').matches || valg3d.has('frys');
+let faseSist = '', vipeTimer = 0; const VIPES = ['lobby', 'apning', 'intro', 'stilling', 'slutt'], stilleVipe = matchMedia('(prefers-reduced-motion:reduce)').matches || valg3d.has('frys');
 function vipe(f) { const v = $('#vipe'); clearTimeout(vipeTimer); v.classList.remove('paa'); void v.offsetWidth; v.classList.add('paa'); lyd.sus?.(); vipeTimer = setTimeout(() => { vipeTimer = 0; f(); }, 430); setTimeout(() => vipeTimer || v.classList.remove('paa'), 1150); }
 const fs = pids => pids.map(p => S.spillere.find(x => x.pid === p)).filter(Boolean);
 const figs = pids => fs(pids).map(p => figur(p.fig)).join('');
@@ -79,7 +80,7 @@ function lobby() {
     [...gr].sort((a, b) => b.n - a.n || a.i - b.i).forEach(g => { const h = k => k.reduce((s, g) => s + g.n, 0); kol.length < 6 ? kol.push([g]) : kol.reduce((a, b) => h(b) < h(a) ? b : a).push(g); }); // de største gruppene først, så de små der det er mest plass: da får alt plass uten å rulle
     $('#egen').innerHTML = kol.map(k => k.sort((a, b) => a.i - b.i)).sort((a, b) => a[0].i - b[0].i).map(k => `<div class="kol">${k.map(g => g.h).join('')}</div>`).join('');
     passVelger();
-    $('#egen').querySelectorAll('[data-e]').forEach(b => b.onclick = () => { const i = egneLeker.indexOf(b.dataset.e); i < 0 ? egneLeker.push(b.dataset.e) : egneLeker.splice(i, 1); egne(); gjeng(); });
+    $('#egen').querySelectorAll('[data-e]').forEach(b => b.onclick = () => { const i = egneLeker.indexOf(b.dataset.e); if (byttUt && i < 0) egneLeker = [b.dataset.e]; else i < 0 ? egneLeker.push(b.dataset.e) : egneLeker.splice(i, 1); byttUt = false; egne(); gjeng(); });
     $('#egen').querySelectorAll('[data-g]').forEach(b => b.onclick = () => { const l = S.leker.filter(l => (l.g || 0) === +b.dataset.g).map(l => l.id), alle = l.every(x => egneLeker.includes(x)); egneLeker = alle ? egneLeker.filter(x => !l.includes(x)) : [...new Set([...egneLeker, ...l])]; egne(); gjeng(); }); };
   app.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { lengde = b.dataset.l; vis(); egne(); gjeng(); }); vis(); egne();
   $('#robot').onclick = nyRobot; app.querySelectorAll('[data-lag]').forEach(b => b.onclick = () => nett.send({ t: 'lag', n: +b.dataset.lag })); lagS = '';
@@ -217,6 +218,8 @@ function tegn() { verden?.vis(S); oppdater(); hage.vis(S); passInn(); }
 const triks = lagTriks({ S: () => S, lyd, regi, verden: () => verden, poeng: () => { poengNaa(); if (vipeTimer) return; verden?.vis(S); radPoeng(); } });
 const marsvin = lagMarsvin({ S: () => S, lyd, regi });
 const hage = lagTvHage({ lyd });
+// Den som prøver ett og ett spill, slipper å velge bort det forrige: det første nye valget tar over plassen.
+let byttUt = false; const tilbake = lagTilbake({ S: () => S, ut: til => { if (til === 'meny') byttUt = lengde === 'egen' && egneLeker.length === 1; nett.send({ t: 'ut', til }); } });
 const poengNaa = () => { for (const p of S.spillere) p.poeng = Math.max(0, p.rent - triks.uvist(p.pid)); };
 function radPoeng() { const lt = app.querySelector('.lagtavle'); if (lt) lt.outerHTML = lagTavle(); for (const p of S.spillere) { const b = app.querySelector(`.rad[data-p="${p.pid}"] b`); if (b) b.textContent = tall(p.poeng); } }
 function oppdater() {
@@ -233,10 +236,11 @@ function oppdater() {
   const ber = ['spor', 'stem', 'innsats', 'vedd'].includes(fase);
   fot.className = S.spillere.length > 9 ? 'mange' : '';
   fot.innerHTML = S.spillere.map(p => `<div class="sp ${ber && p.svart ? 'svart' : ''} ${p.på ? '' : 'av'}" style="${lagFarge(p)}${ber ? '' : ';opacity:1'}">${figur(p.fig)}<span>${esc(p.navn)}</span></div>`).join('');
-  if (fase === 'lobby') { if (skifte) { lobby(); regi.fase(S); } return gjeng(); }
+  if (skifte) { graf?.stopp(); graf = null; ryddVent(); $('#stas').replaceChildren(); lysS = ''; document.body.classList.remove('stopp'); tilbake.vis(); }
+  if (fase === 'lobby') { if (skifte) { document.body.classList.remove('gull', 'ran'); lobby(); regi.fase(S); } return gjeng(); }
   if (fase === 'vedd') { triks.tavle(app, skifte); }
   if (!skifte) return;
-  graf?.stopp(); graf = null; ryddVent(); $('#stas').replaceChildren(); lysS = ''; document.body.classList.remove('stopp'); for (const n of ['gull', 'ran']) document.body.classList.toggle(n, !!S[n] && ['spor', 'fasit'].includes(fase));
+  for (const n of ['gull', 'ran']) document.body.classList.toggle(n, !!S[n] && ['spor', 'fasit'].includes(fase));
   if (S.runde === 1 && fase === 'intro') { forRang = lagForst = null; rekker = {}; }
   if (skifte && fase === 'spor') { lekSist = null; lekMinne = {}; }
   sisteTikk = 0; const stilt = fase === 'stilling' ? lagDrama() || drama([...S.spillere].sort((a, b) => b.poeng - a.poeng)) : null; regi.fase(S, stilt?.slag);
@@ -347,6 +351,7 @@ $('#bEgne').onclick = apne; $('#bNeste').onclick = neste; $('#bPause').onclick =
 addEventListener('keydown', e => {
   vekk(); if (document.querySelector('dialog[open]')) return; if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === ' ' && S?.fase !== 'lobby' && S?.fase !== 'slutt') { e.preventDefault(); neste(); }
+  if (['Escape', 'Backspace', 'BrowserBack', 'GoBack'].includes(e.key) && S && S.fase !== 'lobby') { e.preventDefault(); return tilbake.trykk(); }
   if (e.key === 'p') pause(); if (e.key === 'l') stum(); if (e.key === 'f') full(); if (e.key === '3') bryt3d(); if (e.key === '4') bryt4k();
 });
 addEventListener('pointerdown', vekk);
