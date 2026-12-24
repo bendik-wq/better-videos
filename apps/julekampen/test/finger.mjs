@@ -184,6 +184,13 @@ const GEST = {
     const i = n++; await trykk('.kfarger button', i % 6); for (let j = 0; j < 3; j++) { const x = q.x0 + q.w * (.2 + .25 * j), y = q.y0 + q.h * (.25 + .12 * (i % 5)); await ned(x, y); for (let s = 1; s <= 16; s++) { await til(x + Math.sin(s * 1.3 + i) * q.w * .14, y + s * q.h * .025); await vent(12); } await opp(); await vent(60); }
     const andre = await mob.$$('.lek button:not([data-f])'); if (andre.length && i < andre.length * 2) await trykk('.lek button:not([data-f])', i % andre.length); if (i % 3 === 1) await mob.screenshot({ path: `${ut}/m-kunst-tegn${i}.png` });
   },
+  krig: async () => { // én ordre av hvert slag i de fem rundene, og stormen i den siste
+    if (!await mob.$('.lek nav button[data-k]')) { const d = await mob.$('.lek .kkort.nytt'); if (d && !minne['n' + n]) { minne['n' + n] = 1; await mob.screenshot({ path: `${ut}/m-krig-nytt${n}.png` }); } return vent(400); }
+    const r = (await mob.textContent('.lek header b')) || ''; if (minne.runde === r) return vent(300); minne.runde = r; const k = ['angrip', 'fred', 'mur', 'angrip', 'angrip'][n++ % 5]; await trykk(`.lek nav button[data-k=${k}]`); await vent(250);
+    if (n === 5) { await trykk('.lek .storm'); await vent(200); }
+    if (k === 'fred') { await trykk('.venner button'); } else { const l = await mob.$$('.kart g.lyser'), q = l.length && await l[n % l.length].boundingBox(); if (q) { await ned(q.x + q.width / 2, q.y + q.height / 2); await vent(40); await opp(); } }
+    await vent(400); await mob.screenshot({ path: `${ut}/m-krig-${n}-${k}.png` });
+  },
   premier: async () => { const q = await boks('.lek button') || await boks('.lek'); if (q) { await ned(q.x, q.y); await vent(40); await opp(); } await vent(500); },
 };
 for (const l of ['delen', 'bilde', 'laat', 'baesj']) GEST[l] = GEST.kviss; for (const l of ['skihopp', 'flaate']) GEST[l] = GEST.skrot;
