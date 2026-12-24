@@ -40,49 +40,6 @@ Hva betyr «Buon Natale»?|God jul på italiensk|God jul på spansk|Godt nyttår
 Hvilken ingrediens er marsipan laget av, sammen med sukker?|Mandler|Hasselnøtter|Kokos|Hvetemel|Jo mer mandel, desto finere marsipan.
 Hvor vokste Buddy opp i filmen «Elf»?|På Nordpolen|I New York|På Island|I en lekebutikk|Han var ganske mye høyere enn de andre alvene.
 Hvem er hovedpersonen i «The Nightmare Before Christmas»?|Jack Skellington|Edward Saksehånd|Beetlejuice|Victor Frankenstein|Han er gresskarkongen i Halloween-byen.
-Hvilken farge har adventslysene tradisjonelt i norske kirker?|Lilla|Rød|Gul|Blå|Lilla er kirkens farge i adventstida.
-Hvilket land kommer den elektriske adventsstaken fra?|Sverige|Tyskland|Danmark|Finland|Den ble laget på 1930-tallet.
-Hva slags kjøtt er pinnekjøtt?|Lam eller sau|Svin|Okse|Elg|Kjøttet saltes og tørkes, og noen røyker det også.
-Hvilken dessert lages av kald risgrøt og pisket krem?|Riskrem|Pannacotta|Fløyelsgrøt|Karamellpudding|Rød saus hører med.
-I hvilket land spiser mange tolv druer ved midnatt på nyttårsaften?|Spania|Italia|Frankrike|Hellas|Én drue for hvert klokkeslag.
-Hva heter den høye italienske julekaka med rosiner i?|Panettone|Tiramisu|Cannoli|Focaccia|Den kommer fra Milano.
-Hva heter den tyske julekaka som er dekket av melis?|Stollen|Strudel|Sachertorte|Berliner|Den mest kjente kommer fra Dresden.
-Hva er det inni en engelsk «Christmas cracker»?|Papirkrone og vits|Kjeks og ost|Nøtter og rosiner|Sjokolade og penger|To stykker drar i hver sin ende til det smeller.
-Hva heter den russiske julenissen på norsk?|Bestefar Frost|Onkel Snø|Keiser Vinter|Isbjørn-Ivan|Han har med seg barnebarnet, Snøjenta.
-Hva heter onkel Skrue på engelsk?|Scrooge McDuck|Richie Duckson|Uncle Penny|Goldie Duck|Han er oppkalt etter gjerrigknarken til Dickens.
-Hvor mange reinsdyr har nissen i det gamle diktet, før Rudolf kom?|8|6|7|12|Diktet kom på trykk i 1823.
-Hva tennes det tusen av i julesangen?|Julelys|Stjerner|Fakler|Bål|Svenske Emmy Köhler skrev den i 1898.
-Hvilken farge hadde klærne til fjøsnissen i gamle dager?|Grå|Grønn|Hvit|Gul|Bare lua var rød.
-I hvilken by står juletreet ved Rockefeller Center?|New York|Chicago|Boston|Los Angeles|Arbeiderne på byggeplassen satte opp det første i 1931.
-I hvilket land ligger Rovaniemi, der nissen har kontor på Polarsirkelen?|Finland|Sverige|Island|Estland|Der kan du hilse på nissen hele året.
-I hvilken norsk by ligger Julehuset, der nissen har sitt eget postkontor?|Drøbak|Røros|Kongsberg|Risør|Det kommer brev dit fra hele verden.
-Hva heter skomakeren i «Jul i Skomakergata»?|Andersen|Hansen|Olsen|Pettersen|Han ble spilt av Henki Kolstad.
-Hva heter den modige nissejenta i «Jul i Blåfjell»?|Turte|Selma|Ronja|Lussi|Hun er blånisse.
-Hva heter den syke gutten i Dickens' juleeventyr?|Lille Tim|Oliver|Pip|David|Faren hans jobber for Scrooge.
-Hvor mange spøkelser besøker Scrooge, når vi teller med Marley?|4|3|2|7|Marley kommer først. Så kommer de tre juleåndene.
-Hva betyr «Feliz Navidad»?|God jul|Godt nyttår|Hjertelig hilsen|Takk for maten|José Feliciano ga ut sangen i 1970.
-Hvilken dag tenner vi det første lyset i adventskransen?|Første søndag i advent|1. desember|Luciadagen|Siste dag i november|Det er fjerde søndag før juledag.
-Hva er danskenes brunede poteter stekt i?|Sukker og smør|Brun saus|Øl|Sirup og sennep|De hører til anda og flesket på julaften.
-Hvilket dyr rir Maria på i julespillene, selv om det ikke står i Bibelen?|Et esel|En kamel|En hest|En okse|Juleevangeliet nevner ikke noe ridedyr.
-Hva betyr navnet Betlehem?|Brødhuset|Stjernebyen|Fredens by|Kongens stad|Det kommer fra hebraisk.
-Hva heter engelen som kom til Maria?|Gabriel|Mikael|Rafael|Uriel|Han er også med i islam, der han heter Jibril.
-Hvilken julekake stekes i jern og rulles til et kremmerhus?|Krumkake|Goro|Sandkake|Serinakake|Goro stekes også i jern, men er flat.
-Hva er det i den første nøtta i «Tre nøtter til Askepott»?|Jaktklær|Ballkjole|Brudekjole|Glassko|Så kommer ballkjolen, og til slutt brudekjolen.
-Hva snubler hovmesteren i gang på gang i «Grevinnen og hovmesteren»?|Et tigerskinn|En teppekant|En stol|En katt|Én gang går han faktisk utenom.
-Hvor mange år fyller grevinnen i «Grevinnen og hovmesteren»?|90|80|85|100|Alle gjestene hennes er døde for lenge siden.
-Hva heter jenta som får en nøtteknekker til jul i balletten?|Clara|Odette|Giselle|Aurora|De tre andre er med i andre berømte balletter.
-Hvem synger «All I Want for Christmas Is You»?|Mariah Carey|Whitney Houston|Céline Dion|Kylie Minogue|Den kom i 1994 og er tilbake på listene hver jul.
-Hvem sang «Last Christmas»?|Wham!|a-ha|Queen|Duran Duran|George Michael skrev den på gutterommet sitt.
-Hvem sang «Driving Home for Christmas»?|Chris Rea|Elton John|Rod Stewart|Phil Collins|Han skrev den mens han satt fast i trafikken.
-Hva heter snømannen som blir levende av en hatt, i den amerikanske julesangen?|Frosty|Olaf|Jack|Snowy|Sangen kom i 1950.
-Hvem legger godteri i skoene til tyske barn natt til 6. desember?|Sankt Nikolaus|Påskeharen|Tannfeen|Fjøsnissen|Skoene bør være nypusset.
-Hvem kommer med gaver til italienske barn natt til 6. januar?|Heksa Befana|Fjøsnissen|Sankt Nikolaus|Julebukken|Hun flyr på sopelime.
-Hvor kommer kalkunen opprinnelig fra?|Amerika|Tyrkia|India|Frankrike|Det engelske navnet «turkey» er en misforståelse.
-Hvilken farge har bærene på mistelteinen?|Hvite|Røde|Svarte|Blå|Det er kristtornen som har røde bær.
-Hva betyr navnene til reinsdyrene Donner og Blitzen?|Torden og lyn|Is og snø|Natt og dag|Gull og sølv|Det er nesten som på tysk.
-Når er jula helt slutt, etter gammel norsk skikk?|Tjuendedag jul|Nyttårsdagen|Trettendedag jul|Kyndelsmesse|Det er 13. januar.
-Hva slags juletre drysser minst nåler?|Edelgran|Vanlig gran|Lerk|Sitkagran|Nålene er myke og blir sittende lenge.
-Hvem skrev «O jul med din glede»?|Gustava Kielland|Margrethe Munthe|Elias Blix|Henrik Wergeland|Vi klapper, neier og svinger oss i ringen.
 `,
   barn: `
 Hva heter reinsdyret med den røde nesa?|Rudolf|Ronny|Sven|Dasher|Nesa lyser vei for sleden.
@@ -161,7 +118,7 @@ Hva slags fisk er skrei?|Torsk|Sei|Laks|Kveite|Den svømmer fra Barentshavet til
 Hvilken togbane går bratt ned fra Myrdal til fjorden?|Flåmsbana|Raumabanen|Bergensbanen|Dovrebanen|Den faller over 860 meter på 20 kilometer.
 Hvilken fjellvei ved Åndalsnes har elleve hårnålssvinger?|Trollstigen|Atlanterhavsveien|Lysevegen|Sognefjellsvegen|Den åpnet i 1936.
 Hva heter Norges nasjonalfugl?|Fossekallen|Lunden|Spurven|Havørna|Den dykker i iskalde elver midt på vinteren.
-Hva betyr «Norge» opprinnelig?|Veien mot nord|Fjellenes land|Isens rike|Nordmennenes øy|Det kommer trolig av «Nordvegen», seilleia langs kysten.
+Hva betyr «Norge» opprinnelig?|Veien mot nord|Fjellenes land|Isens rike|Nordmennenes øy|Det kommer trolig av ordet «Nordvegen».
 Når startet Hurtigruten?|1893|1850|1920|1945|Den første båten het «Vesteraalen».
 Hvilken by kalles Norges oljehovedstad?|Stavanger|Bergen|Kristiansund|Hammerfest|Før oljen levde byen av hermetiske sardiner.
 Hva kalles det når sola ikke går ned hele døgnet?|Midnattssol|Mørketid|Nordlys|Solverv|På Nordkapp varer den i over to måneder.
@@ -178,8 +135,8 @@ Hvilket dyr er det største som har levd, så vidt vi vet?|Blåhvalen|Mammuten|E
 Hvilket dyr løper raskest på land?|Geparden|Løven|Hesten|Mynden|Den kan komme opp i rundt 100 kilometer i timen.
 Hvilken fugl er raskest når den stuper?|Vandrefalken|Kongeørna|Svalen|Måken|Den er målt til over 300 kilometer i timen.
 Hvor mange rom er det i magen til ei ku?|4|2|3|7|Maten tygges to ganger, og det kalles å tygge drøv.
-Hvilket dyr har fingeravtrykk som ligner veldig på våre?|Koalaen|Katten|Pandaen|Pingvinen|Selv i mikroskop er de vanskelige å skille.
-Hvilket av disse dyrene sover hele vinteren?|Pinnsvinet|Reven|Elgen|Haren|Hjertet går fra rundt 200 slag i minuttet til rundt 20.
+Hvilket dyr har fingeravtrykk som ligner veldig på våre?|Koalaen|Katten|Pandaen|Pingvinen|Trolig gir de koalaen godt grep når den klatrer.
+Hvilket av disse dyrene sover hele vinteren?|Pinnsvinet|Reven|Elgen|Haren|Hjertet går fra rundt 200 slag i minuttet til bare 20–25.
 Hvilken farge har røyskatten om vinteren?|Hvit|Brun|Grå|Svart|Bare halespissen er svart hele året.
 Hvilket bartre mister alle nålene om høsten?|Lerken|Grana|Furua|Eineren|Først blir den helt gul.
 Hvilket bær kalles viddas gull?|Multer|Tyttebær|Blåbær|Krekling|I nord kan det være ulovlig å plukke på annen manns grunn.
