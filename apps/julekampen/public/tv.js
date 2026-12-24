@@ -1,4 +1,4 @@
-import { esc, tall, figur, form, formSvg, strikk, kobleTil, spenn, kastTid, apningTid } from '/delt.js';
+import { esc, tall, fullt, medAdj, figur, form, formSvg, strikk, kobleTil, spenn, kastTid, apningTid } from '/delt.js';
 import * as LYD from '/lyd.js';
 import { lagTriks } from '/tvtriks.js';
 import { lagRegi } from '/tvlyd.js';
@@ -98,7 +98,7 @@ function boks(tekst, i, { klasse = '', hvem = [], under = '' } = {}) {
 // --- Stas: små premier som spretter fram én og én, med stadig lysere klang ---
 let venter = [], stasNr = 0, forRang = null, rekker = {};
 const om = (s, f) => { const id = setTimeout(f, s * 1000); venter.push(id); return id; }, ryddVent = () => { venter.forEach(clearTimeout); venter = []; };
-function stas(html, klasse = '') { const d = document.createElement('div'); d.className = 'stas ' + klasse; d.innerHTML = html; const s = $('#stas'); s.append(d); while (s.children.length > 4) s.firstChild.remove(); setTimeout(() => d.remove(), 2600); }
+function stas(html, klasse = '', ms = 2600) { const d = document.createElement('div'); d.className = 'stas ' + klasse; d.innerHTML = html; const s = $('#stas'); s.append(d); if (ms !== 2600) d.style.animationDuration = ms + 'ms'; while (s.children.length > 4) s.firstChild.remove(); setTimeout(() => d.remove(), ms); }
 const STAS = { snylt: e => `Snyltet på ${esc(fs([e.n])[0]?.navn)}`, dobbel: () => 'Dobbel gløgg!', rekke: e => `${e.n} på rad!`, raskest: () => 'Raskest!', medvind: () => 'Medvind bakfra', ran: () => 'Ransutbytte', gave: () => 'Overraskelsesgave!' };
 function delUtStas() {
   const alle = Object.entries(S.ekstra || {}).flatMap(([pid, l]) => l.filter(e => STAS[e.t] && e.v > 0 && !(e.t === 'rekke' && e.n < 3)).map(e => ({ ...e, p: fs([pid])[0] }))).filter(e => e.p);
@@ -226,11 +226,12 @@ function oppdater() {
   else if (fase === 'fasit') avslor();
   else if (fase === 'stilling') {
     const alle = [...S.spillere].sort((a, b) => b.poeng - a.poeng), s = alle.slice(0, 14), to = s.length > 7, { linje } = stilt; if (linje) om(1.5, () => lyd.stas(3));
-    app.innerHTML = `<div class="sporsmal" style="gap:1.2rem"><h2>Slik står det</h2><div class="tavle ${to ? 'to' : ''}" style="--rader:${Math.ceil(s.length / 2)}">${s.map((p, i) => `<div class="rad" data-p="${p.pid}" style="animation-delay:${(s.length - i) * .08}s"><span class="n">${1 + s.findIndex(x => x.poeng === p.poeng)}</span>${figur(p.fig)}<span>${esc(p.navn)}</span><b>${tall(p.poeng)}</b></div>`).join('')}</div>${linje ? `<p class="fordi drama">${linje}</p>` : '<p></p>'}</div>`;
+    (S.tilnavn || []).slice(0, 4).forEach(([pid, fordi], i) => om(1.9 + i * 2.4, () => { const p = fs([pid])[0]; if (!p) return; $('#stas').replaceChildren(); stas(`${figur(p.fig)}<span>${esc(p.navn)} ${esc(fordi)}<b>${esc(p.adj)} ${esc(p.navn)}!</b></span>`, 'nyttnavn', 2350); lyd.stas(i + 1); })); // nye adjektiver ropes opp ett og ett: først grunnen, så ordet
+    app.innerHTML = `<div class="sporsmal" style="gap:1.2rem"><h2>Slik står det</h2><div class="tavle ${to ? 'to' : ''}" style="--rader:${Math.ceil(s.length / 2)}">${s.map((p, i) => `<div class="rad" data-p="${p.pid}" style="animation-delay:${(s.length - i) * .08}s"><span class="n">${1 + s.findIndex(x => x.poeng === p.poeng)}</span>${figur(p.fig)}<span>${p.adj ? `<em>${esc(p.adj)}</em> ` : ''}${esc(p.navn)}</span><b>${tall(p.poeng)}</b></div>`).join('')}</div>${linje ? `<p class="fordi drama">${linje}</p>` : '<p></p>'}</div>`;
   } else if (fase === 'slutt') {
     const s = [...S.spillere].sort((a, b) => b.poeng - a.poeng), plass = p => 1 + s.findIndex(x => x.poeng === p.poeng);
-    const t = (i, b, h) => s[i] ? `<div style="--b:${b}rem;--h:${h}rem">${figur(s[i].fig)}${esc(s[i].navn)}<div class="trinn">${plass(s[i])}<small>${tall(s[i].poeng)}</small></div></div>` : '';
-    app.innerHTML = `<div class="sporsmal" style="gap:1.2rem"><h2>${s[0] ? `${esc(s.filter(p => p.poeng === s[0].poeng).map(p => p.navn).join(' og '))} vinner Julekampen!` : 'God jul!'}</h2><div class="pall">${t(1, 7, 8)}${t(0, 9.5, 11)}${t(2, 6, 6)}</div><p class="resten">${s.slice(3, 12).map(p => `${plass(p)}. ${esc(p.navn)} (${tall(p.poeng)})`).join(' &nbsp; ')}</p><div class="start" style="justify-content:center"><button class="knapp" id="igjen">Spill igjen med nye spørsmål</button></div></div>${matchMedia('(prefers-reduced-motion:reduce)').matches ? '' : Array.from({ length: 40 }, (_, i) => `<i class="sno" style="left:${i * 2.5}vw;animation-duration:${4 + i * 7 % 5}s;animation-delay:-${i * 13 % 9}s"></i>`).join('')}`;
+    const t = (i, b, h) => s[i] ? `<div style="--b:${b}rem;--h:${h}rem">${figur(s[i].fig)}${medAdj(s[i])}<div class="trinn">${plass(s[i])}<small>${tall(s[i].poeng)}</small></div></div>` : '';
+    app.innerHTML = `<div class="sporsmal" style="gap:1.2rem"><h2>${s[0] ? `${esc(s.filter(p => p.poeng === s[0].poeng).map((p, i, l) => fullt(p, l.length > 1 ? 16 : 26)).join(' og '))} vinner Julekampen!` : 'God jul!'}</h2><div class="pall">${t(1, 7, 8)}${t(0, 9.5, 11)}${t(2, 6, 6)}</div><p class="resten">${s.slice(3, 12).map(p => `${plass(p)}. ${esc(p.navn)} (${tall(p.poeng)})`).join(' &nbsp; ')}</p><div class="start" style="justify-content:center"><button class="knapp" id="igjen">Spill igjen med nye spørsmål</button></div></div>${matchMedia('(prefers-reduced-motion:reduce)').matches ? '' : Array.from({ length: 40 }, (_, i) => `<i class="sno" style="left:${i * 2.5}vw;animation-duration:${4 + i * 7 % 5}s;animation-delay:-${i * 13 % 9}s"></i>`).join('')}`;
     $('#igjen').onclick = startShow; if (S.historie?.logg.length > 3 && S.spillere.length > 1) om(valg3d.has('frys') ? 0 : 9.5, visHistorie);
   }
 }
@@ -250,11 +251,11 @@ function apning() {
 function drama(s) {
   const for_ = forRang; forRang = Object.fromEntries(s.map((p, i) => [p.pid, i])); if (s.length < 2) return { linje: '' };
   const byks = for_ && s.map((p, i) => [p, (for_[p.pid] ?? i) - i]).sort((a, b) => b[1] - a[1])[0], d = s[0].poeng - s[1].poeng;
-  if (for_ && for_[s[0].pid] > 0) return { slag: 'nyleder', linje: `Ny leder! ${esc(s[0].navn)} tar over toppen.` };
-  if (d < 250) return { slag: 'tett', linje: d ? `Bare ${tall(d)} poeng skiller ${esc(s[0].navn)} og ${esc(s[1].navn)} på toppen!` : `${esc(s[0].navn)} og ${esc(s[1].navn)} deler ledelsen!` };
-  if (byks?.[1] > 1) return { slag: 'byks', linje: `${esc(byks[0].navn)} raser opp ${byks[1]} plasser!` };
+  if (for_ && for_[s[0].pid] > 0) return { slag: 'nyleder', linje: `Ny leder! ${esc(fullt(s[0]))} tar over toppen.` };
+  if (d < 250) return { slag: 'tett', linje: d ? `Bare ${tall(d)} poeng skiller ${esc(fullt(s[0], 18))} og ${esc(fullt(s[1], 18))} på toppen!` : `${esc(fullt(s[0], 20))} og ${esc(fullt(s[1], 20))} deler ledelsen!` };
+  if (byks?.[1] > 1) return { slag: 'byks', linje: `${esc(fullt(byks[0]))} raser opp ${byks[1]} plasser!` };
   const tett = s.slice(1).map((p, i) => [s[i], p, s[i].poeng - p.poeng]).filter(x => x[2] > 0).sort((a, b) => a[2] - b[2])[0];
-  return { linje: tett && tett[2] < 300 ? `${esc(tett[1].navn)} puster ${esc(tett[0].navn)} i nakken: bare ${tall(tett[2])} poeng!` : `${esc(s[0].navn)} leder med ${tall(d)} poeng. Hvem tar igjen?` };
+  return { linje: tett && tett[2] < 300 ? `${esc(fullt(tett[1], 18))} puster ${esc(fullt(tett[0], 18))} i nakken: bare ${tall(tett[2])} poeng!` : `${esc(fullt(s[0]))} leder med ${tall(d)} poeng. Hvem tar igjen?` };
 }
 function fasitHtml() {
   const { type, spor, fasit } = S;

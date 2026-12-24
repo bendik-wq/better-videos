@@ -1,5 +1,5 @@
 // Trikskortene på mobilen: hånda, valg av offer, skrapelodd, snøstorm, veddemål og dobbelt eller kvitt.
-import { esc, tall, figur } from '/delt.js';
+import { esc, tall, figur, fullt, medAdj } from '/delt.js';
 import { KORT, kortHtml, myntHtml } from '/kort.js';
 const $ = s => document.querySelector(s), rolig = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const HANDLING = { tyv: n => `Stjel fra ${n}`, snylter: n => `Snylt på ${n}`, storm: n => `Snø ned ${n}` };
@@ -8,7 +8,7 @@ export function lagHaand({ send, regn }) {
   const ark = document.createElement('div'); ark.id = 'kortark'; ark.hidden = true; ark.setAttribute('role', 'dialog'); document.body.append(ark);
   const rop = document.createElement('div'); rop.id = 'rop'; rop.setAttribute('aria-live', 'polite'); document.body.append(rop);
   let S = null, tegnet = '', forKort = [], apent = '', sett = 0, stormSett = '', dobler = 0, dobletRunde = '', storm = null;
-  const vibrer = m => navigator.vibrate?.(m), navn = pid => esc(S.spillere.find(p => p.pid === pid)?.navn || 'noen'), fig = pid => figur(S.spillere.find(p => p.pid === pid)?.fig ?? 0);
+  const vibrer = m => navigator.vibrate?.(m), navn = pid => esc(fullt(S.spillere.find(p => p.pid === pid), 22) || 'noen'), fig = pid => figur(S.spillere.find(p => p.pid === pid)?.fig ?? 0);
   const lukk = () => { ark.hidden = true; ark.className = ''; ark.replaceChildren(); apent = ''; };
   const kanSpille = () => ['intro', 'stilling'].includes(S.fase) && !S.pause && !S.meg.brukt;
 
@@ -27,7 +27,7 @@ export function lagHaand({ send, regn }) {
   }
   function apneKort(k, feil = '') {
     const d = KORT[k], kan = kanSpille(), andre = S.spillere.filter(p => p.pid !== S.meg.pid).sort((a, b) => b.poeng - a.poeng); let paa = null; apent = k;
-    ark.hidden = false; ark.className = 'inn'; ark.innerHTML = `<div class="arkinni"><div class="stortkort">${kortHtml(k)}</div><p class="korttekst">${d.tekst}</p><p class="feil" role="alert">${esc(feil)}</p>${d.mal && kan ? `<h3>${d.mal}</h3><div class="ofre">${andre.map((p, i) => `<button data-p="${p.pid}">${figur(p.fig)}<span>${esc(p.navn)}</span><i>${tall(p.poeng)}</i></button>`).join('')}</div>` : ''}<div class="arkned"><button class="knapp" id="spillkort" ${d.mal || !kan ? 'disabled' : ''}>${!kan ? 'Kan spilles i neste pause' : d.mal ? 'Velg en' : 'Spill kortet'}</button><button class="knapp stille" id="spar">Spar det</button></div></div>`;
+    ark.hidden = false; ark.className = 'inn'; ark.innerHTML = `<div class="arkinni"><div class="stortkort">${kortHtml(k)}</div><p class="korttekst">${d.tekst}</p><p class="feil" role="alert">${esc(feil)}</p>${d.mal && kan ? `<h3>${d.mal}</h3><div class="ofre">${andre.map((p, i) => `<button data-p="${p.pid}">${figur(p.fig)}<span>${medAdj(p)}</span><i>${tall(p.poeng)}</i></button>`).join('')}</div>` : ''}<div class="arkned"><button class="knapp" id="spillkort" ${d.mal || !kan ? 'disabled' : ''}>${!kan ? 'Kan spilles i neste pause' : d.mal ? 'Velg en' : 'Spill kortet'}</button><button class="knapp stille" id="spar">Spar det</button></div></div>`;
     ark.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { paa = b.dataset.p; vibrer(15); ark.querySelectorAll('[data-p]').forEach(x => x.setAttribute('aria-pressed', x === b)); const s = $('#spillkort'); s.disabled = false; s.textContent = HANDLING[k](S.spillere.find(p => p.pid === paa).navn); });
     $('#spar').onclick = lukk; ark.onclick = e => { if (e.target === ark) lukk(); };
     $('#spillkort').onclick = () => { if (!send({ t: 'kort', k, paa })) return; ark.classList.add('kaster'); vibrer([20, 30, 60]); ark.sist = k; setTimeout(() => { if (ark.classList.contains('kaster')) lukk(); }, k === 'lodd' ? 500 : 1500); if (k !== 'lodd') setTimeout(() => { const t = ark.querySelector('.korttekst'); if (t) t.textContent = k === 'vakt' ? 'Vakthunden passer på deg nå. Ikke si det til noen!' : 'Se på TV-en!'; }, 250); };
@@ -81,7 +81,7 @@ export function lagHaand({ send, regn }) {
   // --- Veddemål ---
   function vedd(app, tid) {
     const L = [...S.spillere].sort((a, b) => b.poeng - a.poeng), o = S.vedd?.odds || {}; let paa = null, i = null;
-    app.innerHTML = tid + `<h2>Hvem vinner runden?</h2><p>Vedd på den du tror får flest poeng i ${esc(S.navn)}. Du kan satse på deg selv.</p><div class="veddliste">${L.map(p => `<button data-p="${p.pid}">${figur(p.fig)}<span>${p.pid === S.meg.pid ? 'Meg selv' : esc(p.navn)}</span><i>×${String(o[p.pid] ?? 2).replace('.', ',')}</i></button>`).join('')}</div><div class="sjetonger">${(S.meg.innsatser || []).map((n, j) => `<button class="sjetong s${j}" data-i="${j}" ${j && n > (S.spillere.find(p => p.pid === S.meg.pid)?.poeng || 0) ? 'disabled' : ''}><b>${tall(n)}</b><span>${['forsiktig', 'modig', 'vill'][j]}</span></button>`).join('')}</div><div class="arkned"><button class="knapp" id="satse" disabled>Velg en, og en sjetong</button><button class="knapp stille" id="nei">Jeg står over</button></div>`;
+    app.innerHTML = tid + `<h2>Hvem vinner runden?</h2><p>Vedd på den du tror får flest poeng i ${esc(S.navn)}. Du kan satse på deg selv.</p><div class="veddliste">${L.map(p => `<button data-p="${p.pid}">${figur(p.fig)}<span>${p.pid === S.meg.pid ? 'Meg selv' : medAdj(p)}</span><i>×${String(o[p.pid] ?? 2).replace('.', ',')}</i></button>`).join('')}</div><div class="sjetonger">${(S.meg.innsatser || []).map((n, j) => `<button class="sjetong s${j}" data-i="${j}" ${j && n > (S.spillere.find(p => p.pid === S.meg.pid)?.poeng || 0) ? 'disabled' : ''}><b>${tall(n)}</b><span>${['forsiktig', 'modig', 'vill'][j]}</span></button>`).join('')}</div><div class="arkned"><button class="knapp" id="satse" disabled>Velg en, og en sjetong</button><button class="knapp stille" id="nei">Jeg står over</button></div>`;
     const vis = () => { app.querySelectorAll('[data-p]').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === paa)); app.querySelectorAll('[data-i]').forEach(b => b.classList.toggle('valgt', +b.dataset.i === i)); const k = $('#satse'); if (paa && i !== null) { k.disabled = false; k.textContent = `Sats ${tall(S.meg.innsatser[i])}. Vinn ${tall(S.meg.innsatser[i] * (o[paa] ?? 2))}!`; } else k.textContent = paa ? 'Velg en sjetong' : i !== null ? 'Velg hvem' : 'Velg en, og en sjetong'; };
     app.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { paa = b.dataset.p; vibrer(15); vis(); }); app.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { i = +b.dataset.i; vibrer(15); vis(); });
     $('#satse').onclick = () => { if (send({ t: 'vedd', paa, i })) { vibrer([30, 30, 60]); $('#satse').disabled = true; } }; $('#nei').onclick = () => send({ t: 'vedd', nei: 1 });

@@ -1,5 +1,6 @@
 // Spiller et show med fire roboter mot en kjørende server: node test/spill.mjs [adresse] [kort|full|maraton|lek,lek,lek]
 // Med TRIKS=1 spiller robotene også trikskort, skraper lodd, vedder og kaster mynt om det de vant.
+// Med TVSIDE=<mappe> ser en ekte TV-side i 3D på hele showet, med de samme dataene som i stua. Feil på siden stopper testen, og hver fasit blir til et bilde.
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync } from 'node:fs';
 import { QUIZ, FINALE, SANT } from '../src/innhold.js';
@@ -11,6 +12,13 @@ const ws = q => new WebSocket(`${base.replace('http', 'ws')}/api/rom/${kode}/ws?
 const avvist = await new Promise(r => { ws('rolle=tv&nokkel=feil').onclose = e => r(e.code); });
 assert.equal(avvist, 4003, 'feil nøkkel skal avvises');
 const medTriks = process.env.TRIKS === '1', triksSett = {}, pauser = medTriks ? { intro: 700, vedd: 900, fasit: 2100, stilling: 1200 } : { intro: 60, vedd: 60, fasit: 60, stilling: 60 }; let nyesteTriks = 0;
+let side = null; const sideFeil = [], TVSIDE = process.env.TVSIDE;
+if (TVSIDE) {
+  const { createRequire } = await import('node:module'), { mkdirSync } = await import('node:fs'); mkdirSync(TVSIDE, { recursive: true }); let pw; try { pw = createRequire(import.meta.url)('playwright'); } catch { pw = createRequire('/tmp/pw/package.json')('playwright-core'); }
+  const b = await pw.chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }); side = await b.newPage({ viewport: { width: 640, height: 360 } });
+  side.on('pageerror', e => sideFeil.push(`${forrige}: ${e.stack?.split('\n').slice(0, 3).join(' | ') || e.message}`)); side.on('console', m => ['error', 'warning'].includes(m.type()) && !/GPU stall|GL Driver|fonts\.g|ERR_|Failed to load|AudioContext/.test(m.text()) && sideFeil.push(`${forrige}: ${m.text().slice(0, 300)}`));
+  await side.goto(`${base}/tv?kvalitet=2#rom=${kode}&nokkel=${nokkel}`); await side.waitForFunction(() => window.verden, null, { timeout: 90e3 }); Object.assign(pauser, { intro: 2600, vedd: 1500, fasit: 7000, stilling: 2600 });
+}
 const sett = new Set(); let forrige = '', sistePoeng = null;
 const roboter = ['Kari', 'Ola', 'Kari', '<b>Per'].map((navn, i) => {
   const s = ws('hem=robot' + i), r = { s, i, gjort: '' };
@@ -30,6 +38,7 @@ const roboter = ['Kari', 'Ola', 'Kari', '<b>Per'].map((navn, i) => {
     const k = [m.fase, m.runde, m.q].join();
     if (m.fase === 'spor' || m.fase === 'stem') assert.equal(m.fasit, undefined, 'fasiten lekker');
     if (r.k === k) return; r.k = k;
+    if (['stilling', 'slutt'].includes(m.fase)) assert.ok(m.meg.adj?.ord && m.meg.adj.fordi, 'mobilen skal få adjektivet og grunnen');
     const svar = v => s.send(JSON.stringify({ t: 'svar', v }));
     if (m.fase === 'innsats') return svar(3);
     if (m.fase === 'stem') return svar(m.meg.min === 0 ? 1 : 0);
@@ -57,7 +66,7 @@ const roboter = ['Kari', 'Ola', 'Kari', '<b>Per'].map((navn, i) => {
 let lekTv = null, tvLys = 'fri', monster = [], serier = 0, lekRammer = 0;
 const tv = ws('rolle=tv&nokkel=' + nokkel);
 await new Promise((ferdig, feil) => {
-  setTimeout(() => feil(new Error('tidsavbrudd i ' + forrige)), { kort: 420e3, full: 900e3, maraton: 1500e3 }[lengde] || 420e3);
+  setTimeout(() => feil(new Error('tidsavbrudd i ' + forrige)), ({ kort: 420e3, full: 900e3, maraton: 1500e3 }[lengde] || 420e3) * (TVSIDE ? 2.5 : 1));
   tv.onmessage = e => {
     const m = JSON.parse(e.data); if (m.lys) { tvLys = m.lys.s; return; } if (m.lek) { lekTv = m.lek; lekRammer++; return; } if (m.tapp) return; if (m.monster) monster = m.monster;
     for (const e of m.triks || []) if (e.id > nyesteTriks) { nyesteTriks = e.id; triksSett[e.k] = (triksSett[e.k] || 0) + 1; assert.ok(!e.hemmelig, 'vakthunden skal ikke vises på TV-en'); console.log('   triks', JSON.stringify(e)); }
@@ -79,6 +88,8 @@ await new Promise((ferdig, feil) => {
     if (m.type === 'lykke' && m.fase === 'fasit') console.log('   lykke', JSON.stringify(m.fasit));
     if (!medTriks && m.type === 'slede' && m.fase === 'fasit') assert.deepEqual(m.spillere.map(p => p.pluss).sort((a, b) => a - b), [500, 650, 800, 1000], 'sleden skal gi poeng');
     if (m.type === 'bloff' && m.fase === 'fasit') console.log('sannheten sto på plass', m.fasit.bloffer.findIndex(b => b.sann) + 1, 'av', m.fasit.bloffer.length, JSON.stringify(m.fasit.bloffer.map(b => b.tekst)));
+    if (side && m.fase === 'fasit') setTimeout(() => side.screenshot({ path: `${TVSIDE}/${m.type}-${m.runde}-${m.q}.jpg`, type: 'jpeg', quality: 80 }).catch(() => {}), 4600);
+    if (['stilling', 'slutt'].includes(m.fase)) { const o = m.spillere.map(p => p.adj); assert.ok(o.every(Boolean) && new Set(o).size === o.length, 'alle skal ha hvert sitt adjektiv: ' + o); assert.ok(m.tilnavn.every(([p, f]) => m.spillere.some(q => q.pid === p) && f && !/undefined|NaN|null/.test(f)), 'grunnen til adjektivet'); console.log('   adjektiv', m.spillere.map(p => `${p.adj} ${p.navn}`).join(', '), '| nye:', m.tilnavn.map(([p, f]) => `${m.spillere.find(q => q.pid === p).navn} ${f}`).join('; ')); }
     if (pauser[m.fase]) setTimeout(() => tv.send(JSON.stringify({ t: 'neste' })), pauser[m.fase]);
     if (m.fase === 'slutt') { // historien om kvelden stemmer med poengene som står på tavla
       const h = m.historie; assert.equal(h.logg.length, m.runder + 1, 'én stilling for hver post, pluss starten'); assert.deepEqual(h.logg.at(-1), h.pids.map(p => m.spillere.find(q => q.pid === p).poeng)); console.log('   historie', h.skift.length, 'lederskifter,', JSON.stringify(h.bakfra), JSON.stringify(h.priser)); sistePoeng = m.spillere; ferdig();

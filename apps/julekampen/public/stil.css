@@ -12,6 +12,7 @@ button{cursor:pointer;border:0;touch-action:manipulation}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:4px solid var(--gul);outline-offset:3px}
 .fig{display:block;width:100%;height:auto}
 .form{width:1.1em;height:1.1em;flex:none}
+.adj{display:block;font-size:max(.7em,11px);line-height:1.1;font-weight:800;color:#ffd96a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .knapp{background:linear-gradient(180deg,#ffe88f,#ffc726 52%,#f2a50a);color:#3a1804;font-family:var(--tittel);border-radius:18px;padding:.75em 1.3em;box-shadow:0 5px 0 #a86a00,0 10px 20px #0006,inset 0 2px 0 #fffc,inset 0 -8px 14px #c9780055;text-shadow:0 1px 0 #fff7;transition:transform .08s,box-shadow .08s}
 .knapp:active{transform:translateY(4px);box-shadow:0 1px 0 #a86a00,0 3px 8px #0006,inset 0 2px 0 #fffc}
 .knapp:disabled{filter:grayscale(1);opacity:.6;cursor:default}

@@ -1,4 +1,4 @@
-import { esc, tall, figur, FIGURER, form, strikk, kobleTil, spenn, apningTid } from '/delt.js';
+import { esc, tall, medAdj, figur, FIGURER, form, strikk, kobleTil, spenn, apningTid } from '/delt.js';
 import LEK from '/leker-mobil.js';
 import { lagHaand } from '/haand.js';
 const $ = s => document.querySelector(s), app = $('#app'), fot = $('#fot');
@@ -69,7 +69,7 @@ function tegnSkjerm() {
   const { meg, spor, fase, type } = S, jeg = S.spillere.find(p => p.pid === meg.pid);
   if (!jeg) return;
   fot.hidden = false;
-  fot.innerHTML = `${figur(jeg.fig)}${['lobby', 'apning', 'intro'].includes(fase) && S.runde < 2 ? '' : `<em>${1 + S.spillere.filter(p => p.poeng > jeg.poeng).length}.</em>`}<span>${esc(jeg.navn)}</span><b>${tall(jeg.poeng)}</b>`;
+  fot.innerHTML = `${figur(jeg.fig)}${['lobby', 'apning', 'intro'].includes(fase) && S.runde < 2 ? '' : `<em>${1 + S.spillere.filter(p => p.poeng > jeg.poeng).length}.</em>`}<span class="${jeg.navn.length > 9 ? 'lang' : ''}">${medAdj(jeg)}</span><b>${tall(jeg.poeng)}</b>`;
   const svart = meg.svar !== null, ny = [fase, S.runde, S.q, type === 'slede' || (LEK[type] && fase === 'spor') ? '' : svart, fase === 'innsats' ? meg.svar : '', S.pause].join('|');
   if (ny === nokkel) return;
   nokkel = ny; lysmeg = null; lekNaa?.slutt?.(); lekNaa = null; document.body.classList.remove('leker'); window.scrollTo(0, 0); document.body.classList.toggle('gull', !!S.gull && fase === 'spor');
@@ -110,7 +110,7 @@ function tegnSkjerm() {
     else resultat();
   } else {
     const plass = 1 + S.spillere.filter(p => p.poeng > jeg.poeng).length;
-    app.innerHTML = midt(`<div class="stor">${figur(jeg.fig)}</div><h2>${fase === 'slutt' ? (plass === 1 ? 'Du vant Julekampen!' : `Du endte på ${plass}. plass`) : `Du ligger på ${plass}. plass`}</h2><div class="poeng">${tall(jeg.poeng)}</div>${fase === 'slutt' ? kvelden(meg) + '<p>God jul! Verten kan starte en ny runde.</p>' : meg.foran ? `<p>${tall(meg.foran.diff)} poeng opp til ${esc(meg.foran.navn)}.</p>` : '<p>Alle jakter på deg nå!</p>'}`) + (fase === 'stilling' ? haand.html(S) : '');
+    app.innerHTML = midt(`<div class="stor">${figur(jeg.fig)}</div><h2>${fase === 'slutt' ? (plass === 1 ? 'Du vant Julekampen!' : `Du endte på ${plass}. plass`) : `Du ligger på ${plass}. plass`}</h2><div class="poeng">${tall(jeg.poeng)}</div>${meg.adj ? `<p class="tilnavn ${meg.adj.ny ? 'ny' : ''}"><b style="--n:${meg.adj.ord.length + jeg.navn.length + 1}">${esc(meg.adj.ord)} ${esc(jeg.navn)}</b>Du ${esc(meg.adj.fordi)}</p>` : ''}${fase === 'slutt' ? kvelden(meg) + '<p>God jul! Verten kan starte en ny runde.</p>' : meg.foran ? `<p>${tall(meg.foran.diff)} poeng opp til ${esc(meg.foran.navn)}.</p>` : '<p>Alle jakter på deg nå!</p>'}`) + (fase === 'stilling' ? haand.html(S) : '');
   }
 }
 // Når showet er slutt: prisen du fikk, og kvelden din i fire tall.
@@ -191,7 +191,7 @@ function husk() {
 }
 function snoball() {
   const andre = S.spillere.filter(p => p.pid !== S.meg.pid);
-  app.innerHTML = tid + `<h2>Kast eller dukk?</h2><button class="knapp" data-m="dukk">Dukk!</button><div class="mal">${andre.map(p => `<button data-m="${p.pid}">${figur(p.fig)}<span>${esc(p.navn)}</span></button>`).join('')}</div>`;
+  app.innerHTML = tid + `<h2>Kast eller dukk?</h2><button class="knapp" data-m="dukk">Dukk!</button><div class="mal">${andre.map(p => `<button data-m="${p.pid}">${figur(p.fig)}<span>${medAdj(p)}</span></button>`).join('')}</div>`;
   app.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { if (nett.send({ t: 'svar', v: b.dataset.m })) navigator.vibrate?.(40); });
 }
 function svarknapper() {

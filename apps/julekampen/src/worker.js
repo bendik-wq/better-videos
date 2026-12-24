@@ -6,6 +6,7 @@ import { GRUPPER, lagProgram } from './program.js';
 import { BANK, RUNDER, POTT, FARE } from './innhold.js';
 import { loggfor, historie } from './historie.js';
 import * as T from './triks.js';
+import { nyStat, tell, tellSvar, tellSatset, tellRunde, tilnavn } from './tilnavn.js';
 
 const LEK = Object.fromEntries(LEKER.map(l => [l.id, l]));
 for (const l of LEKER) { RUNDER[l.id] = l; BANK[l.id] = Array.from({ length: l.antall || 1 }, () => ['']); }
@@ -138,8 +139,8 @@ export class Rom extends DurableObject {
     if (m.t === 'start' && (S.fase === 'lobby' || S.fase === 'slutt')) {
       if (!Object.keys(S.spillere).length) return;
       S.plan = lagProgram(Array.isArray(m.leker) ? m.leker.slice(0, 40).map(String) : String(m.lengde), this.finnes(), Object.keys(S.spillere).length, S.brukt.leker ||= [], stokk).map(([type, antall]) => ({ type, sp: this.trekk(type, antall) }));
-      for (const p of Object.values(S.spillere)) { p.poeng = p.pluss = p.rekke = 0; p.stat = { stj: 0, tapt: 0, rett: 0, rask: 0 }; }
-      S.logg = []; T.nullstill(S); T.leggVedd(S.plan, Object.keys(S.spillere).length, lekAv);
+      for (const p of Object.values(S.spillere)) { p.poeng = p.pluss = p.rekke = 0; p.stat = nyStat(); delete p.adj; }
+      S.logg = []; S.beste = null; S.nyeAdj = []; T.nullstill(S); T.leggVedd(S.plan, Object.keys(S.spillere).length, lekAv);
       S.r = 0; S.q = 0; S.sidenGull = S.sidenRan = 0; S.gull = S.ran = false; S.ekstra = {}; S.pause = false;
       return this.tilFase('apning');
     }
@@ -203,17 +204,21 @@ export class Rom extends DurableObject {
         if (type === 'finale') return this.tilFase('innsats');
         if (runde.vedd && Object.keys(S.spillere).length > 2) { S.odds = T.lagOdds(S); return this.tilFase('vedd'); }
         return this.nyttSpor();
-      case 'vedd': return this.nyttSpor();
+      case 'vedd': for (const p of this.tilkoblet()) tell(S, p, 'sjanse'); return this.nyttSpor();
       case 'innsats': S.innsats = Object.fromEntries(Object.keys(S.spillere).map(p => [p, this.sum(p, S.svar[p]?.v ?? 1)])); return this.nyttSpor();
       case 'spor': if (type === 'bloff') return this.tilStemming(); this.regnUt(); return this.tilFase('fasit');
       case 'stem': this.regnUt(); return this.tilFase('fasit');
       case 'fasit':
         if (S.q + 1 < runde.sp.length && !(type === 'lykke' && S.fasit?.over)) { S.q++; return this.nyttSpor(); }
-        if (S.r + 1 >= S.plan.length) { loggfor(S); return this.tilFase('slutt'); }
-        { const e = T.gjorOpp(S); loggfor(S); if (T.vanlig(type, LEK[type])) T.ryddRunde(S); T.leggIPotten(S, 50); await this.tilFase('stilling'); T.delUt(S, tilfeldig, lekAv); return this.visTriks(e); }
+        for (const p of this.tilkoblet()) if (S.spillere[p]?.kastet === S.r || T.kanDoble(S, p, lekAv)) tell(S, p, 'sjanse');
+        if (S.r + 1 >= S.plan.length) { loggfor(S); this.giTilnavn(true); return this.tilFase('slutt'); }
+        { const e = T.gjorOpp(S); loggfor(S); this.giTilnavn(); if (T.vanlig(type, LEK[type])) T.ryddRunde(S); T.leggIPotten(S, 50); await this.tilFase('stilling'); T.delUt(S, tilfeldig, lekAv); return this.visTriks(e); }
       case 'stilling': S.r++; S.q = 0; return this.tilFase('intro');
     }
   }
+
+  // Hver spiller får et adjektiv etter hver runde, ut fra det han eller hun har gjort så langt. Reglene ligger i tilnavn.js.
+  giTilnavn(slutt = false) { const S = this.S, t = this.type; tellRunde(S, t, { kunnskap: KUNN(t), satsing: LEK[t]?.risiko || ['finale', 'kupp', 'premier'].includes(t) }); S.nyeAdj = tilnavn(S, x => RUNDER[x]?.navn || x, slutt); }
 
   sum(pid, i) { return Math.round(Math.max(500, this.S.spillere[pid].poeng) * [0, .25, .5, 1][i] / 10) * 10; }
 
@@ -373,7 +378,7 @@ export class Rom extends DurableObject {
       if (sp[p].rekke >= 2) legg(p, 'rekke', Math.min(500, (sp[p].rekke - 1) * 100), sp[p].rekke);
     }
     const forst = kunnskap && vinnere.length > 1 && vinnere.sort((a, b) => S.svar[a].brukt - S.svar[b].brukt)[0];
-    if (kunnskap) for (const p of vinnere) sp[p].stat.rett++;
+    if (kunnskap) { for (const p of vinnere) sp[p].stat.rett++; tellSvar(S, vinnere); }
     if (forst) { legg(forst, 'raskest', 100); sp[forst].stat.rask++; }
     if (S.ran && vinnere.length) {
       let pott = 0; for (const p of Object.keys(sp)) if (!vinnere.includes(p) && !(LEK[type] && !S.lekMed?.includes(p))) { const n = Math.min(500, Math.round(sp[p].poeng * .012) * 10); if (n) { gi[p] ??= 0; legg(p, 'ran', -n); sp[p].stat.tapt += n; pott += n; } }
@@ -391,6 +396,7 @@ export class Rom extends DurableObject {
     const plassering = (rekke, premie) => { // like resultater deler plass
       rekke.forEach(([p, d], i) => { const plass = rekke.findIndex(x => x[1] === d); gi[p] = premie(plass, d); });
     };
+    for (const p of alle) S.spillere[p].stat ||= nyStat();
     let fasit = {};
     const plassFor = p => 1 + alle.filter(q => S.spillere[q].poeng > S.spillere[p].poeng).length;
     for (const p of alle) S.spillere[p].forPlass = plassFor(p);
@@ -442,12 +448,12 @@ export class Rom extends DurableObject {
       for (const [p, s] of svar) {
         const b = S.bloffer[s.v];
         if (b.sann) gi[p] = (gi[p] || 0) + 1000;
-        else for (const f of b.av) if (S.spillere[f]) gi[f] = (gi[f] || 0) + 500;
+        else for (const f of b.av) if (S.spillere[f]) { gi[f] = (gi[f] || 0) + 500; tell(S, f, 'lurt'); }
       }
     }
-    for (const p of alle) S.spillere[p].stat ||= { stj: 0, tapt: 0, rett: 0, rask: 0 };
     for (const [fra, til, n] of fasit.flytt || []) { if (S.spillere[fra]) S.spillere[fra].stat.tapt += n; if (S.spillere[til]) S.spillere[til].stat.stj += n; } // Julekuppet forteller hvem som stjal hva
     this.belonn(gi, svar, fasit);
+    if (type === 'finale' || LEK[type]?.risiko) for (const p of alle) if (gi[p]) tellSatset(S, p, gi[p]);
     if (type === 'finale') { const rette = alle.filter(p => S.svar[p]?.v === S.riktig), n = T.delPotten(S, rette); for (const p of rette) if (n) { gi[p] += n; S.ekstra[p] = [{ t: 'pott', v: n }]; } }
     if (T.vanlig(type, LEK[type])) T.rundeTriks(S, gi, S.ekstra);
     else if (LEK[type]?.risiko) T.leggIPotten(S, Math.max(0, -Object.values(gi).reduce((a, b) => a + b, 0)) / 2); // det huset tar inn, havner i Julepotten
@@ -468,12 +474,13 @@ export class Rom extends DurableObject {
     const ut = {
       kode: S.kode, fase: S.fase, pause: S.pause,
       igjen: S.frist ? (S.pause ? S.igjen : Math.max(0, S.frist - Date.now())) : 0, varighet: S.varighet || 0,
-      spillere: Object.entries(S.spillere).map(([pid, p]) => ({ pid, navn: p.navn, fig: p.fig, poeng: p.poeng, pluss: p.pluss, rekke: p.rekke || 0, på: til.has(pid), svart: !!S.svar[pid], ...(p.dobbel && { x2: true }), ...(p.snylt && { snylt: p.snylt.av }) })),
+      spillere: Object.entries(S.spillere).map(([pid, p]) => ({ pid, navn: p.navn, fig: p.fig, poeng: p.poeng, pluss: p.pluss, rekke: p.rekke || 0, på: til.has(pid), svart: !!S.svar[pid], ...(p.adj && { adj: p.adj.ord }), ...(p.dobbel && { x2: true }), ...(p.snylt && { snylt: p.snylt.av }) })),
     };
     if (S.plan && S.fase !== 'lobby') {
       Object.assign(ut, { pott: S.pott || 0, triks: (S.triks || []).filter(e => !e.hemmelig).map(({ start, ...e }) => ({ ...e, om: start - Date.now() })), ...(S.fase === 'spor' && S.q === 0 && S.storm?.length && { storm: S.storm }), type, runde: S.r + 1, runder: S.plan.length, q: S.q + 1, antall: S.plan[S.r].sp.length, navn: RUNDER[type].navn, regel: RUNDER[type].regel });
       if (S.odds && (S.fase === 'vedd' || S.vedd)) ut.vedd = { odds: S.odds, lagt: Object.entries(S.vedd || {}).map(([p, v]) => [p, v.paa, v.n]) };
       if (S.fase === 'intro' && S.plan[S.r].vedd) ut.skalVedde = true;
+      if (['stilling', 'slutt'].includes(S.fase)) ut.tilnavn = (S.fase === 'slutt' ? Object.keys(S.spillere) : S.nyeAdj || []).filter(p => S.spillere[p]?.adj).slice(0, 12).map(p => [p, S.spillere[p].adj.fordi]); // hvem som har fått et nytt adjektiv, og hvorfor
       if (S.fase === 'slutt') ut.historie = historie(S);
       if (['spor', 'stem', 'fasit'].includes(S.fase)) {
         const r = this.rad;
@@ -498,6 +505,7 @@ export class Rom extends DurableObject {
     const meg = { pid: a.pid, svar: S.svar[a.pid]?.v ?? null };
     if (S.plan && S.fase !== 'lobby' && S.fase !== 'slutt') Object.assign(meg, { kort: p.kort || [], brukt: p.brukt === T.pauseNr(S) && T.pauseNr(S) > 0, skjold: !!p.skjold, ...(p.lodd && { lodd: p.lodd.v === 'pott' ? { pott: true, v: S.pott } : { v: p.lodd.v } }), ...(S.fase === 'spor' && S.storm?.includes(a.pid) && S.q === 0 && { storm: true }) });
     if (S.fase === 'slutt') Object.assign(meg, { stat: p.stat, pris: f.historie?.priser.find(x => x.p === a.pid) });
+    if (p.adj && ['stilling', 'slutt'].includes(S.fase)) meg.adj = { ord: p.adj.ord, fordi: p.adj.fordi, ...(S.nyeAdj?.includes(a.pid) && { ny: true }) };
     if (S.fase === 'vedd') meg.innsatser = T.SJETONG;
     if (S.vedd?.[a.pid]) meg.vedd = S.vedd[a.pid];
     if (S.fase === 'fasit') { const n = T.kanDoble(S, a.pid, lekAv); if (n) meg.doble = n; }

@@ -96,18 +96,18 @@ export function lagScene(vert, { former, fjern, giOpp, kvalitet, firek }) {
   // --- Navneskilt ---
   // Skiltene tegnes etter kameraets uskarphet, så de alltid er lette å lese. De ser i dybdebildet om noe står foran dem.
   const dybdeTest = { value: 0 }; function bakTing(m) { m.onBeforeCompile = s => { s.uniforms.tD = film.dybde.tD; s.uniforms.nf = film.dybde.nf; s.uniforms.resD = film.dybde.res; s.uniforms.paaD = dybdeTest; s.vertexShader = s.vertexShader.replace('void main() {', 'varying float vZ;void main() {').replace('#include <fog_vertex>', '#include <fog_vertex>\nvZ=-mvPosition.z;'); s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform sampler2D tD;uniform vec2 nf,resD;uniform float paaD;varying float vZ;void main() {\nif(paaD>.5){float z=texture2D(tD,gl_FragCoord.xy/resD).r*2.-1.;if(2.*nf.x*nf.y/(nf.y+nf.x-z*(nf.y-nf.x))<vZ-.5)discard;}'); }; m.customProgramCacheKey = () => 'skilt'; return m; }
-  function skilt(linjer, gull) {
-    const c = document.createElement('canvas'), x = c.getContext('2d'); const hs = linjer.length > 1 ? 150 : 84; c.height = hs * 2; const f = i => i ? "400 60px 'Titan One',sans-serif" : "800 48px Figtree,sans-serif";
-    const w = Math.max(...linjer.map((l, i) => { x.font = f(i); return x.measureText(l).width; })) + 52; c.width = Math.ceil(w) * 2; x.scale(2, 2);
+  function skilt(linjer, gull, over) { // over: adjektivet, lite og gyllent over navnet
+    const c = document.createElement('canvas'), x = c.getContext('2d'), o = over ? 38 : 0, FO = '800 37px Figtree,sans-serif'; const hs = (linjer.length > 1 ? 150 : 84) + o; c.height = hs * 2; const f = i => i ? "400 60px 'Titan One',sans-serif" : "800 48px Figtree,sans-serif";
+    const w = Math.max(...linjer.map((l, i) => { x.font = f(i); return x.measureText(l).width; }), over ? (x.font = FO, x.measureText(over).width) : 0) + 52; c.width = Math.ceil(w) * 2; x.scale(2, 2);
     x.fillStyle = gull ? '#ffc928' : '#10143c'; x.beginPath(); x.roundRect(2, 2, w - 4, hs - 4, 34); x.fill(); x.textAlign = 'center'; x.textBaseline = 'middle';
-    linjer.forEach((l, i) => { x.font = f(i); x.fillStyle = gull ? '#1c1430' : i ? '#ffc928' : '#fff'; x.fillText(l, w / 2, i ? 106 : linjer.length > 1 ? 42 : 44); });
+    linjer.forEach((l, i) => { x.font = f(i); x.fillStyle = gull ? '#1c1430' : i ? '#ffc928' : '#fff'; x.fillText(l, w / 2, o + (i ? 106 : linjer.length > 1 ? 42 : 44)); }); if (over) { x.font = FO; x.fillStyle = gull ? '#8a3300' : '#ffd96a'; x.fillText(over, w / 2, 36); }
     const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; const s = new T.Sprite(bakTing(new T.SpriteMaterial({ map: t, depthWrite: false, fog: false, toneMapped: false }))); s.userData.w = c.width / 2; s.userData.h = hs; t.anisotropy = 4; s.scale.set(c.width / 168 * .42, hs / 84 * .42, 1); s.renderOrder = 5; return s;
   }
   const kast = o => o.traverse(x => { if (x.isSprite) { x.material.map?.dispose(); x.material.dispose(); } });
 
   // --- Spillere ---
   const spillere = new Map(), ringGeo = new T.TorusGeometry(.56, .06, 8, 32).rotateX(Math.PI / 2), ringMat = new T.MeshBasicMaterial({ color: new T.Color('#ffc928').multiplyScalar(1.6) });
-  function settSkilt(a, linjer, gull) { const n = linjer.join('|') + gull; if (a.sn === n) return; a.sn = n; if (a.skilt) { a.sk.rot.parent && scene.remove(a.skilt); kast(a.skilt); } a.skilt = skilt(linjer, gull); a.skilt.layers.set(1); scene.add(a.skilt); }
+  function settSkilt(a, linjer, gull, over = '') { const n = linjer.join('|') + gull + over; if (a.sn === n) return; a.sn = n; if (a.skilt) { a.sk.rot.parent && scene.remove(a.skilt); kast(a.skilt); } a.skilt = skilt(linjer, gull, over); a.skilt.layers.set(1); scene.add(a.skilt); }
   function synk(liste) {
     const ids = new Set(liste.map(p => p.pid));
     for (const [id, a] of spillere) if (!ids.has(id)) { sprut(a.sk.pos.clone().add(V3(0, 1, 0)), 40, { farger: ['#ffffff', '#cfe0ff'], fart: 4, opp: 2 }); scene.remove(a.sk.rot, a.skilt, a.ring, a.slede); kast(a.skilt); spillere.delete(id); }
@@ -378,7 +378,7 @@ export function lagScene(vert, { former, fjern, giOpp, kvalitet, firek }) {
     for (const a of L) {
       if (ber && !(S.type === 'lykke' && !S.spor.inne.includes(a.p.pid))) a.sk.modus = a.p.svart ? 'svart' : 'ro';
       a.ring.visible = ber && a.p.svart;
-      settSkilt(a, S.fase === 'vedd' && S.vedd ? [a.p.navn, `×${String(S.vedd.odds[a.p.pid] ?? 2).replace('.', ',')}`] : lek && a.linjer ? a.linjer : s && (L.length <= 12 || pall.some(p => p.a === a)) ? [a.p.navn, nb(a.p.poeng)] : S.fase === 'fasit' && avslort && gjett ? [a.p.navn, a.p.pid in gjett ? (S.spor.enhet ? nb(gjett[a.p.pid]) : String(gjett[a.p.pid])) : '–'] : S.fase === 'fasit' && avslort && a.p.pluss ? [a.p.navn, (a.p.pluss > 0 ? '+' : '') + nb(a.p.pluss)] : [a.p.navn], s ? a.p.poeng === vinner : (avslort && !!gjett && a.p.pluss >= 1000));
+      settSkilt(a, S.fase === 'vedd' && S.vedd ? [a.p.navn, `×${String(S.vedd.odds[a.p.pid] ?? 2).replace('.', ',')}`] : lek && a.linjer ? a.linjer : s && (L.length <= 12 || pall.some(p => p.a === a)) ? [a.p.navn, nb(a.p.poeng)] : S.fase === 'fasit' && avslort && gjett ? [a.p.navn, a.p.pid in gjett ? (S.spor.enhet ? nb(gjett[a.p.pid]) : String(gjett[a.p.pid])) : '–'] : S.fase === 'fasit' && avslort && a.p.pluss ? [a.p.navn, (a.p.pluss > 0 ? '+' : '') + nb(a.p.pluss)] : [a.p.navn], s ? a.p.poeng === vinner : (avslort && !!gjett && a.p.pluss >= 1000), s && !(S.fase === 'slutt' && a.p.poeng === vinner) && (L.length <= 12 || pall.some(p => p.a === a)) ? a.p.adj : ''); // vinneren har sitt i overskriften
     }
   }
   const ballGeo = new T.IcosahedronGeometry(.3, 2);
@@ -446,7 +446,7 @@ export function lagScene(vert, { former, fjern, giOpp, kvalitet, firek }) {
     for (const a of spillere.values()) {
       const { sk } = a; sk.steg(tid, dt); a.ring.position.set(sk.pos.x, sk.pos.y + .06, sk.pos.z);
       const naer = kp.distanceTo(sk.pos), st = klem(naer / 17, .75, 1.35) * (spillere.size > 12 && !pall.length ? .8 : 1);
-      if (a.skilt) { const c = a.skilt.userData; a.skilt.position.set(sk.pos.x, sk.pos.y + (2.45 + (c.h > 100 ? .42 : 0)) * sk.rot.scale.x + sk.fall + (sk.hoyde || 0) + (a.loft || 0), sk.pos.z); a.skilt.scale.set(c.w / 84 * .5 * st, c.h / 84 * .5 * st, 1); a.skilt.material.opacity = a.p.på ? 1 : .4; if (lek) { sk.rot.visible = !a.skjul; a.skilt.visible = !a.skjul && a.visSkilt !== false; } else a.skilt.visible = a.visSkilt !== false; }
+      if (a.skilt) { const c = a.skilt.userData; a.skilt.position.set(sk.pos.x, sk.pos.y + (2.45 + (c.h > 130 ? .42 + (c.h - 150) / 336 : 0)) * sk.rot.scale.x + sk.fall + (sk.hoyde || 0) + (a.loft || 0), sk.pos.z); a.skilt.scale.set(c.w / 84 * .5 * st, c.h / 84 * .5 * st, 1); a.skilt.material.opacity = a.p.på ? 1 : .4; if (lek) { sk.rot.visible = !a.skjul; a.skilt.visible = !a.skjul && a.visSkilt !== false; } else a.skilt.visible = a.visSkilt !== false; }
     }
     verdt.mal.x = verdt.vil ? verdt.mal.x : -34; verdt.steg(tid, dt); verdt.rot.visible = verdt.vil || verdt.pos.x > -28;
     if (kjempe.rot.visible) { const m = kjempe.vil ? -15 : -75; kjempe.rot.position.set(33, kjempe.rot.position.y || -75, -78); kjempe.y = (kjempe.y ?? -75) + (m - (kjempe.y ?? -75)) * Math.min(1, dt * .9); kjempe.vend = -.42; kjempe.modus = S.fase === 'fasit' ? 'jubel' : 'ro'; kjempe.mal.set(33, kjempe.y, -78); kjempe.pos.copy(kjempe.mal); kjempe.steg(tid * .45, dt * .45); if (!kjempe.vil && kjempe.y < -70) kjempe.rot.visible = false; }

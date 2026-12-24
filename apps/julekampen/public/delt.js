@@ -1,6 +1,9 @@
 // Felles for TV og mobil: figurer, strikk, former og tilkobling.
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 export const tall = n => Math.round(n).toLocaleString('nb-NO');
+// Adjektivet spilleren har fått (src/tilnavn.js). fullt: på én linje, «Grådige Kari», men bare navnet hvis det blir for langt. medAdj: ordet lite over navnet, der det er trangt.
+export const fullt = (p, maks = 26) => p ? (p.adj && p.adj.length + p.navn.length < maks ? p.adj + ' ' : '') + p.navn : '';
+export const medAdj = p => p ? `${p.adj ? `<small class="adj">${esc(p.adj)}</small>` : ''}${esc(p.navn)}` : '';
 
 const oyne = (y = 50, d = 12, r = 4.5) => `<g fill="#1c1430"><circle cx="${50 - d}" cy="${y}" r="${r}"/><circle cx="${50 + d}" cy="${y}" r="${r}"/></g><g fill="#fff"><circle cx="${51.5 - d}" cy="${y - 1.5}" r="1.5"/><circle cx="${51.5 + d}" cy="${y - 1.5}" r="1.5"/></g>`;
 const smil = (y = 62, b = 9) => `<path d="M${50 - b} ${y}q${b} ${b} ${b * 2} 0" fill="none" stroke="#1c1430" stroke-width="3" stroke-linecap="round"/>`;

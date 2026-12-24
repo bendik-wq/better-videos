@@ -1,5 +1,5 @@
 // Triksene på TV-en: viser hvert kort stort, i tur og orden, og holder igjen poengene på tavla til øyeblikket de skifter hender.
-import { esc, tall, figur } from '/delt.js';
+import { esc, tall, figur, fullt, medAdj } from '/delt.js';
 import { KORT, kortHtml, myntHtml } from '/kort.js';
 import { stikk } from '/lyd.js';
 const TREFF = { tyv: 900, snylter: 700, dobbel: 700, mynt: 2150, storm: 800, bytte: 900, robin: 900, skatt: 900, lodd: 700, vedd: 1100, kvitt: 1700, pott: 600 }; // ms fra start til poengene flytter seg
@@ -7,7 +7,7 @@ const TREFF = { tyv: 900, snylter: 700, dobbel: 700, mynt: 2150, storm: 800, byt
 export function lagTriks({ S, lyd, regi, verden, poeng }) {
   const rot = document.querySelector('#triks'); let sett = 0, venter = [], tider = [], rom = '', pottVist = null;
   const om = (ms, f) => { const id = setTimeout(() => { tider = tider.filter(x => x !== id); f(); }, ms); tider.push(id); };
-  const p = pid => S().spillere.find(x => x.pid === pid), navn = pid => esc(p(pid)?.navn || 'noen'), navner = l => { const n = l.map(navn); return n.length > 1 ? n.slice(0, -1).join(', ') + ' og ' + n.at(-1) : n[0] || ''; };
+  const p = pid => S().spillere.find(x => x.pid === pid), navn = pid => esc(p(pid)?.navn || 'noen'), hele = pid => esc(p(pid) ? fullt(p(pid), 19) : 'noen'), navner = l => { const n = l.map(navn); return n.length > 1 ? n.slice(0, -1).join(', ') + ' og ' + n.at(-1) : n[0] || ''; };
   const uvist = pid => venter.reduce((s, e) => s + (e.d?.[pid] || 0), 0);
 
   function motta() {
@@ -23,7 +23,7 @@ export function lagTriks({ S, lyd, regi, verden, poeng }) {
   }
   const bytt = (d, t, u, slag) => { d.querySelector('h2').innerHTML = t; const q = d.querySelector('p'); if (q && u !== undefined) q.innerHTML = u; if (slag) d.classList.add(slag); d.querySelector('.triksbaand').classList.remove('smell'); void d.offsetWidth; d.querySelector('.triksbaand').classList.add('smell'); };
   function spill(e) {
-    const f = TREFF[e.k] * Math.min(1, e.ms / 2600), A = navn(e.av), B = navn(e.paa), n = tall(e.n || 0), kort = e.k in KORT ? kortHtml(e.k, 'snudd') : ''; let d; verden()?.triks?.(e, f / 1000, e.ms / 1000); if (kort) lyd.sus2?.();
+    const f = TREFF[e.k] * Math.min(1, e.ms / 2600), A = hele(e.av), B = hele(e.paa), n = tall(e.n || 0), kort = e.k in KORT ? kortHtml(e.k, 'snudd') : ''; let d; verden()?.triks?.(e, f / 1000, e.ms / 1000); if (kort) lyd.sus2?.();
     if (e.bitt) d = vis({ k: kort, slag: 'vern', figurer: [e.av, e.paa], ...{ tyv: { t: `${A} lister seg inn hos ${B} …`, u: '&nbsp;' }, snylter: { t: `${A} prøver å snylte på ${B} …`, u: '&nbsp;' }, storm: { t: `${A} sender en snøstorm mot ${B} …`, u: '&nbsp;' }, bytte: { t: `${A} vil bytte med ${B} …`, u: '&nbsp;' }, robin: { t: `Robin Nisse sikter på ${B} …`, u: '&nbsp;' } }[e.k] }, e.ms);
     else d = vis({ k: kort, figurer: [e.av, e.paa], ...({
       tyv: () => ({ slag: 'stjel', t: `${A} stjeler ${n} fra ${B}!` }),
@@ -64,7 +64,7 @@ export function lagTriks({ S, lyd, regi, verden, poeng }) {
   let forLagt = 0;
   function tavle(app, nytt) {
     const s = S(), v = s.vedd; if (!v) return; const L = [...s.spillere].sort((a, b) => b.poeng - a.poeng);
-    if (nytt) { forLagt = 0; app.innerHTML = `<div class="sporsmal veddtavle"><div class="over"><h2>Hvem vinner «${esc(s.navn)}»?</h2><p class="fordi">Sats på mobilen. Jo lenger bak, jo høyere odds!</p></div><div class="ned"><div class="oddsrad ${L.length > 9 ? 'mange' : ''}" style="--n:${L.length}">${L.map(p => `<div class="odds" data-p="${p.pid}">${figur(p.fig)}<span>${esc(p.navn)}</span><b>×${String(v.odds[p.pid] ?? 2).replace('.', ',')}</b><div class="hvem"></div></div>`).join('')}</div></div></div>`; }
+    if (nytt) { forLagt = 0; app.innerHTML = `<div class="sporsmal veddtavle"><div class="over"><h2>Hvem vinner «${esc(s.navn)}»?</h2><p class="fordi">Sats på mobilen. Jo lenger bak, jo høyere odds!</p></div><div class="ned"><div class="oddsrad ${L.length > 9 ? 'mange' : ''}" style="--n:${L.length}">${L.map(p => `<div class="odds" data-p="${p.pid}">${figur(p.fig)}<span class="${p.navn.length > 9 ? 'lang' : ''}">${medAdj(p)}</span><b>×${String(v.odds[p.pid] ?? 2).replace('.', ',')}</b><div class="hvem"></div></div>`).join('')}</div></div></div>`; }
     for (const el of app.querySelectorAll('.odds')) { const l = v.lagt.filter(x => x[1] === el.dataset.p), h = el.lastElementChild; if (h.children.length !== l.length) { h.innerHTML = l.map(([pid, , n]) => `<span>${figur(p(pid)?.fig ?? 0)}<i>${tall(n)}</i></span>`).join(''); el.classList.remove('hopp'); void el.offsetWidth; el.classList.add('hopp'); } }
     if (v.lagt.length > forLagt) { lyd.sjetong?.(); lyd.mynt?.(v.lagt.length); const [av, paa] = v.lagt.at(-1); verden()?.sjetonger?.(av, paa); } forLagt = v.lagt.length;
   }
