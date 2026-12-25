@@ -38,7 +38,7 @@ function snudd(k, L, t) { // kortet har snudd seg, og alle ser hva det er
 }
 function sporsmal(k, L, t, niva) {
   const kat = L.kat[L.valgt % 5], l = BANK.map((_, j) => j).filter(j => BANK[j].kat === kat && BANK[j].niva === niva), igjen = TID * 1000 - 800 - t - F.svar - (TUR - 1 - L.tur) * 26000;
-  L.niva = niva; L.i = l[k.trekk(l.length, kat + niva)]; L.valg = k.stokk(BANK[L.i].valg); L.rett = L.valg.indexOf(BANK[L.i].valg[0]); L.svar = {}; k.ikkeSvart(); til(k, L, 'spor', t, Math.max(9000, Math.min(F.spor, igjen)));
+  L.niva = niva; L.i = l[k.trekk(l.length, kat + niva, i => BANK[l[i]].tekst + BANK[l[i]].valg[0])]; L.valg = k.stokk(BANK[L.i].valg); L.rett = L.valg.indexOf(BANK[L.i].valg[0]); L.svar = {}; k.ikkeSvart(); til(k, L, 'spor', t, Math.max(9000, Math.min(F.spor, igjen)));
 }
 function kast(k, L, p, t) { // bomben er kastet, eller tyven har valgt offer. p er null når bomben smeller i hendene på den som ikke rakk å kaste
   const v = L.velger; L.mal = p;

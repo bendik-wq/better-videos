@@ -1,5 +1,6 @@
 // Motoren som driver lekene i leker/<id>/. Rommet i worker.js og prøvebenken i leker/benk.mjs bruker den likt.
 // Alt som må overleve at rommet våkner på nytt ligger i S.lek, så den må tåle JSON fram og tilbake.
+import { avtrykk } from './minne.js';
 const tilfeldig = n => crypto.getRandomValues(new Uint32Array(1))[0] % n;
 
 export class Motor {
@@ -23,9 +24,10 @@ export class Motor {
       get laater() { return S().laater || []; }, // vertens egne låter: [[id, tittel], …]
       get show() { return S().show ||= {}; }, // det lekene vil huske til senere i kveld, for eksempel hvilket dyr hver spiller har adoptert (felles/dyr). Må tåle JSON
       stat: p => ({ stj: 0, tapt: 0, rett: 0, rask: 0, ...S().spillere[p]?.stat }), // stjålet, tapt i ran, riktige svar og ganger raskest så langt i showet
-      trekk: (antall, navn = '') => { // et tall fra 0 til antall-1 som ikke er brukt i dette rommet før. Når alt er brukt, begynner den på nytt
-        const brukt = (S().brukt ||= {})[def.id + ':' + navn] ||= []; let l = Array.from({ length: antall }, (_, i) => i).filter(i => !brukt.includes(i)); if (!l.length) { brukt.length = 0; l = Array.from({ length: antall }, (_, i) => i); }
-        const v = l[tilfeldig(l.length)]; brukt.push(v); return v;
+      trekk: (antall, navn = '', id) => { // et tall fra 0 til antall-1 som ikke er brukt i dette rommet før. Når alt er brukt, begynner den på nytt. id(i) gir teksten til nummer i, og da tåler minnet at lista endres
+        const alt = S().brukt ||= {}, n = def.id + ':' + navn, h = id ? i => avtrykk(id(i)) : i => i, brukt = alt[n] = (alt[n] || []).map(x => id && x < antall ? h(x) : x);
+        let l = Array.from({ length: antall }, (_, i) => i).filter(i => !brukt.includes(h(i))); if (!l.length) { brukt.length = 0; l = Array.from({ length: antall }, (_, i) => i); }
+        const v = l[tilfeldig(l.length)]; brukt.push(h(v)); return v;
       },
       apentEndret: () => { this.nytt = true; },
     };

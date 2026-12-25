@@ -134,7 +134,7 @@ Leker med fire svaralternativer deler regler, svarknapper og svarbokser, så du 
 - `felles/kviss.js` har også `bot` til `test.js`.
 - Når fasiten har `rett` og `stemmer`, regnes de som svarte riktig som vinnere uansett poengsum.
 - `kunnskap: true` gir rekker, raskest-bonus, gullspørsmål og ransspørsmål av seg selv.
-- `k.trekk(antall, navn?)` gir et tall som ikke er brukt i rommet før. `k.stat(pid)` gir `{ stj, tapt, rett, rask }` så langt i showet.
+- `k.trekk(antall, navn?, id?)` gir et tall som ikke er brukt i rommet før. Gi `id: i => teksten til nummer i` når tallet peker inn i en spørsmålsliste. Da tåler minnet at lista endres senere. `k.stat(pid)` gir `{ stj, tapt, rett, rask }` så langt i showet.
 - Sett ALDRI svaret inn i `apent`, og ikke som ord i det TV-en får før fasiten. Indekser og modellnavn er greit.
 - Spørsmål skal være sanne, entydige og sjekket mot en god kilde. Skriv kilden i `kilder.md` i mappa. Feilsvarene skal være troverdige, men helt sikkert gale.
 - Sett figurene med `k.rekker(k.liste(), { z: 4.2 })` og bildet over dem, mellom spørsmålet og svarene. Det er bildet folk skal se på: stort, lyst og tydelig på fire meters avstand.

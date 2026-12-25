@@ -8,7 +8,7 @@ export const LISTE = { ...Object.fromEntries(Object.keys(SLAG).map(s => [s, rade
 export const PLAN = [['flokk', 'hvem', 'svar', 'lyver'], ['lyver', 'spis', 'svar', 'kropp'], ['kropp', 'svar', 'hvem', 'flokk'], ['svar', 'lyver', 'spis', 'ofte'], ['flokk', 'svar', 'lyver', 'hvem'], ['ofte', 'hvem', 'svar', 'flokk'], ['svar', 'flokk', 'lyver', 'kropp']];
 function velg(k) {
   const s = k.show, n = k.q % 4; if (!n || !(s.baesjplan >= 0)) s.baesjplan = k.trekk(PLAN.length, 'plan');
-  const navn = PLAN[s.baesjplan % PLAN.length][n], l = LISTE[navn], husk = s.baesj ||= [], trekk = () => l[k.trekk(l.length, navn)], vinner = i => dyret(BANK[i], BANK[i].valg[0]);
+  const navn = PLAN[s.baesjplan % PLAN.length][n], l = LISTE[navn], husk = s.baesj ||= [], trekk = () => l[k.trekk(l.length, navn, i => (BANK[l[i]].spm || '') + BANK[l[i]].valg)], vinner = i => dyret(BANK[i], BANK[i].valg[0]);
   let i = trekk(); for (let j = 0; j < 3 && husk.slice(-3).includes(vinner(i)); j++) i = trekk(); // ikke samme vinner to ganger på rad
   husk.push(vinner(i)); if (husk.length > 8) husk.shift(); return i;
 }

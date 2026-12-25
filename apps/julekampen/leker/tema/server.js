@@ -15,7 +15,7 @@ export function finnTyveri(k, velger) { // lederen og summen velgeren kan stjele
 function til(k, L, f, t) { L.f = f; L.t0 = Math.round(t); k.hendelse({ t: 'del', f }); k.apentEndret(); }
 function velg(k, L, i, t, selv) {
   L.valgt = i; L.selv = selv ? 1 : 0; const tema = L.tema[i], niva = k.q > 1 && k.tilfeldig(4) ? 2 : 1, l = BANK.map((_, j) => j).filter(j => BANK[j].tema === tema && BANK[j].niva === niva);
-  L.i = l[k.trekk(l.length, tema + niva)]; L.valg = k.stokk(BANK[L.i].valg); L.rett = L.valg.indexOf(BANK[L.i].valg[0]); til(k, L, 'vis', t);
+  L.i = l[k.trekk(l.length, tema + niva, i => BANK[l[i]].tekst + (BANK[l[i]].b || ''))]; L.valg = k.stokk(BANK[L.i].valg); L.rett = L.valg.indexOf(BANK[L.i].valg[0]); til(k, L, 'vis', t);
 }
 export default {
   id: 'tema', navn: 'Sisteplassen bestemmer', regel: 'Den som ligger sist, velger tema. Svarer den riktig, stjeler den poeng fra lederen!', tid: TID, fasitTid: 9, spenn: 1.2, antall: 4, hz: 10, mobilHver: 2, kunnskap: true, musikk: 'tenk',

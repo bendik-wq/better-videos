@@ -5,6 +5,7 @@ import { Motor, lekSpor } from './motor.js';
 import { GRUPPER, lagProgram } from './program.js';
 import { BANK, RUNDER, POTT, FARE } from './innhold.js';
 import { VRI } from './spm/quiz.js';
+import { avtrykk } from './minne.js';
 import { loggfor, historie } from './historie.js';
 import * as T from './triks.js';
 import { nyStat, tell, tellSvar, tellSatset, tellRunde, tilnavn } from './tilnavn.js';
@@ -43,7 +44,7 @@ const likt = (gjett, fasit) => {
 // Spørsmål og leker familien har fått før. Hvert show får et nytt rom, så TV-en husker listen og sender den med når rommet lages.
 function lesBrukt(tekst) {
   try {
-    const ok = ([k, l]) => /^[\wæøå:.+-]{1,40}$/i.test(k) && !k.startsWith('egne') && !(k in {}) && Array.isArray(l) && l.length < 1500 && l.every(x => k === 'leker' ? typeof x === 'string' && x.length < 20 : Number.isInteger(x) && x >= 0 && x < 1e4);
+    const ok = ([k, l]) => /^[\wæøå:.+-]{1,40}$/i.test(k) && !k.startsWith('egne') && !(k in {}) && Array.isArray(l) && l.length < 1500 && l.every(x => k === 'leker' ? typeof x === 'string' && x.length < 20 : Number.isInteger(x) && x >= 0 && x < 1e6);
     return tekst.length < 4e4 ? Object.fromEntries(Object.entries(JSON.parse(tekst)).filter(ok).slice(0, 120)) : {};
   } catch { return {}; }
 }
@@ -191,8 +192,9 @@ export class Rom extends DurableObject {
 
   trekk(type, antall) {
     if (['husk', 'lykke', 'snoball'].includes(type) || LEK[type]) return Array.from({ length: antall }, (_, i) => i); // disse trappes opp i fast rekkefølge
-    const bank = BANK[type], brukt = this.S.brukt[type] ||= [];
-    let ledig = bank.map((_, i) => i).filter(i => !brukt.includes(i));
+    // I den gamle quizlista kom det 14 spørsmål inn på plass 372, så alt etter det har flyttet seg
+    const bank = BANK[type], id = bank.map(r => avtrykk(r[0])), brukt = this.S.brukt[type] = (this.S.brukt[type] || []).map(x => x < 5000 ? id[type === 'quiz' && x > 371 ? x + 14 : x] : x).filter(Boolean);
+    let ledig = bank.map((_, i) => i).filter(i => !brukt.includes(id[i]));
     if (ledig.length < antall) { brukt.length = 0; ledig = bank.map((_, i) => i); }
     let valgt = stokk(ledig).slice(0, antall);
     if (type === 'quiz') { // annethvert spørsmål er av et eget slag (gåte, rebus, hvem er jeg …), og resten kommer fra jul, barn eller noe rart og så alle de andre feltene
@@ -200,7 +202,7 @@ export class Rom extends DurableObject {
       valgt = []; for (let i = 0; i < antall; i++) { const rest = fri.filter(j => !valgt.includes(j)); valgt.push(rest.find(j => bank[j][6] === felt[i % felt.length]) ?? rest[0]); }
       valgt = stokk(valgt);
     }
-    brukt.push(...valgt);
+    brukt.push(...valgt.map(i => id[i]));
     return valgt;
   }
 

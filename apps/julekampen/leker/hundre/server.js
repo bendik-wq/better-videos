@@ -43,7 +43,7 @@ export default {
   id: 'hundre', navn: 'Hundre nisser svarte', regel: 'Vi spurte hundre nisser. Finn de vanligste svarene før det andre laget!',
   tid: 130, fasitTid: 9, spenn: 0, antall: 1, minSpillere: 2, hz: 10, mobilHver: 2,
   start(k) {
-    const lag = lagene(k), s = []; for (let i = 0; s.length < SPORSMAL; i++) { const n = k.trekk(SPM.length); if (!s.includes(n) || i > 9) s.push(n); }
+    const lag = lagene(k), s = []; for (let i = 0; s.length < SPORSMAL; i++) { const n = k.trekk(SPM.length, '', i => SPM[i].s); if (!s.includes(n) || i > 9) s.push(n); }
     return { lag, spm: s, q: 0, fase: 'lag', t0: 0, slutt: LAG, pl: [0, 0, 0, 0, 0, 0], pot: lag.map(() => 0), sum: lag.map(() => 0), lagt: 0, tyv: -1, off: -1, stjal: 0, press: 0, nr: 1, f: {}, sett: {}, pause: {}, sist: {}, hei: {}, funn: {}, prov: {}, kupp: [] };
   },
   apent: L => ({ lag: L.lag }),

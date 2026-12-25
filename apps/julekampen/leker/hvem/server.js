@@ -42,7 +42,7 @@ const pekte = (k, L, p) => k.pids.filter(q => q !== p && L.pek[q] === p); // de 
 export default {
   id: 'hvem', navn: 'Hvem av oss?', regel: 'Pek på den spørsmålet passer best på. Er du enig med flertallet, får du poeng. Den flest peker på, får krona!',
   tid: k => Math.ceil((T.pek + avslTid(k.pids.length) + T.hevn + T.etter) / 1000) + 3, fasitTid: 9, spenn: 0, antall: 3, minSpillere: 3, hz: 10, mobilHver: 2,
-  start(k) { const b = k.antall < 2 ? k.tilfeldig(3) : k.q % 3; return { b, nr: k.trekk(SPM[b].length, 'b' + b), f: 'pek', fra: 0, til: T.pek, pek: {}, sikker: {}, rekke: [], best: [], tell: {}, topp: [], nest: [], kand: [], uenig: 0, krone: 0, hevn: {}, vent: {} }; },
+  start(k) { const b = k.antall < 2 ? k.tilfeldig(3) : k.q % 3; return { b, nr: k.trekk(SPM[b].length, 'b' + b, i => SPM[b][i][0]), f: 'pek', fra: 0, til: T.pek, pek: {}, sikker: {}, rekke: [], best: [], tell: {}, topp: [], nest: [], kand: [], uenig: 0, krone: 0, hevn: {}, vent: {} }; },
   apent: L => ({ s: SPM[L.b][L.nr][0], b: L.b }),
   inn(k, L, pid, v, t) {
     if (!v || typeof v !== 'object' || Array.isArray(v)) return;
