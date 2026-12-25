@@ -234,5 +234,4 @@ Alle sidene er åpnet, og tallet er funnet i teksten. Regnestykkene (terning, sj
 | Hunden Zeus, 111,8 cm | en.wikipedia.org/wiki/Great_Dane |
 | Øyer i Norge, 239 057, og kysten, 102 936 km | snl.no/Norge |
 | Kommuner fra 2024, 357 | snl.no/kommune |
-
-Ikke slått opp på nytt: 15 OL-medaljer til Marit Bjørgen (åtte gull, fire sølv og tre bronse).
+| Marit Bjørgen, 15 OL-medaljer (8, 4 og 3) | en.wikipedia.org/wiki/List_of_multiple_Olympic_medalists |
