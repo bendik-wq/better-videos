@@ -12,7 +12,7 @@ async function show(brukt) {
   await new Promise(r => tv.onopen = r); const p = ws('hem=' + 'ab'.repeat(16)); await new Promise(r => p.onopen = r); p.send(JSON.stringify({ t: 'bli', navn: 'Kari', fig: 1 })); await sov(400);
   tv.send(JSON.stringify({ t: 'start', leker: ['quiz'] })); for (let i = 0; i < 60 && S?.fase !== 'slutt'; i++) { await sov(180); tv.send(JSON.stringify({ t: 'neste' })); } tv.close(); p.close(); return { sett, siste };
 }
-const alle = QUIZ.map(r => r[0]), fem = [5, 90, 200, 380, 446], nyplass = i => i > 371 ? i + 14 : i, gamle = Array.from({ length: 447 }, (_, i) => i);
+const alle = QUIZ.map(r => r[0]), fem = [5, 90, 200, 380, 446], nyplass = i => i > 371 ? i + 20 : i, gamle = Array.from({ length: 447 }, (_, i) => i);
 const [en, to, tre] = await Promise.all([show({}), show({ quiz: gamle.filter(i => !fem.includes(i)) }), show({ quiz: alle.filter((_, i) => !fem.includes(i)).map(avtrykk) })]);
 si(en.sett.length === 4 && en.siste?.quiz?.length === 4 && en.sett.every(t => en.siste.quiz.includes(avtrykk(t))), `første show: TV-en får avtrykket av alle ${en.sett.length} spørsmålene`);
 const brukt = new Set(gamle.filter(i => !fem.includes(i)).map(i => alle[nyplass(i)])); si(to.sett.length === 4 && to.sett.every(t => !brukt.has(t)), `gammelt minne med plasser blir oversatt (${to.sett.length} nye spørsmål)`);

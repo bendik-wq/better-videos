@@ -192,8 +192,8 @@ export class Rom extends DurableObject {
 
   trekk(type, antall) {
     if (['husk', 'lykke', 'snoball'].includes(type) || LEK[type]) return Array.from({ length: antall }, (_, i) => i); // disse trappes opp i fast rekkefølge
-    // I den gamle quizlista kom det 14 spørsmål inn på plass 372, så alt etter det har flyttet seg
-    const bank = BANK[type], id = bank.map(r => avtrykk(r[0])), brukt = this.S.brukt[type] = (this.S.brukt[type] || []).map(x => x < 5000 ? id[type === 'quiz' && x > 371 ? x + 14 : x] : x).filter(Boolean);
+    // I den gamle quizlista kom det 20 spørsmål inn på plass 372, så alt etter det har flyttet seg
+    const bank = BANK[type], id = bank.map(r => avtrykk(r[0])), brukt = this.S.brukt[type] = (this.S.brukt[type] || []).map(x => x < 5000 ? id[type === 'quiz' && x > 371 ? x + 20 : x] : x).filter(Boolean);
     let ledig = bank.map((_, i) => i).filter(i => !brukt.includes(id[i]));
     if (ledig.length < antall) { brukt.length = 0; ledig = bank.map((_, i) => i); }
     let valgt = stokk(ledig).slice(0, antall);

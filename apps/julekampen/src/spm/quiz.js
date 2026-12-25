@@ -396,7 +396,7 @@ Hvor mange vokaler er det i det norske alfabetet?|9|6|8|10|A, e, i, o, u, y, æ,
 Hva får du når du får kaffe med «noe attåt»?|Noe godt å spise til|Mer kaffe|Melk og sukker|En stol|Attåt betyr ved siden av.
 Hva mener en nordlending som sier at du er «artig»?|Du er morsom|Du er snill|Du er sta|Du er kunstnerisk|Er det skikkelig gøy, er det «kjempeartig».
 Hva får du hvis du får en «kilevink»?|En ørefik|Et frekt blunk|En forsiktig kiling|Et klapp på skuldra|Ordet kommer trolig av «kinnlem», altså et slag på kinnet.
-Hvordan går du når du går «kippskodd»?|I sko uten sokker|Med bare én sko|I altfor store sko|Med åpne skolisser|«Barbeint i skoene», står det i ordboka. Ikke prøv det i januar.
+Hvordan går du når du går «kippskodd»?|I sko uten sokker|Med bare én sko|Med skoene på feil fot|Med to ulike sko|«Barbeint i skoene», står det i ordboka. Ikke prøv det i januar.
 Hva har billen «tordivel» fått navnet sitt etter?|Møkk|Guden Tor|Tordenvær|Djevelen|På norrønt var «tord» møkk, og det er der billen graver seg ned.
 Hva gjør du når du «mauler» pålegget?|Spiser det uten brød|Smører det ekstra tykt på|Moser det med en gaffel|Sparer det til slutt|Å maule er å spise noe helt uten det som hører til.
 Hva er «kakelinna»?|Mildvær før jul|Et forkle til julebaksten|Duken under kakefatet|Den siste kaka i boksen|Det blir gjerne mildt i desember, midt under julebaksten.
@@ -405,10 +405,16 @@ Hvilket sted gjemmer seg i uttrykket «langt uti hutaheiti»?|Tahiti|Haiti|Hawai
 Hvilket dyr gjemmer seg i ordet «skrubbsulten»?|Ulven|Grisen|Bjørnen|Haien|«Skrubb» er et dekknavn på ulven, så du er sulten som en ulv.
 Hva har «mar» i «marsvin» med å gjøre?|Havet|Måneden mars|Planeten Mars|Marsipan|Ordet betyr egentlig et lite svin fra den andre siden av havet.
 Hvilken drikk gjemmer seg i ordet «barsel»?|Øl|Melk|Saft|Kaffe|«Barnsøl» var ølfesten folk holdt når et barn ble født.
-Hva er en «døgenikt»?|En lat og udugelig person|En som er våken hele døgnet|En nattevakt|En som glemmer dagen|Ingenting med døgn å gjøre. På gammelt tysk betydde det «duger ikke».
+Hva er en «døgenikt»?|En lat og udugelig person|En som er våken hele døgnet|En nattevakt|En som glemmer dagen|Det kommer av gammelt tysk: «duger til ingenting». Ikke av døgn!
 Hvem går med «dombjeller»?|Hesten|Biskopen|Dommeren|Bruden|«Dom» betyr dempet her. Det har ingenting med domkirka å gjøre.
-Hva er en «kjøkkenskriver»?|En som maser på kokken|En som skriver kokebøker|En lapp på kjøleskapet|En lærling på restaurant|Først var det den som førte regnskap for husholdningen.
-Hva blir det når det blir «huskestue»?|Bråk og oppstyr|Lek og moro|Barnebursdag|Generalprøve|«Får far greie på dette, blir det huskestue!» står det i ordboka.
+Hva er en «kjøkkenskriver»?|En som maser på kokken|En som skriver kokebøker|En lapp på kjøleskapet|Den som dekker bordet|Først var det den som førte regnskap for husholdningen.
+Hva blir det når det blir «huskestue»?|Bråk og oppstyr|Kaffe og kaker|Barnebursdag|Generalprøve|«Får far greie på dette, blir det huskestue!» står det i ordboka.
+«Alle monner drar», sa musa. Hva gjorde hun?|Tisset i havet|Dro i tauet|Blåste i seilet|La en smule i gryta|Alt hjelper, uansett hvor lite det er. Havet merket nok ingenting.
+«Det er mye vondt her i verden», sa gutten. Hva skulle han?|Lære å lese|Til tannlegen|Spise opp grøten|Klippe seg|Det er et gammelt ordtak. Å grue seg til skolen er altså ikke nytt.
+Hvilket dyr heter «fettgås» på islandsk?|Pingvinen|Hvalrossen|Kalkunen|Svanen|Ordet er «mörgæs». «Mör» er fettet rundt innvollene, «gæs» er gås.
+Hva er en «kjol» på svensk?|Et skjørt|En kjole|En kåpe|En nattkjole|En kjole heter «klänning» i Sverige. Lykke til på romjulssalget.
+Hvem fikk folk til å si «bil» i stedet for «automobil»?|Ei dansk avis|En svensk ingeniør|Henry Ford|Et tysk bilmerke|Politiken holdt en konkurranse i 1902. Forslaget «tøf» tapte.
+Hva måtte de aller første russene kvitte seg med?|Horna|Buksa|Skjegget|Skoene|«Russ» er latin. Nye studenter fikk horn på, og så ble de dratt av.
 `,
   gammelt: `
 Når tok andre verdenskrig slutt i Norge?|8. mai 1945|17. mai 1945|9. april 1940|7. juni 1945|Det var tyskerne som ga opp, etter fem år.
