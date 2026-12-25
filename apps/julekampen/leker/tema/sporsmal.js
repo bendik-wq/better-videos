@@ -38,6 +38,8 @@ const B = {
     [2, 'Hva er kapers?', ['Blomsterknopper', 'Bitte små oliven', 'Umodne erter', 'Grønne pepperkorn'], 'De plukkes før de springer ut, og legges i salt eller eddik.'],
     [2, 'Hva får du på tallerkenen når du blir bedt på mølje i nord?', ['Torsk, lever og rogn', 'Lutefisk og bacon', 'Sild og rødbeter', 'Reinsdyr og tyttebær'], 'Den er best om vinteren, når skreien kommer inn til kysten.'],
     [2, 'Hva er det som lukter skarpt av ammoniakk når kakene stekes?', ['Hjortetakksalt', 'Natron', 'Vaniljesukker', 'Fersk gjær'], 'Før i tida ble det laget av ekte hjortegevir.'],
+    [1, 'Hva smaker man til risen i sushi med?', ['Riseddik', 'Olivenolje', 'Melk', 'Honning'], 'Sushi var opprinnelig en måte å lagre fisk på.'],
+    [2, 'Hvilken del av planten er ingefær?', ['Stengelen under jorda', 'Frøet', 'Blomsten', 'Barken'], 'Den vokser bortover nede i jorda og skyter nye skudd.'],
   ],
   dyr: [
     [1, 'Hvor mange bein har en edderkopp?', ['8', '6', '10', '12'], 'Fire par. Insekter har bare tre.', 'spindel'],
@@ -74,6 +76,8 @@ const B = {
     [2, 'På Vega bygger folk små hus til en fugl. Hvilken?', ['Ærfuglen', 'Lunden', 'Svana', 'Måken'], 'Takken er dun. Det trengs rundt 60 reir til én dyne.'],
     [2, 'Hvorfor kan ikke makrellen ta seg en hvil?', ['Da synker den', 'Da fryser den', 'Da får den krampe', 'Da går den seg bort'], 'Den mangler svømmeblæra som holder mange andre fisker oppe.'],
     [2, 'Hvilken gangart har islandshesten, men ikke fjordhesten?', ['Tølt', 'Trav', 'Galopp', 'Skritt'], 'Den er så jevn at du nesten kan drikke kaffe på hesteryggen.'],
+    [1, 'Hvilken fugl kan snu hodet nesten helt rundt?', ['Ugla', 'Ørna', 'Måka', 'Høna'], 'Øynene sitter fast i hodet, så den må snu hele hodet.'],
+    [2, 'Hva lever tordivelen av?', ['Møkk', 'Honning', 'Blader', 'Andre biller'], 'Den graver ganger under møkka og fyller dem med mat.'],
   ],
   sport: [
     [1, 'Hvor mange spillere har et fotballag på banen ved avspark?', ['11', '9', '10', '12'], 'Ti utespillere og én keeper.', 'fotballbane'],
@@ -109,6 +113,8 @@ const B = {
     [2, 'Hvorfor har golfballen små groper?', ['Så den flyr lenger', 'Så den triller rettere', 'Så den blir lettere', 'Så den synes bedre'], 'En helt glatt ball kommer bare omtrent halvparten så langt.'],
     [2, 'Hva vant Ada Hegerberg som første kvinne i verden i 2018?', ['Gullballen', 'Gullskoen', 'Gullhansken', 'Gullstøvelen'], 'Da hadde menn fått den siden 1956.'],
     [2, 'Hvorfor bytter skøyteløperne bane for hver runde?', ['Så begge går like langt', 'Så isen slites jevnt', 'Så ingen blir svimmel', 'Så publikum får se bedre'], 'Den ytre svingen er lengst, så den må begge ha like ofte.'],
+    [1, 'Hvilket kort får en fotballspiller som må gå av banen?', ['Rødt', 'Gult', 'Blått', 'Svart'], 'To gule kort blir også rødt.'],
+    [2, 'Hvor mange hull er det på en full golfbane?', ['18', '9', '12', '21'], 'Den gamle banen i St Andrews hadde først 22.'],
   ],
   musikk: [
     [1, 'Hva heter dette tegnet?', ['G-nøkkel', 'F-nøkkel', 'Taktstrek', 'Pause'], 'Den viser hvilken linje tonen G ligger på.', 'gnokkel'],
@@ -145,6 +151,8 @@ const B = {
     [2, 'Hvilket instrument gir tonen når et orkester skal stemme?', ['Oboen', 'Paukene', 'Harpa', 'Trompeten'], 'Tonen er en a, og alle de andre må rette seg etter den.'],
     [2, 'Hvilket lykkedyr strøk Edvard Grieg på ryggen før konsertene?', ['En frosk', 'En katt', 'En ugle', 'En skilpadde'], 'Den lille figuren hører til på museet Troldhaugen i Bergen.'],
     [2, 'Hva kalles den som går foran korpset med en stor stav?', ['Tamburmajor', 'Kapellmester', 'Konsertmester', 'Førstefiolin'], 'Tambur er et gammelt ord for trommeslager.'],
+    [1, 'Hvilken øy kommer reggae fra?', ['Jamaica', 'Cuba', 'Island', 'Madagaskar'], 'Bob Marley gjorde musikken kjent i hele verden.'],
+    [2, 'Hva kalles det når tonene i en akkord spilles én etter én?', ['Arpeggio', 'Staccato', 'Forte', 'Allegro'], 'Ordet kommer av det italienske ordet for å spille harpe.'],
   ],
   fortid: [
     [1, 'Hva hadde vikingene egentlig ikke på hjelmen?', ['Horn', 'Jern', 'Nesevern', 'Nagler'], 'Hornene er en myte fra 1800-tallet.'],
@@ -179,6 +187,8 @@ const B = {
     [2, 'Hvilket plagg ble forbudt flere steder under krigen?', ['Rød topplue', 'Blå genser', 'Hvite votter', 'Grønt skjerf'], 'Nisselua var blitt et tegn på motstand mot tyskerne.'],
     [2, 'Hva gjorde en visergutt?', ['Leverte varer', 'Stilte kirkeklokka', 'Viste vei i fjellet', 'Sang viser på torget'], 'Han tråkket gjerne rundt på en sykkel med plass til kasser.'],
     [2, 'Hva sendte Norge i skipslaster til London før kjøleskapet kom?', ['Is', 'Snø', 'Kildevann', 'Tang'], 'I 1898 solgte Norge rundt halvannen million tonn til utlandet.'],
+    [1, 'Hva holdt maten kald i isskapet før folk fikk strøm?', ['En isblokk', 'En vifte', 'Kaldt vann i rør', 'Åpent vindu'], 'Ismannen kom på døra med nye blokker.'],
+    [2, 'Hva betalte tyskerne med før de fikk euro?', ['Mark', 'Franc', 'Kroner', 'Gylden'], 'De siste sedlene ble byttet ut i 2002.'],
   ],
   kropp: [
     [1, 'Hvor mange tenner har en voksen, med visdomstennene?', ['32', '20', '24', '40'], 'Barn har 20 melketenner.', 'tann'],
@@ -213,6 +223,8 @@ const B = {
     [2, 'Hva er det som smeller når du knekker fingrene?', ['Gassbobler', 'Knokler', 'Sener', 'Brusk'], 'De ligger i væska som smører leddene dine.'],
     [2, 'Hvilke negler vokser fortest?', ['Fingerneglene', 'Tåneglene', 'De vokser like fort', 'Det kommer an på månen'], 'Omtrent dobbelt så fort som neglene på tærne.'],
     [2, 'Hvor i en voksen kropp lages de røde blodcellene?', ['I beinmargen', 'I hjertet', 'I leveren', 'I lungene'], 'Kroppen lager rundt to millioner av dem i sekundet.'],
+    [1, 'Hva heter de spisse tennene på hver side av fortennene?', ['Hjørnetenner', 'Jeksler', 'Melketenner', 'Visdomstenner'], 'Du har fire av dem.'],
+    [2, 'Omtrent hvor lang er tynntarmen din?', ['Seks meter', 'Én meter', 'Femten meter', 'Tretti meter'], 'Den ligger krøllet sammen, så den får plass i magen.'],
   ],
   verktoy: [
     [1, 'Hvilken vei skrur du en vanlig skrue inn?', ['Med klokka', 'Mot klokka', 'Fram og tilbake', 'Det er det samme'], 'Med klokka fester, mot klokka løsner.', 'skrue'],
@@ -247,6 +259,8 @@ const B = {
     [2, 'Glidelåsen er treg. Hva fra pennalet kan du gni på den?', ['Blyant', 'Viskelær', 'Limstift', 'Tusj'], 'Det grå i blyanten er grafitt, som smører uten å klistre.'],
     [2, 'Hvilken del på sykkelen skrur du fast mot klokka?', ['Venstre pedal', 'Høyre pedal', 'Ringeklokka', 'Sadelen'], 'Ellers kunne den skrudd seg løs mens du tråkker.'],
     [2, 'Du måler 3 og 4 meter ut fra et rett hjørne. Hvor lang er skrålinja?', ['5 meter', '6 meter', '7 meter', '3,5 meter'], 'Slik sjekker snekkere at hjørnet virkelig er rett.'],
+    [1, 'Hva tetter du sprekken rundt badekaret med?', ['Silikon', 'Gips', 'Trelim', 'Sparkel'], 'Silikonen er myk og tåler vann.'],
+    [2, 'Hva kan du måle med et multimeter?', ['Spenning og strøm', 'Lengde og bredde', 'Vekt og vinkel', 'Fukt og lyd'], 'Nyttig når du lurer på om batteriet er tomt.'],
   ],
   rom: [
     [1, 'Hvilken planet er kjent for ringene sine?', ['Saturn', 'Mars', 'Venus', 'Merkur'], 'Ringene er mest is og litt stein.', 'saturn'],
@@ -283,6 +297,8 @@ const B = {
     [2, 'Hvorfor vil ikke astronautene ha brød på romstasjonen?', ['Smulene svever overalt', 'Det blir steinhardt', 'Det smaker av metall', 'Det gjærer i magen'], 'De bruker tortilla i stedet. Lefse hadde også gått fint.'],
     [2, 'Hvorfor blinker stjernene?', ['Lufta vår er urolig', 'De slår seg av og på', 'De snurrer rundt', 'Skyer går foran dem'], 'Planetene blinker nesten ikke. Slik kjenner du dem igjen.'],
     [2, 'Romstasjonen bruker 90 minutter rundt jorda. Hvor mange runder i døgnet?', ['16', '9', '24', '90'], 'Astronautene får like mange soloppganger hver eneste dag.'],
+    [1, 'Omtrent hvor lenge er det mellom to fullmåner?', ['En måned', 'En uke', 'To uker', 'Et halvt år'], '29 og et halvt døgn. Ordet måned kommer av måne.'],
+    [2, 'Hvilken temperatur er lik i celsius og fahrenheit?', ['Minus 40', '0', '100', 'Minus 273'], 'Da er det skikkelig kaldt begge steder.'],
   ],
   sprak: [
     [1, 'Fullfør ordtaket: Borte bra, men …', ['hjemme best', 'hytta best', 'senga best', 'ute verst'], 'Sant både på ferie og i julebord.', 'dormatte'],
@@ -318,6 +334,8 @@ const B = {
     [2, 'Kryssordet spør: elv i Sibir, to bokstaver. Hva skriver du?', ['Ob', 'Po', 'Ur', 'Ål'], 'Po renner i Italia. Den er også god å ha i kryssord.'],
     [2, 'Islendingene kaller den «tölva», tallspåkone. Hva er det?', ['En datamaskin', 'En kalkulator', 'En klokke', 'En værstasjon'], 'De lager heller egne ord enn å låne fra engelsk.'],
     [2, 'Hva betyr det nynorske ordet «løyndom»?', ['Hemmelighet', 'Dom i retten', 'Månedslønn', 'Stor løgn'], 'Å løyne er å skjule. Hysj, ikke si det til noen.'],
+    [1, 'Hva betyr «merci» på fransk?', ['Takk', 'Hei', 'Unnskyld', 'God natt'], 'På spansk sier de «gracias».'],
+    [2, 'Hva betyr «hakuna matata» på swahili?', ['Ingen problemer', 'God morgen', 'Kjære venn', 'Løvens sang'], 'Uttrykket ble kjent verden over med «Løvenes konge».'],
   ],
   film: [
     [1, 'Hvem vant kappspisingen mot trollet?', ['Askeladden', 'Veslefrikk', 'Smørbukk', 'Peer Gynt'], 'Han øste grøten i en skreppe på magen.', 'grotfat'],
@@ -356,6 +374,8 @@ const B = {
     [2, 'Hvor fant de dinosaurblodet i «Jurassic Park»?', ['I en mygg i rav', 'I et egg', 'I isen', 'I en tann'], 'Ravet er kvae som stivnet for millioner av år siden.'],
     [2, 'Hva skal datteren være i julespillet i «Love Actually»?', ['Hummer', 'Engel', 'Sau', 'Stjerne'], 'Moren spør om det var mer enn én av dem til stede i stallen.'],
     [2, 'Hva heter kona til Kjell i de norske Olsenbanden-filmene?', ['Valborg', 'Yvonne', 'Solveig', 'Gudrun'], 'I de danske filmene heter hun Yvonne.'],
+    [1, 'Hva heter feen som er med Peter Pan?', ['Tingeling', 'Wendy', 'Tommelise', 'Askepott'], 'I teateret var hun først bare et lys som danset.'],
+    [2, 'Hvem skrev «Ringenes herre»?', ['J.R.R. Tolkien', 'C.S. Lewis', 'Roald Dahl', 'George R.R. Martin'], 'Han var professor og fant opp egne språk til alvene.'],
   ],
   barn: [
     [1, 'Hva heter denne formen?', ['Femkant', 'Sekskant', 'Trekant', 'Åttekant'], 'Tell hjørnene: ett, to, tre, fire, fem.', 'mangekant 5'],
@@ -393,6 +413,8 @@ const B = {
     [2, '3 katter tar 3 mus på 3 minutter. Hvor lang tid bruker 9 katter på 9 mus?', ['Tre minutter', 'Ni minutter', 'Ett minutt', 'Tjuesju minutter'], 'Hver katt har sin egen mus, så de jager samtidig.'],
     [2, 'Fire venner gir high five, alle med alle. Hvor mange klask blir det?', ['6', '4', '8', '12'], 'Første tar tre, neste to, og så én til. Prøv i sofaen.'],
     [2, 'En familie har fire døtre. Hver av dem har én bror. Hvor mange barn er det?', ['5', '8', '4', '6'], 'Alle søstrene deler på den samme broren.'],
+    [1, 'Hvor mye er ti ganger ti?', ['100', '20', '1000', '110'], 'Ti tiere er en hundrelapp.'],
+    [2, 'Hva er halvparten av to, pluss to?', ['3', '2', '4', '1'], 'Halvparten av to er én. Én pluss to er tre.'],
   ],
   hjem: [
     [2, 'Hva er klokka?', ['Fem på halv åtte', 'Fem over halv åtte', 'Fem på halv sju', 'Fem over sju'], '7.25: fem minutter igjen til halv åtte.', 'klokke 7:25'],
@@ -426,6 +448,8 @@ const B = {
     [2, 'Hvor i landet bor du når postnummeret begynner på 9?', ['Helt i nord', 'I Oslo', 'På Sørlandet', 'I Bergen'], 'Oslo sentrum begynner på 0, Bergen på 5 og Trondheim på 7.'],
     [2, 'Når skal flagget senest ned en lys sommerkveld?', ['Klokka 21', 'Klokka 18', 'Klokka 23', 'Ved midnatt'], 'Vimpelen derimot kan henge hele døgnet.'],
     [2, 'Slå to vedkubber mot hverandre. Hvordan høres tørr ved ut?', ['Den klinger', 'Den sier dunk', 'Den knaser', 'Den piper'], 'Rå ved gir bare en dump lyd.'],
+    [1, 'Hvilket nummer ringer du når det brenner?', ['110', '112', '113', '175'], '112 er politiet, og 113 er ambulansen.'],
+    [2, 'Hvor stort er ett mål jord?', ['1000 kvadratmeter', '100 kvadratmeter', '10 000 kvadratmeter', '500 kvadratmeter'], 'En fotballbane er litt over sju mål.'],
   ],
 };
 export const BANK = TEMA.flatMap(tema => B[tema].map(([niva, tekst, valg, fordi, b = '']) => ({ tema, niva, tekst, valg, fordi, b })));

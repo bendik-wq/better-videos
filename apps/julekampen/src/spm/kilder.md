@@ -235,3 +235,123 @@ Alle sidene er åpnet, og tallet er funnet i teksten. Regnestykkene (terning, sj
 | Øyer i Norge, 239 057, og kysten, 102 936 km | snl.no/Norge |
 | Kommuner fra 2024, 357 | snl.no/kommune |
 | Marit Bjørgen, 15 OL-medaljer (8, 4 og 3) | en.wikipedia.org/wiki/List_of_multiple_Olympic_medalists |
+
+## Sant eller tull, Julebløffen og finalen, lagt til 25. desember 2026
+| Påstand | Kilde |
+|---|---|
+| Bananer er bitte litt radioaktive. sant | en.wikipedia.org/wiki/Banana_equivalent_dose |
+| Det finnes en innsjø i Australia som er rosa. sant | en.wikipedia.org/wiki/Lake_Hillier |
+| På Venus står sola opp i vest. sant | en.wikipedia.org/wiki/Venus |
+| Canada har et eget kriselager med lønnesirup. sant | en.wikipedia.org/wiki/Global_Strategic_Maple_Syrup_Reserve |
+| Ordet «robot» kommer fra et teaterstykke. sant | en.wikipedia.org/wiki/R.U.R. |
+| Spillet Tetris ble laget i Sovjetunionen. sant | en.wikipedia.org/wiki/Tetris |
+| Nintendo begynte med å lage spillkort. sant | en.wikipedia.org/wiki/Nintendo |
+| Navnet LEGO er laget av de danske ordene for «lek godt». sant | en.wikipedia.org/wiki/Lego |
+| Flagget til Hawaii har det britiske flagget i hjørnet. sant | en.wikipedia.org/wiki/Flag_of_Hawaii |
+| Det finnes en by i Tyrkia som heter Batman. sant | en.wikipedia.org/wiki/Batman,_Turkey |
+| Barbie har et etternavn. sant | en.wikipedia.org/wiki/Barbie |
+| Saksofonen er oppkalt etter mannen som fant den opp. sant | en.wikipedia.org/wiki/Saxophone |
+| På New Zealand er det flere sauer enn mennesker. sant | en.wikipedia.org/wiki/Sheep_farming_in_New_Zealand |
+| Honningbia har fem øyne. sant | en.wikipedia.org/wiki/Simple_eye_in_invertebrates |
+| Kua mangler fortenner i overkjeven. sant | en.wikipedia.org/wiki/Dental_pad |
+| Kolibrien kan fly baklengs. sant | en.wikipedia.org/wiki/Hummingbird |
+| De første kamelene levde i Nord-Amerika. sant | en.wikipedia.org/wiki/Camel |
+| Krokodillen er nærmere i slekt med høna enn med firfisla. sant | en.wikipedia.org/wiki/Archosaur |
+| Antarktis er en ørken. sant | en.wikipedia.org/wiki/Antarctica |
+| Los Angeles ligger lenger øst enn Reno, som ligger inne i Nevada. sant | en.wikipedia.org/wiki/Reno,_Nevada |
+| Rio de Janeiro har vært hovedstaden til Portugal. sant | en.wikipedia.org/wiki/Transfer_of_the_Portuguese_court_to_Brazil |
+| Bokstaven å kom inn i norsk først i 1917. sant | en.wikipedia.org/wiki/Å |
+| Du kan ta toget til Hell i Norge. sant | en.wikipedia.org/wiki/Hell,_Norway |
+| Det bor flere i London enn i hele Norge. sant | en.wikipedia.org/wiki/London |
+| Folket fikk stemme over om Norge skulle ha konge. sant | en.wikipedia.org/wiki/1905_Norwegian_monarchy_referendum |
+| Sjokolade er giftig for hunder. sant | en.wikipedia.org/wiki/Theobromine_poisoning |
+| Saturn ville flytt i vann hvis badekaret var stort nok. sant | en.wikipedia.org/wiki/Saturn |
+| Diamanter kan brenne opp. sant | en.wikipedia.org/wiki/Diamond |
+| Gull er godkjent som mat. sant | en.wikipedia.org/wiki/Gold_leaf |
+| Kinderegg med leke inni er forbudt i USA. sant | en.wikipedia.org/wiki/Kinder_Surprise |
+| Fanta ble funnet opp i Tyskland under krigen. sant | en.wikipedia.org/wiki/Fanta |
+| Brusen 7 Up hadde en gang medisin i seg. sant | en.wikipedia.org/wiki/7_Up |
+| Grønn te og svart te kommer fra samme plante. sant | en.wikipedia.org/wiki/Tea |
+| Øynene til strutsen er større enn hjernen dens. sant | en.wikipedia.org/wiki/Common_ostrich |
+| Du får mye bedre syn i mørket av å spise ekstra gulrøtter. tull | en.wikipedia.org/wiki/Carrot |
+| Du får leddgikt av å knekke fingrene. tull | en.wikipedia.org/wiki/Donald_Unger |
+| Eneggede tvillinger har helt like fingeravtrykk. tull | en.wikipedia.org/wiki/Fingerprint |
+| Kameleonen skifter farge for å bli lik det den sitter på. tull | en.wikipedia.org/wiki/Chameleon |
+| Einstein strøk i matte på skolen. tull | en.wikipedia.org/wiki/Albert_Einstein |
+| Marie Antoinette sa: «La dem spise kake.» tull | en.wikipedia.org/wiki/Let_them_eat_cake |
+| Walt Disney ligger frosset ned i en fryser. tull | en.wikipedia.org/wiki/Walt_Disney |
+| Sherlock Holmes sier «elementært, min kjære Watson» i bøkene. tull | en.wikipedia.org/wiki/Sherlock_Holmes |
+| Darth Vader sier: «Luke, jeg er din far.» tull | en.wikipedia.org/wiki/Darth_Vader |
+| Monsteret i boka «Frankenstein» heter Frankenstein. tull | en.wikipedia.org/wiki/Frankenstein's_monster |
+| Mount Everest er stedet på jorda som er lengst fra midten av kloden. tull | en.wikipedia.org/wiki/Chimborazo |
+| Panamahatten kommer fra Panama. tull | en.wikipedia.org/wiki/Panama_hat |
+| Grønland er større enn Australia. tull | en.wikipedia.org/wiki/Mercator_projection |
+| Katter maler bare når de er glade. tull | en.wikipedia.org/wiki/Purr |
+| Det er de voksne møllene som spiser hull i ullgenseren. tull | en.wikipedia.org/wiki/Tineola_bisselliella |
+| Vannet i vasken snurrer motsatt vei sør for ekvator. tull | en.wikipedia.org/wiki/Coriolis_force |
+| Glass er egentlig en væske som renner veldig sakte. tull | en.wikipedia.org/wiki/Glass |
+| Det er kakaopulver i hvit sjokolade. tull | en.wikipedia.org/wiki/White_chocolate |
+| Den røde saften i en biff er blod. tull | en.wikipedia.org/wiki/Myoglobin |
+| Isaac Newton fikk et eple rett i hodet. tull | en.wikipedia.org/wiki/Isaac_Newton's_apple_tree |
+| I Chichibu i Japan finnes det et museum for ____ som ligner på ansikter. steiner | en.wikipedia.org/wiki/Chichibu,_Saitama |
+| Hver august kaster folk ____ på hverandre i den spanske byen Buñol. tomater | en.wikipedia.org/wiki/La_Tomatina |
+| I 1919 ble en bydel i Boston truffet av en flodbølge av ____. sirup | en.wikipedia.org/wiki/Great_Molasses_Flood |
+| Delstaten Maryland i USA har ____ som offisiell idrett. ridderturnering | en.wikipedia.org/wiki/Jousting |
+| Det fortelles at Napoleon måtte flykte fra en flokk ____ på jakt i 1807. kaniner | en.wikipedia.org/wiki/Louis-Alexandre_Berthier |
+| Den franske dikteren Gérard de Nerval skal ha gått tur med en ____ i bånd. hummer | en.wikipedia.org/wiki/Gérard_de_Nerval |
+| Dikteren Lord Byron hadde ____ på studenthybelen, fordi hunder var forbudt. en bjørn | en.wikipedia.org/wiki/Lord_Byron |
+| President Calvin Coolidge hadde ____ som kjæledyr i Det hvite hus. en vaskebjørn | en.wikipedia.org/wiki/Rebecca_(raccoon) |
+| Kunstneren Salvador Dalí tegnet logoen til ____. en kjærlighet på pinne | en.wikipedia.org/wiki/Chupa_Chups |
+| Danmark og Canada kranglet lenge om en øy, og soldatene la igjen ____ til hverandre. brennevin | en.wikipedia.org/wiki/Hans_Island |
+| I Finland holder de VM i å kaste ____. mobiltelefoner | en.wikipedia.org/wiki/Mobile_phone_throwing |
+| I den spanske landsbyen Castrillo de Murcia hopper en mann kledd som djevel over ____. babyer | en.wikipedia.org/wiki/Baby_jumping |
+| I Selçuk i Tyrkia møtes folk hver vinter for å se ____ bryte mot hverandre. kameler | en.wikipedia.org/wiki/Camel_wrestling |
+| I 1954 forbød den franske vinbyen Châteauneuf-du-Pape ____ å lande der. ufoer | en.wikipedia.org/wiki/Châteauneuf-du-Pape_AOC |
+| Mannen som fant opp Pringles-røret, fikk noe av asken sin gravlagt i ____. et Pringles-rør | en.wikipedia.org/wiki/Fredric_J._Baur |
+| Leken Slinky, som går ned trapper, ble til da en ingeniør dultet borti ____. en fjær | en.wikipedia.org/wiki/Slinky |
+| Frisbeen har fått navnet sitt fra et firma som lagde ____. paier | en.wikipedia.org/wiki/Frisbee |
+| Den første varen som ble solgt på nettstedet eBay, var en ødelagt ____. laserpeker | en.wikipedia.org/wiki/eBay |
+| Før Lamborghini lagde sportsbiler, lagde han ____. traktorer | en.wikipedia.org/wiki/Lamborghini |
+| Lenge før Nokia lagde mobiltelefoner, lagde de ____. gummistøvler | en.wikipedia.org/wiki/Nokia |
+| Samsung begynte i 1938 som en butikk som solgte blant annet ____. tørket fisk | en.wikipedia.org/wiki/Samsung |
+| Bilnavnet Volvo er latin og betyr «____». jeg ruller | en.wikipedia.org/wiki/Volvo |
+| Kongeriket Bhutan måler landets brutto nasjonal____. lykke | en.wikipedia.org/wiki/Gross_National_Happiness |
+| I deler av Canada er det vanlig å kjøpe melka i ____. plastposer | en.wikipedia.org/wiki/Milk_bag |
+| Hver 2. februar spår ____ været i den lille byen Punxsutawney. et murmeldyr | en.wikipedia.org/wiki/Punxsutawney_Phil |
+| Under fotball-VM i 2010 tippet ____ riktig vinner i alle kampene til Tyskland. en blekksprut | en.wikipedia.org/wiki/Paul_the_Octopus |
+| I 1783 fløy en sau, en hane og ____ med varmluftsballong i Frankrike. en and | en.wikipedia.org/wiki/Montgolfier_brothers |
+| Hvilken by var hovedstad i Japan i over tusen år? Kyoto | en.wikipedia.org/wiki/Kyoto |
+| Hva heter hovedstaden i Mongolia? Ulan Bator | en.wikipedia.org/wiki/Ulaanbaatar |
+| Hvilket grunnstoff er det mest av i universet? Hydrogen | en.wikipedia.org/wiki/Hydrogen |
+| Hvilket grunnstoff har tegnet W? Wolfram | en.wikipedia.org/wiki/Tungsten |
+| Hvilket organ lager galle? Leveren | en.wikipedia.org/wiki/Bile |
+| Hvor mange par ribbein har de aller fleste? 12 | en.wikipedia.org/wiki/Rib_cage |
+| Hvilket vitamin manglet sjømennene som fikk skjørbuk? C | en.wikipedia.org/wiki/Scurvy |
+| Hvem skrev boka om Don Quijote? Miguel de Cervantes | en.wikipedia.org/wiki/Don_Quixote |
+| Hvem malte taket i Det sixtinske kapell? Michelangelo | en.wikipedia.org/wiki/Sistine_Chapel_ceiling |
+| Hvem var den første kvinnen som fikk en nobelpris? Marie Curie | en.wikipedia.org/wiki/Marie_Curie |
+| Hva heter de to månene til Mars? Fobos og Deimos | en.wikipedia.org/wiki/Moons_of_Mars |
+| Hvilken planet hører den store månen Titan til? Saturn | en.wikipedia.org/wiki/Titan_(moon) |
+| Hva heter det dypeste stedet i havet? Marianegropa | en.wikipedia.org/wiki/Mariana_Trench |
+| Hvilket land er størst i Afrika? Algerie | en.wikipedia.org/wiki/Algeria |
+| Hvilket land i Sør-Amerika har engelsk som offisielt språk? Guyana | en.wikipedia.org/wiki/Guyana |
+| Hvilket dyr har den tetteste pelsen? Havoteren | en.wikipedia.org/wiki/Sea_otter |
+| Hvilken farge hadde verdens første frimerke? Svart | en.wikipedia.org/wiki/Penny_Black |
+| Når kom det første norske frimerket? 1855 | en.wikipedia.org/wiki/Postage_stamps_and_postal_history_of_Norway |
+| Hvem var statsminister da Norge gikk ut av unionen i 1905? Christian Michelsen | en.wikipedia.org/wiki/Christian_Michelsen |
+| Når ble Norge med i NATO? 1949 | en.wikipedia.org/wiki/Member_states_of_NATO |
+| Hvor bodde de norrøne gudene? Åsgard | en.wikipedia.org/wiki/Asgard |
+| Hva heter regnbuebroen til gudene i norrøn mytologi? Bivrost | en.wikipedia.org/wiki/Bifröst |
+| Hvilken bok begynner med setningen «Kall meg Ismael»? «Moby Dick» | en.wikipedia.org/wiki/Moby-Dick |
+| Hvor mange symfonier skrev Beethoven ferdig? 9 | en.wikipedia.org/wiki/Beethoven |
+| Hvilket instrument gjorde Ole Bull verdensberømt? Fiolin | en.wikipedia.org/wiki/Ole_Bull |
+| Hvem laget operaen «Tryllefløyten»? Mozart | en.wikipedia.org/wiki/The_Magic_Flute |
+| Hva er det eneste partallet som er et primtall? 2 | en.wikipedia.org/wiki/Prime_number |
+| Hvilket tall er L i romertall? 50 | en.wikipedia.org/wiki/Roman_numerals |
+| I hvilket land ble papiret funnet opp? Kina | en.wikipedia.org/wiki/Paper |
+| Hva kalles skrekken for edderkopper? Araknofobi | en.wikipedia.org/wiki/Arachnophobia |
+| Hvilket høyt tall kan du treffe med én dartpil, og ikke noe høyere? 60 | en.wikipedia.org/wiki/Darts |
+| Hva betyr «Rio Grande»? Den store elva | en.wikipedia.org/wiki/Rio_Grande |
+| Hvilket land var det første som brukte papirpenger? Kina | en.wikipedia.org/wiki/Banknote |
+| Hva var Mona Lisa utsatt for i 1911? Bildet ble stjålet | en.wikipedia.org/wiki/Mona_Lisa |
+| Hva heter det minste landet i Afrika på fastlandet? Gambia | en.wikipedia.org/wiki/The_Gambia |

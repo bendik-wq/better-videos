@@ -457,6 +457,206 @@ const TEKST = `
 12 Klager på været|klage|sutre|være sur|klager|klage på regnet|furte
 4 Leter etter paraplyen|paraply|paraplyen|regntøy|støvler|finne paraply|regnjakke
 -Sover|Leser|Rydder i skapet|Tenner i peisen|Steller i hagen|Griller|Vasker klær|Ser ut av vinduet
+#Nevn noe man gjør når man kjeder seg
+30 Ser på mobilen|mobil|mobilen|telefonen|scroller|skroller|ser på skjerm|spiller på mobilen
+22 Spiser|spise|snacks|godteri|leter i kjøleskapet|småspiser|kjøleskapet
+18 Ser på TV|tv|film|serie|fjernsyn|se film
+13 Sover|sove|legger seg|tar en lur|dupper|ligger på sofaen
+10 Klager|klage|maser|sier at det er kjedelig|sutrer|sukker
+5 Erter noen|erte|erter søsken|plager broren|plager søsteren|irriterer noen
+-Løper maraton|Vasker bilen|Teller frimerker|Strikker telt|Lærer kinesisk|Snakker med planter|Går baklengs|Skriver testamente
+#Nevn noe som er klissete
+29 Lim|superlim|limstift|limet
+22 Honning|honningen|sirup
+18 Tyggegummi|tyggis|brukt tyggis
+14 Godteri|karamell|slikkepinne|sukkerspinn|kjærlighet på pinne|seigmenn
+10 Fingrene til små barn|barnehender|fingre|barnefingre|hender|barn
+5 Dørhåndtaket|dørhåndtak|håndtak|fjernkontrollen|bordet|gulvet på kino
+-En stein|Sand|En badeball|Papir|En nål|Snø|En ugle|Et vindu
+#Nevn noe som er altfor dyrt
+28 Strøm|strømregningen|strømmen
+22 Bensin|bil|drivstoff|diesel|bilen|lading
+19 Mat|maten|matvarer|dagligvarer|kjøtt|julemat
+14 Hus|bolig|leilighet|hytte|husleie
+10 Klær|merkeklær|sko|joggesko|merkesko
+5 Is på stranda|is|softis|iskrem|brus på flyplassen|vann på flyplassen|kioskmat
+-Luft|Regnvann|Kongler|Snø|Binders|Stein|Råd fra naboen|Skygge
+#Nevn noe Nissen har i sekken
+31 Gaver|pakker|gave|julegaver|leker|presanger
+21 Appelsiner|klementiner|mandariner|frukt|nøtter|epler
+18 Godteri|sjokolade|sukkerstenger|marsipan|pepperkaker|kaker
+13 Lista over snille barn|liste|lista|navneliste|ønskelister|snill og slem lista
+10 En ekstra lue|lue|votter|klær|sokker|skjegg|reserveskjegg
+5 Kull til de slemme|kull|kullbiter|en potet|ris|stein
+-En støvsuger|Regninger|Badehåndkle|Solkrem|En liten elefant|Skattekort|Tennisracket|En gressklipper
+#Nevn noe folk gjør når de er forelsket
+28 Rødmer|rødme|blir rød|blir røde|blir varm
+23 Sender meldinger|melding|meldinger|tekster|skriver melding|snapper|ringer
+18 Smiler hele tida|smiler|smile|fniser|gliser|ler
+14 Kysser|kysse|klemmer|kyss|kosing|holder hender
+10 Dagdrømmer|drømmer|tenker på noen|stirrer ut i lufta|glemmer alt
+5 Dusjer oftere|dusjer|pynter seg|parfyme|gredde håret|fikser håret|vasker seg
+-Vasker garasjen|Kjøper gressklipper|Spiser løk|Teller mynter|Går i hi|Graver en grøft|Bytter dekk|Leser telefonkatalogen
+#Nevn et sted du absolutt ikke må fise
+30 Heisen|heis|i heisen
+22 Kirka|kirke|i kirken|begravelse|bryllup|gudstjeneste
+18 Bilen|bil|i bilen|bussen|drosje|taxi|fly
+14 Klasserommet|skolen|skole|timen|på jobb|møte
+10 Første date|date|stevnemøte|på restaurant|middag med svigerfamilien
+6 Under dyna med noen|senga|dyna|sengen|teltet|telt|sovepose
+-På fjellet|I storm|På fotballkamp|Alene i skogen|Bak låven|I havet|Ved fossen|På månen
+#Nevn noe som får hunden til å bli gal av glede
+29 Å gå tur|tur|gå tur|bånd|båndet|luftetur
+23 Mat|godbit|godbiter|matskåla|pølse|kjøttbein
+18 At du kommer hjem|du kommer hjem|noen kommer hjem|eieren|hjemkomst
+14 En ball|ball|pinne|kaste ball|kaste pinne|leke
+10 En annen hund|hund|andre hunder|hundevenn|tispe
+6 Postmannen|postbud|besøk|gjester|dørklokka|ringeklokka
+-Støvsugeren|Et bad|Dyrlegen|Fyrverkeri|En sitron|Kryssord|Paraplyen|Katten på bordet
+#Nevn noe som er vanskelig å si nei til
+30 Sjokolade|godteri|snop|julegodt
+22 Is|iskrem|kake|dessert|softis
+17 Å sove litt til|sove|sove lenger|ligge lenger|fem minutter til|snooze
+13 Mormor|bestemor|mamma|barnebarn|barn|sjefen
+11 Hundens øyne|hund|valp|valpeøyne|hunden|kattunge|katten
+5 Gratis ting|gratis|tilbud|salg|gratis mat|gratis prøver
+-Lekser|Oppvask|Tannlegen|Tran|Snømåking|Regninger|Kald dusj|Brennesle
+#Nevn noe du gjør når du møter en bjørn
+30 Løper|løpe|løper vekk|rømmer|stikker av|springer
+22 Skriker|skrike|roper|hyler|roper på hjelp|lager lyd
+18 Spiller død|spille død|legger meg ned|ligger stille|ligge stille
+14 Rygger rolig|rygger|går sakte bakover|gå rolig|rolig|holder meg rolig
+10 Klatrer opp i et tre|tre|klatrer|klatre|klatrer i tre
+5 Tar bilde|bilde|selfie|film|mobilen|tar en selfie
+-Inviterer på kaffe|Klapper den|Ber om autograf|Synger bursdagssang|Kler av meg|Selger lodd|Spør om veien|Danser vals
+#Nevn noe man finner i en gammel jakke
+29 Penger|mynter|en hundrelapp|småpenger|kronestykker|femtilapp
+22 Kvittering|kvitteringer|gammel kvittering|papir|lapp|handleliste
+18 Tyggis|tyggegummi|gammel tyggis|papir fra tyggis|pastiller|halspastill
+14 Et brukt lommetørkle|lommetørkle|papirlommetørkle|snørrpapir|serviett
+11 En vott|vott|votter|hansker|hanske|lue
+5 Nøkler|nøkkel|nøkkelen|husnøkkel|sykkelnøkkel
+-En banan fra 1994|En levende krabbe|Lyspære|En hel laks|Gressklipper|Frokosten|En hammer|Tapet
+#Nevn noe som kan ødelegge julaften
+27 Brent mat|maten blir svidd|brent ribbe|ribba|svidd|maten
+22 Krangling|krangel|krangle|sure folk|dårlig stemning|uvenner
+19 Sykdom|syk|omgangssyke|forkjølelse|influensa|spysyke|feber
+15 Strømbrudd|strømmen går|ikke strøm|mørkt|strøm
+11 At treet velter|juletreet velter|treet faller|treet|katten i treet|juletreet
+4 Glemte gaver|ingen gaver|glemt gave|feil gave|gavene|nissen kommer ikke
+-For mye snø|Sang|Pepperkaker|En ny genser|For mange klemmer|Stjerneklar himmel|Nisselue|Marsipan
+#Nevn noe man gjør foran speilet
+30 Fikser håret|håret|gre håret|grer håret|kjemmer håret|frisyre|hår
+22 Pusser tennene|tannpuss|pusse tenner|tenner|tannbørste
+17 Sminker seg|sminke|sminker|leppestift|barberer seg|barbering
+14 Klemmer kviser|kvise|kviser|klemme kvise|sjekker kviser|pirker i ansiktet
+11 Lager grimaser|grimaser|grimase|geiper|rekker tunge|teit fjes
+5 Spenner musklene|muskler|spenner muskler|viser muskler|flekser|biceps
+-Vasker bilen|Sover|Spiser suppe|Går på ski|Skreller poteter|Planter tulipaner|Leser kart|Strikker
+#Nevn noe som går i stykker når du trenger det
+28 Bilen|bil|bilen starter ikke|bilbatteri|batteriet
+23 Printeren|printer|skriveren|skriver|kopimaskin
+18 Mobilen|mobil|telefonen|mobilen går tom|lader|laderen
+14 Internett|nettet|wifi|ruteren|nett|trådløst nett
+12 Vaskemaskinen|vaskemaskin|oppvaskmaskin|oppvaskmaskinen|komfyren|ovnen
+5 Glidelåsen|glidelås|buksa|buksen|skolisser|strikken|knappen
+-En stein|Havet|Månen|En skje|Fjellet|En murstein|Regnet|En pute
+#Nevn noe som er ekkelt å tråkke på
+30 En byggekloss|lego|byggekloss|klosser|legoklosser|leker
+24 Hundebæsj|bæsj|hundedritt|dritt|kattebæsj
+17 En brunsnegle|snegle|snegler|brunsnegl|snile|sniler
+13 Noe vått med sokker på|våt flekk|vann|vått gulv|vann i sokker|søl|snø med sokker
+10 Tyggis|tyggegummi|gammel tyggis
+6 Glasskår|glass|en tegnestift|tegnestift|spiker|kongle|juletrenåler
+-Et teppe|Mose|Sand|Ei pute|En badematte|Parkett|Plenen|Varm asfalt
+#Nevn noe man alltid har i bilen
+27 Isskrape|isskrapa|iskrape|skrape|snøkost
+22 Kvitteringer|søppel|rot|papir|gamle kopper|boss
+18 Solbriller|briller|solbrille
+14 Tyggis|tyggegummi|godteri|pastiller|snacks|drops
+13 Refleksvest|vest|gul vest|varseltrekant|førstehjelp|førstehjelpsskrin|reservehjul
+4 En enslig vott|vott|votter|hansker|hanske|en sko|paraply
+-En sofa|Akvarium|Trekkspill|Juletre|En komfyr|Tre bestemødre|Vaskemaskin|En robåt
+#Nevn noe folk skryter av
+29 Barna sine|barn|barna|ungene|barnebarn|barnebarna
+22 Bilen|bil|ny bil|båten|båt|elbil
+18 Hytta|hytte|hytta si|huset|hus
+14 Hvor mye de trener|trening|løping|maraton|birken|muskler|skitur
+12 Ferien|ferie|sydentur|reiser|reise|utenlandstur
+4 Den flotte vedstabelen|ved|vedstabel|vedstabling|hagen|plenen
+-Fotsoppen|Parkeringsboten|Hybelkaninene|Skattesmellen|Tapte votter|Forkjølelsen|Den tomme tanken|Oppvasken
+#Nevn noe man gjør i en telttur om natta
+29 Fryser|fryse|er kald|kald|skjelver
+23 Må tisse|tisse|går på do|tisser|do
+18 Hører rare lyder|lyder|hører lyder|er redd|tror det er en bjørn|bjørn
+14 Klør på myggstikk|mygg|jakter på mygg|klør|myggstikk|slår mygg
+11 Leter etter lommelykta|lommelykt|hodelykt|lykt|leter etter lykta
+5 Ligger på en rot|rot|stein|ligger på en stein|vondt i ryggen|ligger vondt
+-Tar oppvasken|Ser på TV|Støvsuger|Bader i boblebad|Baker brød|Klipper plenen|Ringer rørlegger|Dekker bord
+#Nevn noe som er morsommere enn lekser
+29 Å spille dataspill|dataspill|spille|gaming|spill|playstation|roblox|minecraft
+23 Leke ute|ute|være ute|leke|leke med venner|venner
+18 Fotball|sport|ski|sykle|trampoline|hoppe på trampoline
+14 Se film|film|tv|se på tv|serie|youtube
+12 Å sove|sove|ferie|ha fri|ligge på sofaen
+4 Absolutt alt|alt|alt mulig|hva som helst|alt annet|å se maling tørke
+-Flere lekser|Prøver|Å spise såpe|Bankbesøk|Å stå i kø|Tannboring|Ta blodprøve|Å brette laken
+#Nevn noe som sier «pip»
+28 En mus|mus|musa|musen|rotte
+23 Fugler|fugl|fugleunge|kylling|kyllinger|spurv
+20 Røykvarsleren|røykvarsler|brannvarsler|brannalarmen|batteriet i røykvarsleren
+14 Mikrobølgeovnen|mikro|mikroen|mikrobølgeovn|oppvaskmaskinen|vaskemaskinen|komfyren
+11 Mobilen|mobil|telefon|telefonen|vekkerklokka|vekkerklokke
+3 Senga når du snur deg|senga|dør|en dør|gulvet|sko|trappa|nye sko
+-En ku|En stein|Et tog|Tordenværet|En traktor|En hval|Kirkeklokka|En løve
+#Nevn noe du ville tatt med til en øde øy
+28 Kniv|en kniv|tollekniv|øks|lommekniv
+22 Mat|niste|vann|drikke|sjokolade|matpakke
+18 Fyrstikker|lighter|fyr|tennstål|bål
+15 En venn|venn|familien|mamma|kjæresten|hunden|hund
+12 Mobilen|mobil|telefon|solcellelader|radio
+4 En båt|båt|kajakk|flåte|robåt|redningsvest
+-Støvsuger|Slips|Juletrefot|Strykejern|Parkeringsskive|Ski|En dørmatte|Vannkoker
+#Nevn noe som smaker best ute
+28 Pølser|grillpølse|pølse|grillmat|pølse på bål|grilling
+22 Kakao|varm sjokolade|sjokolade|kakao på termos
+19 Appelsin|appelsiner|påskeappelsin|påskeappelsiner|frukt
+14 Is|softis|iskrem|saftis
+12 Matpakka|matpakke|brødskive|niste|brødskiver
+5 Snø|istapp|istapper|hvit snø|bær rett fra busken|blåbær|bær
+-Suppe med gaffel|Lutefisk|Bløtkake i storm|Tannkrem|Mel|Rå løk|Kald kaffe|Buljongterning
+#Nevn noe som er flaut
+28 Å fise høyt|fise|fis|promp|prompe|slippe en fis
+22 Å gå med åpen smekk|åpen smekk|smekken|buksesmekken åpen|glidelås
+18 Å falle foran alle|falle|snuble|ramle|gå på trynet|skli
+14 Å si feil navn|feil navn|glemme navn|glemme navnet|kalle læreren mamma
+13 Foreldre som danser|foreldre|pappa|pappa som danser|mamma|foreldrene mine
+4 Å vinke til feil person|vinke til fremmede|vinke|hilse på feil person|vinke til noen du ikke kjenner
+-Å drikke vann|Å knyte sko|Å telle til ti|Å eie en kopp|Å ha rett|Å like jul|Å være på tur|Å sove godt
+#Nevn noe som er bløtt
+27 Pute|en pute|puter|dyne|dyna|seng
+23 En bamse|bamse|kosedyr|teddybjørn|bamser
+18 En katt|katt|katten|kattunge|pels|hund|kanin
+14 Nysnø|snø|puddersnø|snøen
+13 Loff|brød|boller|bolle|kake|bløtkake
+5 Magen til bestefar|mage|magen|rumpa|bestefar|bestemor|bestemors fang
+-Asfalt|En hammer|Knekkebrød|Is på vannet|En kaktus|Tennene|En murvegg|Sagblad
+#Nevn en ting du aldri låner bort
+31 Tannbørsten|tannbørste|tannbørsta
+23 Mobilen|mobil|telefon|telefonen
+17 Undertøyet|truse|undertøy|boxer|underbukse|trusa
+14 Bankkortet|bankkort|penger|kortet|koden|visakort
+11 Bilen|bil|sykkelen|sykkel|elbilen
+4 Puta mi|pute|puta|dyna|dyne|kosebamsen|bamse
+-Et råd|En kulepenn|Et smil|Klokka på veggen|Været|En binders|Saltet|En snøball
+#Nevn noe du hører gjennom veggen hos naboen
+28 Musikk|høy musikk|bass|fest|musikken
+22 Krangling|krangel|roping|skriking|kjefting
+18 Boring|drill|borer|hamring|oppussing|snekring|hammer
+14 TV-en|tv|fjernsyn|fotballkamp|film
+13 Babyen|baby|babygråt|barnegråt|barn|gråt
+5 Snorking|snorker|snork|noen som snorker
+-Snøen som faller|Stillhet|En sommerfugl|Månen|Edderkoppen|Tanker|En fisk|Rim på ruta
 `;
 export const SPM = TEKST.trim().split(/^#/m).filter(Boolean).map(b => {
   const l = b.trim().split('\n'), feil = l.pop().slice(1).split('|');

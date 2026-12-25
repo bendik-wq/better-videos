@@ -133,6 +133,60 @@ Céline Dion har vunnet Eurovision for Sveits.|s|Hun er fra Canada, men sang på
 «Morgenstemning» av Grieg handler om en morgen i norske fjell.|t|Den er skrevet til en scene i ørkenen i Marokko.
 Elvis Presley var på turné i Europa flere ganger.|t|Han var soldat i Tyskland, men holdt bare konserter i USA og Canada.
 «You'll Never Walk Alone» ble skrevet for fotballklubben Liverpool.|t|Den kommer fra musikalen «Carousel» fra 1945.
+Bananer er bitte litt radioaktive.|s|De inneholder kalium. Du kan trygt spise så mange du vil.
+Det finnes en innsjø i Australia som er rosa.|s|Lake Hillier får fargen av små alger og bakterier.
+På Venus står sola opp i vest.|s|Venus snurrer motsatt vei av jorda.
+Canada har et eget kriselager med lønnesirup.|s|Tyver stjal rundt 3000 tonn av det i 2011 og 2012.
+Ordet «robot» kommer fra et teaterstykke.|s|Karel Čapek skrev stykket på tsjekkisk i 1920.
+Spillet Tetris ble laget i Sovjetunionen.|s|Aleksej Pazjitnov laget det på jobben på 1980-tallet.
+Nintendo begynte med å lage spillkort.|s|Firmaet ble startet i Kyoto i 1889.
+Navnet LEGO er laget av de danske ordene for «lek godt».|s|«Leg godt» ble til LEGO i 1934.
+Flagget til Hawaii har det britiske flagget i hjørnet.|s|Det er den eneste delstaten i USA med et annet lands flagg i sitt.
+Det finnes en by i Tyrkia som heter Batman.|s|Den ligger ved ei elv som også heter Batman.
+Barbie har et etternavn.|s|Hele navnet er Barbara Millicent Roberts.
+Saksofonen er oppkalt etter mannen som fant den opp.|s|Adolphe Sax var belgier og tok patent i 1846.
+På New Zealand er det flere sauer enn mennesker.|s|Det er omtrent fire til fem sauer per innbygger.
+Honningbia har fem øyne.|s|To store på sidene og tre små oppå hodet.
+Kua mangler fortenner i overkjeven.|s|Der har den bare en hard pute av hud.
+Kolibrien kan fly baklengs.|s|Den kan også stå helt stille i lufta.
+De første kamelene levde i Nord-Amerika.|s|De kom over til Asia for flere millioner år siden.
+Krokodillen er nærmere i slekt med høna enn med firfisla.|s|Fugler og krokodiller hører til den samme gruppa.
+Antarktis er en ørken.|s|Der faller det nesten ikke nedbør.
+Los Angeles ligger lenger øst enn Reno, som ligger inne i Nevada.|s|Kysten av California bøyer seg mer enn du tror.
+Rio de Janeiro har vært hovedstaden til Portugal.|s|Hoffet flyktet dit fra Napoleon i 1807 og 1808.
+Bokstaven å kom inn i norsk først i 1917.|s|Før det skrev folk aa.
+Du kan ta toget til Hell i Norge.|s|Hell stasjon ligger i Stjørdal, like ved Værnes.
+Det bor flere i London enn i hele Norge.|s|Rundt ni millioner mot drøyt fem og en halv.
+Folket fikk stemme over om Norge skulle ha konge.|s|I 1905 sa nesten fire av fem ja til Haakon 7.
+Sjokolade er giftig for hunder.|s|Stoffet teobromin i kakaoen er farlig for dem.
+Saturn ville flytt i vann hvis badekaret var stort nok.|s|Planeten er lettere enn like mye vann.
+Diamanter kan brenne opp.|s|De er rent karbon, nesten som grillkull.
+Gull er godkjent som mat.|s|Bladgull på kaka går rett gjennom kroppen.
+Kinderegg med leke inni er forbudt i USA.|s|En lov fra 1938 forbyr leker inni godteri.
+Fanta ble funnet opp i Tyskland under krigen.|s|Fabrikken fikk ikke tak i det som trengs for å lage Coca-Cola.
+Brusen 7 Up hadde en gang medisin i seg.|s|Den inneholdt litium helt fram til 1948.
+Grønn te og svart te kommer fra samme plante.|s|Forskjellen er hva de gjør med bladene etterpå.
+Øynene til strutsen er større enn hjernen dens.|s|Hvert øye er omtrent fem centimeter tvers over.
+Du får mye bedre syn i mørket av å spise ekstra gulrøtter.|t|Britene spredte ryktet for å skjule radaren sin under krigen.
+Du får leddgikt av å knekke fingrene.|t|En lege knakk den ene hånda i over 60 år. Den ble like fin.
+Eneggede tvillinger har helt like fingeravtrykk.|t|Mønsteret formes av små ting som skjer i magen til mor.
+Kameleonen skifter farge for å bli lik det den sitter på.|t|Den gjør det mest for å vise humør og for å holde varmen.
+Einstein strøk i matte på skolen.|t|Han kunne vanskelig matte lenge før han fylte femten.
+Marie Antoinette sa: «La dem spise kake.»|t|Setningen sto i en bok fra da hun var barn.
+Walt Disney ligger frosset ned i en fryser.|t|Han ble kremert i 1966.
+Sherlock Holmes sier «elementært, min kjære Watson» i bøkene.|t|Setningen er ikke med i noen av historiene til Conan Doyle.
+Darth Vader sier: «Luke, jeg er din far.»|t|Han sier: «Nei, jeg er din far.» Luke-delen har folk lagt til selv.
+Monsteret i boka «Frankenstein» heter Frankenstein.|t|Det er han som lagde det, som heter Frankenstein.
+Mount Everest er stedet på jorda som er lengst fra midten av kloden.|t|Det er Chimborazo i Ecuador. Jorda er tjukkest rundt ekvator.
+Panamahatten kommer fra Panama.|t|Den kommer fra Ecuador, men ble solgt i Panama.
+Grønland er større enn Australia.|t|Australia er over tre ganger så stort. Kartet lurer deg.
+Katter maler bare når de er glade.|t|De kan også male når de er syke eller redde.
+Det er de voksne møllene som spiser hull i ullgenseren.|t|Det er larvene. De voksne spiser ingenting.
+Vannet i vasken snurrer motsatt vei sør for ekvator.|t|Vasken er altfor liten til at jordrotasjonen merkes.
+Glass er egentlig en væske som renner veldig sakte.|t|Gamle ruter er ujevne fordi de ble laget sånn.
+Det er kakaopulver i hvit sjokolade.|t|Den har bare fettet fra kakaobønna, kakaosmør.
+Den røde saften i en biff er blod.|t|Det er vann og myoglobin, et stoff som farger muskler røde.
+Isaac Newton fikk et eple rett i hodet.|t|Han fortalte bare at han så et eple falle.
 `).map(([p, s, f]) => [p, s === 's', f]);
 
 // spørsmål | svar | enhet (tom for årstall)
@@ -410,6 +464,33 @@ I 2018 skrev Sverige på Twitter at svenske kjøttboller egentlig kommer fra ___
 På Island var det i mange år ikke ____ på torsdager.|fjernsyn|TV;TV-sendinger;sendinger på TV;fjernsynssendinger;fjernsynssending;TV-program;TV-programmer;noe på TV;barne-TV;TV-nyheter;nyheter på TV|skole;varmt vann;fisk til middag;post
 Rødfargen karmin, som finnes i noe godteri, lages av ____.|lus|skjoldlus;kochenillelus;kochenille;bladlus;døde lus;tørkede lus;knuste lus;insekter;små insekter;knuste insekter;insekt;biller;småkryp;kryp|rødbeter;rosenblader;hummerskall;chili
 En britisk dyreorganisasjon ga i 2020 en gullmedalje for tapperhet til ____.|en rotte|rotte;rotta;rotter;en kjemperotte;kjemperotte;rotta Magawa;Magawa;en gnager;gnager|en brevdue;en kamel;en papegøye;en svane
+I Chichibu i Japan finnes det et museum for ____ som ligner på ansikter.|steiner|stein;steinene;fjellsteiner;småstein;gråstein|poteter;skyer;brødskiver;stikkontakter
+Hver august kaster folk ____ på hverandre i den spanske byen Buñol.|tomater|tomat;modne tomater;moste tomater;overmodne tomater|puter;paella;meloner;pannekaker
+I 1919 ble en bydel i Boston truffet av en flodbølge av ____.|sirup|melasse;mørk sirup;sukker;sukkerlake|maling;ketchup;melk;tjære
+Delstaten Maryland i USA har ____ som offisiell idrett.|ridderturnering|lansekamp;ridderkamp;ridderspill;riddere;dyst;turnering;dystløp;ridning med lanse|pølsespising;sekkeløp;fluefiske på hest;strikking
+Det fortelles at Napoleon måtte flykte fra en flokk ____ på jakt i 1807.|kaniner|kanin;ville kaniner;harer;tamkaniner|gjess;villsvin;sinte bønder;veps
+Den franske dikteren Gérard de Nerval skal ha gått tur med en ____ i bånd.|hummer|en hummer;levende hummer;kreps;krabbe|gås;skilpadde;hane;padde
+Dikteren Lord Byron hadde ____ på studenthybelen, fordi hunder var forbudt.|en bjørn|bjørn;en tam bjørn;bjørnunge;en bjørnunge;tam bjørn;bamse|en ulv;tretten høner;et esel;en påfugl
+President Calvin Coolidge hadde ____ som kjæledyr i Det hvite hus.|en vaskebjørn|vaskebjørn;vaskebjørnen;vaskebjørner;racoon;Rebecca|en skilpadde;en kenguru med dress;en grevling;et piggsvin
+Kunstneren Salvador Dalí tegnet logoen til ____.|en kjærlighet på pinne|Chupa Chups;kjærlighet på pinne;kjærligheter;slikkepinne;slikkepinner;godteri;en slikkepinne|et flyselskap;en støvsuger;en tannkrem;et sirkus
+Danmark og Canada kranglet lenge om en øy, og soldatene la igjen ____ til hverandre.|brennevin|sprit;alkohol;whisky;akevitt;snaps;flasker;flasker med brennevin;øl;vin;en flaske;flaskepost|stinkende ost;sinte brev;lego;hockeykøller
+I Finland holder de VM i å kaste ____.|mobiltelefoner|mobil;mobiler;mobilen;telefon;telefoner;mobiltelefon;gamle mobiler;Nokia|saunabøtter;fiskeboller;skisko;brevvekter
+I den spanske landsbyen Castrillo de Murcia hopper en mann kledd som djevel over ____.|babyer|en baby;baby;spedbarn;barn;nyfødte;nyfødte barn;små barn|brennende stoler;presten;okser;gravsteiner
+I Selçuk i Tyrkia møtes folk hver vinter for å se ____ bryte mot hverandre.|kameler|kamel;to kameler;kamelbryting;dromedarer|bakere;bestefedre;geiter;politifolk
+I 1954 forbød den franske vinbyen Châteauneuf-du-Pape ____ å lande der.|ufoer|ufo;flygende tallerkener;flyvende tallerkener;romskip;romvesener;romskip fra andre planeter;tallerkener|luftballonger;stærer;fallskjermhoppere;helikoptre fra Paris
+Mannen som fant opp Pringles-røret, fikk noe av asken sin gravlagt i ____.|et Pringles-rør|Pringles;Pringles-boks;en Pringles-boks;Pringlesrør;Pringlesboks;chipsboks;en chipsboks;et chipsrør;chipsrør|en potetåker;en golfball;et fyrtårn;en saltbøsse
+Leken Slinky, som går ned trapper, ble til da en ingeniør dultet borti ____.|en fjær|fjær;fjæra;stålfjær;en stålfjær;metallfjær;en spiral;spiral|en trompet;en lampeskjerm;et trekkspill;en vekkerklokke
+Frisbeen har fått navnet sitt fra et firma som lagde ____.|paier|pai;paien;eplepai;paiformer;pie;kaker;bakverk|grammofonplater;hatter;tallerkener;trampoliner
+Den første varen som ble solgt på nettstedet eBay, var en ødelagt ____.|laserpeker|laser;laserpenn;laserpekeren;lommelykt;peker|brødrister;gitar;stol;snøkule
+Før Lamborghini lagde sportsbiler, lagde han ____.|traktorer|traktor;traktorene;landbruksmaskiner|symaskiner;espressomaskiner;trekkspill;barnevogner
+Lenge før Nokia lagde mobiltelefoner, lagde de ____.|gummistøvler|støvler;gummi;papir;dopapir;kabler;sko;bildekk;dekk;papirmasse;støvel|saunaovner;akvarier;tyggegummi;pianoer
+Samsung begynte i 1938 som en butikk som solgte blant annet ____.|tørket fisk|fisk;tørrfisk;nudler;mat;dagligvarer;grønnsaker;sjømat|vekkerklokker;paraplyer;frimerker;sykler
+Bilnavnet Volvo er latin og betyr «____».|jeg ruller|ruller;å rulle;rulle;jeg triller;rull;triller;den ruller|jeg er trygg;frisk luft;fire hjul;stål fra nord
+Kongeriket Bhutan måler landets brutto nasjonal____.|lykke|lykken;glede;lykkelighet;lykkefølelse|søvn;latter;duft;høyde
+I deler av Canada er det vanlig å kjøpe melka i ____.|plastposer|pose;poser;plastpose;posen;en pose;en plastpose|sprayboks;kladder;trebøtter;halvfrosne terninger
+Hver 2. februar spår ____ været i den lille byen Punxsutawney.|et murmeldyr|murmeldyr;murmeldyret;Phil;et skogmurmeldyr;skogmurmeldyr;en gnager|en prest med tresko;et ekorn;en kalkun;en blind okse
+Under fotball-VM i 2010 tippet ____ riktig vinner i alle kampene til Tyskland.|en blekksprut|blekksprut;blekkspruten;Paul;blekkspruten Paul;akkar|en papegøye;en ku;en bussjåfør;en skilpadde
+I 1783 fløy en sau, en hane og ____ med varmluftsballong i Frankrike.|en and|and;anda;ei and;en gås|en geit;en baron;en gris;en apekatt
 `).map(([t, s, n, h]) => [t, s, n.split(';').filter(Boolean), h.split(';').filter(Boolean)]);
 
 // spørsmål | riktig | feil | feil | feil | forklaring
@@ -469,4 +550,39 @@ Hvilket krydder er kardemomme i slekt med?|Ingefær|Kanel|Nellik|Vanilje|Begge h
 Hvilket dyr har hunderasen dachs navnet sitt fra?|Grevlingen|Pinnsvinet|Villsvinet|Reven|«Dachs» er tysk for grevling. Før het rasen grevlinghund.
 Hva heter Norges minste fugl?|Fuglekongen|Gjerdesmetten|Blåmeisen|Kjøttmeisen|Den veier ikke stort mer enn en enkrone.
 Grisen Særimne ble spist i Valhall hver kveld. Hva skjedde neste dag?|Den var like hel igjen|Den ble til en ørn|Odin kjøpte en ny|Alle fikk vondt i magen|Slik står det i de norrøne sagnene om Odin og de falne krigerne.
+Hvilken by var hovedstad i Japan i over tusen år?|Kyoto|Osaka|Nara|Hiroshima|Fra 794 til keiseren flyttet til Tokyo i 1869.
+Hva heter hovedstaden i Mongolia?|Ulan Bator|Astana|Tasjkent|Bisjkek|Navnet betyr «rød helt».
+Hvilket grunnstoff er det mest av i universet?|Hydrogen|Helium|Oksygen|Karbon|Tre firedeler av det vanlige stoffet i universet er hydrogen.
+Hvilket grunnstoff har tegnet W?|Wolfram|Tinn|Sink|Vismut|Det smelter ikke før det er over 3400 grader.
+Hvilket organ lager galle?|Leveren|Galleblæra|Milten|Magesekken|Galleblæra bare oppbevarer den.
+Hvor mange par ribbein har de aller fleste?|12|10|14|16|Det er like mange hos kvinner og menn.
+Hvilket vitamin manglet sjømennene som fikk skjørbuk?|C|A|D|K|Sitroner og surkål holdt dem friske.
+Hvem skrev boka om Don Quijote?|Miguel de Cervantes|Lope de Vega|Dante|Pablo Neruda|Den kom i to deler, i 1605 og 1615.
+Hvem malte taket i Det sixtinske kapell?|Michelangelo|Leonardo da Vinci|Rafael|Botticelli|Han sto og malte over hodet i fire år.
+Hvem var den første kvinnen som fikk en nobelpris?|Marie Curie|Selma Lagerlöf|Bertha von Suttner|Sigrid Undset|Hun fikk en til i 1911. Da var det i kjemi.
+Hva heter de to månene til Mars?|Fobos og Deimos|Io og Europa|Titan og Rhea|Castor og Pollux|Navnene betyr omtrent frykt og skrekk.
+Hvilken planet hører den store månen Titan til?|Saturn|Jupiter|Uranus|Neptun|Den har tjukk luft og sjøer av flytende metan.
+Hva heter det dypeste stedet i havet?|Marianegropa|Tongagropa|Sognefjorden|Bermudatriangelet|Hele Mount Everest ville forsvunnet nedi der.
+Hvilket land er størst i Afrika?|Algerie|Sudan|DR Kongo|Egypt|Sudan var størst helt til landet ble delt i 2011.
+Hvilket land i Sør-Amerika har engelsk som offisielt språk?|Guyana|Surinam|Uruguay|Paraguay|Det var britisk koloni fram til 1966.
+Hvilket dyr har den tetteste pelsen?|Havoteren|Isbjørnen|Moskusen|Beveren|Opptil 150 000 hår på hver kvadratcentimeter.
+Hvilken farge hadde verdens første frimerke?|Svart|Rødt|Blått|Grønt|Det het Penny Black og kom i 1840.
+Når kom det første norske frimerket?|1855|1814|1884|1905|Det var blått og hadde riksløven på.
+Hvem var statsminister da Norge gikk ut av unionen i 1905?|Christian Michelsen|Johan Sverdrup|Gunnar Knudsen|Johan Nygaardsvold|Han var skipsreder fra Bergen.
+Når ble Norge med i NATO?|1949|1945|1955|1961|Norge var ett av tolv land som startet det.
+Hvor bodde de norrøne gudene?|Åsgard|Midgard|Jotunheimen|Utgard|Menneskene bodde i Midgard, midt i verden.
+Hva heter regnbuebroen til gudene i norrøn mytologi?|Bivrost|Gjallarbru|Valhall|Yggdrasil|Heimdall passer på den og blåser i lur når jotnene kommer.
+Hvilken bok begynner med setningen «Kall meg Ismael»?|«Moby Dick»|«Robinson Crusoe»|«Skatten på Sjørøverøya»|«Den gamle mannen og havet»|Hvalen er hvit, og kapteinen er sint.
+Hvor mange symfonier skrev Beethoven ferdig?|9|5|15|41|Den siste slutter med «Til glede».
+Hvilket instrument gjorde Ole Bull verdensberømt?|Fiolin|Klaver|Cello|Fløyte|Han prøvde også å lage en norsk koloni i USA.
+Hvem laget operaen «Tryllefløyten»?|Mozart|Verdi|Wagner|Rossini|Han døde bare noen uker etter premieren i 1791.
+Hva er det eneste partallet som er et primtall?|2|4|0|6|Alle andre partall kan deles på to.
+Hvilket tall er L i romertall?|50|100|500|5|C er hundre, og D er fem hundre.
+I hvilket land ble papiret funnet opp?|Kina|Egypt|Hellas|India|Egypterne skrev på papyrus. Det er noe annet.
+Hva kalles skrekken for edderkopper?|Araknofobi|Klaustrofobi|Entomofobi|Akrofobi|Klaustrofobi er skrekken for trange rom.
+Hva er det høyeste du kan få med én pil i dart?|60|50|40|100|Trippel tjue er bedre enn midt i blinken, som gir 50.
+Hva betyr «Rio Grande»?|Den store elva|Den grønne dalen|Den gamle veien|Den siste grensa|Elva går mellom Mexico og Texas.
+Hvilket land var det første som brukte papirpenger?|Kina|Italia|Sverige|Persia|Sverige var først i Europa, i 1661.
+Hva skjedde med «Mona Lisa» i 1911?|Bildet ble stjålet|Det ble malt over|Det falt i Seinen|Det ble solgt|Tyven gjemte det i over to år. Så fikk Louvre det igjen.
+Hvilket land er minst på fastlandet i Afrika?|Gambia|Togo|Rwanda|Djibouti|Landet følger ei elv og er nesten helt omringet av Senegal.
 `);

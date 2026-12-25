@@ -5,7 +5,8 @@ const STEDER = `Tromsø 69.649 18.955;Bergen 60.392 5.33;Trondheim 63.43 10.395;
 ;Italia 42.8 12.8;Hellas 39.6 22;Spania 40.2 -3.6;Portugal 39.6 -8.1;Madagaskar -19.4 46.7;Sri Lanka 7.6 80.7;New Zealand -43.6 171.2;Japan 36.2 138.3;Sør-Korea 36.4 127.9;Filippinene 16.6 121.2;Indonesia -.6 113.5;Chile -30.5 -70.6;Argentina -34.5 -65;Peru -9.6 -75.3;Bolivia -16.7 -64.6;Colombia 3.9 -73.1;Egypt 26.6 29.8;Libya 27 17.6;Sudan 15.5 29.8;Saudi-Arabia 23.8 44.6;India 22.6 78.9;Pakistan 29.6 68.9;Kina 35.2 102.8;Iran 32.4 54.2;Australia -25.3 134.4;Papua Ny-Guinea -6.4 144;Canada 58 -105;USA 39.5 -98.5;Russland 62 96;Grønland 73 -41;Mongolia 46.8 103.1;Kasakhstan 48.2 67.2;Usbekistan 41.6 63.9;Nepal 28.3 83.9;Bhutan 27.4 90.4;Bangladesh 24 90.2;Thailand 15.6 101.1;Vietnam 13.8 108.3;Malaysia 4.2 102.2;Myanmar 21.2 96.4;Sør-Afrika -29.4 24.7;Namibia -22 17.2;Angola -12.3 17.6;Botswana -22.2 23.8;Etiopia 8.6 39.6;Kenya .5 37.8;Somalia 4.6 45.6;Marokko 31.9 -6.3;Algerie 28.2 2.6;Tunisia 34.1 9.6;Brasil -10.8 -53.1
 ;Mount Everest 27.988 86.925;K2 35.881 76.513;Kilimanjaro -3.076 37.353;Mount Kenya -.151 37.307;Elbrus 43.35 42.443;Mont Blanc 45.833 6.865;Zugspitze 47.421 10.986;Etna 37.751 14.994;Fuji 35.361 138.727;Denali 63.069 -151.006
 ;Nilen 20.6 30.35;Kongo -1.2 18.6;Niger 14.5 -4.2;Zambezi -16 32;Amazonas -3.3 -58.8;Orinoco 7.9 -64.5;Paraná -31.7 -60.6;São Francisco -10.5 -42.8;Mississippi 35.1 -90.1;Colorado 36.2 -112.5;Rio Grande 27.5 -99.5;Yukon 65 -155;Donau 44.7 22.4;Rhinen 50.36 7.6;Volga 53.2 49.5;Dnepr 49 33;Elben 52.1 11.6;Seinen 49.1 1.4;Ganges 25.6 85.1;Indus 27.7 68.8;Mekong 15.8 105.5;Brahmaputra 26.2 91.7
-;Kreta 35.22 24.9;Kypros 35 33.2;Sicilia 37.55 14.2;Sardinia 40.1 9;Korsika 42.15 9.1;Mallorca 39.61 2.95;Tasmania -42 146.6;Borneo .9 114.3;Java -7.3 110;Påskeøya -27.115 -109.36;Galápagos -.6 -91.05;Hawaii 19.6 -155.5;Tahiti -17.65 -149.45;Kanariøyene 28.3 -16.55;Gran Canaria 27.96 -15.6;Madeira 32.75 -16.98;Svalbard 78.6 16.3;Island 64.9 -18.6;Novaja Zemlja 74.3 56.5;Azorene 37.78 -25.45;Zanzibar -6.13 39.36;Færøyene 62.15 -7`;
+;Kreta 35.22 24.9;Kypros 35 33.2;Sicilia 37.55 14.2;Sardinia 40.1 9;Korsika 42.15 9.1;Mallorca 39.61 2.95;Tasmania -42 146.6;Borneo .9 114.3;Java -7.3 110;Påskeøya -27.115 -109.36;Galápagos -.6 -91.05;Hawaii 19.6 -155.5;Tahiti -17.65 -149.45;Kanariøyene 28.3 -16.55;Gran Canaria 27.96 -15.6;Madeira 32.75 -16.98;Svalbard 78.6 16.3;Island 64.9 -18.6;Novaja Zemlja 74.3 56.5;Azorene 37.78 -25.45;Zanzibar -6.13 39.36;Færøyene 62.15 -7
+;Norge 61.2 9.2;Frankrike 46.6 2.4;Tyskland 51 10.2;Polen 52.1 19.3;Østerrike 47.4 14.4;Tsjekkia 49.8 15.4;Tyrkia 39 34.8;Bulgaria 42.7 25.2;Storbritannia 52.8 -1.5;Irland 53.2 -7.9;Romania 45.8 24.9;Ukraina 49.2 31.4;Hviterussland 53.6 28;Finland 63 26.3;Sverige 62 15.2;Estland 58.7 25.6;Mexico 23.9 -102.4;Guatemala 15.6 -90.3;Venezuela 7.2 -66.2;Cuba 22.3 -79.8;Haiti 19 -72.6;Jamaica 18.15 -77.3;Laos 19.2 102.4;Jemen 15.8 47.6;Oman 20.8 56.4;Uganda 1.3 32.4;Tanzania -6.4 34.8;Lima -12.043 -77.028;Quito -.23 -78.525;Bogotá 4.61 -74.082;Casablanca 33.588 -7.611;Tunis 36.819 10.166;Alger 36.732 3.087;Toronto 43.7 -79.416;Ottawa 45.4 -75.72;Vancouver 49.25 -123.12`;
 export const STED = Object.fromEntries(STEDER.replace(/\n/g, '').split(';').map(s => { const m = s.match(/^(.+) (\S+) (\S+)$/); return [m[1], [+m[2], +m[3]]]; }));
 
 // Riktig svar | tre feil | en morsom, sann setning
@@ -107,6 +108,14 @@ Bangkok|Hanoi|Phnom Penh|Singapore|Byens fulle navn på thai har 168 bokstaver. 
 Singapore|Kuala Lumpur|Jakarta|Bangkok|Navnet betyr løvebyen, men det har neppe bodd løver der.
 Havanna|Miami|Kingston|Mexico by|Gatene er kjent for gamle amerikanske biler fra 1950-årene.
 Mexico by|Guadalajara|Havanna|Guatemala by|Byen er bygget på en gammel innsjø og synker litt hvert år.
+Chicago|Boston|Toronto|Washington|I 1900 snudde byen elva si, så den renner motsatt vei.
+Seoul|Beijing|Tokyo|Osaka|Bare fem mil unna ligger grensa til Nord-Korea.
+Shanghai|Hongkong|Beijing|Seoul|Et svevetog tar deg de tre milene fra flyplassen på rundt åtte minutter.
+Lima|Quito|Bogotá|Santiago|Byen ligger ved havet i en ørken, og det regner nesten aldri.
+Casablanca|Alger|Tunis|Kairo|Navnet betyr det hvite huset, men landet har en annen hovedstad.
+Toronto|Ottawa|Chicago|Vancouver|CN Tower var verdens høyeste tårn i over 30 år.
+Hanoi|Bangkok|Phnom Penh|Hongkong|Navnet betyr omtrent innenfor elva.
+Miami|Havanna|New York|Las Vegas|Like utenfor byen kan du møte både alligatorer og krokodiller.
 `, { q: 'Hvilken by i verden peker nåla på?', v: 34 }),
   ...les(`
 Italia|Hellas|Spania|Portugal|Støvelen som sparker til Sicilia.|iso=ITA|v=20
@@ -126,6 +135,22 @@ Kasakhstan|Mongolia|Usbekistan|Iran|Eplet stammer fra fjellene her.|iso=KAZ|v=44
 Nepal|Bhutan|Bangladesh|Pakistan|Verdens eneste nasjonalflagg som ikke er firkantet.|iso=NPL|v=20
 Marokko|Algerie|Tunisia|Egypt|Bare 14 kilometer sjø skiller landet fra Spania.|iso=MAR|v=28
 Brasil|Argentina|Colombia|Peru|Her snakker de portugisisk, mens de fleste naboene snakker spansk.|iso=BRA|v=60
+Tyskland|Polen|Frankrike|Tsjekkia|Landet har hele ni naboland.|iso=DEU|v=20
+Spania|Frankrike|Italia|Marokko|Nasjonalsangen har ingen tekst, så alle nynner.|iso=ESP|v=20
+Polen|Tyskland|Ukraina|Tsjekkia|Nasjonalsangen begynner med at landet ennå ikke er gått tapt.|iso=POL|v=18
+Hellas|Tyrkia|Bulgaria|Italia|Flere tusen øyer hører til landet, men folk bor bare på litt over 200 av dem.|iso=GRC|v=18
+Tyrkia|Hellas|Iran|Bulgaria|Her ligger ruinene av Troja, byen med trehesten.|iso=TUR|v=26
+Storbritannia|Irland|Frankrike|Island|Bare dette landet slipper å skrive navnet sitt på frimerkene.|iso=GBR|v=20
+Irland|Storbritannia|Island|Portugal|Halloween stammer trolig fra en gammel keltisk fest her.|iso=IRL|v=16
+Ukraina|Polen|Romania|Hviterussland|Det største av landene som ligger helt og holdent i Europa.|iso=UKR|v=24
+Finland|Sverige|Estland|Norge|Her finnes det rundt 188 000 innsjøer.|iso=FIN|v=22
+Argentina|Chile|Brasil|Bolivia|Navnet kommer av det latinske ordet for sølv.|iso=ARG|v=60
+Mexico|Guatemala|Colombia|Spania|Ordet avokado kommer fra aztekernes språk.|iso=MEX|v=40
+Cuba|Jamaica|Haiti|Madagaskar|Øya ligner på en krokodille, sier de som bor der.|iso=CUB|v=22
+Indonesia|Filippinene|Malaysia|Papua Ny-Guinea|Her bor komodovaranen, verdens største øgle.|iso=IDN|v=54
+Saudi-Arabia|Iran|Egypt|Oman|Landet har navn etter kongefamilien.|iso=SAU|v=36
+Kenya|Uganda|Tanzania|Somalia|Navnet kommer fra et fjell med is på toppen.|iso=KEN|v=26
+Vietnam|Thailand|Laos|Filippinene|Landet er langt og smalt og formet som en S.|iso=VNM|v=30
 `, { q: 'Hvilket land lyser på kartet?' }),
   ...les(`
 Mount Everest|K2|Kilimanjaro|Elbrus|Toppen ligger 8849 meter over havet. Vaffelkiosk er det ikke.|v=30

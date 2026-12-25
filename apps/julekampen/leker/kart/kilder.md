@@ -185,3 +185,29 @@ Sjekket mot disse sidene i desember 2026.
 - Kristusstatuen i Rio: [Christ the Redeemer (statue)](https://en.wikipedia.org/wiki/Christ_the_Redeemer_%28statue%29)
 - Uluru: [Uluru](https://en.wikipedia.org/wiki/Uluru)
 - Niagarafallene: [Niagara Falls](https://en.wikipedia.org/wiki/Niagara_Falls)
+
+## Lagt til 25. desember 2026
+- Chicago: https://en.wikipedia.org/wiki/Chicago_River
+- Seoul: https://en.wikipedia.org/wiki/Seoul
+- Shanghai: https://en.wikipedia.org/wiki/Shanghai_maglev_train
+- Lima: https://en.wikipedia.org/wiki/Lima
+- Casablanca: https://en.wikipedia.org/wiki/Casablanca
+- Toronto: https://en.wikipedia.org/wiki/CN_Tower
+- Hanoi: https://en.wikipedia.org/wiki/Hanoi
+- Miami: https://en.wikipedia.org/wiki/Everglades
+- Tyskland: https://en.wikipedia.org/wiki/Geography_of_Germany
+- Spania: https://en.wikipedia.org/wiki/Marcha_Real
+- Polen: https://en.wikipedia.org/wiki/Poland_Is_Not_Yet_Lost
+- Hellas: https://en.wikipedia.org/wiki/List_of_islands_of_Greece
+- Tyrkia: https://en.wikipedia.org/wiki/Troy
+- Storbritannia: https://en.wikipedia.org/wiki/Postage_stamps_and_postal_history_of_Great_Britain
+- Irland: https://en.wikipedia.org/wiki/Halloween
+- Ukraina: https://en.wikipedia.org/wiki/Ukraine
+- Finland: https://en.wikipedia.org/wiki/Finland
+- Argentina: https://en.wikipedia.org/wiki/Argentina
+- Mexico: https://en.wikipedia.org/wiki/Avocado
+- Cuba: https://en.wikipedia.org/wiki/Geography_of_Cuba
+- Indonesia: https://en.wikipedia.org/wiki/Komodo_dragon
+- Saudi-Arabia: https://en.wikipedia.org/wiki/Saudi_Arabia
+- Kenya: https://en.wikipedia.org/wiki/Mount_Kenya
+- Vietnam: https://en.wikipedia.org/wiki/Geography_of_Vietnam

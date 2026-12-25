@@ -85,6 +85,21 @@ export const FLAGG = [
   ['th', 'Thailand', 'Nederland', 'Norge', 'Kambodsja', 'Det ser likt ut begge veier, så det kan aldri henge opp ned.'], ['co', 'Colombia', 'Spania', 'Romania', 'Tyskland', 'Den gule stripa er like bred som de to andre til sammen.'], ['it', 'Italia', 'Irland', 'Mexico', 'Ungarn', 'Flagget kalles «il Tricolore», det trefargede.'], ['ie', 'Irland', 'Italia', 'India', 'Elfenbenskysten', 'Det hvite står for fred mellom det grønne og det oransje.'],
   ['be', 'Belgia', 'Tyskland', 'Romania', 'Frankrike', 'Flagget er nesten kvadratisk: 13 mål høyt og 15 bredt.'], ['fr', 'Frankrike', 'Italia', 'Nederland', 'Belgia', 'Rødt og blått er fargene til Paris, og hvitt var kongens farge.'], ['jp', 'Japan', 'Kina', 'Sør-Korea', 'Bangladesh', 'Den røde sirkelen er sola.'], ['ch', 'Sveits', 'Danmark', 'Østerrike', 'Georgia', 'Det er kvadratisk. Det er bare Vatikanets flagg også, blant landene i verden.'],
   ['gr', 'Hellas', 'Uruguay', 'Israel', 'Finland', 'De ni stripene sies å stå for stavelsene i «Frihet eller død» på gresk.'], ['cz', 'Tsjekkia', 'Slovakia', 'Polen', 'Slovenia', 'Den blå trekanten kom til fordi flagget ellers var likt Polens.'], ['sc', 'Skottland', 'Finland', 'Hellas', 'Jamaica', 'Det hvite krysset er andreaskorset, etter apostelen Andreas.', 'Hvilken del av Storbritannia har dette flagget?'], ['jm', 'Jamaica', 'Sør-Afrika', 'Brasil', 'Skottland', 'Det er et av få flagg i verden helt uten rødt, hvitt og blått.'], ['gb', 'Storbritannia', 'Australia', 'Norge', 'Island', 'Det er tre flagg oppå hverandre: Englands, Skottlands og Irlands kors.'],
+  ['lv', 'Latvia', 'Østerrike', 'Polen', 'Estland', 'Den hvite stripa er bare halvparten så bred som de røde.'],
+  ['lt', 'Litauen', 'Ukraina', 'Colombia', 'Latvia', 'Flagget ble tatt i bruk igjen i 1988, før landet ble fritt fra Sovjetunionen.'],
+  ['hu', 'Ungarn', 'Italia', 'Bulgaria', 'Østerrike', 'Legger du det italienske flagget på siden, får du nesten dette.'],
+  ['ro', 'Romania', 'Belgia', 'Colombia', 'Frankrike', 'Flagget til Tsjad i Afrika er nesten helt likt.'],
+  ['bg', 'Bulgaria', 'Ungarn', 'Italia', 'Russland', 'Bytter du ut det grønne med blått, har du flagget til Russland.'],
+  ['ru', 'Russland', 'Nederland', 'Frankrike', 'Tsjekkia', 'Tsar Peter den store skal ha fått ideen fra flagget til Nederland.'],
+  ['es', 'Spania', 'Portugal', 'Colombia', 'Østerrike', 'Fargene ble valgt i 1785 fordi de var lette å se på havet.'],
+  ['ng', 'Nigeria', 'Irland', 'Italia', 'Saudi-Arabia', 'Det var en student som tegnet flagget, i en konkurranse.'],
+  ['id', 'Indonesia', 'Polen', 'Østerrike', 'Danmark', 'Flagget til Monaco har de samme stripene, men er litt smalere.'],
+  ['bd', 'Bangladesh', 'Japan', 'Brasil', 'Pakistan', 'Sirkelen står litt til venstre, så den ser ut til å være midt på når flagget vaier.'],
+  ['vn', 'Vietnam', 'Kina', 'Marokko', 'Nord-Korea', 'Stjerna har fem tagger for fem grupper i folket, blant dem bønder og soldater.'],
+  ['cn', 'Kina', 'Vietnam', 'Tyrkia', 'Nord-Korea', 'Hver av de små stjernene peker inn mot midten av den store.'],
+  ['cu', 'Cuba', 'Chile', 'Tsjekkia', 'Hellas', 'Flagget ble laget i 1849, lenge før Cuba ble selvstendig.'],
+  ['cl', 'Chile', 'Cuba', 'Tsjekkia', 'Frankrike', 'Det ligner på flagget til Texas, men det er eldre.'],
+  ['tr', 'Tyrkia', 'Tunisia', 'Marokko', 'Kina', 'Flagget til Tunisia ligner, men der står månen inne i en hvit sirkel.'],
 ].map(([id, a, b, c, d, fordi, tekst = F]) => ({ slag: 'flagg', id, tekst, valg: id === 'sc' ? [a, 'Wales', 'England', 'Nord-Irland'] : [a, b, c, d], fordi }));
 
 const N = 'Hva heter dette tegnet i noter?', T = 'Hva betyr dette skiltet?', B = 'Hvilket tre har dette bladet?', G = 'Hvem har gått her?';

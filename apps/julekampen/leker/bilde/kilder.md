@@ -13,3 +13,5 @@
 **Engelsk Wikipedia:** Atlantic puffin (nebbplatene felles), Coulter pine, Leaning Tower of Pisa, Eiffel Tower. **ORAU og IAEA:** strålingstegnet, Berkeley 1946. **videnskab.dk:** blekksprutens tre hjerter. **Google Arts & Culture og reiseartikler:** Machu Picchu, Petra.
 
 **Ikke slått opp, bare allmennkunnskap:** meningen bak Irlands flagg, Jupiters røde flekk, multas farger, dyresporene, og enkle beskrivelser av hvordan ting brukes.
+
+**Lagt til 25. desember 2026, femten flagg:** engelsk Wikipedia, «Flag of …» for Latvia, Lithuania, Hungary, Romania, Bulgaria, Russia, Spain, Nigeria, Indonesia, Bangladesh, Vietnam, China, Cuba, Chile, Texas, Turkey og Tunisia.

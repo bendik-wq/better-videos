@@ -81,3 +81,55 @@
 - 1000: Hva er eldst? **Universitetet i Oxford**. en.wikipedia.org/wiki/University_of_Oxford (undervisning i 1096) og en.wikipedia.org/wiki/Tenochtitlan (1325). Tårnet i Pisa ble påbegynt i 1173
 - 1000: Hva solgte svindleren Victor Lustig til en skraphandler i 1925? **Eiffeltårnet**. en.wikipedia.org/wiki/Victor_Lustig (1925)
 - 1000: Hva gjorde Julius Cæsar da pirater tok ham til fange? **Ba dem kreve mer penger for ham**. en.wikipedia.org/wiki/Julius_Caesar (fange hos pirater, kom tilbake med flåte). At han ba dem kreve mer, står hos Plutark
+
+## Lagt til 25. desember 2026
+- 100: Hvilket dyr har svarte og hvite striper? **Sebraen**. en.wikipedia.org/wiki/Zebra
+- 200: Hva heter hannen hos sauen? **Væren**. en.wikipedia.org/wiki/Sheep
+- 400: Hva spiser blåhvalen nesten bare? **Krill**. en.wikipedia.org/wiki/Blue_whale
+- 600: Hva kan ikke en voksen døgnflue gjøre? **Spise**. en.wikipedia.org/wiki/Mayfly
+- 1000: Hvilken fugl reiser lengst i året? **Rødnebbterna**. en.wikipedia.org/wiki/Arctic_tern
+- 100: Hva lages ost av? **Melk**. en.wikipedia.org/wiki/Cheese
+- 200: Hvilket land kommer tacoen fra? **Mexico**. en.wikipedia.org/wiki/Taco
+- 400: Hva er det som gjør karri gul? **Gurkemeie**. en.wikipedia.org/wiki/Curry_powder
+- 600: Hva lages perlene i bobleteen av? **Tapioka**. en.wikipedia.org/wiki/Bubble_tea
+- 1000: Hva er den japanske pastaen miso laget av? **Gjærede soyabønner**. en.wikipedia.org/wiki/Miso
+- 100: Hva heter kongen i Norge? **Haakon**. en.wikipedia.org/wiki/Haakon_VIII
+- 200: I hvilken by bor siddisene? **Stavanger**. no.wikipedia.org/wiki/Siddis
+- 400: Hva heter den største isbreen på fastlandet i Norge? **Jostedalsbreen**. en.wikipedia.org/wiki/Jostedalsbreen
+- 600: Hvilket firma tegnet Operaen i Oslo? **Snøhetta**. en.wikipedia.org/wiki/Snøhetta_(company)
+- 1000: Hva måtte Trondheim hete i 1930, til stor forargelse? **Nidaros**. en.wikipedia.org/wiki/Trondheim
+- 100: Hva tygger du maten med? **Tennene**. en.wikipedia.org/wiki/Tooth_enamel
+- 200: Hvor sitter biceps? **På overarmen**. en.wikipedia.org/wiki/Biceps
+- 400: Hva er det som gir huden farge? **Melanin**. en.wikipedia.org/wiki/Melanin
+- 600: Hva kalles det når noen ser farger når de hører musikk? **Synestesi**. en.wikipedia.org/wiki/Synesthesia
+- 1000: Hvor mange virvler er det i nakken din? **7**. en.wikipedia.org/wiki/Cervical_vertebrae
+- 100: Hva har Nissen på ryggen når han kommer? **En sekk**. en.wikipedia.org/wiki/Santa_Claus
+- 200: Hvilken farge har bærene på kristtornen? **Røde**. en.wikipedia.org/wiki/Ilex_aquifolium
+- 400: Hva heter den mørke brusen svenskene drikker til jul? **Julmust**. en.wikipedia.org/wiki/Julmust
+- 600: Hva gjorde mange soldater på vestfronten jula 1914? **Sluttet å skyte og sang sammen**. en.wikipedia.org/wiki/Christmas_truce
+- 1000: Hvem ble kronet til keiser første juledag år 800? **Karl den store**. en.wikipedia.org/wiki/Charlemagne
+- 100: I hvilket land lever ville pandaer? **Kina**. en.wikipedia.org/wiki/Giant_panda
+- 200: Hva heter hovedstaden i Hellas? **Athen**. en.wikipedia.org/wiki/Athens
+- 400: Hva heter hovedstaden i New Zealand? **Wellington**. en.wikipedia.org/wiki/Wellington
+- 600: Hvilket land hører øya Zanzibar til? **Tanzania**. en.wikipedia.org/wiki/Zanzibar
+- 1000: Hvilket land har flest øyer? **Sverige**. en.wikipedia.org/wiki/List_of_countries_by_number_of_islands
+- 100: Hva blir borte når du tenner lyset? **Mørket**. allmennkunnskap
+- 200: Hvorfor kan du se pusten din når det er kaldt? **Dampen blir til små dråper**. en.wikipedia.org/wiki/Condensation
+- 400: Hva er smellet når noen svinger en pisk? **Tuppen går fortere enn lyden**. en.wikipedia.org/wiki/Bullwhip
+- 600: Hvordan går en klokke på toppen av et høyt fjell? **Bitte litt fortere enn her nede**. en.wikipedia.org/wiki/Gravitational_time_dilation
+- 1000: Hvilket dyr overlevde ti dager ute i verdensrommet i 2007? **Vannbjørnen**. en.wikipedia.org/wiki/Tardigrade
+- 100: Hva feier du gulvet med? **En kost**. en.wikipedia.org/wiki/Broom
+- 200: Hvilket rom har sluk i gulvet? **Badet**. en.wikipedia.org/wiki/Floor_drain
+- 400: Hvor kaldt er det i en vanlig fryser? **Minus 18 grader**. en.wikipedia.org/wiki/Refrigerator
+- 600: Hva prøvde de å lage da de fant opp teflon? **Gass til kjøleskap**. en.wikipedia.org/wiki/Polytetrafluoroethylene
+- 1000: Hvem fikk et av de første vannklosettene, rundt 1596? **Dronning Elizabeth 1.**. en.wikipedia.org/wiki/John_Harington_(writer)
+- 100: Hva er rundt og lyser på himmelen om natta? **Månen**. en.wikipedia.org/wiki/Moonlight
+- 200: Hvor mange mennesker har gått på månen? **12**. en.wikipedia.org/wiki/List_of_Apollo_astronauts
+- 400: Hva er en komet laget av? **Is og støv**. en.wikipedia.org/wiki/Comet
+- 600: Hva heter den høyeste vulkanen i solsystemet? **Olympus Mons**. en.wikipedia.org/wiki/Olympus_Mons
+- 1000: Hva heter den største månen til Pluto? **Karon**. en.wikipedia.org/wiki/Charon_(moon)
+- 100: Hva fikk vikingskipene fram når det blåste? **Seil**. en.wikipedia.org/wiki/Viking_ships
+- 200: Hva tegnet folk oftest på veggene i hulene i steinalderen? **Dyr**. en.wikipedia.org/wiki/Cave_painting
+- 400: Hvilket land hadde samuraier? **Japan**. en.wikipedia.org/wiki/Samurai
+- 600: Hvem fant graven til farao Tutankhamon i 1922? **Howard Carter**. en.wikipedia.org/wiki/Howard_Carter
+- 1000: Hva kunne koste like mye som et hus i Nederland i 1637? **En tulipanløk**. en.wikipedia.org/wiki/Tulip_mania
