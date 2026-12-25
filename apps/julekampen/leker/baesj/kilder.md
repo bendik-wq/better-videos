@@ -161,6 +161,39 @@ Slik er spørsmålene satt sammen i `bank.js`:
 | Hvor mye av en helt vanlig bæsj er vann? | (L) pmc.ncbi.nlm.nih.gov/articles/PMC4500995 «Feces compose a median value of 75% H2O (n = 47) with a range of 63–86%» |
 | Hva begynte en kinesisk fabrikk å lage av pandabæsj i 2017? | (L) e.vnexpress.net/news/world/business/chinese-firm-turns-panda-poop-into-toilet-paper-3687402.html «recycle the animal's faeces and food debris into toilet paper, napkins and other household products» |
 
+## Nye svar i `hvem`
+
+| Spørsmål | Kilde |
+| --- | --- |
+| Hvem sin bæsj fant en forsker seks frosker i på Sri Lanka? | (L) livescience.com/5650-frogs-find-home-elephant-dung.html: «six frogs representing three different species … in five dung piles» |
+| Hvem sin bæsj var med da en maler vant en stor kunstpris i 1998? | (L) tate.org.uk/whats-on/tate-britain/turner-prize-1998: «resin-coated balls of elephant dung, on which the paintings were propped» |
+| Hvem sin møkk klarte en japansk forsker å lage vaniljesmak av? | (L) improbable.com/2010/05/12/yamamoto-on-vanillin-from-cow-dung: «how she extracted vanillin from cow dung» |
+| Hvem lærte å gå på do i et tysk forsøk i 2021? | (L) eurekalert.org/news-releases/927878: «successfully trained 11 out of the 16 calves … a level of performance comparable to that of children» |
+| Hvem tråkker i sin egen møkk for å legge luktspor etter seg? | (L) ielc.libguides.com/sdzg/factsheets/blackrhino/behavior: «Dragging the hind feet after defecation enables a rhino to leave a scent trail … Other individuals may follow the scent trail» |
+| Hvem begynner å sprute bæsj når den hører en fremmed stemme? | (L) sciencedaily.com/releases/2022/01/220124114834.htm: «more likely to spray dung … when they heard the sound of a hippo that didn't belong to their group» |
+| Hvem sin møkk brukes i formen når kirkeklokker blir støpt? | (L) klokkestoperi.no/media/gc5iescc/424836_materie-olsen-nauen_red_korr-til-nettside.pdf: «der de benyttet sand, leire og hestemøkk. Denne metoden kjente jeg godt fra vårt eget støperi» |
+| Hvem gnir seg inn med hestemøkk når det er kaldt ute? | (L) blog.nature.org/2021/01/27/why-pandas-are-rubbing-themselves-with-horse-manure: «Pandas not only frequently sniffed and wallowed in fresh horse manure, but also actively rubbed the fecal matter all over their bodies» |
+| Hvem sin bæsj ble gjødsel for noe av verdens dyreste te? | (L) en.wikipedia.org/wiki/Panda_tea: «fertilized by the dung of pandas … 50 grams … sold for $3,500» |
+| Hvem sin møkk er brukt i asfalten på en vei i Missouri i USA? | (L) theregister.com/2010/04/16/pig_highway_missouri: «used to create a 500-foot stretch of road leading to Six Flags, St Louis» |
+| Hvem bodde før under utedoen og spiste det som falt ned? | (L) en.wikipedia.org/wiki/Pig_toilet: «an outhouse mounted over a pigsty … The pigs consume the feces of the users of the toilet» |
+| Hvem sin bæsj gir røyksmaken til en whisky på Island? | (L) insidehook.com/drinks/poop-spirits-floki-indlovu: «we're going to do it the Icelandic way. And that's using sheep dung» |
+| Hvem jobber på båt med å lete etter hvalbæsj? | (L) grist.org/article/this-dog-saves-whales-by-sniffing-their-poo: «Tucker helps scientists monitor whale populations by sniffing out their droppings» |
+| Hvem sin frosne bæsj prøvde forskere å lage kniv av? | (L) kent.edu/sh/news/anthropology-team-brings-home-2020-ig-nobel-award-materials-science: «The knives just melted on the hide» |
+| Hvem sin bæsj kjørte buss nummer 2 i Bristol på? | (L) en.wikipedia.org/wiki/Bio-Bus: «the UK's first bus powered entirely by human faeces and food waste» |
+| Hvem sin bæsj kranglet japanske landsbyer om i 1724? | (L) daily.jstor.org/a-history-of-human-waste-as-fertilizer: «In the summer of 1724, two groups of Japanese villages» |
+| Hvem bestemmer hvem som vinner bingo på en bar i Texas? | (L) timeout.com/austin/things-to-do/chicken-shit-bingo: «buy a number on the board and hope that hen squats right on it» |
+| Hvem fikk sin egen dobok av en verdensberømt jazzmusiker? | (L) mentalfloss.com/animals/cats/charles-mingus-jazz-icon-wrote-manual-toilet-training-your-cat: «he wrote instructions for a cat toilet training program» |
+| Hvem kan ikke spy, uansett hvor kvalm den blir? | (L) europepmc.org/article/PMC/PMC3622671 (Horn 2013): mus og rotter viser verken brekninger eller oppkast |
+| Hvem har tenner i halsen som maler maten til sand? | (L) utmsi.utexas.edu/science-and-the-sea/print-article/from-snack-to-sand: «a second set of specialized teeth located in their throat» |
+| Hvem lager så mye lystgass med bæsjen at forskere ble helt sprø? | (L) sciencedaily.com/releases/2020/05/200519114237.htm: «After nosing about in guano for several hours, one goes completely cuckoo» |
+| Hvem stenger døra til hulen sin med rumpa? | (L) nationalgeographic.com/animals/mammals/facts/common-wombat: «use their rear ends to block the entrance» |
+| Hvem kan bæsje ut en tredel av sin egen vekt på ett dobesøk? | (L) mentalfloss.com/animals/pooping-can-be-life-threatening-experience-for-sloths: «A single bowel movement could be up to a third of the sloth's body weight» |
+| Hvem sin bæsj brant i månedsvis i en hule i Grand Canyon? | (L) nps.gov/articles/fossils-of-the-2019-national-fossil-day-artwork.htm: «almost completely destroyed in 1976 by a fire that burned for many months» |
+| Hvem teller forskerne i Norge ved hjelp av bæsj fra turfolk? | (L) kommunikasjon.ntb.no/pressemelding/19052668/pa-tur-i-host-se-etter-bjorneskit: «Høsten er den beste tiden for å samle inn bjørneskit til DNA-analyse» |
+| Hvem sin bæsj ble stoppet i tollen på vei til å bli halskjede? | (L) cbsnews.com/news/giraffe-poop-seized-minnesota-st-paul-airport: «Customs agents seized and destroyed a box of giraffe poop at a Minnesota airport» |
+| Hvem får en frodig hage rundt hiet, takket være sin egen bæsj? | (L) cbc.ca/lite/story/1.3601477: «Arctic foxes effectively grow gardens around their dens … almost three times as much vegetation» |
+| Hvem bæsjer myke ruker om sommeren og harde kuler om vinteren? | (L) nps.gov/articles/moose-did-you-know.htm: «loose and resembles a dairy cow patty … In the winter … you find hard moose nuggets» |
+
 ## Påstandene i `lyver`
 
 De sanne påstandene står i tabellene for `hvem`, `flokk`, `kropp`, `ofte` og `svar`. Løgnene er gale fordi de sier det motsatte av disse:

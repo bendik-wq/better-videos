@@ -395,6 +395,20 @@ Hva mener en trønder med «æ»?|Jeg|Du|Hva?|Nei|«Æ e trønder æ» betyr «j
 Hvor mange vokaler er det i det norske alfabetet?|9|6|8|10|A, e, i, o, u, y, æ, ø og å.
 Hva får du når du får kaffe med «noe attåt»?|Noe godt å spise til|Mer kaffe|Melk og sukker|En stol|Attåt betyr ved siden av.
 Hva mener en nordlending som sier at du er «artig»?|Du er morsom|Du er snill|Du er sta|Du er kunstnerisk|Er det skikkelig gøy, er det «kjempeartig».
+Hva får du hvis du får en «kilevink»?|En ørefik|Et frekt blunk|En forsiktig kiling|Et klapp på skuldra|Ordet kommer trolig av «kinnlem», altså et slag på kinnet.
+Hvordan går du når du går «kippskodd»?|I sko uten sokker|Med bare én sko|I altfor store sko|Med åpne skolisser|«Barbeint i skoene», står det i ordboka. Ikke prøv det i januar.
+Hva har billen «tordivel» fått navnet sitt etter?|Møkk|Guden Tor|Tordenvær|Djevelen|På norrønt var «tord» møkk, og det er der billen graver seg ned.
+Hva gjør du når du «mauler» pålegget?|Spiser det uten brød|Smører det ekstra tykt på|Moser det med en gaffel|Sparer det til slutt|Å maule er å spise noe helt uten det som hører til.
+Hva er «kakelinna»?|Mildvær før jul|Et forkle til julebaksten|Duken under kakefatet|Den siste kaka i boksen|Det blir gjerne mildt i desember, midt under julebaksten.
+Hvem er «tremenningen» din?|Ungen til pappas søskenbarn|Ungen til søskenbarnet ditt|Pappas søskenbarn|Barnebarnet til broren din|Dere har felles oldeforeldre. Søskenbarn har felles besteforeldre.
+Hvilket sted gjemmer seg i uttrykket «langt uti hutaheiti»?|Tahiti|Haiti|Hawaii|Himalaya|Øya ligger midt i Stillehavet. Det er langt nok for de fleste.
+Hvilket dyr gjemmer seg i ordet «skrubbsulten»?|Ulven|Grisen|Bjørnen|Haien|«Skrubb» er et dekknavn på ulven, så du er sulten som en ulv.
+Hva har «mar» i «marsvin» med å gjøre?|Havet|Måneden mars|Planeten Mars|Marsipan|Ordet betyr egentlig et lite svin fra den andre siden av havet.
+Hvilken drikk gjemmer seg i ordet «barsel»?|Øl|Melk|Saft|Kaffe|«Barnsøl» var ølfesten folk holdt når et barn ble født.
+Hva er en «døgenikt»?|En lat og udugelig person|En som er våken hele døgnet|En nattevakt|En som glemmer dagen|Ingenting med døgn å gjøre. På gammelt tysk betydde det «duger ikke».
+Hvem går med «dombjeller»?|Hesten|Biskopen|Dommeren|Bruden|«Dom» betyr dempet her. Det har ingenting med domkirka å gjøre.
+Hva er en «kjøkkenskriver»?|En som maser på kokken|En som skriver kokebøker|En lapp på kjøleskapet|En lærling på restaurant|Først var det den som førte regnskap for husholdningen.
+Hva blir det når det blir «huskestue»?|Bråk og oppstyr|Lek og moro|Barnebursdag|Generalprøve|«Får far greie på dette, blir det huskestue!» står det i ordboka.
 `,
   gammelt: `
 Når tok andre verdenskrig slutt i Norge?|8. mai 1945|17. mai 1945|9. april 1940|7. juni 1945|Det var tyskerne som ga opp, etter fem år.
@@ -578,9 +592,43 @@ Hvilket eventyr er dette? 🥞🏃|Pannekaka|Bukkene Bruse|Rødhette|Askepott|De
 Hvilken sjøhelt er dette? ⛈️🛡️|Tordenskiold|Leiv Eiriksson|Roald Amundsen|Kaptein Sabeltann|Torden pluss skjold.
 Hvem er dette? 👿👿🦷🔨|Karius og Baktus|Knoll og Tott|Skipper'n og Brutus|Tom og Jerry|De hakker hull og elsker loff med sirup.
 `,
+  forst: `
+Hvilket av disse framkomstmidlene kom først?|Ubåten|Dampskipet|Damplokomotivet|Luftballong med folk i|På 1620-tallet ble den rodd under Themsen med folk ved årene.
+Hva ble funnet opp først?|Faksen|Telefonen|Radioen|Fjernsynet|En skotte tok patent på den i 1843, over 30 år før telefonen.
+Hva kom først til Norge?|IKEA|Peppes Pizza|Fargefjernsynet|McDonald's|Butikken på Nesbru i 1963 var den første utenfor Sverige.
+Hvilken julesang er eldst?|«Jingle Bells»|«Musevisa»|«På låven sitter nissen»|«Nå tennes tusen julelys»|Den kom ut i 1857, over 40 år før «Nå tennes tusen julelys».
+Hvem levde nærmest T. rex i tid?|Vi mennesker|Stegosaurus|Diplodocus|Brachiosaurus|Til oss er det 66 millioner år. Til stegosaurus er det 75.
+Hva oppdaget vi først?|Planeten Uranus|Antarktis|Planeten Neptun|Røntgenstrålene|Uranus ble funnet i 1781, nesten 40 år før noen så Antarktis.
+Hvilken fotballklubb er eldst?|Odd fra Skien|FC Barcelona|Real Madrid|Bayern München|Odd ble stiftet i 1894, fem år før Barcelona.
+Hva ligger nærmest Oslo i luftlinje?|Verdensrommet|Lillehammer|Kristiansand|Göteborg|Rett opp er det bare 100 kilometer. Til Lillehammer er det 134.
+Hvilken by ligger lengst fra Oslo i luftlinje?|Vardø|Paris|London|Praha|Det er rundt 1490 kilometer til Vardø og 1340 til Paris.
+Hvilken av disse byene ligger lengst nord?|Venezia|Vladivostok|Toronto|New York|Venezia ligger nesten 200 kilometer lenger nord enn Toronto.
+Hvilken av disse norske byene ligger lengst vest?|Trondheim|Oslo|Hamar|Fredrikstad|Østlandet ligger lenger øst enn folk tror. Det gjelder også Oslo.
+Hvilken delstat i USA ligger nærmest Afrika?|Maine|Florida|New York|Nord-Carolina|Maine stikker lengst øst. Det er rundt 5000 kilometer til Marokko.
+Hva er lengst av disse?|Lærdalstunnelen|Øya Manhattan|Flåmsbana|Et halvmaraton|Tunnelen er 24,5 kilometer. Manhattan er nesten tre kortere.
+Hvilket sted ligger høyest over havet?|Røros|Innsbruck|München|Zürich|Røros ligger på 628 meter. Innsbruck midt i Alpene er lavere.
+Hva veier mest av disse?|En hvit sommersky|En blåhval|Frihetsgudinnen|Ti elefanter|En sky på én kilometer har rundt 500 tonn vann i bittesmå dråper.
+`,
+  hvemer: `
+Der jeg står, fryser bakken til is. Hvem er jeg?|Hufsa|Hemulen|Filifjonka|Snorken|Hufsa i Mummidalen er ikke slem. Hun leter bare etter varme.
+Halen min faller av hvis jeg gifter meg i kirka. Hvem er jeg?|Huldra|Havfrua|Nøkken|Trollkjerringa|Huldra har kuhale. Etter bryllupet blir hun et vanlig menneske.
+I det norske eventyret frøs halen min fast i isen. Hvem er jeg?|Bjørnen|Reven|Haren|Gaupa|Reven lurte bjørnen til å fiske med halen. Så røk den tvert av.
+Ungene mine blir født med pels og åpne øyne. Hva er jeg?|Haren|Kaninen|Reven|Ekornet|Kaninunger er nakne og blinde. Hareunger må greie seg fra dag én.
+Jeg er et dyr uten hjerne, hjerte og mage. Hva er jeg?|Svampen|Maneten|Sjøstjerna|Meitemarken|Maneten har i det minste mage. Meitemarken har fem små hjerter!
+Jeg vokser på utsiden av et slags eple. Hva er jeg?|Cashewnøtta|Mandelen|Hasselnøtta|Valnøtta|Hvert cashew-eple har bare én nøtt, og den henger nederst.
+Jeg er oppkalt etter datteren til en russisk tsar. Hva er jeg?|Mariekjeksen|Pavlovaen|Prinsessekaka|Napoleonskaka|Den ble bakt til bryllupet hennes i 1874. Pavlova var danser.
+Jeg ble funnet opp for å betale en gjeld på 15 dollar. Hva er jeg?|Sikkerhetsnåla|Bindersen|Glidelåsen|Tannbørsten|Walter Hunt solgte ideen i 1849 for 400 dollar og var fornøyd.
+Navnet mitt er latin for «jeg ruller». Hva er jeg?|Volvo|Audi|Fiat|Lego|Audi er latin for «hør». Lego kommer av «leg godt» på dansk.
+Et varehus fant på meg til jul i 1939. Hvem er jeg?|Rudolf|Grinchen|Snømannen Frosty|Nøtteknekkeren|Varehuset delte ut 2,4 millioner bøker om ham den første jula.
+Jeg er svær og sulten og lusker rundt på Island i jula. Hvem er jeg?|Julekatten|Julebukken|Krampus|Lussi|Den skal være kjæledyret til trollkjerringa Grýla.
+Jeg ble født i England og het egentlig Alexander. Hvem er jeg?|Kong Olav 5.|Kong Haakon 7.|Kong Oscar 2.|Kong Karl Johan|Han fikk nytt navn som toåring, da faren ble konge i Norge i 1905.
+Jeg formet medaljen til Nobels fredspris. Hvem er jeg?|Gustav Vigeland|Edvard Munch|Alfred Nobel|Theodor Kittelsen|Billedhuggeren laget den i 1901, lenge før parken med Sinnataggen.
+I 2002 ble jeg kåret til Norges nasjonalfjell. Hva heter jeg?|Stetind|Galdhøpiggen|Gaustatoppen|Trollveggen|Fjellet står i Nordland. Navnet kommer av «ste», som betyr ambolt.
+Jeg ble bygd i Valdres, men står i Polen. Hva er jeg?|En stavkirke|Et stabbur|Et vikingskip|En hoppbakke|Kongen av Preussen kjøpte kirken i Vang og fikk den flyttet i 1841.
+`,
 };
 export const EMNER = Object.keys(B);
 // De egne slagene. Annethvert spørsmål i en omgang er et av disse
-export const VRI = ['gaate', 'rebus', 'ord'];
+export const VRI = ['gaate', 'rebus', 'ord', 'forst', 'hvemer'];
 // [spørsmål, riktig, feil, feil, feil, fordi, emne]
 export const QUIZ = EMNER.flatMap(e => B[e].trim().split('\n').map(l => [...l.split('|'), e]));

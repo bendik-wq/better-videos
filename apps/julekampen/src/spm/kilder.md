@@ -110,3 +110,102 @@
 | Hvilket eventyr er dette? 🥞🏃 | Pannekaka | Ordspill |
 | Hvilken sjøhelt er dette? ⛈️🛡️ | Tordenskiold | Ordspill |
 | Hvem er dette? 👿👿🦷🔨 | Karius og Baktus | Ordspill |
+
+## Ord og uttrykk
+
+| Spørsmål | Svar | Kilde |
+| --- | --- | --- |
+| Hva får du hvis du får en «kilevink»? | En ørefik | https://ordbokene.no/nob/bm/29220 (L) «trolig av kinnlem ‘kinnslag’ … ørefik, lusing» |
+| Hvordan går du når du går «kippskodd»? | I sko uten sokker | https://ordbokene.no/nob/bm/29312 (L) «barbeint i skoene» |
+| Hva har billen «tordivel» fått navnet sitt etter? | Møkk | https://ordbokene.no/nob/bm/61540 (L) «av torð ‘møkk, gjødsel’ … fordi de graver seg ned i dyremøkk» |
+| Hva gjør du når du «mauler» pålegget? | Spiser det uten brød | https://ordbokene.no/nob/bm/37440 (L) «spise bare én slags mat uten det som hører til … maule pålegg» |
+| Hva er «kakelinna»? | Mildvær før jul | https://ordbokene.no/nob/bm/28208 (L) «mildværsperiode i desember (under julebakingen)» |
+| Hvem er «tremenningen» din? | Ungen til pappas søskenbarn | https://ordbokene.no/nob/bm/62104 (L) «slektning som er barn av fars eller mors søskenbarn» |
+| Hvilket sted gjemmer seg i uttrykket «langt uti hutaheiti»? | Tahiti | https://ordbokene.no/nob/bm/24753 (L) «omlaging av navnet Tahiti … sted som er langt borte» |
+| Hvilket dyr gjemmer seg i ordet «skrubbsulten»? | Ulven | https://ordbokene.no/nob/bm/53667 (L) «noaord for ulv … sulten som en skrubb: svært sulten» |
+| Hva har «mar» i «marsvin» med å gjøre? | Havet | https://ordbokene.no/nob/bm/37193 (L) «‘lite oversjøisk svin’; førsteleddet mar-, samme opprinnelse som latin mare ‘hav’» |
+| Hvilken drikk gjemmer seg i ordet «barsel»? | Øl | https://ordbokene.no/nob/bm/4649 (L) «opprinnelig barnsøl ‘ølgilde ved barnefødsel’» |
+| Hva er en «døgenikt»? | En lat og udugelig person | https://ordbokene.no/nob/bm/11514 (L) «av lavtysk dögen ‘duge’ og nichts ‘ingenting’ … doven og udugelig person» |
+| Hvem går med «dombjeller»? | Hesten | https://ordbokene.no/nob/bm/10579 (L) «av adjektivet dum ‘avdempet’ … rund, hul bjelle med kuler inni som brukes på hester» |
+| Hva er en «kjøkkenskriver»? | En som maser på kokken | https://ordbokene.no/nob/bm/29715 (L) «person som stadig legger seg opp i kjøkkenarbeidet» |
+| Hva blir det når det blir «huskestue»? | Bråk og oppstyr | https://ordbokene.no/nob/bm/24690 (L) «lurveleven, oppstyr … får far greie på dette, blir det huskestue!» |
+
+## Hva kom først
+
+| Spørsmål | Svar | Kilde |
+| --- | --- | --- |
+| Hvilket av disse framkomstmidlene kom først? | Ubåten | Ubåt 1620, dampskip 1783, ballong med folk 1783, damplokomotiv 1802–1804. (L) https://en.wikipedia.org/wiki/Submarine «designed and built in 1620 by Cornelis Drebbel … propelled by means of oars»; (L) https://en.wikipedia.org/wiki/Steamboat «Pyroscaphe … built in France in 1783»; (L) https://en.wikipedia.org/wiki/Hot_air_balloon «November 21, 1783»; (L) https://en.wikipedia.org/wiki/Locomotive «built by Richard Trevithick in 1802» |
+| Hva ble funnet opp først? | Faksen | Faks 1843, telefon 1876, radio 1894–1895, fjernsyn 1926. (L) https://en.wikipedia.org/wiki/Fax «He received British patent 9745 on May 27, 1843»; (L) https://en.wikipedia.org/wiki/Telephone «In 1876, Alexander Graham Bell was the first to be granted a United States patent»; (L) https://en.wikipedia.org/wiki/Radio «The first practical radio communication systems, developed by Marconi in 1894–1895»; (L) https://en.wikipedia.org/wiki/Television «By 26 January 1926, he had demonstrated» |
+| Hva kom først til Norge? | IKEA | IKEA 1963, Peppes 1970, fargesendinger 1972, McDonald's 1983. (L) https://no.wikipedia.org/wiki/IKEA «I 1963 åpnet den første butikken utenfor Sverige, på Nesbru i Asker»; (L) https://snl.no/pizza «Da Peppes Pizza åpnet Norges første pizzarestaurant i 1970»; (L) https://no.wikipedia.org/wiki/NRK «i 1972 startet NRK opp regulære fargeprøvesendinger»; (L) https://no.wikipedia.org/wiki/McDonald's «Det første McDonald's-utsalget ble åpnet 18. november 1983» |
+| Hvilken julesang er eldst? | «Jingle Bells» | Jingle Bells 1857, Nå tennes 1898, På låven 1911, Musevisa 1946. (L) https://en.wikipedia.org/wiki/Jingle_Bells «1857 Christmas song written by James Lord Pierpont»; (L) https://no.wikipedia.org/wiki/N%C3%A5_tennes_tusen_julelys «skrevet av Emmy Köhler i 1898»; (L) https://no.wikipedia.org/wiki/P%C3%A5_l%C3%A5ven_sitter_nissen «Den ble første gang trykt 1911»; (L) https://no.wikipedia.org/wiki/Musevisa «Sangen ble først framført i NRKs Barnetimen i 1946» |
+| Hvem levde nærmest T. rex i tid? | Vi mennesker | T. rex 69,4–66 mill. år siden, stegosaurus 155–145, diplodocus 152–149, brachiosaurus 156–145,5, mennesker nå. (L) https://en.wikipedia.org/wiki/Tyrannosaurus «69.4 to 66 million years ago»; (L) https://en.wikipedia.org/wiki/Stegosaurus «dating to between 155 and 145 million years ago»; (L) https://en.wikipedia.org/wiki/Diplodocus «between about 151.88 and 149.1 million years ago»; (L) https://en.wikipedia.org/wiki/Brachiosaurus «about 155.6 to 145.5 million years ago» |
+| Hva oppdaget vi først? | Planeten Uranus | Uranus 1781, Antarktis 1820, Neptun 1846, røntgenstråler 1895. (L) https://en.wikipedia.org/wiki/Uranus «on 13 March 1781, the date of its discovery»; (L) https://en.wikipedia.org/wiki/Antarctica «The ice shelves of Antarctica were probably first seen in 1820»; (L) https://en.wikipedia.org/wiki/Neptune «directly observed with a telescope on 23 September 1846»; (L) https://en.wikipedia.org/wiki/X-ray «X-rays were discovered in 1895 by the German scientist Wilhelm Conrad Röntgen» |
+| Hvilken fotballklubb er eldst? | Odd fra Skien | Odd 1894, Barcelona 1899, Bayern 1900, Real Madrid 1902. (L) https://no.wikipedia.org/wiki/Odds_Ballklubb «31. mar. 1894»; (L) https://en.wikipedia.org/wiki/FC_Barcelona «29 November 1899»; (L) https://en.wikipedia.org/wiki/FC_Bayern_Munich «27 February 1900»; (L) https://en.wikipedia.org/wiki/Real_Madrid_CF «6 March 1902» |
+| Hva ligger nærmest Oslo i luftlinje? | Verdensrommet | Verdensrommet 100 km, Lillehammer 134, Kristiansand 251, Göteborg 255, regnet ut fra koordinatene. (L) https://snl.no/verdensrommet «en internasjonalt akseptert høyde er 100 kilometer over jordoverflaten»; (L) https://en.wikipedia.org/wiki/Oslo «59°54′48″N 10°44′20″E»; (L) https://en.wikipedia.org/wiki/Lillehammer «61°7′N 10°28′E»; (L) https://en.wikipedia.org/wiki/Kristiansand «58°08′48″N 7°59′44″E»; (L) https://en.wikipedia.org/wiki/Gothenburg «57°42′27″N 11°58′03″E» |
+| Hvilken by ligger lengst fra Oslo i luftlinje? | Vardø | Vardø 1488 km, Paris 1342, London 1153, Praha 1117, regnet ut fra koordinatene. (L) https://en.wikipedia.org/wiki/Oslo «59°54′48″N 10°44′20″E»; (L) https://en.wikipedia.org/wiki/Vard%C3%B8_(town) «70°22′13″N 31°06′38″E»; (L) https://en.wikipedia.org/wiki/Paris «48°51′24″N 2°21′08″E»; (L) https://en.wikipedia.org/wiki/London «51°30′26″N 0°7′39″W»; (L) https://en.wikipedia.org/wiki/Prague «50°5′15″N 14°25′17″E» |
+| Hvilken av disse byene ligger lengst nord? | Venezia | Venezia 45,4° nord, Toronto 43,7°, Vladivostok 43,1°, New York 40,7°. (L) https://en.wikipedia.org/wiki/Venice «45°26′15″N 12°20′9″E»; (L) https://en.wikipedia.org/wiki/Toronto «43°39′09″N 79°22′54″W»; (L) https://en.wikipedia.org/wiki/Vladivostok «43°06′54″N 131°53′07″E»; (L) https://en.wikipedia.org/wiki/New_York_City «40°42′46″N 74°00′22″W» |
+| Hvilken av disse norske byene ligger lengst vest? | Trondheim | Trondheim 10,39° øst, Oslo 10,74°, Fredrikstad 10,95°, Hamar 11,07°. (L) https://en.wikipedia.org/wiki/Trondheim «63°25′47″N 10°23′36″E»; (L) https://en.wikipedia.org/wiki/Oslo «59°54′48″N 10°44′20″E»; (L) https://en.wikipedia.org/wiki/Fredrikstad «59°12′19″N 10°57′0″E»; (L) https://en.wikipedia.org/wiki/Hamar «60°47′40″N 11°04′05″E» |
+| Hvilken delstat i USA ligger nærmest Afrika? | Maine | Maine 5076 km, New York 5462, Nord-Carolina 5815, Florida 6382, regnet ut fra østligste punkt til nærmeste kyst i Afrika. (L) https://en.wikipedia.org/wiki/Quoddy_Head_State_Park «the closest geographic point in the United States to the African continent»; (L) https://en.wikipedia.org/wiki/Maine «Its Quoddy Head Lighthouse is also the closest place in the United States to Africa» |
+| Hva er lengst av disse? | Lærdalstunnelen | Lærdalstunnelen 24,5 km, Manhattan 21,6, halvmaraton 21,1, Flåmsbana 20,2. (L) https://snl.no/Lærdalstunnelen «Tunnelen er 24 509 meter lang»; (L) https://en.wikipedia.org/wiki/Manhattan «13.4 mi (21.6 km) long»; (L) https://en.wikipedia.org/wiki/Half_marathon «21.0975 kilometres»; (L) https://no.wikipedia.org/wiki/Fl%C3%A5msbana «Av en strekning på i alt 20,2 kilometer» |
+| Hvilket sted ligger høyest over havet? | Røros | Røros 628 m, Innsbruck 574, München 520, Zürich 408. (L) https://no.wikipedia.org/wiki/R%C3%B8ros «628 meter»; (L) https://en.wikipedia.org/wiki/Innsbruck «574 m (1,883 ft)»; (L) https://en.wikipedia.org/wiki/Munich «at about 520 m above mean sea level»; (L) https://en.wikipedia.org/wiki/Z%C3%BCrich «Zurich is situated at 408 m» |
+| Hva veier mest av disse? | En hvit sommersky | Sky på én kubikkilometer 500 tonn, Frihetsgudinnen 204, største blåhval 199, ti elefanter 60 (104 om alle var like store som den største). (L) https://www.usgs.gov/water-science-school/science/how-much-does-a-cloud-weigh «That is about 500,000 kilograms»; (L) https://en.wikipedia.org/wiki/Statue_of_Liberty «204.1 tonnes»; (L) https://en.wikipedia.org/wiki/Blue_whale «weighing 190 t», «with estimates of up to 199 t»; (L) https://en.wikipedia.org/wiki/African_bush_elephant «weigh 6.0 t», «an estimated body mass of 10.4 t» |
+
+## Hvem er jeg
+
+| Spørsmål | Svar | Kilde |
+| --- | --- | --- |
+| Der jeg står, fryser bakken til is. Hvem er jeg? | Hufsa | (L) https://no.wikipedia.org/wiki/Hufsa «der hun har stått, fryser bakken til is»; (L) https://en.wikipedia.org/wiki/Groke «She seeks friendship and warmth» |
+| Halen min faller av hvis jeg gifter meg i kirka. Hvem er jeg? | Huldra | (L) https://centreofexcellence.com/huldra-in-norse-mythology «a man agrees to marry her and takes her to be wed in a church. As the ceremony concludes, her cow's tail falls away, and she becomes fully human»; (L) https://snl.no/hulder «har hul rygg og kuhale» |
+| I det norske eventyret frøs halen min fast i isen. Hvem er jeg? | Bjørnen | (L) https://en.wikipedia.org/wiki/Why_the_Bear_Is_Stumpy-Tailed «is a Norwegian fairy tale collected by Peter Christen Asbjørnsen and Jørgen Moe», «keeps his tail down for such a long time that it gets frozen, so that when the bear pulls it out it snaps off» |
+| Ungene mine blir født med pels og åpne øyne. Hva er jeg? | Haren | (L) https://snl.no/hare «ungene fødes pelskledde og med åpne øyne»; (L) https://snl.no/kanin «er nakne og blinde ved fødselen»; (L) https://snl.no/rødrev «føder hunnen 3–9 blinde og døve unger»; (L) https://en.wikipedia.org/wiki/Red_squirrel «born helpless, blind, and deaf»; (L) https://en.wikipedia.org/wiki/Hare «able to fend for themselves soon after birth» |
+| Jeg er et dyr uten hjerne, hjerte og mage. Hva er jeg? | Svampen | (L) https://snl.no/svamper «Svamper er de mest primitive flercellete dyrene», «de ikke har ekte vev eller organer»; (L) https://en.wikipedia.org/wiki/Jellyfish «a central stomach and four gastric pockets»; (L) https://snl.no/sjøstjerner «Munnen fører inn til en rommelig magesekk»; (L) https://snl.no/meitemark «fem små hjerter langt fremme i dyret» |
+| Jeg vokser på utsiden av et slags eple. Hva er jeg? | Cashewnøtta | (L) https://en.wikipedia.org/wiki/Cashew «The true fruit of the cashew tree is a kidney-shaped or boxing glove-shaped drupe that grows at the end of the cashew apple», «a single shell-encased seed» |
+| Jeg er oppkalt etter datteren til en russisk tsar. Hva er jeg? | Mariekjeksen | (L) https://en.wikipedia.org/wiki/Marie_biscuit «created by the London bakery Peek Freans in 1874 to commemorate the marriage of the Grand Duchess Maria Alexandrovna of Russia»; (L) https://en.wikipedia.org/wiki/Grand_Duchess_Maria_Alexandrovna_of_Russia «only surviving daughter of Alexander II of Russia»; (L) https://en.wikipedia.org/wiki/Pavlova_(dessert) «named after the Russian prima ballerina Anna Pavlova»; (L) https://en.wikipedia.org/wiki/Princess_cake «teacher of the three daughters of Prince Carl, Duke of Västergötland» |
+| Jeg ble funnet opp for å betale en gjeld på 15 dollar. Hva er jeg? | Sikkerhetsnåla | (L) https://en.wikipedia.org/wiki/Safety_pin «Hunt made the invention in order to pay off a $15 debt to a friend», «Hunt sold the patent to W.R. Grace and Company for $400»; (L) https://en.wikipedia.org/wiki/Walter_Hunt_(inventor) «to pay a draftsman he owed $15 to» |
+| Navnet mitt er latin for «jeg ruller». Hva er jeg? | Volvo | (L) https://en.wikipedia.org/wiki/Volvo_Cars «which is Latin for 'I roll'»; (L) https://en.wikipedia.org/wiki/Audi «audi in the singular imperative form of audire»; (L) https://en.wikipedia.org/wiki/Lego «derived from the Danish phrase leg godt»; (L) https://en.wikipedia.org/wiki/Fiat «Fabbrica Italiana Automobili Torino» |
+| Et varehus fant på meg til jul i 1939. Hvem er jeg? | Rudolf | (L) https://en.wikipedia.org/wiki/Rudolph_the_Red-Nosed_Reindeer «Robert L. May created Rudolph in 1939 as an assignment for Chicago-based Montgomery Ward», «In its first year of publication, Montgomery Ward distributed 2.4 million copies of Rudolph's story»; (L) https://en.wikipedia.org/wiki/Grinch «How the Grinch Stole Christmas! (1957)»; (L) https://en.wikipedia.org/wiki/Frosty_the_Snowman «1950 Christmas song»; (L) https://en.wikipedia.org/wiki/The_Nutcracker «1892 ballet» |
+| Jeg er svær og sulten og lusker rundt på Island i jula. Hvem er jeg? | Julekatten | (L) https://en.wikipedia.org/wiki/Yule_Cat «an evil beast that would either eat those who did not get new clothes for Christmas», «a threat and incentive for farm workers to finish processing the wool collected in the autumn before Christmas» |
+| Jeg ble født i England og het egentlig Alexander. Hvem er jeg? | Kong Olav 5. | (L) https://snl.no/Olav_5 «på morfaren Edvard 7.s Sandringham-gods i Norfolk i England, 2. juli 1903», «men ble til vanlig bare kalt Alexander. Da Carl ble norsk konge i 1905, tok han navnet Haakon, og gav sønnen navnet Olav»; (L) https://snl.no/Haakon_7. «Haakon ble født i Danmark som prins Carl»; (L) https://snl.no/Oscar_2. «Født 21. januar 1829, Stockholm, Sverige»; (L) https://snl.no/Karl_Johan «Født 26. januar 1763, Pau, Frankrike» |
+| Jeg formet medaljen til Nobels fredspris. Hvem er jeg? | Gustav Vigeland | (L) https://en.wikipedia.org/wiki/Nobel_Peace_Prize «The medal for the Peace Prize was designed by the Norwegian sculptor Gustav Vigeland in 1901»; (L) https://nbl.snl.no/Gustav_Vigeland «et utkast til en lukket konkurranse om Nobels fredspris-medalje, som ble antatt og delt ut første gang 1902» |
+| I 2002 ble jeg kåret til Norges nasjonalfjell. Hva heter jeg? | Stetind | (L) https://snl.no/Stetind «kåret til Norges nasjonalfjell av NRK Reiseradioens lyttere i 2002», «Etymologi av ste, 'ambolt'», «Region Nordland» |
+| Jeg ble bygd i Valdres, men står i Polen. Hva er jeg? | En stavkirke | (L) https://snl.no/Vang_stavkirke «Vang stavkirke er fra Valdres og står i dag i Karpacz, Polen», «fikk Dahl kongen av Preussen, Fredrik Vilhelm 4. interessert, og kjøpte kirken på kongens vegne», «I løpet av sommeren 1841 var kirken demontert og de utvalgte delene merket og pakket» |
+
+## Nærmest vinner
+
+Alle sidene er åpnet, og tallet er funnet i teksten. Regnestykkene (terning, sjakkbrett, dominobrikker, klokkevisere, snilen og så videre) er regnet ut og trenger ingen kilde.
+
+| Tall | Kilde |
+| --- | --- |
+| Verdens lengste stedsnavn, 85 bokstaver | en.wikipedia.org/wiki/Taumatawhakatangihangakoauauotamateaturipukakapikimaungahoronukupokaiwhenuakitanatahu |
+| Knokler i foten, 26 | en.wikipedia.org/wiki/Foot |
+| Episoder av «Friends», 236 | en.wikipedia.org/wiki/Friends |
+| Robert Wadlow, 272 cm | en.wikipedia.org/wiki/Robert_Wadlow |
+| Den kinesiske mur, 21 196 km | en.wikipedia.org/wiki/Great_Wall_of_China |
+| Vettisfossen, 273 meter | snl.no/Vettisfossen |
+| Preikestolen, 604 meter | snl.no/Preikestolen |
+| Første flytur, 12 sekunder | en.wikipedia.org/wiki/Wright_brothers |
+| Valerij Poljakov, 437 dager | en.wikipedia.org/wiki/Valeri_Polyakov |
+| Romstasjonen, 16 runder i døgnet | nasa.gov/international-space-station/space-station-facts-and-figures |
+| Året på Mars, 687 dager | science.nasa.gov/mars/facts |
+| Muslingen Ming, 507 år | en.wikipedia.org/wiki/Ming_(clam) |
+| Tusenbeinet, 1306 bein | en.wikipedia.org/wiki/Eumillipes |
+| Stavkirker, 28 | snl.no/stavkirke |
+| Alexander Rybak, 387 poeng | en.wikipedia.org/wiki/Eurovision_Song_Contest_2009 |
+| Land i FN, 193 | snl.no/De_forente_nasjoner |
+| Kulderekorden, 89,2 minusgrader | en.wikipedia.org/wiki/Lowest_temperature_recorded_on_Earth |
+| Puslespillet, 551 232 brikker | en.wikipedia.org/wiki/Jigsaw_puzzle |
+| Hjertet til blåhvalen, 180 kilo | en.wikipedia.org/wiki/Blue_whale |
+| Tidssoner i Frankrike, 12 (13 med kravet i Antarktis) | en.wikipedia.org/wiki/Time_in_France |
+| Hornindalsvatnet, 514 meter | snl.no/Hornindalsvatnet |
+| Lærdalstunnelen, 24 509 meter | snl.no/Lærdalstunnelen |
+| Farten ved ekvator, 1674,7 km/t | en.wikipedia.org/wiki/Earth's_rotation |
+| Javier Sotomayor, 2,45 meter | snl.no/Javier_Sotomayor |
+| Mike Powell, 8,95 meter | snl.no/Mike_Powell |
+| Snødama Olympia, 37,21 meter | en.wikipedia.org/wiki/Snowman |
+| Havner på Hurtigruten, 34 nordover | en.wikipedia.org/wiki/Hurtigruten |
+| Buckingham Palace, 775 rom | en.wikipedia.org/wiki/Buckingham_Palace |
+| Hunden Zeus, 111,8 cm | en.wikipedia.org/wiki/Great_Dane |
+| Øyer i Norge, 239 057, og kysten, 102 936 km | snl.no/Norge |
+| Kommuner fra 2024, 357 | snl.no/kommune |
+
+Ikke slått opp på nytt: 15 OL-medaljer til Marit Bjørgen (åtte gull, fire sølv og tre bronse).

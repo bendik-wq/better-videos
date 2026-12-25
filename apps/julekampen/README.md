@@ -22,6 +22,7 @@ Kvisser sender aldri fasiten, så en ny kviss må også ha en linje i `VET` i `s
 ## Spørsmålene
 
 - `src/spm/quiz.js` er julequizen, sortert i emner, med en forklaring til hvert svar. `src/spm/mer.js` er resten: Sant eller tull, Nærmest vinner, Flertallet, Julebløffen og finalen. Ett spørsmål per linje, feltene skilt med `|`.
+- Annethvert spørsmål i julequizen er av et eget slag (`VRI` i `quiz.js`): gåte, rebus, ord, hva kom først eller hvem er jeg. En rebus slutter med to til seks smilefjes og tegn, og de vises store på sin egen linje. Kildene står i `src/spm/kilder.md`.
 - `leker/tema/sporsmal.js`, `leker/hvem/sporsmal.js`, `leker/tegn/ord.js`, `leker/kart/bank.js`, `leker/delen/bank.js` og `leker/bilde/bank.js` hører til hver sin lek.
 - Hvert svar er slått opp av én og kontrollert av en annen før det legges inn. Nye spørsmål må tåle at onkel protesterer: bare ett svar kan være riktig.
 - `node test/bank.mjs` sjekker formen: like spørsmål, for lange linjer, og om det riktige svaret røper seg ved å være lengst.

@@ -205,6 +205,51 @@ Omtrent hvor mange prosent av et isfjell ligger under vann?|90|prosent
 Omtrent hvor mange grader er det på overflaten av sola?|5500|grader
 Ei klokke slår 1 til 12 slag hver hele time. Hvor mange slag på et døgn?|156|slag
 Hvor mange hjul har tre biler, to sykler og én trehjulssykkel til sammen?|19|hjul
+Hvor mange bokstaver er det i verdens lengste stedsnavn, på New Zealand?|85|bokstaver
+Hvor mange knokler er det i én menneskefot?|26|knokler
+Hvor mange episoder ble det av «Friends»?|236|episoder
+Hvor mange centimeter høy var Robert Wadlow, verdens høyeste mann?|272|cm
+Hvor mange kilometer lang er Den kinesiske mur, med alle delene?|21196|km
+Hvor mange meter faller Vettisfossen rett ned?|273|meter
+Hvor mange meter over fjorden ligger Preikestolen?|604|meter
+Hvor mange sekunder varte den første flyturen til brødrene Wright?|12|sekunder
+Hvor mange dager var Valerij Poljakov i verdensrommet i ett strekk?|437|dager
+Hvor mange ganger suser romstasjonen rundt jorda på ett døgn?|16|ganger
+Hvor mange dager bruker Mars på én runde rundt sola?|687|dager
+Hvor mange år gammel ble muslingen Ming, et av verdens eldste dyr?|507|år
+Hvor mange bein har tusenbeinet med flest bein som vi vet om?|1306|bein
+Hvor mange stavkirker står igjen i Norge?|28|stavkirker
+Hvor mange poeng fikk Alexander Rybak da han vant Eurovision?|387|poeng
+Hvor mange land er med i FN?|193|land
+Hvor mange minusgrader er kulderekorden på jorda, målt i Antarktis i 1983?|89|minusgrader
+Hvor mange brikker hadde puslespillet som satte verdensrekord i 2011?|551232|brikker
+Omtrent hvor mange kilo veier hjertet til en stor blåhval?|180|kilo
+Hvor mange tidssoner har Frankrike, med alle øyene rundt i verden?|12|tidssoner
+Hvor mange meter dypt er Hornindalsvatnet, den dypeste innsjøen i Europa?|514|meter
+Hvor mange meter lang er Lærdalstunnelen?|24509|meter
+Omtrent hvor mange kilometer i timen snurrer jorda ved ekvator?|1670|km/t
+Hvor mange centimeter hoppet Javier Sotomayor da han satte rekord i høyde i 1993?|245|cm
+Hvor mange centimeter hoppet Mike Powell da han satte rekord i lengde i 1991?|895|cm
+Hvor mange medaljer har Marit Bjørgen fra OL?|15|medaljer
+Hvor mange meter høy var snødama Olympia, bygd i USA i 2008?|37|meter
+Hvor mange havner stopper Hurtigruten i på vei nordover fra Bergen til Kirkenes?|34|havner
+Hvor mange rom er det i Buckingham Palace?|775|rom
+Hvor mange centimeter høy var Zeus, verdens høyeste hund, målt til skulderen?|112|cm
+Omtrent hvor mange øyer har Norge, når vi teller med de små?|239057|øyer
+Omtrent hvor mange kilometer lang er kysten av Norge, med alle øyer og fjorder?|102936|km
+Hvor mange kommuner fikk Norge i 2024?|357|kommuner
+Hvor mange prikker er det til sammen på en terning?|21|prikker
+Hvor mange kvadrater er det på et sjakkbrett, når du teller alle størrelser?|204|kvadrater
+Hvor mange prikker er det til sammen på alle brikkene i et vanlig dominospill?|168|prikker
+Hvor mange ganger møtes den lange og den korte klokkeviseren på ett døgn?|22|ganger
+Du skriver alle tallene fra 1 til 100. Hvor mange ganger skriver du sifferet 9?|20|ganger
+Hvor mange minutter er det i ei uke?|10080|minutter
+Snilen kryper 3 meter opp hver dag og sklir 2 ned hver natt. Hvor mange dager på 10 meter?|8|dager
+Hvor mange koder finnes på en kodelås med tre tall fra 0 til 9?|1000|koder
+Snøballpyramiden har fem lag: 25, 16, 9, 4 og 1. Hvor mange snøballer er det?|55|snøballer
+Femten pepperkakemenn. Tre av dem har mistet ett bein. Hvor mange bein er igjen?|27|bein
+Åtte lyslenker har 35 pærer hver, og 12 pærer er gått. Hvor mange lyser?|268|pærer
+Hvor mange timer er det i hele desember?|744|timer
 `).map(([q, n, e]) => [q, +n, e]);
 
 // spørsmål | fire svar. Ingen er riktige
@@ -259,6 +304,66 @@ Hva er verst å høre fra baksetet?|«Er vi framme snart?»|«Han ser på meg!»
 Hvem er mest irriterende på ferie?|Den som planlegger alt|Den som aldri bestemmer seg|Den som snorker|Den som tar bilde av alt
 Hva er den beste unnskyldningen for å gå hjem tidlig?|«Barna er trøtte»|«Jeg må tidlig opp»|«Hunden er alene»|«Jeg har litt vondt i hodet»
 Hva er verst å glemme når du skal på hytta?|Dopapiret|Laderen|Fyrstikkene|Kaffen
+Hvilken superkraft ville du valgt?|Å fly|Å bli usynlig|Å stoppe tida|Å snakke med dyr
+Hvor ville du helst våknet i morgen?|På en strand|På ei snødekt hytte|På et slott|I min egen seng
+Hvilket dyr ville du helst vært for en dag?|Ørn|Delfin|Katt|Dovendyr
+Hva ville du tatt med til en øde øy?|En kniv|En god venn|En sovepose|Uendelig med sjokolade
+Hvem ville du helst byttet plass med i én dag?|Kongen|En astronaut|En fotballstjerne|Hunden
+Hva ville du gjort først hvis du ble usynlig?|Skremt noen|Tatt all kaka|Hørt hva de sier om meg|Sneket meg inn på kino
+Hvilken tid ville du reist til?|Vikingtida|Steinalderen|Dinosaurenes tid|Hundre år fram
+Hva ville vært verst å klare seg uten i en uke?|Mobilen|Dusjen|Senga|Kjøleskapet
+Hvilken jobb ville du hatt på nisseverkstedet?|Leketester|Reinsdyrpasser|Pepperkakebaker|Sjefen over lista
+Hva ville du gjort hvis du møtte et troll?|Løpt|Tatt bilde|Tilbudt det grøt|Spilt død
+Hvilken is er best?|Softis|Kuleis|Pinneis|Rett fra boksen
+Hva skal på pølsa?|Bare ketsjup|Bare sennep|Begge deler|Alt de har
+Hva skal det være rundt pølsa?|Brød|Lompe|Vaffel|Bare fingrene
+Hva er den beste frokosten?|Brødskiver|Havregrøt|Egg og bacon|Restene fra i går
+Hva er den beste nattmaten?|Frossenpizza|Frokostblanding|Knekkebrød|Kalde rester
+Hva er verst å finne i suppa?|Et hårstrå|Ei flue|En knapp|Et plaster
+Hva er det mest overvurderte på julebordet?|Rosenkål|Lutefisk|Sylte|Riskrem
+Hvordan skal poteten være?|Kokt|Mos|Ovnsbakt|Pommes frites
+Hvordan skal egget være?|Bløtkokt|Hardkokt|Speilegg|Eggerøre
+Hvilket potetgull er best?|Salt|Paprika|Rømme og løk|Salt og eddik
+Hva tar du mest av i smågodthylla?|Surt|Sjokolade|Lakris|Skumgodt
+Hva gjør du med skorpa på pizzaen?|Spiser den|Lar den ligge|Dypper den i dressing|Gir den til noen andre
+Hvor er mobilen din om natta?|På nattbordet|Under puta|I et annet rom|I hånda mi
+Hvor ofte bør man skifte på senga?|Hver uke|Hver andre uke|Når noen sier fra|Til jul
+Hva er den kjedeligste husjobben?|Å støvsuge|Å brette klær|Å ta oppvasken|Å vaske badet
+Hvor havner klær som er litt brukt?|I skittentøyet|På stolen|På gulvet|Tilbake i skapet
+Hva er verst å tråkke på i mørket?|En byggekloss|Noe vått|Katten|Et støpsel
+Hvordan vet du om restene i kjøleskapet er gode?|Jeg lukter|Jeg smaker|Jeg leser datoen|Jeg lar andre prøve
+Hva gjør du når vekkerklokka ringer?|Står opp|Slumrer én gang|Slumrer fem ganger|Hvilken klokke?
+Hvor lang er en god dusj?|To minutter|Fem minutter|Et kvarter|Til varmtvannet er tomt
+Hva er verst når du skal på fest?|Å komme først|Å komme sist|Ikke å kjenne noen|Å ha lik genser som onkel
+Hva gjør du når du ser naboen i butikken?|Slår av en prat|Nikker|Leser lenge på melka|Snur og går
+Hva er den vanligste løgna?|«Jeg er på vei»|«Jeg så ikke meldinga»|«Det gjør ingenting»|«Jeg har lest vilkårene»
+Hva sier du når maten ikke er god?|«Spennende!»|«Jeg er så mett»|Sannheten|Ingenting, jeg spiser alt
+Hva gjør du når alle synger bursdagssang for deg?|Synger med|Ser i gulvet|Dirigerer|Vil synke i jorda
+Hva er mest pinlig?|Å vinke til feil person|Å kalle læreren «mamma»|Å prompe i en stille heis|Å snuble på flat mark
+Hvem gir de beste klemmene?|Bestemor|Mamma eller pappa|Barna|Hunden
+Hvem har alltid rett?|Mamma|Bestefar|Den yngste|Jeg
+Hva er verst når du går på ski?|Bakglatte ski|Motbakkene|Kalde fingre|Alle som går forbi
+Hva er viktigst å ha i tursekken?|Sjokolade|Pølser|Kakao|Tørre sokker
+Hva sier du når du møter noen på fjelltur?|«Hei hei!»|«Nydelig vær!»|«Er det langt igjen?»|Ingenting, jeg puster
+Hvilken årstid er best?|Vinteren|Våren|Sommeren|Høsten
+Hva er det verste småkrypet?|Mygg|Flått|Veps|Klegg
+Hvilket vær er best?|Sol og varmt|Kaldt og klart|Regn mot vinduet|Skikkelig storm
+Hva er det beste med juleferien?|Maten|Gavene|Å sove lenge|At alle er samlet
+Når er det greit å skru på julemusikk?|I november|1. desember|Når vi baker|Aldri
+Hva skal stå på toppen av treet?|En stjerne|Et spir|En engel|En nisse
+Hvem bør være nisse på julaften?|En onkel|En nabo|Den nærmest døra|Den ekte, selvfølgelig
+Hva gir du til noen som har alt?|Sjokolade|Noe hjemmelaget|Et gavekort|Ingenting, de har jo alt
+Hvor mange pakker bør hver person få?|Én|Tre|Så mange som får plass|Flere enn i fjor
+Hva gjør du med brukt gavepapir?|Bretter det pent|Krøller det sammen|Kaster det på noen|Sjekker om det er penger i
+Hva er det beste med nyttårsaften?|Rakettene|Maten|Nedtellingen|Å legge seg tidlig
+Hvilket nyttårsforsett ryker først?|Trene mer|Spise mindre godteri|Bruke mobilen mindre|Stå opp tidlig
+Hva er verst med å kjøre bil i jula?|Køen|Den som må tisse|Julemusikken|Alle pakkene i fanget
+Hva svarer du når noe er litt morsomt i chatten?|«Haha»|«HAHAHA»|En smiley|Ingenting, men jeg smiler
+Hvor lite strøm er for lite på mobilen?|Under 50 prosent|Under 20 prosent|Under 5 prosent|Når den slår seg av
+Hva mister du oftest?|Mobilen|Nøklene|Den ene sokken|Tråden
+Hvor sitter du helst på kino?|Helt foran|Midt i salen|Helt bak|Nærmest utgangen
+Hva gjør du i heisen med fremmede?|Ser på tallene|Ser på mobilen|Sier hei|Tar trappa neste gang
+Hva er det beste med å bli voksen?|Å bestemme selv|Is til middag|Å være oppe lenge|Det er ikke noe bra
 `);
 
 // setning med ____ | sannheten | svar som er for nær ; | husets bløffer ;
