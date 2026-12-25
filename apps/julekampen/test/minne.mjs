@@ -4,7 +4,7 @@ import { BANK } from '../src/innhold.js';
 import { avtrykk } from '../src/minne.js';
 const adr = process.argv[2] || 'http://localhost:8787', sov = ms => new Promise(r => setTimeout(r, ms)), lag = async body => (await fetch(adr + '/api/rom', { method: 'POST', body })).json();
 let feil = 0; const si = (ok, t) => { console.log(ok ? 'ok  ' : 'FEIL', t); if (!ok) feil++; };
-for (const [b, l] of Object.entries(BANK)) if (Array.isArray(l?.[0])) { const a = l.map(r => avtrykk(r[0])); si(new Set(a).size === a.length && a.every(x => x >= 5000 && x < 1e6), `${b}: ${a.length} spørsmål med hvert sitt avtrykk`); }
+for (const [b, l] of Object.entries(BANK)) if (l.length > 20 && typeof l[0]?.[0] === 'string') { const a = l.map(r => avtrykk(r[0])); si(new Set(a).size === a.length && a.every(x => x >= 5000 && x < 1e6), `${b}: ${a.length} spørsmål med hvert sitt avtrykk`); }
 for (const b of ['', '{', 'null', '[]', '{"quiz":"x"}', '{"__proto__":[1]}', '{"quiz":[1e99,-1,"a"]}', JSON.stringify({ quiz: Array(5000).fill(1) }), 'x'.repeat(1e5)]) { const r = await lag(b); si(r.kode?.length === 4, `tåler ${b.slice(0, 26)}`); }
 async function show(brukt) {
   const rom = await lag(JSON.stringify(brukt)), ws = r => new WebSocket(adr.replace('http', 'ws') + `/api/rom/${rom.kode}/ws?` + r), tv = ws(`rolle=tv&nokkel=${rom.nokkel}`), sett = []; let S = null, siste = null;

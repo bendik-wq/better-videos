@@ -626,9 +626,27 @@ Jeg formet medaljen til Nobels fredspris. Hvem er jeg?|Gustav Vigeland|Edvard Mu
 I 2002 ble jeg kåret til Norges nasjonalfjell. Hva heter jeg?|Stetind|Galdhøpiggen|Gaustatoppen|Trollveggen|Fjellet står i Nordland. Navnet kommer av «ste», som betyr ambolt.
 Jeg ble bygd i Valdres, men står i Polen. Hva er jeg?|En stavkirke|Et stabbur|Et vikingskip|En hoppbakke|Kongen av Preussen kjøpte kirken i Vang og fikk den flyttet i 1841.
 `,
+  ut: `
+Hvilken av disse er IKKE en fisk?|Havhest|Sjøhest|Havmus|Sypike|Havhesten er en sjøfugl. Den spytter stinkende olje på fiender.
+Hva er IKKE navnet på pengene i et land?|Sambal|Balboa|Kina|Lek|Sambal er sterk chilisaus. Kina er pengene i Papua Ny-Guinea.
+Hvilken av disse er IKKE en dinosaur?|Flygeøgla|Høna|Triceratops|Velociraptor|Fugler er faktisk dinosaurer. Flygeøglene var bare i slekt med dem.
+Hva er IKKE et av de 88 offisielle stjernebildene?|Karlsvogna|Luftpumpen|Sjiraffen|Enhjørningen|Karlsvogna er bare en bit av stjernebildet Store bjørn.
+Hvilken bokstav er IKKE med i noe månedsnavn?|H|K|G|V|K er i oktober, G i august og V i november. H er ikke med noe sted.
+Hvilket språk er IKKE i samme språkfamilie som norsk?|Finsk|Hindi|Persisk|Russisk|Norsk og hindi er i slekt. Finsk er i slekt med estisk og kvensk.
+Hva er IKKE navnet på en potet?|Ingrid Marie|Laila|Asterix|Troll|Ingrid Marie er et eple. Det dukket opp ved en skole i Danmark.
+Hva har IKKE vært en gren i OL?|Dart|Tautrekking|Krokket|Tauklatring|Krokket var med i 1900. Det kom bare én betalende tilskuer.
+Hva er IKKE navnet på en norsk kommune?|Elv|Fjord|Loppa|Time|Fjord ligger på Sunnmøre, Loppa i Finnmark og Time på Jæren.
+Hvilken av disse er IKKE en måne rundt Uranus?|Romeo|Juliet|Ophelia|Puck|Mange måner der har navn fra Shakespeare, men Juliet er uten Romeo.
+Hvem av disse har IKKE levd på ordentlig?|Robinson Crusoe|Nicolas Flamel|Baron von Münchhausen|Kaptein Morgan|Nicolas Flamel fra «Harry Potter» var en ekte skriver i Paris.
+Hvilken film foregår IKKE i jula?|«E.T.»|«Gremlins»|«Die Hard»|«Batman vender tilbake»|I «E.T.» er det halloween. Batman-filmen er fra jula i Gotham City.
+Hvilket land grenser IKKE til Frankrike?|Portugal|Brasil|Surinam|Luxembourg|Frankrikes lengste landegrense går mot Brasil, ved Fransk Guyana.
+Hvilket dyr legger IKKE egg?|Hoggormen|Buormen|Nebbdyret|Krokodillen|Hoggormen føder levende unger. Nebbdyret er pattedyr, men legger egg.
+Hvem har IKKE fått Nobelprisen i litteratur?|Astrid Lindgren|Winston Churchill|Bob Dylan|Rudyard Kipling|Churchill fikk den i 1953, Bob Dylan i 2016. Lindgren ble foreslått.
+Hvilket bynavn er IKKE et stedsnavn i Norge, ifølge Kartverket?|Madrid|London|New York|Jerusalem|London ligger i Modum, New York i Grong og Jerusalem i Marker.
+`,
 };
 export const EMNER = Object.keys(B);
 // De egne slagene. Annethvert spørsmål i en omgang er et av disse
-export const VRI = ['gaate', 'rebus', 'ord', 'forst', 'hvemer'];
+export const VRI = ['gaate', 'rebus', 'ord', 'forst', 'hvemer', 'ut'];
 // [spørsmål, riktig, feil, feil, feil, fordi, emne]
 export const QUIZ = EMNER.flatMap(e => B[e].trim().split('\n').map(l => [...l.split('|'), e]));
