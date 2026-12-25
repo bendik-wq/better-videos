@@ -26,7 +26,8 @@ Kvisser sender aldri fasiten, så en ny kviss må også ha en linje i `VET` i `s
 - `leker/tema/sporsmal.js`, `leker/hvem/sporsmal.js`, `leker/tegn/ord.js`, `leker/kart/bank.js`, `leker/delen/bank.js` og `leker/bilde/bank.js` hører til hver sin lek.
 - Hvert svar er slått opp av én og kontrollert av en annen før det legges inn. Nye spørsmål må tåle at onkel protesterer: bare ett svar kan være riktig.
 - `node test/bank.mjs` sjekker formen: like spørsmål, for lange linjer, og om det riktige svaret røper seg ved å være lengst.
-- TV-en husker hvilke spørsmål som er brukt (`jk-brukt` i nettleseren), så de ikke kommer igjen neste kveld før alt er brukt opp.
+- `leker/baesj/bank.js` har seks slag: `flokk` (200 gjess eller 3 hester?), `kropp` (i forhold til egen vekt), `ofte` (hvor mange ganger i døgnet), `hvem`, `svar` og `lyver` (tre snakker sant, én lyver). Ett spill er fire spørsmål av fire ulike slag. Kildene står i `leker/baesj/kilder.md`.
+- TV-en husker hvilke spørsmål som er brukt (`jk-brukt` i nettleseren), så de ikke kommer igjen neste kveld før alt er brukt opp. Minnet er et avtrykk av teksten (`src/minne.js`), så listene kan endres når som helst. `node test/minne.mjs <adresse>` prøver det mot en kjørende server.
 
 ## Quiz med bilder, kupp og låter
 
