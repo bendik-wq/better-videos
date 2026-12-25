@@ -1,4 +1,4 @@
-import { esc, tall, medAdj, figur, FIGURER, form, strikk, kobleTil, spenn, apningTid } from '/delt.js';
+import { esc, rebus, tall, medAdj, figur, FIGURER, form, strikk, kobleTil, spenn, apningTid } from '/delt.js';
 import LEK from '/leker-mobil.js';
 import { lagHaand } from '/haand.js';
 import { romning, forhandslast } from '/romning.js';
@@ -104,7 +104,7 @@ function tegnSkjerm() {
     if (svart) return venter(type === 'lykke' ? (meg.svar === 0 ? 'Du tar sjansen!' : 'Du stikker av!') : type === 'snoball' ? (meg.svar === 'dukk' ? 'Du dukker!' : 'Snøballen er klar!') : 'Svaret er sendt');
     if (type === 'husk') return husk();
     if (type === 'snoball') return snoball();
-    if (spor.valg) { app.innerHTML = tid + ord(jeg) + (type === 'lykke' ? `<div class="poeng" style="text-align:center">${tall(spor.pott)}</div>` : '') + `<p class="sporsmal">${esc(spor.tekst)}</p>` + knapper(spor.valg); return svarknapper(); }
+    if (spor.valg) { app.innerHTML = tid + ord(jeg) + (type === 'lykke' ? `<div class="poeng" style="text-align:center">${tall(spor.pott)}</div>` : '') + `<p class="sporsmal">${rebus(esc(spor.tekst))}</p>` + knapper(spor.valg); return svarknapper(); }
     if (type === 'naermest') app.innerHTML = tid + `<p class="sporsmal">${esc(spor.tekst)}</p>` + skriv('Ditt tall' + (spor.enhet ? ` (${spor.enhet})` : ''), true);
     else app.innerHTML = tid + `<p class="sporsmal">${esc(spor.tekst)}</p>` + skriv('Bløffen din skal passe i den tomme plassen');
     $('#sf').onsubmit = e => {

@@ -4,12 +4,12 @@ import { lagFlokk } from '../felles/dyr/flokk.js';
 import { MAAL } from '../felles/dyr/maal.js';
 import { SPENN, INNE, APNE, TELL, LAND, PRUTT, SPIS, REST, storrelser, telling } from './tid.js';
 import { DYR as KJAELE } from '../felles/dyr/dyr.js';
-import { kjaeledyr } from './dyrene.js';
+import { kjaeledyr, FIRE } from './dyrene.js';
 const X0 = 0, Z0 = 330, GULV = .55, DS = 1.15, DZ = -2, AZ = 1, PZ = 6.9, { sin, cos, PI, min, max, abs } = Math, TAU = PI * 2, FRAM = -PI / 2; // FRAM: modellene ser langs +x, og med denne vridningen ser de mot kameraet
 const glatt = (a, b, x) => { x = min(1, max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, bland = (a, b, u) => a + (b - a) * u, bue = u => sin(min(1, max(0, u)) * PI);
 const KJAE = { hund: .95, katt: .82, elg: 1.45, gris: 1.05, kanin: .74, rev: .85 }; // kjæledyrene er like store i de andre spillene, men her skal en elg være større enn en katt
 const gx = i => ((i + .5) / 4 * 2 - 1) * .945, KAM = { p: [0, 5, 18], l: [0, 1.42, 0], fov: 33 }, HB = z => { const d = [KAM.l[1] - KAM.p[1], KAM.l[2] - KAM.p[2]], n = Math.hypot(...d); return ((0 - KAM.p[1]) * d[0] + (z - KAM.p[2]) * d[1]) / n * Math.tan(KAM.fov * PI / 360) * 16 / 9; };
-const doX = i => gx(i) * HB(DZ) + .78, dyrX = i => gx(i) * HB(AZ) - .90, haugX = i => gx(i) * HB(1.6) + .3;
+const doX = i => gx(i) * HB(DZ) + .78, dyrX = i => gx(i) * HB(AZ) - .90, haugX = i => gx(i) * HB(1.6) + .3, skiltX = (i, luft = 0) => min(doX(i), HB(DZ + 1.9) - 1.62 - luft); // det ytterste skiltet flyttes litt inn, så det ikke stikker ut av bildet
 const SKITT = { ruke: ['ruke', [[0, 0, 0, 1], [.46, 0, .3, .26], [-.44, 0, .32, .2]]], kuler: ['kule', [...Array.from({ length: 8 }, (_, j) => [cos(j * TAU / 8 + .2) * .36, 0, sin(j * TAU / 8 + .2) * .33, .28]), ...Array.from({ length: 6 }, (_, j) => [cos(j * TAU / 6) * .25, .205, sin(j * TAU / 6) * .23, .28]), ...[0, 1, 2, 3].map(j => [cos(j * TAU / 4 + .8) * .15, .41, sin(j * TAU / 4 + .8) * .14, .27]), [0, .60, 0, .26]]],
   perler: ['perle', Array.from({ length: 84 }, (_, j) => { const u = 1 - (j + .5) / 84, v = j * 2.399, r = .43 * Math.sqrt(1 - u * u * .92), n = sin(j * 91.7) * .02; return [cos(v) * r + n, u * .40, sin(v) * r - n, .15]; }).reverse()], terninger: ['terning', [...Array.from({ length: 9 }, (_, j) => [(j % 3 - 1) * .32 + sin(j * 7) * .02, 0, ((j / 3 | 0) - 1) * .32, .29]), ...[0, 1, 2, 3].map(j => [(j % 2 - .5) * .33, .275, ((j >> 1) - .5) * .33 + .02, .29]), [.02, .55, .03, .29]]],
   klatt: ['klatt', [[0, 0, 0, 1, 1.5], [.03, .15, 0, .78, 1.6], [-.03, .29, .01, .56, 1.7], [.01, .41, 0, .35, 2]]], polse: ['polse', [[-.02, 0, .27, .62], [.05, 0, 0, .66], [-.03, 0, -.27, .6], [-.14, .2, .02, .6, 1, 1.4], [.16, .2, 0, .58, 1, 1.75], [0, .40, .02, .56, 1, .25]]],
@@ -17,7 +17,7 @@ const SKITT = { ruke: ['ruke', [[0, 0, 0, 1], [.46, 0, .3, .26], [-.44, 0, .32, 
 
 export default (k, S) => {
   const { T, V3, mat, del, smelt, klem, sprett } = k, G = new T.Group(); G.position.set(X0, GULV, Z0); k.gruppe.add(G);
-  const lek = S.spor.lek, mest = lek.type === 'mest', dr = k.rolig ? 0 : 1, enkel = k.kvalitet === 2, D3 = new T.Object3D(), P0 = V3(0, 0, 0), verden = (x, y, z) => V3(X0 + x, GULV + y, Z0 + z), kast = [];
+  const lek = S.spor.lek, mest = !!lek.maal, dr = k.rolig ? 0 : 1, skiltY = lek.tekst.length > 46 ? 2.62 : 3.22, enkel = k.kvalitet === 2, D3 = new T.Object3D(), P0 = V3(0, 0, 0), verden = (x, y, z) => V3(X0 + x, GULV + y, Z0 + z), kast = [];
   const hent = (navn, lag) => k.deler[navn] ||= lag(), ting = (g, p, s = 1, vend = 0, skygge = true) => { const m = new T.Mesh(g, mat); m.position.set(...p); m.scale.setScalar(s); m.rotation.y = vend; m.castShadow = skygge; m.receiveShadow = true; G.add(m); return m; };
   const flere = (g, n, farge) => { const m = new T.InstancedMesh(g, mat, n); m.frustumCulled = false; m.castShadow = m.receiveShadow = true; m.instanceMatrix.setUsage(T.DynamicDrawUsage); if (farge) m.instanceColor = new T.InstancedBufferAttribute(new Float32Array(n * 3).fill(1), 3); for (let i = 0; i < n; i++) m.setMatrixAt(i, D3.matrix.makeScale(0, 0, 0)); G.add(m); kast.push(m); return m; };
   const sett = (m, i, x, y, z, s, rx = 0, ry = 0, rz = 0, sy = s) => { D3.position.set(x, y, z); D3.rotation.set(rx, ry, rz); D3.scale.set(s, sy, s); D3.updateMatrix(); m.setMatrixAt(i, D3.matrix); };
@@ -56,7 +56,7 @@ export default (k, S) => {
   const F = lagFlokk(k, { maks: 4 }); let harKjae = false;
   const dyr = lek.dyr.map((id, i) => {
     const hold = new T.Object3D(), q = { id, i, hold, s: 1, topp: V3(0, 2, 0), l: 1.6, b: 1, h: 1.6 }, nr = kjaeledyr(id); hold.rotation.order = 'YZX'; G.add(hold);
-    if (id === 'nisse') { q.fig = k.figur(0); hold.add(q.fig.rot); q.fig.vend = PI / 2; q.fig.rot.rotation.y = PI / 2; q.b = 1.5; q.h = 2; q.topp.set(0, 2.05, 0); }
+    if (id === 'nisse') { q.fig = k.figur(lek.type === 'svar' ? FIRE[i] : 0); hold.add(q.fig.rot); q.fig.vend = PI / 2; q.fig.rot.rotation.y = PI / 2; q.b = 1.5; q.h = 2; q.topp.set(0, 2.05, 0); }
     else if (nr >= 0) { harKjae = true; q.kj = F.ny(nr, { vend: 0, str: 1.22 }); q.kj.feste = hold; q.b = 1.2; q.h = 1.8; q.l = 2; q.topp.set(.6, 1.9, 0); }
     else { const g = k.deler['baesj_' + id], m = new T.Mesh(g, mat); m.castShadow = m.receiveShadow = true; hold.add(m); g.boundingBox || g.computeBoundingBox(); const bb = g.boundingBox, p = g.attributes.position; q.l = bb.max.x - bb.min.x; q.b = bb.max.z - bb.min.z; q.h = bb.max.y; let n = 0; q.topp.set(0, 0, 0); for (let j = 0; j < p.count; j++) if (p.getY(j) > q.h - .1) { q.topp.x += p.getX(j); q.topp.z += p.getZ(j); n++; } q.topp.x /= n; q.topp.z /= n; q.topp.y = q.h - .06; }
     q.s = q.kj ? KJAE[id] || 1 : min(q.h < 2 ? 1.12 : 1, 3.6 / (q.b * .94 + q.l * .28), 3.1 / q.h); return q;
@@ -199,6 +199,10 @@ export default (k, S) => {
 
   function naerKam(e) { if (!E.naer) { E.naer = true; k.fokus(verden(E.mx, 1.1, .9), { bredde: 3.6 }); } const b = max(1, 1.74 / k.aspekt), d = 11.4 - 1.0 * glatt(1.7, 8, e); k.kamera([X0 + E.mx - .5, GULV + 2.1, Z0 + 1 + d], [X0 + E.mx, GULV + 1.80, Z0 + .8], Math.atan(Math.tan(KAM.fov * PI / 360) * b) * 360 / PI, 2.6); }
 
+  // Er dyrene mange, står antallet på et treskilt over doen til dørene smeller igjen
+  const flokk = lek.type === 'flokk' ? lek.valg.map((v, i) => { const s = lagSkilt(false); s.skriv('× ' + v.split(' ')[0]); return s; }) : [];
+  const stegFlokk = (t, tid) => flokk.forEach((s, i) => { const inn = f ? 1 - glatt(0, .35, t) : sprett(klem((t - .7 - i * .24) / .45)); s.g.visible = inn > .01; s.g.scale.setScalar(max(.01, inn)); s.g.position.set(skiltX(i), skiltY + sin(tid * 1.6 + i) * .02 + (1 - inn) * .8, DZ + 1.62 * DS); s.g.rotation.set(-.05, 0, sin(tid * 1.6 + i) * .015); });
+
   // --- Dyrenes historie ---
   let H = null, skilt = [], landet = [], prutt = 0, sist = '', f = null, smalt = false, skjult = false;
   const VEND = FRAM + .34, apner = i => { const n = f.rekke.indexOf(i); return n ? APNE[3 - n] : SPENN; };
@@ -228,13 +232,13 @@ export default (k, S) => {
       if (t < .86) { const u = glatt(.04 + i * .03, .78, t); pose(q, bland(x0, dx, u), bue(u) * 1.0, bland(AZ, DZ + .2, u), bland(VEND, PI / 2, min(1, u * 2)), 1 - .52 * u, { nikk: .2 * bue(u), sy: 1 + .12 * bue(u * 2 % 1) }); if (u > .93) pose(q, dx, 0, DZ, 0, 0); }
       else if (v < 0) pose(q, dx, 0, DZ, 0, 0);
       else if (!vin) { const u = glatt(.22, .72, v), e = max(0, v - .72), hopp = t > SPENN ? bue((t - SPENN) / .5) * .7 : 0, mot = t > SPENN + .3 ? klem((t - SPENN - .3) * 2) * (vinner > i ? .55 : -.75) : 0, l = .25 * Math.exp(-6 * e) * cos(e * 17) * (e > 0 ? 1 : 0); if (v < .14) { pose(q, dx, 0, DZ, 0, 0); continue; }
-        const flau = mest ? 0 : 1, nei = flau * sin(tid * 7 + i) * .38 * (1 - glatt(2.2, 2.8, e)); pose(q, bland(dx, x0 - .1, u) + (i === vinner + 1 ? .95 : 0) * glatt(SPENN, SPENN + .45, t), bue(u) * 1.1 + hopp + ekkelt * .5 + (mest ? abs(sin(tid * 4 + i)) * .07 * (1 - klem(t - SPENN)) : 0), bland(DZ + .6, mest ? .25 : AZ, u), VEND + mot + nei + (1 - u) * 2.6, .5 + .5 * u, { rull: mest ? sin(tid * 4 + i) * .035 : 0, nikk: flau * -.07 + ekkelt * .16, sy: (1 - l) * (1 - .06 * flau), sx: 1 + l * .6 }); if (q.kj) q.kj.modus = mest ? 'glad' : 'trist'; if (q.fig) q.fig.modus = mest ? 'dans' : 'trist'; }
+        const glad = mest || f.glad, flau = glad ? 0 : 1, nei = flau * sin(tid * 7 + i) * .38 * (1 - glatt(2.2, 2.8, e)); pose(q, bland(dx, x0 - .1, u) + (i === vinner + 1 ? .95 : 0) * glatt(SPENN, SPENN + .45, t), bue(u) * 1.1 + hopp + ekkelt * .5 + (glad ? abs(sin(tid * 4 + i)) * .07 * (1 - klem(t - SPENN)) : 0), bland(DZ + .6, mest ? .25 : AZ, u), VEND + mot + nei + (1 - u) * 2.6, .5 + .5 * u, { rull: glad ? sin(tid * 4 + i) * .035 : 0, nikk: flau * -.07 + ekkelt * .16, sy: (1 - l) * (1 - .06 * flau), sx: 1 + l * .6 }); if (q.kj) q.kj.modus = glad ? 'glad' : 'trist'; if (q.fig) q.fig.modus = glad ? 'dans' : 'trist'; }
       else { const u = klem((v - .12) / (LAND + .45)), e = v - LAND - .57, vs = klem(2.45 / (q.h * q.s), .8, 1.5), vx = h.x - h.b * .47 - (q.b * .9 + q.l * .25) * q.s * vs * .42; if (v < .12) { pose(q, dx, 0, DZ, 0, 0); continue; } const l = e > 0 ? .28 * Math.exp(-5.5 * e) * cos(e * 16) : 0, r = sin(tid * 5.2); pose(q, bland(dx, vx, u), 1.5 * (1 - u) + bue(u) * 6 + (e > .4 ? abs(r) * .13 * dr : 0), bland(DZ, .95, u), FRAM + .30 + (1 - u) * 9 + (e > 0 ? sin(tid * 1.3) * .22 : 0), vs, { rull: e > .4 ? r * .05 * dr : 0, sy: 1 - l, sx: 1 + l * .6 }); if (q.kj) q.kj.modus = 'glad'; if (q.fig) q.fig.modus = 'jubel'; if (E && us > 1.35) stegSpiser(dt, tid, us);
         if (e > 0 && !q.landet) { q.landet = true; k.rist(.4); if (!E) k.konfetti(verden(h.x - 1, 3.5, h.z + 1), 200); k.fest(1); } const eg = E && !E.unge ? us - SPIS.rap - .75 : e; if (gull && eg > .25) { q.hold.updateMatrix(); P0.copy(q.topp).applyMatrix4(q.hold.matrix); if (q.kj) { G.worldToLocal(q.kj.punkt('topp', P0)); } const w = klem((eg - .25) / .5); gull.visible = true; gull.position.set(P0.x, P0.y + (1 - w * w) * 5 + .02, P0.z); gull.rotation.set(.62, 0, sin(tid * 5.2) * .10); gull.rotateY(tid * 1.1); gull.scale.setScalar(.78 * (w >= 1 ? 1 : 1.1)); if (w >= 1 && !q.gull) { q.gull = true; k.sprut(verden(P0.x, P0.y + .5, P0.z + .4), 50, { farger: ['#ffd257', '#fff3c4'], fart: 5, opp: 3, liv: 1.1, tyngde: 6, str: .2, glod: 2 }); } } }
       if (mest || vin) stegHaug(h, v, i);
       if (vin && v > LAND && !d.landet) { d.landet = true; k.rist(1.1); k.slag(1); pust(h.x, .2, h.z + .4, enkel ? 8 : 18, { spre: h.b * 1.1, fart: 10, opp: .5, r: .36, liv: .9, hvit: true }); k.sprut(verden(h.x, .3, h.z + 1), 90, { farger: ['#ffffff', '#dfeaff', '#8a5c34'], fart: 8, opp: 4, liv: 1.2, tyngde: 10, str: .32, glod: 1.05 }); }
       // Skiltet
-      const s = skilt[i], w = v - (vin ? E ? SPIS.rap + .95 : LAND + .15 : .3); const ute = t - SPENN - SLUTT - .12 * f.rekke.indexOf(i); if (!vin && naer) s.g.visible = false; else if (w > 0) { const e = sprett(klem((vin || t < SPENN ? w : ute) / .4)); s.g.visible = true; s.g.scale.setScalar(max(.01, e)); if (vin) { if (E) s.g.position.set(h.x + 1.12, 1.42 + (1 - e) * 1.5, h.z - .1); else s.g.position.set(h.x + .42, min(2.8, h.topp + .38) + (1 - e) * 1.5, h.z + h.b * .16 + .25); s.g.rotation.set(-.06, 0, sin(tid * 1.7) * .02); } else { s.g.position.set(dx, 3.22 + sin(tid * 1.6 + i) * .02, DZ + 1.62 * DS); s.g.rotation.set(-.05, 0, (1 - e) * .5 + sin(tid * 1.6 + i) * .015); } s.skriv(mest ? telling(f.vis[i], w / (vin ? TELL * 1.5 : TELL)) : vin ? f.vis[i] || lek.valg[i] + '!' : 'Ikke meg!'); }
+      const s = skilt[i], w = v - (vin ? E ? SPIS.rap + .95 : LAND + .15 : .3); const ute = t - SPENN - SLUTT - .12 * f.rekke.indexOf(i); if (!vin && naer) s.g.visible = false; else if (w > 0) { const e = sprett(klem((vin || t < SPENN ? w : ute) / .4)); s.g.visible = true; s.g.scale.setScalar(max(.01, e)); if (vin) { if (E) s.g.position.set(h.x + 1.12, 1.42 + (1 - e) * 1.5, h.z - .1); else s.g.position.set(h.x + .42, min(2.8, h.topp + .38) + (1 - e) * 1.5, h.z + h.b * .16 + .25); s.g.rotation.set(-.06, 0, sin(tid * 1.7) * .02); } else { s.g.position.set(skiltX(i, .85), skiltY + sin(tid * 1.6 + i) * .02, DZ + 1.62 * DS); s.g.rotation.set(-.05, 0, (1 - e) * .5 + sin(tid * 1.6 + i) * .015); } s.skriv(mest ? telling(f.vis[i], w / (vin ? TELL * 1.5 : TELL)) : vin ? f.vis[i] : f.nei); }
     }
     if (t >= SPENN && !smalt) { smalt = true; smell(vinner); k.rist(1.6); }
     stegVrak(dt);
@@ -258,7 +262,7 @@ export default (k, S) => {
     },
     avslor() { k.stemning('fest'); k.blink('#fff2d0', .9); },
     steg(dt, tid) {
-      const t = k.faseTid; if (f) avslor(dt, tid, t); else spor(dt, tid, t);
+      const t = k.faseTid; stegFlokk(t, tid); if (f) avslor(dt, tid, t); else spor(dt, tid, t);
       for (const q of dyr) if (q.fig) { if (!f) q.fig.modus = 'ro'; q.fig.steg(tid, dt); } if (harKjae) { G.updateMatrixWorld(true); F.steg(dt, tid); stegMunn(tid); } stegDotter(dt);
       const J = f && t > SPENN && t < SPENN + .5; if (J && E) { if (!E.voll.visible) bakHaugen(); } else for (const a of k.liste()) if (J && !a.skvatt) { a.skvatt = true; a.sk.hoppOpp(5); }
     },

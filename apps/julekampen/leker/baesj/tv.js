@@ -1,9 +1,10 @@
 // Teksten, lydene og 2D-utgaven. Alt i avsløringen følger klokka i tid.js, så lyd og bilde treffer likt i 2D og 3D.
 import { kvissTv, boks } from '../felles/tv.js';
-import { rute, HOY } from './dyrene.js';
+import { rute, HOY, FIRE } from './dyrene.js';
 import { SPENN, INNE, APNE, TELL, LAND, PRUTT, SPIS, storrelser, telling } from './tid.js';
-const klem = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), glatt = (a, b, x) => { x = klem((x - a) / (b - a)); return x * x * (3 - 2 * x); }, sprett = x => x >= 1 ? 1 : 1 + 2.7 * (x - 1) ** 3 + 1.7 * (x - 1) ** 2, stor = s => s[0].toUpperCase() + s.slice(1), TAU = Math.PI * 2;
-const Q = kvissTv(), rad = (S, f) => `<div class="valg kvvalg" style="--n:4">${S.spor.lek.valg.map(f).join('')}</div>`, liten = (html, v) => v ? html.replace('</span>', `<small>${v}</small></span>`) : html;
+const klem = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), glatt = (a, b, x) => { x = klem((x - a) / (b - a)); return x * x * (3 - 2 * x); }, sprett = x => x >= 1 ? 1 : 1 + 2.7 * (x - 1) ** 3 + 1.7 * (x - 1) ** 2, TAU = Math.PI * 2;
+const slag = f => (S, hj) => { const r = f(S, hj); return { ...r, ned: r.ned.replace('kvvalg', `kvvalg ${S.spor.lek.type}`) }; }; // svarene får slaget som klasse, så lange påstander kan ha mindre skrift
+const Q = kvissTv(), rad = (S, f) => `<div class="valg kvvalg ${S.spor.lek.type}" style="--n:4">${S.spor.lek.valg.map(f).join('')}</div>`, liten = (html, v) => v ? html.replace('</span>', `<small>${v}</small></span>`) : html;
 const nar = (f, i) => { const n = f.rekke.indexOf(i); return n ? APNE[3 - n] : SPENN; }; // når døra til plass i går opp
 
 // --- 2D: samme historie med bilder av dyrene ---
@@ -61,7 +62,7 @@ function maaltid(c, W, H, S, hj, id, h, hx, y, b, dh, u, t) {
   const g = klem((rap - .7) / .4); if (g > 0) rullen(c, ax + hs * .02, ay - hs * (id === 'kanin' ? .78 : .95) - (1 - g * g) * H * .6, H * .09, Math.sin(t * 6) * .12);
 }
 function tegn2d(c, W, H, m, S, hj, dt, siden) {
-  const M = hj.minne, L = S.spor.lek, f = S.fase === 'fasit' ? S.fasit : null, t = (M.t2 = (M.t2 || 0) + dt), T = f ? (performance.now() - (M.f0 ??= performance.now())) / 1000 : -1, ts = f ? 99 : m ? m.t / 1000 + Math.min(.5, siden) : 0, mest = L.type === 'mest', sw = W / 4, yb = H * .84;
+  const M = hj.minne, L = S.spor.lek, f = S.fase === 'fasit' ? S.fasit : null, t = (M.t2 = (M.t2 || 0) + dt), T = f ? (performance.now() - (M.f0 ??= performance.now())) / 1000 : -1, ts = f ? 99 : m ? m.t / 1000 + Math.min(.5, siden) : 0, mest = L.maal, sw = W / 4, yb = H * .84;
   c.save(); c.beginPath(); c.roundRect(0, 0, W, H, 18); c.clip(); const smell = f ? T - SPENN : -1; if (smell > 0 && smell < .5 && !hj.rolig) c.translate(Math.sin(smell * 90) * 9 * (1 - smell * 2), Math.cos(smell * 77) * 7 * (1 - smell * 2));
   if (f?.spis && smell > 0) { const z = 1 + (NAER - 1) * glatt(1.4, 2.1, smell) * (1 - glatt(SPIS.rap + 1.1, SPIS.rap + 1.8, smell)), zx = sw * (f.rekke[0] + .60), zy = yb + H * .10; c.translate(zx, zy); c.scale(z, z); c.translate(-zx, -zy); } // nærbilde av måltidet
   const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#141b52'); g.addColorStop(.72, '#4a4a9c'); g.addColorStop(1, '#8a7ac0'); c.fillStyle = g; c.fillRect(-20, -20, W + 40, H + 40); for (let i = 0; i < 50; i++) { c.globalAlpha = .3 + .5 * Math.abs(Math.sin(t * .7 + i)); el(c, fro(i) * W, fro(i + 60) * H * .5, 1.6, 1.6, '#fff'); } c.globalAlpha = 1; el(c, W * .07, H * .16, H * .07, H * .07, '#ffeec4');
@@ -69,47 +70,48 @@ function tegn2d(c, W, H, m, S, hj, dt, siden) {
   c.fillStyle = '#dfe8ff'; c.beginPath(); c.moveTo(-20, H * .68); c.quadraticCurveTo(W * .3, H * .60, W * .55, H * .67); c.quadraticCurveTo(W * .8, H * .72, W + 20, H * .64); c.lineTo(W + 20, H + 20); c.lineTo(-20, H + 20); c.fill(); c.fillStyle = '#f7faff'; c.beginPath(); c.moveTo(-20, H * .82); c.quadraticCurveTo(W * .5, H * .74, W + 20, H * .82); c.lineTo(W + 20, H + 20); c.lineTo(-20, H + 20); c.fill();
   const stt = f ? storrelser(f.haug.map(h => h[2]), Math.min(sw * .8, H * (f.spis ? .5 : .62))) : null, vinner = f?.rekke[0], ordn = L.dyr.map((_, i) => i).sort((a, b) => (a === vinner) - (b === vinner));
   for (const i of ordn) {
-    const id = L.dyr[i], x = sw * (i + .5), dx = x + sw * .12, h = H * .60, b = Math.min(sw * .44, h * .6), dh = H * (.17 + .115 * HOY[id]), T0 = f ? nar(f, i) : 99, u = T - T0, inne = f ? klem(T / .7) : 0, vin = i === vinner, borte = vin && u > 0;
+    const id = L.type === 'svar' && L.dyr[i] === 'nisse' ? 'nisse' + FIRE[i] : L.dyr[i], x = sw * (i + .5), dx = x + sw * .12, h = H * .60, b = Math.min(sw * .44, h * .6), dh = H * (.17 + .115 * HOY[L.dyr[i]]), T0 = f ? nar(f, i) : 99, u = T - T0, inne = f ? klem(T / .7) : 0, vin = i === vinner, borte = vin && u > 0;
     const trang = klem(ts / 16) * .6 + .4, uro = !f ? 0 : T < INNE || u > 0 ? 0 : (vin ? .35 + 1.5 * glatt(APNE[2], SPENN, T) : .35 + .9 * glatt(T0 - 1.1, T0, T)), dor = f ? Math.max(1 - glatt(.6, .95, T), vin ? 0 : glatt(0, .28, u)) : 0;
     if (!borte) doen(c, dx, yb - H * .05, b, h, dor, Math.sin(t * 34 + i) * .035 * uro, vin && f ? glatt(APNE[2], SPENN, T) : 0, f && u > 0);
     if (!f) { const inn = sprett(klem((ts - i * .18) / .6)), tr = Math.sin(t * (8 + 5 * trang) + i * 1.7); dyret(c, id, x - sw * .2, yb + H * .07 + (1 - inn) * H * .7 - Math.abs(tr) * H * .02 * trang, dh, { rot: tr * .07 * trang, sx: 1 + tr * .03, sy: 1 - tr * .03 }); }
     else if (T < .75) dyret(c, id, x - sw * .2 + sw * .32 * inne, yb + H * .07 - H * .1 * inne - Math.sin(inne * Math.PI) * H * .12, dh * (1 - .55 * inne), { rot: inne * .4 });
     if (f && T > INNE && u < 0 && !vin && uro > .8) el(c, dx + Math.sin(t * 9) * 8, yb - h - H * .02 - (t * 60 % 30), 9, 8, '#a9c94a66');
+    if (L.type === 'flokk') skiltet(c, x + sw * .12, H * .13, '× ' + L.valg[i].split(' ')[0], false, H, f ? 1 - glatt(0, .35, T) : sprett(klem((ts - .7 - i * .24) / .45)), W); // så mange er de
     if (!f || u < 0) continue;
     if (vin) { for (let j = 0; j < 22; j++) { const a = fro(j) * Math.PI, v = H * (1 + fro(j + 7) * 1.1), px = dx + Math.cos(a) * v * u * .8, py = yb - h * .4 - Math.sin(a) * v * u * 1.3 + H * 1.9 * u * u; if (py > yb + H * .1 || u > 2.4) continue; c.save(); c.translate(px, py); c.rotate(u * (6 + fro(j) * 8)); c.fillStyle = j % 4 ? '#c23a46' : '#fff6e6'; c.fillRect(-b * .24, -b * .045, b * .48, b * .09); c.restore(); } }
     const v = vin ? klem((u - LAND) / .4) : klem((u - .15) / .35), bw = mest || vin ? stt[i] : 0, hx = vin ? x + sw * .17 : x + sw * .16, hoy = bw * ({ sprut: .22, klatt: .42, krill: .6, sand: .55, polse: .62 }[f.haug[i][0]] || .85);
     if (vin) { if (u > LAND) { const s = klem((u - LAND) / .5), o = L.dyr.length && Math.sin(t * 5) * H * .01; for (let j = 0; j < 12; j++) { c.save(); c.translate(hx, yb - hoy * .6); c.rotate(j / 12 * TAU + t * .35); c.globalAlpha = .20 * s; c.fillStyle = '#ffe27a'; c.beginPath(); c.moveTo(0, 0); c.lineTo(-H * .07, -H * .8); c.lineTo(H * .07, -H * .8); c.fill(); c.restore(); } if (!f.spis) { const ax = x - sw * .27, ay = yb + H * .09 - (1 - s * s) * H * 1.3 + (s >= 1 ? -Math.abs(o) : 0); dyret(c, id, ax, ay, dh * 1.06, { rot: Math.sin(t * 6) * .05, sy: 1 + Math.sin(t * 12) * .03 }); const g = klem((u - LAND - .7) / .4); if (g > 0) rullen(c, ax + dh * .06, ay - dh * .98 - (1 - g * g) * H * .6, H * .10, Math.sin(t * 6) * .12); } } }
-    else dyret(c, id, x - sw * .22, yb + H * .08 - Math.sin(klem(u / .4) * Math.PI) * H * .1, dh * .95, mest ? { rot: Math.sin(t * 4 + i) * .04 } : { rot: Math.sin(t * 9) * .05, sy: .93 });
+    else dyret(c, id, x - sw * .22, yb + H * .08 - Math.sin(klem(u / .4) * Math.PI) * H * .1, dh * .95, mest || f.glad ? { rot: Math.sin(t * 4 + i) * .04 } : { rot: Math.sin(t * 9) * .05, sy: .93 });
     const spiser = vin && f.spis && v >= 1, borteH = spiser && u > SPIS.bitt[3]; if (spiser) maaltid(c, W, H, S, hj, id, f.haug[i], hx, yb + H * .10, bw, dh, u, t); else haug(c, f.haug[i], hx, yb + H * .10, bw, v);
     if (bw && v >= 1 && !borteH) for (let j = 0; j < (vin ? 5 : 2); j++) { const q = (t * .4 + j * .37) % 1; el(c, hx + (j - (vin ? 2 : .5)) * bw * .16 + Math.sin(q * 6 + j) * 6, yb + H * .06 - hoy - q * H * .18, H * .022 * (1 + q * 2), H * .02 * (1 + q * 2), `rgba(240,248,220,${(.34 * (1 - q)).toFixed(2)})`); }
-    if (!f.spis || !vin || u > SPIS.rap + 1.3) skiltet(c, vin ? hx + (f.spis ? bw * .85 : 0) : x, vin ? (f.spis ? yb - H * .10 : Math.max(H * .12, yb + H * .02 - hoy - H * .06)) : H * .13, mest ? telling(f.vis[i], (u - (vin ? LAND : .25)) / (vin ? TELL * 1.5 : TELL)) : vin ? f.vis[i] || stor(L.den[i]) + '!' : 'Ikke meg!', vin, H, sprett(klem((u - (vin ? f.spis ? SPIS.rap + 1.3 : LAND : .1)) / .3)), W);
+    if (!f.spis || !vin || u > SPIS.rap + 1.3) skiltet(c, vin ? hx + (f.spis ? bw * .85 : 0) : x, vin ? (f.spis ? yb - H * .10 : Math.max(H * .12, yb + H * .02 - hoy - H * .06)) : H * .13, mest ? telling(f.vis[i], (u - (vin ? LAND : .25)) / (vin ? TELL * 1.5 : TELL)) : vin ? f.vis[i] : f.nei, vin, H, sprett(klem((u - (vin ? f.spis ? SPIS.rap + 1.3 : LAND : .1)) / .3)), W);
   }
   if (smell > 0 && smell < .35 && !hj.rolig) { c.globalAlpha = 1 - smell / .35; c.fillStyle = '#fff6d8'; c.fillRect(-20, -20, W + 40, H + 40); } c.restore();
 }
 
 export default {
-  ...Q, musikk: 'rolig', tegn2d,
+  ...Q, musikk: 'rolig', tegn2d, spor: slag(Q.spor),
   ramme(m, S, hj) {
     const M = hj.minne, { lyd } = hj; if (S.fase !== 'spor') return;
     (m.h || []).filter(h => h.t === 'svar').slice(0, 3).forEach((h, i) => lyd.klokke(88, i * .07, .4, .14));
     const n = PRUTT.filter(x => m.t >= x).length; if (n > (M.prutt ??= n)) { M.prutt = n; lyd[`baesj-promp-${1 + (n + S.q) % 2}`]?.(); } // noen klarer ikke å holde seg
   },
   forhand(S, hj) {
-    const { lyd } = hj, f = S.fasit, mest = S.spor.lek.type === 'mest', L = (navn, t) => hj.om(t, () => lyd[navn]?.());
+    const { lyd } = hj, f = S.fasit, mest = S.spor.lek.maal, L = (navn, t) => hj.om(t, () => lyd[navn]?.());
     L('baesj-dor', .05); hj.om(.95, () => lyd.dunk?.()); L('baesj-press', 1.15); L('baesj-press', APNE[2] + .55); L('baesj-promp-4', SPENN - .95);
-    [3, 2, 1].forEach((p, n) => { const i = f.rekke[p], t = APNE[n]; if (mest) { L(`baesj-promp-${n + 1}`, t - .42); L(n < 2 ? 'baesj-plopp' : 'baesj-klask', t + .22); for (let j = 0; j < 6; j++) hj.om(t + .3 + j * TELL / 6, () => lyd.klokke(72 + n * 2 + j * 2, 0, .22, .08)); } else { L('baesj-dor', t - .1); hj.om(t + .15, () => lyd.feil?.()); }
+    [3, 2, 1].forEach((p, n) => { const i = f.rekke[p], t = APNE[n]; if (mest) { L(`baesj-promp-${n + 1}`, t - .42); L(n < 2 ? 'baesj-plopp' : 'baesj-klask', t + .22); for (let j = 0; j < 6; j++) hj.om(t + .3 + j * TELL / 6, () => lyd.klokke(72 + n * 2 + j * 2, 0, .22, .08)); } else { L('baesj-dor', t - .1); hj.om(t + .15, () => (f.glad ? lyd.pling : lyd.feil)?.()); }
       hj.om(t + .3, () => { const b = hj.q('.kvvalg')?.children[i]; if (!b) return; b.classList.add('feil'); if (mest) b.querySelector('span').insertAdjacentHTML('beforeend', `<small>${hj.esc(f.vis[i])}</small>`); }); });
     if (mest) hj.om(APNE[0] + .55, () => lyd.stemme?.('baesj-mini'));
-    return Q.forhand(S, hj);
+    return slag(Q.forhand)(S, hj);
   },
   fasit(S, hj) {
-    const { lyd } = hj, f = S.fasit, { den, type } = S.spor.lek, v = f.vis[f.rett], n = f.stemmer[f.rett].length; lyd['baesj-bom']?.(); hj.om(LAND, () => lyd['baesj-klask']?.()); hj.om(LAND + .1, () => lyd.trom?.()); if (type === 'mest') for (let j = 0; j < 8; j++) hj.om(LAND + j * .13, () => lyd.klokke(76 + j * 2, 0, .3, .09));
-    if (n && n < S.spillere.length) hj.om(LAND + 1.5, () => lyd.stemme?.('baesj-storst'));
+    const { lyd } = hj, f = S.fasit, mest = S.spor.lek.maal, n = f.stemmer[f.rett].length; lyd['baesj-bom']?.(); hj.om(LAND, () => lyd['baesj-klask']?.()); hj.om(LAND + .1, () => lyd.trom?.()); if (mest) for (let j = 0; j < 8; j++) hj.om(LAND + j * .13, () => lyd.klokke(76 + j * 2, 0, .3, .09));
+    if (n && n < S.spillere.length && S.spor.lek.type !== 'lyver') hj.om(LAND + 1.5, () => lyd.stemme?.('baesj-storst'));
     if (f.spis) { // snus, fire bitt med knasking, publikum som ikke orker å se på, en lang slikk og et rap
       const B = SPIS.bitt; [0, .26, .52].forEach(x => hj.om(SPIS.snus + x, () => lyd.stoy({ t: 0, l: .14, f: 1300, til: 3000, v: .2, q: 1.6 })));
       B.forEach((x, j) => { hj.om(x, () => { lyd['dyr-bitt']?.(); lyd['baesj-klask']?.(); }); [.34, .58].forEach(y => hj.om(x + y, () => lyd['marsvin-gnag']?.())); if (j < 3) hj.om(x + .12, () => (j === 1 ? lyd.buu : lyd.oi)?.()); });
       hj.om(B[2] + .45, () => lyd.stemme?.('drink-vond-2')); hj.om(SPIS.slikk, () => lyd['drink-slurk']?.()); hj.om(SPIS.rap, () => lyd['drink-rap']?.()); hj.om(SPIS.rap + .55, () => lyd.latter?.());
     }
-    return { topp: `<h2>${hj.esc(type === 'mest' ? `${stor(den[f.rett])}: ${v} på ett døgn!` : `Det er ${den[f.rett]}!`)}</h2>${f.fordi ? `<p class="fordi">${hj.esc(f.fordi)}</p>` : ''}`, ned: rad(S, (navn, i) => liten(boks(hj, navn, i, { klasse: i === f.rett ? 'rett' : 'feil', hvem: f.stemmer[i] }), type === 'mest' ? hj.esc(f.vis[i]) : '')) };
+    return { topp: `<h2>${hj.esc(f.topp)}</h2>${f.fordi ? `<p class="fordi">${hj.esc(f.fordi)}</p>` : ''}`, ned: rad(S, (navn, i) => liten(boks(hj, navn, i, { klasse: i === f.rett ? 'rett' : 'feil', hvem: f.stemmer[i] }), mest ? hj.esc(f.vis[i]) : '')) };
   },
 };

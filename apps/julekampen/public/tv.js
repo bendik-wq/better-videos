@@ -1,4 +1,4 @@
-import { esc, tall, fullt, medAdj, figur, form, formSvg, strikk, kobleTil, spenn, kastTid, apningTid } from '/delt.js';
+import { esc, rebus, tall, fullt, medAdj, figur, form, formSvg, strikk, kobleTil, spenn, kastTid, apningTid } from '/delt.js';
 import * as LYD from '/lyd.js';
 import { lagTriks } from '/tvtriks.js';
 import { lagMarsvin } from '/tvmarsvin.js';
@@ -190,7 +190,7 @@ function lekTegn2d(n) {
   const x = c.getContext('2d'), dt = Math.min(.1, (n - (c.sist || n)) / 1000); c.sist = n; x.setTransform(pr, 0, 0, pr, 0, 0); x.clearRect(0, 0, W, H); if (lekSist || S.fase === 'fasit') d.tegn2d(x, W, H, lekSist, S, hj, dt, (n - lekMott) / 1000);
 }
 lekBilde = requestAnimationFrame(lekTegn2d);
-const setning = t => esc(t).replace('____', '<u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>');
+const setning = t => rebus(esc(t)).replace('____', '<u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>');
 function kjor() {
   const p = 1 - Math.max(0, slutt - Date.now()) / (S?.varighet || 1), maks = Math.max(1, ...Object.values(tapp));
   document.querySelectorAll('.spor1').forEach(l => { const n = tapp[l.dataset.p] || 0; l.firstElementChild.style.transform = `translateX(${n / maks * Math.min(1, p) * 80}%)`; });

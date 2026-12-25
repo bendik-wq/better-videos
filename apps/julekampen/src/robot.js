@@ -9,13 +9,13 @@ import { BANK as DELER } from '../leker/delen/bank.js';
 import { BANK as BILDER } from '../leker/bilde/bank.js';
 import { BANK as TEMAER } from '../leker/tema/sporsmal.js';
 import { LAATER } from '../leker/laat/laater.js';
-import { BANK as BAESJ, DYR as BAESJDYR } from '../leker/baesj/bank.js';
+import { BANK as BAESJ, SLAG as BAESJSLAG, merke } from '../leker/baesj/bank.js';
 const FLINK = [.6, .8, .4, .7, .3], ri = n => Math.floor(Math.random() * n), en = l => l[ri(l.length)], sjanse = p => Math.random() < p, alle = new Map(), lav = t => String(t).toLowerCase();
 // Lekene med kart, bilder og låter sender aldri fasiten, så robotene slår den opp. Hvor flinke de er, avgjør fortsatt om de svarer riktig.
 const VET = {
   kart: o => o.naal ? { i: NAAL.findIndex(r => r.navn === o.navn) } : o.valg.find(v => STED[v]?.join() === o.s.join()), delen: o => DELER[o.nr].valg[0], bilde: o => BILDER[BILDER.findIndex(r => r.slag === o.slag) + o.n].valg[0],
   tema: o => TEMAER.find(q => q.tekst === o.tekst && q.b === o.b)?.valg[0], laat: () => LAATER[lek?.l]?.t,
-  baesj: o => { const r = BAESJ.find(q => q.type === 'hvem' && q.spm === o.tekst); return BAESJDYR[r ? r.valg[0] : [...o.dyr].sort((a, b) => BAESJDYR[b].kg - BAESJDYR[a].kg)[0]].navn; },
+  baesj: o => { const r = BAESJ.find(q => q.type === o.type && (q.spm || BAESJSLAG[q.type].spm) === o.tekst && q.valg.every(v => o.valg.includes(merke(q, v)))); return r && merke(r, r.valg[0]); },
 };
 const fasit = (type, o, vet) => { const v = o && VET[type]?.(o); return v?.i >= 0 ? v : vet && o?.valg?.includes(v) ? { rett: o.valg.indexOf(v) } : undefined; };
 let adr = '', lek = null, lys = 'fri', monster = [];

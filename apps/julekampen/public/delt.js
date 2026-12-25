@@ -1,4 +1,6 @@
 // Felles for TV og mobil: figurer, strikk, former og tilkobling.
+// Rebuser: tegnene til slutt i spørsmålet vises store på sin egen linje. Brukes etter esc()
+export const rebus = html => html.replace(/((?:\p{Extended_Pictographic}[\uFE0F\u200D ]*)+)$/u, '<span class="rebus">$1</span>');
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 export const tall = n => Math.round(n).toLocaleString('nb-NO');
 // Adjektivet spilleren har fått (src/tilnavn.js). fullt: på én linje, «Grådige Kari», men bare navnet hvis det blir for langt. medAdj: ordet lite over navnet, der det er trangt.
