@@ -4,6 +4,7 @@ import LEKER from './leker.gen.js';
 import { Motor, lekSpor } from './motor.js';
 import { GRUPPER, lagProgram } from './program.js';
 import { BANK, RUNDER, POTT, FARE } from './innhold.js';
+import { VRI } from './spm/quiz.js';
 import { loggfor, historie } from './historie.js';
 import * as T from './triks.js';
 import { nyStat, tell, tellSvar, tellSatset, tellRunde, tilnavn } from './tilnavn.js';
@@ -194,8 +195,8 @@ export class Rom extends DurableObject {
     let ledig = bank.map((_, i) => i).filter(i => !brukt.includes(i));
     if (ledig.length < antall) { brukt.length = 0; ledig = bank.map((_, i) => i); }
     let valgt = stokk(ledig).slice(0, antall);
-    if (type === 'quiz') { // ett spørsmål om jul, ett for ungene, ett rart, og resten fra hvert sitt felt
-      const forst = ['jul', 'barn', 'rart'], felt = [...forst, ...stokk([...new Set(bank.map(r => r[6]))].filter(e => !forst.includes(e)))], fri = stokk(ledig);
+    if (type === 'quiz') { // annethvert spørsmål er av et eget slag (gåte, rebus, hvem er jeg …), og resten kommer fra jul, barn eller noe rart og så alle de andre feltene
+      const andre = [...new Set(bank.map(r => r[6]))].filter(e => !VRI.includes(e)), vri = stokk(VRI), [a, b, c] = stokk(['jul', 'barn', 'rart']), vanlig = [a, b, c, ...stokk(andre.filter(e => ![a, b, c].includes(e)))], felt = vanlig.flatMap((e, i) => vri[i] ? [vri[i], e] : [e]), fri = stokk(ledig);
       valgt = []; for (let i = 0; i < antall; i++) { const rest = fri.filter(j => !valgt.includes(j)); valgt.push(rest.find(j => bank[j][6] === felt[i % felt.length]) ?? rest[0]); }
       valgt = stokk(valgt);
     }

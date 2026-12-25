@@ -1,12 +1,13 @@
 // Sjekker formen på alle spørsmålene: node test/bank.mjs. Fakta må sjekkes av folk (eller hjelpere) før de legges inn.
 import { BANK } from '../src/innhold.js';
-import { EMNER } from '../src/spm/quiz.js';
+import { EMNER, VRI } from '../src/spm/quiz.js';
 import { BANK as TEMA } from '../leker/tema/sporsmal.js';
-const feil = [], N = t => String(t).toLowerCase().replace(/[^a-zæøå0-9]+/g, ' ').trim(), alle = new Map(), si = (b, q, x) => feil.push(`${b}: ${String(q).slice(0, 80)}: ${x}`);
+const feil = [], N = t => String(t).toLowerCase().replace(/[^a-zæøå0-9\p{Extended_Pictographic}]+/gu, ' ').trim(), alle = new Map(), si = (b, q, x) => feil.push(`${b}: ${String(q).slice(0, 80)}: ${x}`);
 const tekst = (b, q, maks) => { const n = N(q); if (alle.has(n)) si(b, q, 'finnes også i ' + alle.get(n)); alle.set(n, b); if (q.length > maks) si(b, q, `for lang (${q.length} av ${maks})`); if (/\s{2}|^\s|\s$|\|/.test(q)) si(b, q, 'rare mellomrom eller skilletegn'); if (/["“”]/.test(q)) si(b, q, 'bruk «» som anførselstegn'); };
 const svar = (b, q, v, maks) => { if (v.length !== 4 || new Set(v.map(x => x.toLowerCase())).size !== 4) si(b, q, 'trenger fire ulike svar'); for (const x of v) if (!x || x.length > maks) si(b, q, `svaret «${x}» er tomt eller for langt`); };
 const fordi = (b, q, f, maks) => { if (f !== undefined && (!f || f.length > maks)) si(b, q, `forklaringen er tom eller for lang (${f?.length} av ${maks})`); };
-for (const r of BANK.quiz) { tekst('quiz', r[0], 80); svar('quiz', r[0], r.slice(1, 5), 29); fordi('quiz', r[0], r[5], 70); if (r.length !== 7 || !EMNER.includes(r[6])) si('quiz', r[0], 'feil antall felt'); if (!/[?…]$/.test(r[0])) si('quiz', r[0], 'skal slutte med ?'); }
+for (const r of BANK.quiz) { tekst('quiz', r[0], 80); svar('quiz', r[0], r.slice(1, 5), 29); fordi('quiz', r[0], r[5], 70); if (r.length !== 7 || !EMNER.includes(r[6])) si('quiz', r[0], 'feil antall felt'); if (r[6] === 'rebus' ? !/\? (?:\p{Extended_Pictographic}[\uFE0F\u200D]*){2,6}$/u.test(r[0]) : !/[?…]$/.test(r[0])) si('quiz', r[0], r[6] === 'rebus' ? 'en rebus slutter med ?, mellomrom og to til seks tegn' : 'skal slutte med ?'); }
+for (const e of VRI) { const n = BANK.quiz.filter(r => r[6] === e).length; if (n < 14) feil.push(`quiz: slaget «${e}» har bare ${n} spørsmål`); }
 for (const r of BANK.finale) { tekst('finale', r[0], 80); svar('finale', r[0], r.slice(1, 5), 32); fordi('finale', r[0], r[5], 70); }
 for (const r of BANK.sant) { tekst('sant', r[0], 90); if (typeof r[1] !== 'boolean') si('sant', r[0], 'mangler sant eller tull'); fordi('sant', r[0], r[2], 90); }
 for (const r of BANK.naermest) { tekst('naermest', r[0], 95); if (!Number.isInteger(r[1]) || r[1] < 0 || r[1] > 1e9 || typeof r[2] !== 'string') si('naermest', r[0], 'svaret må være et helt tall og ha en enhet'); }

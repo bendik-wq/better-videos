@@ -1,5 +1,6 @@
 // Spørsmålene til Julequizen, sortert etter emne: «spørsmål|riktig|feil|feil|feil|fordi», ett på hver linje.
-// Hver omgang tar ett fra jul, ett fra barn, ett fra rart (morsomt og lett å gjette på) og resten fra andre emner, så alle i rommet får noe de kan. Nye spørsmål kan legges hvor som helst.
+// Annethvert spørsmål i en omgang er av et eget slag (VRI nederst): gåte, rebus, ord, hva kom først, hvem er jeg eller hvem hører ikke hjemme. Resten kommer fra jul, barn og rart (morsomt og lett å gjette på) og så fra de andre emnene, så alle i rommet får noe de kan. Nye spørsmål kan legges hvor som helst.
+// En rebus slutter med tegnene: «Hvilken film er dette? 🚢🧊💔». De vises store på sin egen linje.
 const B = {
   jul: `
 Hvilken by får hvert år et stort juletre i gave fra Oslo?|London|Paris|København|Berlin|Det er takk for hjelpen under andre verdenskrig.
@@ -474,7 +475,112 @@ Hvilken farge har egget til en emu?|Mørkegrønt|Hvitt|Rosa|Gult|Det er faren so
 Hva gjør kua mens den ligger og tygger?|Spiser maten en gang til|Pusser tennene|Drømmer|Teller sauer|Det kalles å tygge drøv.
 Hvor lang tid bruker lyset fra sola på å nå oss?|Rundt åtte minutter|Under ett sekund|Rundt et døgn|Rundt et år|Du ser altså sola slik den var før du satte på kaffen.
 `,
+  gaate: `
+Hva blir våtere jo mer det tørker?|Et håndkle|En hårføner|En vedovn|Sola|Det tørker alle andre og blir selv vått.
+Hva har hals, men ikke noe hode?|Ei flaske|En sjiraff|En snømann|En svane|Hodet må du bruke selv.
+Hva går opp og ned uten å flytte seg?|En trapp|En heis|En jojo|En ballong|Trappa ligger helt stille. Det er du som går.
+Hva blir større jo mer du tar bort?|Et hull|En snømann|En kake|En gavehaug|Hullet vokser for hver spade.
+Hva kan du holde uten å ta på det?|Et løfte|En kattunge|En snøball|En paraply|Og det kan være tyngre å holde enn en kattunge.
+Hva er ditt, men brukes mest av alle andre?|Navnet ditt|Tannbørsten din|Dagboka di|Senga di|Selv bruker du det mest når du hilser på noen.
+Hva reiser jorda rundt og blir likevel sittende i hjørnet sitt?|Et frimerke|En trekkfugl|En pilot|En koffert|Hjørnet er på konvolutten.
+Hvilken nøkkel kan ikke låse opp noe som helst?|G-nøkkelen|Husnøkkelen|Bilnøkkelen|Skapnøkkelen|Den står først på notelinjene.
+Hva går døgnet rundt, men kommer aldri ut av huset?|Klokka på veggen|Katten|Postbudet|Månen|Og går den ikke, trenger den et nytt batteri.
+Jo mer du har av det, jo mindre ser du. Hva er det?|Mørke|Penger|Briller|Vinduer|Tenn lyset, så er det borte.
+Hva kan fylle hele stua uten å ta noen plass?|Lys|Luft|Vann|Julegaver|Derfor er det alltid plass til ett stearinlys til.
+Hva kommer alltid, men er aldri her?|I morgen|I går|Bussen|Julenissen|Når den endelig kommer, heter den i dag.
+Hva har ett øye, men kan ikke se?|Ei synål|En sjørøver|En kyklop|En isbjørn|Øyet er hullet du trer tråden gjennom.
+Hva har fire bein om morgenen, to midt på dagen og tre om kvelden?|Et menneske|En hund|En stol|En krabbe|Babyen krabber, og oldefar går med stokk.
+Hva ødelegger du bare ved å si navnet på det?|Stillheten|Et glass|Et korthus|En snømann|Prøv å si det uten å lage lyd.
+Hvor mange av månedene har 28 dager?|Alle sammen|Bare én|Ingen|Fire|Alle har minst 28. De fleste har noen til.
+En bonde har 17 sauer. Alle unntatt 9 rømmer. Hvor mange har han igjen?|9|8|17|26|Alle unntatt 9 rømte, altså ble det 9 igjen.
+Du løper forbi nummer to i et løp. Hvilken plass har du nå?|Andreplass|Førsteplass|Tredjeplass|Sisteplass|Du tok plassen til den du løp forbi.
+Faren til Mari har tre barn: Ole, Dole og …|Mari|Doff|Dolly|Per|Det står jo hvem han er faren til!
+Hvor mange dyr av hvert slag tok Moses med seg i arken?|Ingen|To|Ett|Sju|Det var Noah som hadde arken.
+Du skal ta tre piller, én hver halvtime. Når har du tatt alle?|Etter én time|Etter halvannen time|Etter tre timer|Etter en halvtime|Den første tar du med en gang.
+Hvor mange ganger kan du trekke 5 fra 25?|Én gang|Fem ganger|Fire ganger|Seks ganger|Neste gang trekker du fra 20.
+Du har én fyrstikk. Hva tenner du først: lampa, ovnen eller lyset?|Fyrstikken|Lampa|Ovnen|Lyset|Uten den får du ikke fyr på noe av det andre.
+Hva går gjennom vannet uten å bli vått?|Skyggen din|En båt|En andunge|En ubåt|Den trenger verken støvler eller regntøy.
+Hva har byer uten hus, elver uten vann og skog uten trær?|Et kart|En drøm|En ørken|Månen|Og hele verden får plass i lomma.
+Hva kan svare på alle språk uten å ha lært noen av dem?|Ekkoet|En papegøye|Ei ordbok|En språklærer|Og det får alltid siste ordet.
+Hvilken bue er det ingen som kan skyte med?|Regnbuen|Langbuen|Flitsbuen|Lekebuen|Men det skal ligge en skatt ved enden av den.
+Hvilket hus følger alltid med når du kjøper et eple?|Kjernehuset|Drivhuset|Varehuset|Dukkehuset|Det sitter midt inni og er fullt av frø.
+Hvilken høne har seks bein og prikker på ryggen?|Marihøna|Perlehøna|Verpehøna|Kyllingmora|Den legger aldri egg til frokosten.
+Hvilken løve kan du plukke og ha i en vase?|Løvetanna|Sjøløven|Fjelløven|Hannløven|Den er gul og brøler ikke.
+Hva har tenner, men kan ikke bite?|En kam|En hai|En baby|En krokodille|Men den kan lugge ganske hardt.
+Hva har fire bein, men kan ikke gå?|Et bord|En hest|En krabbe|En maur|Men det kan både dekkes og ryddes.
+Hva er lett som ei fjær, men umulig å holde i en time?|Pusten|En ballong|Et brev|Et kaffefilter|Selv verdensrekorden er på under en halvtime.
+Hva er høyt når det er nytt, og lavt når det er gammelt?|Et stearinlys|Et hus|En sjiraff|En stige|Det krymper hver gang dere koser dere.
+Hva har både rygg og blader, men er verken dyr eller plante?|Ei bok|Et bjørketre|En sommerfugl|En sofa|Og noen av dem er vanskelige å legge fra seg.
+Hva spiser vi både før det er født og etter at det er dødt?|Høna|Kua|Grisen|Elgen|Først som egg og så som middag.
+Hvilket ord blir kortere når du legger til tre bokstaver?|Kort|Lang|Liten|Smal|Kort pluss «ere» blir «kortere».
+Hvilket ord uttaler absolutt alle feil?|Feil|Kylling|Sjokolade|Sjiraff|Det uttales jo «feil»!
+Tre katter tar tre mus på tre minutter. Hvor fort tar 100 katter 100 mus?|3 minutter|100 minutter|33 minutter|1 minutt|Én katt bruker tre minutter på én mus.
+Racket og ball koster 110 kroner. Racketen koster 100 mer. Hva koster ballen?|5 kroner|10 kroner|1 krone|15 kroner|Da koster racketen 105, og 105 pluss 5 er 110.
+Vannliljene dobler seg hver dag. Dag 48 er dammen full. Når er den halvfull?|Dag 47|Dag 24|Dag 12|Dag 36|Dagen etter er de dobbelt så mange.
+Hvor mye jord er det i et hull som er to meter dypt?|Ingenting|To meter|Ei full trillebår|Kommer an på bredden|Da hadde det jo ikke vært et hull.
+Hva veier mest: ett kilo bly eller ett kilo dun?|De veier like mye|Blyet|Dunene|Kommer an på været|Men dunene trenger en større sekk.
+Hvilken side av kaffekoppen sitter hanken på?|Utsiden|Høyre side|Venstre side|Baksiden|Inni hadde den blitt varm å holde i.
+Hvor langt kan en bjørn gå inn i skogen?|Til midten|Til hiet|Til den blir sulten|Helt til enden|Etter midten er den på vei ut igjen.
+`,
+  rebus: `
+Hvilken film er dette? 🚢🧊💔|Titanic|Frost|Istid|Kon-Tiki|Skipet, isfjellet og den store kjærligheten.
+Hvilken film er dette? 🦈☀️|Haisommer|Kon-Tiki|Den lille havfruen|Istid|Hai pluss sommer. På engelsk heter den «Jaws».
+Hvilken film er dette? 🥜🥜🥜👸|Tre nøtter til Askepott|Prinsessen på erten|Snøhvit|Løvenes konge|I nøttene lå jaktdrakt, ballkjole og brudekjole.
+Hvilken film er dette? 🧳🎄⭐|Reisen til julestjernen|Hjemme alene|Snekker Andersen|Polarekspressen|Reise, jul og stjerne.
+Hvilken film er dette? 🏠👦🎄|Hjemme alene|Reisen til julestjernen|Frost|Polarekspressen|Familien reiste til Paris uten Kevin.
+Hvilken film er dette? 🐀👨‍🍳|Ratatouille|Madagaskar|Istid|Jungelboka|Rotta Remy er kokk i Paris.
+Hvilken film er dette? 🐉🏋️|Dragetreneren|Hobbiten|Jurassic Park|Shrek|Drage pluss trener.
+Hvilken film er dette? 💍🌋|Ringenes herre|Titanic|Harry Potter|Frost|Ringen må kastes i vulkanen.
+Hvilken film er dette? 🏔️🏎️🏁|Flåklypa Grand Prix|Børning|Biler|Hjemme alene|Il Tempo Gigante kom først i mål.
+Hvilken film er dette? 🧊🕰️|Istid|Frost|Titanic|Tilbake til framtiden|Is pluss tid.
+Hvilken film er dette? 🚗⚡⏪|Tilbake til framtiden|Børning|Biler|Istid|Bilen er en tidsmaskin, og den må treffes av lynet.
+Hvilken by er dette? 🤏🔨|Lillehammer|Hammerfest|Hamar|Sarpsborg|Lille pluss hammer.
+Hvilken by er dette? 🔨🎉|Hammerfest|Lillehammer|Hamar|Harstad|Hammer pluss fest.
+Hvilken by er dette? 🕊️💰🏙️|Fredrikstad|Kristiansand|Halden|Harstad|Fred, rik og stad.
+Hvilken by er dette? 👑⛰️|Kongsberg|Tønsberg|Kongsvinger|Trondheim|Konge pluss berg.
+Hvilken by er dette? 🛢️⛰️|Tønsberg|Kongsberg|Bergen|Sandefjord|Tønne pluss berg.
+Hvilken by er dette? 🏠💀|Bodø|Tromsø|Vardø|Florø|Bo pluss dø. Byen lever heldigvis i beste velgående.
+Hvilket dyr er dette? 🔴🪐🍷|Marsvin|Månefisk|Rødrev|Solbjørn|Den røde planeten heter Mars. Mars pluss vin.
+Hvilket dyr er dette? ☀️🐦|Sommerfugl|Kanarifugl|Svale|Papegøye|Sommer pluss fugl.
+Hvilket dyr er dette? 🚩🐭|Flaggermus|Spissmus|Markmus|Flygeekorn|Flagg pluss mus, med et lite «er» imellom.
+Hvilket dyr er dette? 👃📯|Neshorn|Hornugle|Elefant|Hjort|Nese pluss horn.
+Hvilken blomst er dette? 🦊🔔|Revebjelle|Blåklokke|Løvetann|Snøklokke|Rev pluss bjelle. Hele planten er giftig.
+Hvilken plante er dette? 🦁🦷|Løvetann|Kattefot|Geitrams|Tiriltunge|Løve pluss tann.
+Hvilken plante er dette? 🐶🍪|Hundekjeks|Kattefot|Bjørnemose|Geitrams|Hund pluss kjeks. Den vokser i veikanten.
+Hvilken blomst er dette? 🧈🌼|Smørblomst|Løvetann|Prestekrage|Solsikke|Smør pluss blomst.
+Hvilken grønnsak er dette? 🌹🥬|Rosenkål|Brokkoli|Rødkål|Kålrot|Rose pluss kål.
+Hvilken rett er dette? 🐑🥬|Fårikål|Pinnekjøtt|Lapskaus|Kålruletter|Får i kål. Enklere blir det ikke.
+Hvilken rett er dette? 🥢🍖|Pinnekjøtt|Fårikål|Lapskaus|Raspeballer|Pinne pluss kjøtt.
+Hvilken dessert er dette? 👰👩‍🌾|Tilslørte bondepiker|Riskrem|Karamellpudding|Multekrem|Brudeslør pluss bondejente.
+Hvilken kake er dette? 🌍🏆|Verdens beste|Suksessterte|Bløtkake|Fyrstekake|Den kalles også kvæfjordkake.
+Hvilket uttrykk er dette? 👞🥗|Tråkke i salaten|Bite i gresset|Gå på bærtur|Gå agurk|Det betyr å dumme seg skikkelig ut.
+Hvilket uttrykk er dette? 💰🐈🎒|Kjøpe katta i sekken|Ha penger som gress|Leve som hund og katt|Bære hele sekken|Det betyr å kjøpe noe uten å se på det først.
+Hvilket uttrykk er dette? 👋🪰🪰|Slå to fluer i én smekk|Ha fluer i hodet|Vinke farvel|Ha mange jern i ilden|Det betyr å få gjort to ting på én gang.
+Hvilket uttrykk er dette? 🦉🦉🌿|Ugler i mosen|Høre gresset gro|Klok som ei ugle|Bak mål|Da er det noe som ikke stemmer.
+Hvilket uttrykk er dette? 🎯🧈👁️|Midt i smørøyet|Smøre på flesk|Et øye på hver finger|Alt i skjønneste orden|Det beste stedet å være, særlig i grøten.
+Hvilket uttrykk er dette? 🍇🌭|Rosinen i pølsa|Prikken over i-en|Kaste perler for svin|Få blod på tann|Den lille ekstra godbiten.
+Hvilket ord er dette? 🐻🛎️|Bjørnetjeneste|Vekkerklokke|Bamseklem|Hotellgjest|Hjelp som gjør mer skade enn nytte.
+Hvilket ord er dette? 🐊😭|Krokodilletårer|Øgleslim|Dragehode|Vannskrekk|Gråt som bare er på liksom.
+Hvilket ord er dette? 🌧️🏹|Regnbue|Regnskog|Tordenskrall|Vannpistol|Regn pluss bue.
+Hvilket ordtak er dette? 🔥👶😱🔥|Brent barn skyr ilden|Ingen røyk uten ild|Små gryter har også ører|Barn og fulle folk …|Har du brent deg én gang, passer du deg.
+Hvilket ordtak er dette? 👁️👁️🦷🦷|Øye for øye, tann for tann|Ute av øye, ute av sinn|Fire øyne ser mer enn to|Alle gode ting er tre|Øye, øye, tann, tann.
+Hvilket ordtak er dette? 🌅🥇👄|Morgenstund har gull i munn|Tale er sølv, taus er gull|Først til mølla|Tomme tønner ramler mest|Det sier mest de som står opp tidlig.
+Hvilket ordtak er dette? 🐈❌🐭💃|Når katten er borte …|Som hund og katt|I mørket er alle katter grå|Liten tue …|… danser musene på bordet.
+Hvilket ordtak er dette? 👩‍🍳👨‍🍳💦|Jo flere kokker, jo mer søl|Sult er den beste kokk|Mange bekker små …|Smaken er som baken|Regn med litt søl på julaften.
+Hvilket ordtak er dette? ✈️👍🏠🏆|Borte bra, men hjemme best|Mitt hjem er min borg|Alle veier fører til Rom|Høyt henger de|Det sier alle når de har pakket ut kofferten.
+Hvilken julesang er dette? 😋🌍|Deilig er jorden|Glade jul|Bjelleklang|Musevisa|Deilig pluss jorden.
+Hvilken julesang er dette? 🏚️🎅🥣|På låven sitter nissen|Musevisa|Glade jul|Rudolf er rød på nesen|Han har grøt, og rottene vil smake.
+Hvilken julesang er dette? 🐭🎄🎶|Musevisa|Bjelleklang|Alle fugler|Deilig er jorden|Alf Prøysen skrev den.
+Hvilken barnesang er dette? 🤏👦🕷️🌧️|Lille Petter Edderkopp|Bæ, bæ, lille lam|Fader Jakob|Lisa gikk til skolen|Så begynte det å regne, og Petter datt ned.
+Hvilken eventyrfigur er dette? 🧈🐐|Smørbukk|Askeladden|Veslefrikk|Reveenka|Smør pluss bukk.
+Hvilket eventyr er dette? 🐐🐐🐐🌉👹|Bukkene Bruse|Smørbukk|Pannekaka|Hans og Grete|Tre bukker, ei bru og et sultent troll.
+Hvilket eventyr er dette? 🥞🏃|Pannekaka|Bukkene Bruse|Rødhette|Askepott|Den triller fra alle som vil spise den.
+Hvilken sjøhelt er dette? ⛈️🛡️|Tordenskiold|Leiv Eiriksson|Roald Amundsen|Kaptein Sabeltann|Torden pluss skjold.
+Hvem er dette? 👿👿🦷🔨|Karius og Baktus|Knoll og Tott|Skipper'n og Brutus|Tom og Jerry|De hakker hull og elsker loff med sirup.
+`,
 };
 export const EMNER = Object.keys(B);
+// De egne slagene. Annethvert spørsmål i en omgang er et av disse
+export const VRI = ['gaate', 'rebus', 'ord'];
 // [spørsmål, riktig, feil, feil, feil, fordi, emne]
 export const QUIZ = EMNER.flatMap(e => B[e].trim().split('\n').map(l => [...l.split('|'), e]));
